@@ -79,8 +79,13 @@
         "cketh_ledger",
         "ckusdc_ledger",
         "cksol_ledger",
-        "funnai_token_canister"
+        "funnai_token_canister",
+        "token_indexer_canister"
       ]
+    },
+    "token_indexer_canister": {
+      "type": "motoko",
+      "main": "src/token_indexer_canister/main.mo"
     },
     "poly_wallet_canister": {
       "type": "motoko",

@@ -14,6 +14,36 @@ import _Float "mo:base/Float";
 import _Int "mo:base/Int";
 
 actor Zenswap {
+  // Token Indexer Types
+  type TokenInfo = {
+    principal: Principal;
+    name: Text;
+    symbol: Text;
+    decimals: Nat8;
+    fee: Nat;
+    logoUrl: ?Text;
+    totalSupply: Nat;
+    isVerified: Bool;
+    lastUpdated: Int;
+    standard: Text;
+    metadata: [(Text, Text)];
+    allowanceSupported: Bool;
+  };
+
+  type TokenIndexerInterface = actor {
+    getAllTokens: () -> async {
+      tokens: [TokenInfo];
+      totalCount: Nat;
+      lastScanTime: Int;
+    };
+    getVerifiedTokens: () -> async [TokenInfo];
+    searchTokens: (Text) -> async [TokenInfo];
+    getTokenByPrincipal: (Principal) -> async ?TokenInfo;
+    addToken: (Principal) -> async Result.Result<TokenInfo, Text>;
+  };
+
+  // Token Indexer Canister Reference
+  private let tokenIndexer: TokenIndexerInterface = actor("uxrrr-q7777-77774-qaaaq-cai");
   // Canister IDs for main project components
   let _profitsPrincipal: Principal = Principal.fromText("aezq6-rc6yr-dm3zc-6z7fy-hqhdr-4yifo-i7czi-keaf6-knnvp-4jefh-oae");
   let _ownerPrincipal: Principal = Principal.fromText("u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae");
@@ -118,5 +148,80 @@ actor Zenswap {
       Principal.fromText("ckusdc_ledger"),
       Principal.fromText("cksol_ledger")
     ]
+  };
+
+  // =========================================================================
+  // TOKEN INDEXER INTEGRATION - Step 3
+  // =========================================================================
+
+  // Simple integration with Token Indexer
+  public func getAvailableTokensFromIndexer() : async Result.Result<[TokenInfo], Text> {
+    try {
+      let result = await tokenIndexer.getAllTokens();
+      #ok(result.tokens)
+    } catch (e) {
+      #err("Failed to fetch tokens from indexer")
+    }
+  };
+
+  // Search tokens via Token Indexer
+  public func searchTokensViaIndexer(searchTerm: Text) : async Result.Result<[TokenInfo], Text> {
+    try {
+      let tokens = await tokenIndexer.searchTokens(searchTerm);
+      #ok(tokens)
+    } catch (e) {
+      #err("Failed to search tokens")
+    }
+  };
+
+  // Add custom token via Token Indexer
+  public func addCustomTokenViaIndexer(principal: Principal) : async Result.Result<TokenInfo, Text> {
+    try {
+      await tokenIndexer.addToken(principal)
+    } catch (e) {
+      #err("Failed to add custom token")
+    }
+  };
+
+  // Enhanced multi-hop routing with Token Indexer tokens
+  public func getSwapEstimateWithIndexer(fromTokenPrincipal: Principal, toTokenPrincipal: Principal, amount: Nat) : async Result.Result<Nat, Text> {
+    try {
+      // First check if we can get token info from indexer
+      let fromTokenInfo = await tokenIndexer.getTokenByPrincipal(fromTokenPrincipal);
+      let toTokenInfo = await tokenIndexer.getTokenByPrincipal(toTokenPrincipal);
+      
+      switch (fromTokenInfo, toTokenInfo) {
+        case (?fromInfo, ?toInfo) {
+          // Use the existing swap estimate logic but with verified tokens
+          let swapResult = await getSwapEstimate(fromTokenPrincipal, toTokenPrincipal, amount);
+          swapResult
+        };
+        case _ {
+          #err("One or both tokens not found in Token Indexer")
+        };
+      };
+    } catch (e) {
+      #err("Failed to calculate swap estimate")
+    }
+  };
+
+  // Get verified tokens only (safer for swaps)
+  public func getVerifiedTokensForSwap() : async Result.Result<[TokenInfo], Text> {
+    try {
+      let verifiedTokens = await tokenIndexer.getVerifiedTokens();
+      #ok(verifiedTokens)
+    } catch (e) {
+      #err("Failed to fetch verified tokens")
+    }
+  };
+
+  // Get token count from indexer
+  public func getTokenCountFromIndexer() : async Result.Result<Nat, Text> {
+    try {
+      let result = await tokenIndexer.getAllTokens();
+      #ok(result.totalCount)
+    } catch (e) {
+      #err("Failed to get token count")
+    }
   };
 };
