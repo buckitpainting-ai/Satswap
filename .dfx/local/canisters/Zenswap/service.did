@@ -1,0 +1,17 @@
+type Result_1 = 
+ variant {
+   err: text;
+   ok: nat;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok: text;
+ };
+service : {
+  getPrice: (token: principal) -> (nat) query;
+  getSupportedTokens: () -> (vec principal) query;
+  getSwapEstimate: (fromToken: principal, toToken: principal, amount: 
+   nat) -> (Result_1) query;
+  swap: (fromToken: principal, toToken: principal, amount: nat) -> (Result);
+}

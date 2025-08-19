@@ -1,0 +1,137 @@
+type Value = variant {
+    Nat : nat;
+    Int : int;
+    Text : text;
+    Blob : vec nat8;
+};
+
+type MetaDatum = record {
+    key : text;
+    value : Value;
+};
+
+type InitArgs = record {
+    token_name : text;
+    token_symbol : text;
+    owner : principal;
+    profits_principal : principal;
+    first_mint_amount : nat;
+    profits_allocation : nat;
+    total_supply_cap : nat;
+    transaction_fee_percent : float64;
+    archive_options : opt record {
+        trigger_threshold : nat;
+        num_blocks_to_archive : nat;
+        controller_id : principal;
+    };
+    feature_flags : opt record {
+        icrc2 : bool;
+    };
+};
+
+type Account = record { owner : principal; subaccount : opt vec nat8 };
+
+type TransferArgs = record {
+    from_subaccount : opt vec nat8;
+    to : Account;
+    amount : nat;
+    fee : opt nat;
+    memo : opt vec nat8;
+    created_at_time : opt nat64;
+};
+
+type TransferError = variant {
+    BadFee : record { expected_fee : nat };
+    BadBurn : record { min_burn_amount : nat };
+    InsufficientFunds : record { balance : nat };
+    TooOld;
+    CreatedInFuture : record { ledger_time : nat64 };
+    Duplicate : record { duplicate_of : nat };
+    TemporarilyUnavailable;
+    GenericError : record { error_code : nat; message : text };
+};
+
+type TransferResult = variant { Ok : nat; Err : TransferError };
+
+type AllowanceArgs = record {
+    account : Account;
+    spender : Account;
+};
+
+type ApproveArgs = record {
+    from_subaccount : opt vec nat8;
+    spender : Account;
+    amount : nat;
+    expected_allowance : opt nat;
+    expires_at : opt nat64;
+    fee : opt nat;
+    memo : opt vec nat8;
+    created_at_time : opt nat64;
+};
+
+type ApproveError = variant {
+    BadFee : record { expected_fee : nat };
+    InsufficientFunds : record { balance : nat };
+    AllowanceChanged : record { current_allowance : nat };
+    Expired : record { ledger_time : nat64 };
+    TooOld;
+    CreatedInFuture : record { ledger_time : nat64 };
+    Duplicate : record { duplicate_of : nat };
+    TemporarilyUnavailable;
+    GenericError : record { error_code : nat; message : text };
+};
+
+type ApproveResult = variant { Ok : nat; Err : ApproveError };
+
+type TransferFromArgs = record {
+    spender_subaccount : opt vec nat8;
+    from : Account;
+    to : Account;
+    amount : nat;
+    fee : opt nat;
+    memo : opt vec nat8;
+    created_at_time : opt nat64;
+};
+
+type TransferFromError = variant {
+    BadFee : record { expected_fee : nat };
+    BadBurn : record { min_burn_amount : nat };
+    InsufficientFunds : record { balance : nat };
+    InsufficientAllowance : record { allowance : nat };
+    TooOld;
+    CreatedInFuture : record { ledger_time : nat64 };
+    Duplicate : record { duplicate_of : nat };
+    TemporarilyUnavailable;
+    GenericError : record { error_code : nat; message : text };
+};
+
+type TransferFromResult = variant { Ok : nat; Err : TransferFromError };
+
+service : (InitArgs) -> {
+    icrc1_name : () -> (text) query;
+    icrc1_symbol : () -> (text) query;
+    icrc1_decimals : () -> (nat8) query;
+    icrc1_fee : () -> (nat) query;
+    icrc1_metadata : () -> (vec MetaDatum) query;
+    icrc1_total_supply : () -> (nat) query;
+    icrc1_minting_account : () -> (opt Account) query;
+    icrc1_balance_of : (Account) -> (nat) query;
+    icrc1_transfer : (TransferArgs) -> (TransferResult);
+    icrc1_supported_standards : () -> (vec record { name : text; url : text }) query;
+    
+    icrc2_allowance : (AllowanceArgs) -> (nat) query;
+    icrc2_approve : (ApproveArgs) -> (ApproveResult);
+    icrc2_transfer_from : (TransferFromArgs) -> (TransferFromResult);
+    
+    // Custom methods
+    mint : (Account, nat) -> (TransferResult);
+    burn : (Account, nat) -> (TransferResult);
+    get_profits : () -> (nat) query;
+    distribute_profits : () -> (TransferResult);
+    get_owner : () -> (principal) query;
+    set_owner : (principal) -> ();
+    get_total_supply_cap : () -> (nat) query;
+    set_total_supply_cap : (nat) -> ();
+    get_transaction_fee_percent : () -> (float64) query;
+    set_transaction_fee_percent : (float64) -> ();
+}

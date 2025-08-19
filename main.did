@@ -1,0 +1,4 @@
+// Candid interface for Polyglot
+service : {
+  // Add your service methods here
+}

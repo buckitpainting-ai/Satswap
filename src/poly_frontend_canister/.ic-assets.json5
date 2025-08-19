@@ -1,0 +1,8 @@
+{
+  "disable_security_policy_warning": true,
+  "match": "**/*",
+  "allow_raw_access": true,
+  "headers": {
+    "Content-Security-Policy": "default-src * data: blob: 'self' 'unsafe-inline' 'unsafe-eval'; script-src * data: blob: 'self' 'unsafe-inline' 'unsafe-eval'; style-src * data: blob: 'self' 'unsafe-inline'; img-src * data: blob: 'self'; font-src * data: blob: 'self'; connect-src * data: blob: 'self' ws: wss:;"
+  }
+}

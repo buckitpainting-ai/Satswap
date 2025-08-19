@@ -1,0 +1,112 @@
+{
+  "canisters": {
+    "poly_token_canister": {
+      "type": "motoko",
+      "main": "src/poly_token_canister/main.mo",
+      "init_arg": "(record {token_name = \"Polyglot.fi Token\"; token_symbol = \"POLY\"; owner = principal \"u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae\"; profits_principal = principal \"aezq6-rc6yr-dm3zc-6z7fy-hqhdr-4yifo-i7czi-keaf6-knnvp-4jefh-oae\"; first_mint_amount = 100000000000000000; profits_allocation = 1000000000000000; total_supply_cap = 535000000000000000; transaction_fee_percent = 0.04; archive_options = opt record {trigger_threshold = 2000; num_blocks_to_archive = 1000; controller_id = principal \"u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae\"; }; feature_flags = opt record {icrc2 = true; };})",
+      "candid": "src/poly_token_canister/main.did"
+    },
+    "wisemangovern_canister": {
+      "type": "motoko",
+      "main": "src/wisemangovern_canister/main.mo",
+      "dependencies": [
+        "poly_token_canister",
+        "PolyArt",
+        "Zenlaunch",
+        "Zenswap",
+        "poly_wallet_canister"
+      ]
+    },
+    "PolyArt": {
+      "type": "motoko",
+      "main": "src/polyart/main.mo",
+      "dependencies": [
+        "poly_token_canister",
+        "ckbtc_ledger",
+        "cketh_ledger",
+        "ckusdc_ledger",
+        "cksol_ledger"
+      ]
+    },
+    "Zenlaunch": {
+      "type": "motoko",
+      "main": "src/zenlaunch/main.mo",
+      "dependencies": [
+        "poly_token_canister",
+        "ckbtc_ledger",
+        "cketh_ledger",
+        "ckusdc_ledger",
+        "cksol_ledger"
+      ]
+    },
+    "nft_marketplace_canister": {
+      "type": "motoko",
+      "main": "src/nft_marketplace_canister/main.mo",
+      "dependencies": [
+        "PolyArt",
+        "ckbtc_ledger",
+        "cketh_ledger",
+        "ckusdc_ledger",
+        "cksol_ledger"
+      ]
+    },
+    "ckbtc_ledger": {
+      "type": "motoko",
+      "main": "src/ckbtc_ledger/main.mo"
+    },
+    "cketh_ledger": {
+      "type": "motoko",
+      "main": "src/cketh_ledger/main.mo"
+    },
+    "ckusdc_ledger": {
+      "type": "motoko",
+      "main": "src/ckusdc_ledger/main.mo"
+    },
+    "cksol_ledger": {
+      "type": "motoko",
+      "main": "src/cksol_ledger/main.mo"
+    },
+    "Zenswap": {
+      "type": "motoko",
+      "main": "src/zenswap/main.mo",
+      "dependencies": [
+        "poly_token_canister",
+        "ckbtc_ledger",
+        "cketh_ledger",
+        "ckusdc_ledger",
+        "cksol_ledger"
+      ]
+    },
+    "poly_wallet_canister": {
+      "type": "motoko",
+      "main": "src/poly_wallet_canister/main.mo",
+      "dependencies": [
+        "ckbtc_ledger",
+        "cketh_ledger",
+        "ckusdc_ledger",
+        "cksol_ledger",
+        "poly_token_canister"
+      ]
+    },
+    "poly_frontend_canister": {
+      "type": "assets",
+      "source": [
+        "src/poly_frontend_canister/dist"
+      ],
+      "dependencies": [
+        "poly_wallet_canister",
+        "wisemangovern_canister",
+        "Zenlaunch",
+        "PolyArt",
+        "nft_marketplace_canister",
+        "Zenswap"
+      ]
+    }
+  },
+  "defaults": {
+    "build": {
+      "args": ""
+    }
+  },
+  "version": 1
+}

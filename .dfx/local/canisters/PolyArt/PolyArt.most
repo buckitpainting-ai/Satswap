@@ -1,0 +1,16 @@
+// Version: 1.0.0
+type NFT__1072039469 =
+  {
+    artist : Principal;
+    id : Nat;
+    image_url : Text;
+    is_bitcoin_ordinal : Bool;
+    metadata : Text;
+    ordinal_id : ?Text;
+    owner : Principal;
+    royalty : Nat
+  };
+actor {
+  stable var nextTokenId : Nat;
+  stable var nfts_entries : [(Nat, NFT__1072039469)]
+};

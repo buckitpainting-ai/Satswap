@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1f1147"/>
+      <stop offset="50%" stop-color="#0b2b4a"/>
+      <stop offset="100%" stop-color="#0a0a0a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.2" cy="0.2" r="0.8">
+      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.6"/>
+      <stop offset="60%" stop-color="#8b5cf6" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="parrot" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#667eea"/>
+      <stop offset="100%" stop-color="#764ba2"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <circle cx="220" cy="160" r="340" fill="url(#glow)"/>
+  <circle cx="1100" cy="620" r="420" fill="url(#glow)"/>
+
+  <!-- Header brand -->
+  <g transform="translate(64,48)">
+    <rect width="1152" height="72" rx="20" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+    <text x="28" y="46" font-family="Inter, Arial, sans-serif" font-size="28" font-weight="800" fill="url(#accent)">Polyglot.fi</text>
+    <g transform="translate(930,16)" fill="rgba(255,255,255,0.85)">
+      <rect x="0" y="0" rx="14" width="90" height="40" fill="rgba(255,255,255,0.1)"/>
+      <text x="18" y="26" font-family="Inter, Arial" font-size="16">Wallet</text>
+      <rect x="100" y="0" rx="14" width="70" height="40" fill="rgba(255,255,255,0.08)"/>
+      <text x="122" y="26" font-size="16">DEX</text>
+      <rect x="180" y="0" rx="14" width="70" height="40" fill="rgba(255,255,255,0.08)"/>
+      <text x="200" y="26" font-size="16">NFT</text>
+      <rect x="260" y="0" rx="14" width="110" height="40" fill="rgba(255,255,255,0.08)"/>
+      <text x="280" y="26" font-size="16">Launchpad</text>
+      <rect x="380" y="0" rx="14" width="90" height="40" fill="rgba(34,197,94,0.35)"/>
+      <text x="402" y="26" font-size="16">Connect</text>
+    </g>
+  </g>
+
+  <!-- Hero -->
+  <g transform="translate(64,160)">
+    <text x="0" y="0" font-family="Inter, Arial" font-size="52" font-weight="800" fill="url(#accent)">Welcome to the Future of DeFi</text>
+    <text x="0" y="40" font-family="Inter, Arial" font-size="18" fill="rgba(255,255,255,0.75)">Trading • NFTs • Gaming on Internet Computer</text>
+  </g>
+
+  <!-- Feature cards -->
+  <g transform="translate(64,220)">
+    <g>
+      <rect width="320" height="160" rx="20" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.1)"/>
+      <text x="24" y="48" font-family="Inter" font-size="20" fill="#fff">Smart Wallet</text>
+      <rect x="24" y="70" width="272" height="20" rx="10" fill="rgba(255,255,255,0.08)"/>
+      <rect x="24" y="98" width="200" height="20" rx="10" fill="rgba(255,255,255,0.08)"/>
+    </g>
+    <g transform="translate(352,0)">
+      <rect width="320" height="160" rx="20" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.1)"/>
+      <text x="24" y="48" font-size="20" fill="#fff">High Performance</text>
+      <rect x="24" y="70" width="272" height="20" rx="10" fill="rgba(255,255,255,0.08)"/>
+      <rect x="24" y="98" width="200" height="20" rx="10" fill="rgba(255,255,255,0.08)"/>
+    </g>
+    <g transform="translate(704,0)">
+      <rect width="320" height="160" rx="20" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.1)"/>
+      <text x="24" y="48" font-size="20" fill="#fff">Premium NFTs</text>
+      <rect x="24" y="70" width="272" height="20" rx="10" fill="rgba(255,255,255,0.08)"/>
+      <rect x="24" y="98" width="200" height="20" rx="10" fill="rgba(255,255,255,0.08)"/>
+    </g>
+  </g>
+
+  <!-- Themed parrot + sage emblem -->
+  <g transform="translate(980,150)">
+    <!-- Parrot body -->
+    <circle cx="120" cy="120" r="64" fill="url(#parrot)"/>
+    <path d="M160 100 C 190 80, 210 80, 220 110 C 210 120, 190 130, 170 120 Z" fill="#34d399" opacity="0.9"/>
+    <circle cx="150" cy="110" r="6" fill="#fff"/>
+    <circle cx="152" cy="110" r="3" fill="#111"/>
+    <path d="M164 125 L178 132 L164 138 Z" fill="#fb923c"/>
+    <!-- Sage silhouette -->
+    <g transform="translate(-40,140)">
+      <rect x="0" y="0" width="96" height="60" rx="12" fill="rgba(255,255,255,0.08)"/>
+      <circle cx="24" cy="20" r="10" fill="#eab308"/>
+      <path d="M12 36 H36 L30 54 H18 Z" fill="#facc15"/>
+      <rect x="10" y="8" width="28" height="6" rx="3" fill="#a78bfa"/>
+    </g>
+  </g>
+
+  <!-- Mock app content panel -->
+  <g transform="translate(64,420)">
+    <rect width="1052" height="220" rx="20" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+    <text x="24" y="48" font-family="JetBrains Mono, monospace" font-size="18" fill="#a7f3d0">ckBTC: 0.0000</text>
+    <text x="220" y="48" font-family="JetBrains Mono, monospace" font-size="18" fill="#93c5fd">POLY: 0.0000</text>
+    <rect x="24" y="70" width="220" height="40" rx="10" fill="url(#accent)"/>
+    <text x="44" y="96" font-size="16" fill="#fff">Connect Wallet</text>
+    <rect x="260" y="70" width="220" height="40" rx="10" fill="rgba(59,130,246,0.35)"/>
+    <text x="320" y="96" font-size="16" fill="#fff">Zenswap DEX</text>
+    <rect x="24" y="130" width="492" height="60" rx="12" fill="rgba(255,255,255,0.08)"/>
+    <rect x="536" y="130" width="492" height="60" rx="12" fill="rgba(255,255,255,0.08)"/>
+  </g>
+</svg>

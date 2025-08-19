@@ -1,0 +1,10 @@
+[dependencies]
+icrc1 = "dfinity/icrc1"
+icrc2 = "dfinity/icrc2"
+icrc7 = "dfinity/icrc7"
+icrc37 = "dfinity/icrc37"
+ckbtc-minter = "dfinity/ckbtc-minter"
+cksol-minter = "dfinity/cksol-minter"
+cketh-minter = "dfinity/cketh-minter"
+ckusdc-minter = "dfinity/ckusdc-minter"
+funnai-minter = "onicai/funnai-token"

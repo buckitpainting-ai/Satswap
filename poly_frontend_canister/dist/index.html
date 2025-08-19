@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Polyglot.fi</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#1f2937">
+    <meta name="description" content="Complete DeFi ecosystem with trading, NFTs, and gaming on Internet Computer">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Polyglot.fi">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+        
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --accent-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --dark-gradient: linear-gradient(135deg, #0c0c0c 0%, #1a1a1a 100%);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        
+        /* Animated Background with Particles */
+        .modern-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            z-index: -2;
+        }
+        
+        .background-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            z-index: -1;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+        
+        .glass-card:hover::before {
+            transform: translateX(100%);
+        }
+        
+        .glass-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        /* Modern Navigation */
+        .nav-container {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            padding: 8px;
+        }
+        
+        .nav-button {
+            position: relative;
+            padding: 12px 24px;
+            border-radius: 25px;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.7);
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .nav-button:hover {
+            color: #ffffff;
+            transform: scale(1.05);
+        }
+        
+        .nav-button.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+        }
+        
+        /* Floating Action Button */
+        .fab {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(79, 172, 254, 0.3);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .fab:hover {
+            transform: scale(1.1) rotate(15deg);
+            box-shadow: 0 15px 40px rgba(79, 172, 254, 0.5);
+        }
+        
+        /* Modern Typography */
+        .hero-title {
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+            animation: titleGlow 3s ease-in-out infinite alternate;
+        }
+        
+        @keyframes titleGlow {
+            from { filter: drop-shadow(0 0 20px rgba(102, 126, 234, 0.3)); }
+            to { filter: drop-shadow(0 0 30px rgba(118, 75, 162, 0.5)); }
+        }
+        
+        /* Interactive Stats Cards */
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .stat-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-5px);
+        }
+        
+        .stat-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2rem;
+            font-weight: 600;
+            background: var(--accent-gradient);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        /* Loading Animation */
+        .pulse-ring {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: #667eea;
+            animation: pulseRing 1.5s ease-out infinite;
+        }
+        
+        @keyframes pulseRing {
+            0% {
+                transform: scale(0.8);
+                box-shadow: 0 0 0 0 rgba(102, 126, 234, 0.7);
+            }
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 10px rgba(102, 126, 234, 0);
+            }
+            100% {
+                transform: scale(0.8);
+                box-shadow: 0 0 0 0 rgba(102, 126, 234, 0);
+            }
+        }
+        
+        /* Modern Button Styles */
+        .modern-btn {
+            position: relative;
+            padding: 14px 32px;
+            border: none;
+            border-radius: 50px;
+            background: var(--primary-gradient);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .modern-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.5s;
+        }
+        
+        .modern-btn:hover::before {
+            left: 100%;
+        }
+        
+        .modern-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.3);
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-container {
+                position: fixed;
+                bottom: 20px;
+                top: auto;
+                left: 20px;
+                right: 20px;
+                transform: none;
+                border-radius: 25px;
+                padding: 15px;
+                display: flex;
+                justify-content: space-around;
+            }
+            
+            .nav-button {
+                padding: 10px 15px;
+                border-radius: 20px;
+                font-size: 14px;
+            }
+            
+            .fab {
+                bottom: 100px;
+            }
+        }
+        
+        /* Hide elements initially for smooth loading */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.8s ease forwards;
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .section-hidden {
+            display: none;
+            opacity: 0;
+        }
+        
+        .section-visible {
+            display: block;
+            animation: sectionFadeIn 0.5s ease forwards;
+        }
+        
+        @keyframes sectionFadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        /* Slot Machine Styles */
+        .slot-reel {
+            width: 80px;
+            height: 80px;
+            background-color: #374151;
+            border: 2px solid #6b7280;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: white;
+            overflow: hidden;
+            position: relative;
+        }
+        .slot-symbols {
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: flex;
+            flex-direction: column;
+            transform: translateY(-900px);
+        }
+        .slot-symbols > span {
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .slot-spin-animation {
+            transition: transform 2s ease-in-out;
+        }
+        .slot-win {
+            animation: jackpotGlow 1s infinite alternate;
+        }
+        @keyframes jackpotGlow {
+            from { box-shadow: 0 0 10px #facc15; }
+            to { box-shadow: 0 0 20px #eab308, 0 0 30px #eab308; }
+        }
+        
+        /* Download and PWA Styles */
+        .download-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin: 1rem 0;
+        }
+        .download-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            color: white;
+            text-decoration: none;
+            display: inline-block;
+            margin: 0.5rem;
+            transition: all 0.2s;
+        }
+        .download-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        .pwa-install {
+            display: none;
+        }
+        .pwa-install.show {
+            display: block;
+        }
+        
+        /* FunnAI Link Styles */
+        .funnai-link {
+            position: fixed;
+            top: 50%;
+            right: 20px;
+            transform: translateY(-50%);
+            z-index: 1000;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-radius: 50px;
+            padding: 12px 20px;
+            box-shadow: 0 8px 32px rgba(16, 185, 129, 0.3);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+            font-size: 14px;
+            animation: pulse 2s infinite;
+        }
+        
+        .funnai-link:hover {
+            transform: translateY(-50%) scale(1.05);
+            box-shadow: 0 12px 48px rgba(16, 185, 129, 0.5);
+            color: white;
+            text-decoration: none;
+        }
+        
+        .funnai-parrot {
+            width: 40px;
+            height: 40px;
+            position: relative;
+            animation: parrotFly 3s ease-in-out infinite;
+        }
+        
+        .parrot-body {
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(45deg, #f59e0b, #d97706);
+            border-radius: 50% 50% 50% 70%;
+            position: relative;
+            transform: rotate(-20deg);
+        }
+        
+        .parrot-wing {
+            position: absolute;
+            width: 20px;
+            height: 15px;
+            background: linear-gradient(135deg, #059669, #047857);
+            border-radius: 50% 30% 50% 80%;
+            transform-origin: 5px 5px;
+            animation: wingFlap 0.8s ease-in-out infinite alternate;
+        }
+        
+        .parrot-wing.left {
+            top: -5px;
+            left: -8px;
+            transform: rotate(-30deg);
+        }
+        
+        .parrot-wing.right {
+            top: -5px;
+            right: -8px;
+            transform: rotate(30deg);
+            animation-delay: 0.1s;
+        }
+        
+        .parrot-beak {
+            position: absolute;
+            width: 8px;
+            height: 6px;
+            background: #fb923c;
+            border-radius: 0 50% 50% 0;
+            top: 8px;
+            right: -6px;
+        }
+        
+        .parrot-eye {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: white;
+            border-radius: 50%;
+            top: 6px;
+            right: 2px;
+        }
+        
+        .parrot-eye::after {
+            content: '';
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: black;
+            border-radius: 50%;
+            top: 1px;
+            left: 1px;
+            animation: eyeBlink 3s infinite;
+        }
+        
+        @keyframes parrotFly {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-5px) rotate(2deg); }
+        }
+        
+        @keyframes wingFlap {
+            from { transform: rotate(-20deg) scaleY(1); }
+            to { transform: rotate(-40deg) scaleY(0.8); }
+        }
+        
+        @keyframes eyeBlink {
+            0%, 90%, 100% { opacity: 1; }
+            95% { opacity: 0; }
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 8px 32px rgba(16, 185, 129, 0.3); }
+            50% { box-shadow: 0 8px 32px rgba(16, 185, 129, 0.5); }
+            100% { box-shadow: 0 8px 32px rgba(16, 185, 129, 0.3); }
+        }
+        
+        .funnai-text {
+            font-size: 16px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        /* Parrot Link Container Styles */
+        .parrot-link-container {
+            display: flex;
+            justify-content: center;
+            animation: float 4s ease-in-out infinite;
+        }
+        
+        .parrot-link-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: linear-gradient(135deg, #ff6b6b, #4ecdc4);
+            padding: 12px 24px;
+            border-radius: 25px;
+            text-decoration: none;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            box-shadow: 0 8px 32px rgba(255, 107, 107, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .parrot-link-wrapper:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 48px rgba(255, 107, 107, 0.5);
+            color: white;
+            text-decoration: none;
+        }
+        
+        .parrot-flying {
+            font-size: 24px;
+            animation: parrotWingFlap 1.5s ease-in-out infinite;
+            position: relative;
+        }
+        
+        .parrot-text {
+            position: relative;
+            z-index: 2;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        @keyframes parrotWingFlap {
+            0%, 100% { 
+                transform: rotate(-5deg) scale(1); 
+            }
+            50% { 
+                transform: rotate(5deg) scale(1.1); 
+            }
+        }
+        
+        /* Wing effect around text */
+        .parrot-link-wrapper::before,
+        .parrot-link-wrapper::after {
+            content: '🪶';
+            position: absolute;
+            top: 50%;
+            font-size: 20px;
+            animation: wingWrap 2s ease-in-out infinite;
+            opacity: 0.7;
+        }
+        
+        .parrot-link-wrapper::before {
+            left: 5px;
+            transform: translateY(-50%) rotate(-15deg);
+            animation-delay: 0s;
+        }
+        
+        .parrot-link-wrapper::after {
+            right: 5px;
+            transform: translateY(-50%) rotate(15deg);
+            animation-delay: 1s;
+        }
+        
+        @keyframes wingWrap {
+            0%, 100% { 
+                opacity: 0.6; 
+                transform: translateY(-50%) rotate(var(--rotation, 0deg)) scale(1);
+            }
+            50% { 
+                opacity: 0.9; 
+                transform: translateY(-50%) rotate(var(--rotation, 0deg)) scale(1.1);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .funnai-link {
+                right: 10px;
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+            .funnai-parrot {
+                width: 30px;
+                height: 30px;
+            }
+            .parrot-body {
+                width: 24px;
+                height: 24px;
+            }
+            .parrot-wing {
+                width: 16px;
+                height: 12px;
+            }
+        }
+        
+        /* Modern UI Enhancements */
+        .glass-card {
+            background: rgba(31, 41, 55, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .feature-card {
+            background: rgba(31, 41, 55, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 32px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(168, 85, 247, 0.5), transparent);
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(168, 85, 247, 0.3);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #8b5cf6, #ec4899, #3b82f6);
+            background-size: 300% 300%;
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientShift 3s ease-in-out infinite;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .floating-icon {
+            animation: floatIcon 6s ease-in-out infinite;
+        }
+        
+        @keyframes floatIcon {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .pulse-glow {
+            animation: pulseGlow 2s infinite;
+        }
+        
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(168, 85, 247, 0.3); }
+            50% { box-shadow: 0 0 30px rgba(168, 85, 247, 0.6); }
+        }
+
+        /* Brand background layer */
+        .brand-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -3;
+            background-position: center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            filter: saturate(90%) blur(2px);
+            opacity: 0.10;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen overflow-x-hidden">
+    <!-- Modern Animated Background -->
+    <div id="brand-bg" class="brand-bg" aria-hidden="true"></div>
+    <div class="fixed inset-0 overflow-hidden pointer-events-none">
+        <div class="absolute inset-0 bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900"></div>
+        <div class="absolute inset-0 bg-gradient-to-tr from-pink-800/30 via-purple-800/30 to-blue-800/30 animate-pulse"></div>
+        <div class="absolute top-10 left-10 w-72 h-72 bg-purple-500 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-bounce"></div>
+        <div class="absolute top-40 right-10 w-72 h-72 bg-blue-500 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-bounce" style="animation-delay: 2s;"></div>
+        <div class="absolute -bottom-8 left-20 w-72 h-72 bg-pink-500 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-bounce" style="animation-delay: 4s;"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="relative z-50 p-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="glass-nav flex justify-between items-center">
+                <div class="text-2xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+                    Polyglot.fi
+                </div>
+                <div class="hidden md:flex space-x-2">
+                    <button id="nav-wallet" class="nav-button">
+                        <span class="nav-icon">💼</span>
+                        Wallet
+                    </button>
+                    <button id="nav-dex" class="nav-button">
+                        <span class="nav-icon">🔄</span>
+                        DEX
+                    </button>
+                    <button id="nav-nft" class="nav-button">
+                        <span class="nav-icon">🎨</span>
+                        NFTs
+                    </button>
+                    <button id="nav-launchpad" class="nav-button">
+                        <span class="nav-icon">🚀</span>
+                        Launchpad
+                    </button>
+                    <button id="nav-game" class="nav-button">
+                        <span class="nav-icon">🎰</span>
+                        Games
+                    </button>
+                </div>
+                <button id="connect-button" class="connect-btn">
+                    Connect Wallet
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="relative z-40 max-w-7xl mx-auto px-6 pb-20">
+        <div id="app-content">
+            <!-- Welcome Section -->
+            <div id="welcome-section" class="section-container">
+                <div class="text-center mb-16">
+                    <h1 class="text-6xl font-bold gradient-text mb-6">
+                        Welcome to the Future of DeFi
+                    </h1>
+                    <p class="text-xl text-gray-300 max-w-3xl mx-auto mb-8">
+                        Experience the next generation of decentralized finance with cutting-edge technology, 
+                        seamless NFT trading, and immersive gaming experiences on the Internet Computer.
+                    </p>
+                    <div class="flex justify-center gap-6 mb-12">
+                        <div class="feature-card">
+                            <div class="text-4xl mb-4 floating-icon">💼</div>
+                            <h3 class="text-xl font-semibold mb-2">Smart Wallet</h3>
+                            <p class="text-gray-400">Multi-chain wallet with advanced security</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="text-4xl mb-4 floating-icon">🚀</div>
+                            <h3 class="text-xl font-semibold mb-2">High Performance</h3>
+                            <p class="text-gray-400">Lightning-fast transactions on IC</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="text-4xl mb-4 floating-icon">🎨</div>
+                            <h3 class="text-xl font-semibold mb-2">Premium NFTs</h3>
+                            <p class="text-gray-400">Bitcoin Ordinals integration</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        <!-- PWA Install Banner -->
+        <div id="pwa-install-banner" class="pwa-install bg-blue-600 p-4 rounded-lg mb-4 text-center">
+            <p class="mb-2">📱 Add Polyglot.fi to your home screen for the best experience!</p>
+            <button id="pwa-install-btn" class="bg-white text-blue-600 px-4 py-2 rounded-lg font-bold">Add to Home Screen</button>
+            <button id="pwa-dismiss" class="ml-2 text-blue-200">Later</button>
+        </div>
+
+        <!-- Animated Parrot Link -->
+        <div class="parrot-link-container mb-6 flex justify-center">
+            <a href="https://funnai.onicai.com" target="_blank" class="parrot-link-wrapper">
+                <div class="parrot-flying">🦜</div>
+                <span class="parrot-text">funnai.onicai.com</span>
+            </a>
+        </div>
+
+        <!-- Download Section -->
+        <div class="download-section">
+            <h3 class="text-lg font-bold mb-2">📥 Download ZenSwap DEX Aggregator</h3>
+            <p class="text-sm mb-3 opacity-90">Get the portable ZenSwap interface for multi-token trading anywhere</p>
+            <div class="flex flex-wrap justify-center">
+                <button id="download-zenswap" class="download-btn">
+                    💾 Download ZenSwap Widget
+                </button>
+                <button id="share-app" class="download-btn">
+                    📤 Share Polyglot.fi
+                </button>
+            </div>
+            <div id="advanced-wrapper" class="mt-3 text-center hidden">
+                <button id="advanced-toggle" class="download-btn" aria-expanded="false" aria-controls="advanced-panel">
+                    ⚙️ Advanced
+                </button>
+            </div>
+            <div id="advanced-panel" class="mt-3 hidden">
+                <div class="bg-black/20 border border-white/20 rounded-lg p-3 text-center">
+                    <p class="text-sm mb-2 opacity-90">Developer tools</p>
+                    <button id="export-config" class="download-btn">
+                        ⚙️ Export Configuration
+                    </button>
+                    <div class="mt-4 text-left grid gap-3">
+                        <h4 class="font-semibold">NFT Source Settings</h4>
+                        <label class="block text-sm">Direct JSON URL
+                            <input id="nft-json-url" class="w-full mt-1 bg-gray-800 border border-white/20 rounded p-2" placeholder="https://<host>/nfts.json">
+                        </label>
+                        <div class="grid md:grid-cols-2 gap-3">
+                            <label class="block text-sm">Asset Canister ID
+                                <input id="nft-asset-canister" class="w-full mt-1 bg-gray-800 border border-white/20 rounded p-2" placeholder="aaaaa-aa">
+                            </label>
+                            <label class="block text-sm">Index JSON Path
+                                <input id="nft-index-path" class="w-full mt-1 bg-gray-800 border border-white/20 rounded p-2" placeholder="/nfts.json">
+                            </label>
+                        </div>
+                        <label class="block text-sm">Image URL Template (fallback)
+                            <input id="nft-url-template" class="w-full mt-1 bg-gray-800 border border-white/20 rounded p-2" placeholder="https://{asset}.raw.icp0.io/images/{id}.png">
+                        </label>
+                        <div class="grid md:grid-cols-2 gap-3">
+                            <label class="block text-sm">Total Count
+                                <input id="nft-total-count" type="number" class="w-full mt-1 bg-gray-800 border border-white/20 rounded p-2" placeholder="500">
+                            </label>
+                            <label class="block text-sm">Title Template
+                                <input id="nft-title-template" class="w-full mt-1 bg-gray-800 border border-white/20 rounded p-2" placeholder="PolyArt #{id}">
+                            </label>
+                        </div>
+                        <div class="flex gap-2 mt-2 flex-wrap">
+                            <button id="save-nft-settings" class="download-btn">Save</button>
+                            <button id="clear-nft-settings" class="download-btn">Clear</button>
+                            <button id="auto-detect-nft" class="download-btn">Auto-detect Source</button>
+                        </div>
+                        <p id="nft-settings-status" class="text-xs opacity-75 mt-1"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    <!-- Main content area -->
+    <div id="sections" class="min-h-96">
+            <div id="auth-section" class="text-center">
+                <h2 class="text-xl font-semibold mb-4">Connect Your Wallet</h2>
+        <button id="connect-ii-button" class="px-6 py-3 rounded-xl bg-green-500 hover:bg-green-600 transition-colors text-lg font-bold">Connect with Internet Identity</button>
+            </div>
+            <div id="wallet-section" class="hidden">
+                <h2 id="greeting-header" class="text-2xl font-semibold mb-4"></h2>
+                <p class="text-gray-400 mb-6">Principal ID: <span id="principal-id" class="font-mono text-sm">...</span></p>
+                <div class="space-y-4">
+                    <div class="bg-gray-700 p-4 rounded-lg flex justify-between items-center">
+                        <div>
+                            <span class="text-lg font-bold">POLY Balance:</span>
+                            <p id="poly-balance" class="text-xl font-mono text-green-400">0</p>
+                        </div>
+                        <button class="px-4 py-2 rounded-md bg-blue-500 hover:bg-blue-600">Withdraw</button>
+                    </div>
+                    <div class="bg-gray-700 p-4 rounded-lg flex justify-between items-center">
+                        <div>
+                            <span class="text-lg font-bold">ckBTC Balance:</span>
+                            <p id="ckbtc-balance" class="text-xl font-mono text-green-400">0</p>
+                        </div>
+                        <button class="px-4 py-2 rounded-md bg-blue-500 hover:bg-blue-600">Withdraw</button>
+                    </div>
+                    <div class="bg-gray-700 p-4 rounded-lg flex justify-between items-center">
+                        <div>
+                            <span class="text-lg font-bold">FunnAI Balance:</span>
+                            <p id="funnai-balance" class="text-xl font-mono text-green-400">0</p>
+                        </div>
+                        <button class="px-4 py-2 rounded-md bg-blue-500 hover:bg-blue-600">Withdraw</button>
+                    </div>
+                </div>
+            </div>
+            <!-- Additional content sections for other features -->
+            <div id="dex-section" class="hidden">
+                <div class="bg-gray-800 p-6 rounded-lg shadow-lg">
+                    <h2 class="text-2xl font-bold text-center mb-4">ZenSwap DEX</h2>
+                    <form class="space-y-4">
+                        <div>
+                            <label for="from-token" class="block text-sm font-medium">From Token</label>
+                            <select id="from-token" class="w-full bg-gray-700 rounded-lg p-3">
+                                <option>POLY</option>
+                                <option>ckBTC</option>
+                                <option>ckETH</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="to-token" class="block text-sm font-medium">To Token</label>
+                            <select id="to-token" class="w-full bg-gray-700 rounded-lg p-3">
+                                <option>ckBTC</option>
+                                <option>POLY</option>
+                                <option>ckETH</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="amount" class="block text-sm font-medium">Amount</label>
+                            <input type="number" id="amount" placeholder="0.0" class="w-full bg-gray-700 rounded-lg p-3">
+                        </div>
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 rounded-lg p-3 font-bold">Swap</button>
+                    </form>
+                </div>
+            </div>
+            <div id="nft-section" class="hidden">
+                <h2 class="text-2xl font-semibold mb-4">🎨 PolyArt NFT Marketplace</h2>
+                
+                <!-- Limited Edition Collection Banner -->
+                <div class="bg-gradient-to-r from-purple-800 to-blue-800 p-6 rounded-lg mb-6 border-2 border-yellow-400">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-xl font-bold text-yellow-400 mb-2">🏆 Limited Edition Collection</h3>
+                            <p class="text-lg mb-1">AI Art Generation: Bitcoin Ordinals Edition</p>
+                            <p class="text-sm opacity-90">Unique cartoonist-style pieces featuring bulls, bears, Confucius, and parrots holding crypto cans</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-yellow-400" id="collection-remaining" aria-live="polite" aria-atomic="true">500</div>
+                            <div class="text-sm opacity-75">Remaining</div>
+                        </div>
+                    </div>
+                    <div class="mt-4 bg-black bg-opacity-30 rounded-lg p-3">
+                        <div class="flex justify-between text-sm">
+                            <span id="collection-progress-label">Progress:</span>
+                            <span id="collection-progress" aria-live="polite" aria-atomic="true">0 / 500 minted</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-2 mt-2">
+                            <div id="progress-bar" class="bg-gradient-to-r from-yellow-400 to-orange-500 h-2 rounded-full transition-all duration-500" role="progressbar" aria-valuemin="0" aria-valuemax="500" aria-valuenow="0" aria-labelledby="collection-progress" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Featured NFTs Grid -->
+                <div id="nft-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                    <!-- Bitcoin Ordinal Bull NFT -->
+                    <div class="nft-card bg-gray-800 rounded-lg p-4 border border-gray-600 hover:border-purple-500 transition-colors" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View details for CryptoBull Genesis #001 priced at 0.025 Bitcoin" data-title="CryptoBull Genesis #001" data-inscription="Inscription #234567" data-inscription-hash="#A1B2C3D4..." data-price="0.025 ₿" data-rarity="Ordinal" data-thumb="/screenshot-desktop.png">
+                        <div class="aspect-square bg-gradient-to-br from-orange-500 to-red-600 rounded-lg mb-3 overflow-hidden">
+                            <div class="w-full h-full flex flex-col items-center justify-center text-white p-4">
+                                <div class="text-5xl mb-2">🐂</div>
+                                <div class="text-xs font-mono bg-black bg-opacity-50 px-2 py-1 rounded">
+                                    #A1B2C3D4...
+                                </div>
+                                <div class="text-xs mt-1 opacity-75">Bitcoin Ordinal</div>
+                            </div>
+                        </div>
+                        <h4 class="font-bold mb-1">CryptoBull Genesis #001</h4>
+                        <p class="text-sm opacity-75 mb-2">Bitcoin Ordinal • Inscription #234567</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-green-400 font-bold">0.025 ₿</span>
+                            <span class="text-xs bg-orange-600 px-2 py-1 rounded">Ordinal</span>
+                        </div>
+                    </div>
+
+                    <!-- Bitcoin Ordinal Bear NFT -->
+                    <div class="nft-card bg-gray-800 rounded-lg p-4 border border-gray-600 hover:border-purple-500 transition-colors" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View details for BearMarket Sage #042 priced at 0.032 Bitcoin" data-title="BearMarket Sage #042" data-inscription="Inscription #456789" data-inscription-hash="#E5F6G7H8..." data-price="0.032 ₿" data-rarity="Rare">
+                        <div class="aspect-square bg-gradient-to-br from-red-600 to-pink-600 rounded-lg mb-3 overflow-hidden">
+                            <div class="w-full h-full flex flex-col items-center justify-center text-white p-4">
+                                <div class="text-5xl mb-2">🐻</div>
+                                <div class="text-xs font-mono bg-black bg-opacity-50 px-2 py-1 rounded">
+                                    #E5F6G7H8...
+                                </div>
+                                <div class="text-xs mt-1 opacity-75">Bitcoin Ordinal</div>
+                            </div>
+                        </div>
+                        <h4 class="font-bold mb-1">BearMarket Sage #042</h4>
+                        <p class="text-sm opacity-75 mb-2">Bitcoin Ordinal • Inscription #456789</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-green-400 font-bold">0.032 ₿</span>
+                            <span class="text-xs bg-red-600 px-2 py-1 rounded">Rare</span>
+                        </div>
+                    </div>
+
+                    <!-- Confucius Wisdom NFT -->
+                    <div class="nft-card bg-gray-800 rounded-lg p-4 border border-gray-600 hover:border-purple-500 transition-colors" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View details for Confucius Code #108 priced at 0.048 Bitcoin" data-title="Confucius Code #108" data-inscription="Inscription #789012" data-inscription-hash="#I9J0K1L2..." data-price="0.048 ₿" data-rarity="Epic">
+                        <div class="aspect-square bg-gradient-to-br from-yellow-500 to-amber-600 rounded-lg mb-3 overflow-hidden">
+                            <div class="w-full h-full flex flex-col items-center justify-center text-white p-4">
+                                <div class="text-4xl mb-2">🧙‍♂️</div>
+                                <div class="text-xs font-mono bg-black bg-opacity-50 px-2 py-1 rounded">
+                                    #I9J0K1L2...
+                                </div>
+                                <div class="text-xs mt-1 opacity-75">Bitcoin Ordinal</div>
+                            </div>
+                        </div>
+                        <h4 class="font-bold mb-1">Confucius Code #108</h4>
+                        <p class="text-sm opacity-75 mb-2">Bitcoin Ordinal • Inscription #789012</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-green-400 font-bold">0.048 ₿</span>
+                            <span class="text-xs bg-yellow-600 px-2 py-1 rounded">Epic</span>
+                        </div>
+                    </div>
+
+                    <!-- Parrot Crypto NFT -->
+                    <div class="nft-card bg-gray-800 rounded-lg p-4 border border-gray-600 hover:border-purple-500 transition-colors" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View details for WiseParrot Holdings #777 priced at 0.041 Bitcoin" data-title="WiseParrot Holdings #777" data-inscription="Inscription #345678" data-inscription-hash="#M3N4O5P6..." data-price="0.041 ₿" data-rarity="Premium">
+                        <div class="aspect-square bg-gradient-to-br from-green-500 to-teal-600 rounded-lg mb-3 overflow-hidden">
+                            <div class="w-full h-full flex flex-col items-center justify-center text-white p-4">
+                                <div class="text-5xl mb-1">🦜</div>
+                                <div class="text-xs mb-1">🥫</div>
+                                <div class="text-xs font-mono bg-black bg-opacity-50 px-2 py-1 rounded">
+                                    #M3N4O5P6...
+                                </div>
+                                <div class="text-xs mt-1 opacity-75">Bitcoin Ordinal</div>
+                            </div>
+                        </div>
+                        <h4 class="font-bold mb-1">WiseParrot Holdings #777</h4>
+                        <p class="text-sm opacity-75 mb-2">Bitcoin Ordinal • Inscription #345678</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-green-400 font-bold">0.041 ₿</span>
+                            <span class="text-xs bg-green-600 px-2 py-1 rounded">Premium</span>
+                        </div>
+                    </div>
+
+                    <!-- Digital Art Collection NFT -->
+                    <div class="nft-card bg-gray-800 rounded-lg p-4 border border-gray-600 hover:border-purple-500 transition-colors" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View details for Abstract Genesis #256 priced at 0.067 Bitcoin" data-title="Abstract Genesis #256" data-inscription="Inscription #901234" data-inscription-hash="#Q7R8S9T0..." data-price="0.067 ₿" data-rarity="Artist">
+                        <div class="aspect-square bg-gradient-to-br from-purple-500 to-indigo-600 rounded-lg mb-3 overflow-hidden">
+                            <div class="w-full h-full flex flex-col items-center justify-center text-white p-4">
+                                <div class="text-4xl mb-1">🎨</div>
+                                <div class="text-xs mb-1">₿ + 🎭</div>
+                                <div class="text-xs font-mono bg-black bg-opacity-50 px-2 py-1 rounded">
+                                    #Q7R8S9T0...
+                                </div>
+                                <div class="text-xs mt-1 opacity-75">Bitcoin Ordinal</div>
+                            </div>
+                        </div>
+                        <h4 class="font-bold mb-1">Abstract Genesis #256</h4>
+                        <p class="text-sm opacity-75 mb-2">Bitcoin Ordinal • Inscription #901234</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-green-400 font-bold">0.067 ₿</span>
+                            <span class="text-xs bg-purple-600 px-2 py-1 rounded">Artist</span>
+                        </div>
+                    </div>
+
+                    <!-- Legendary Collection NFT -->
+                    <div class="nft-card bg-gray-800 rounded-lg p-4 border border-gray-600 hover:border-purple-500 transition-colors" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View details for Diamond Dynasty #001 priced at 0.125 Bitcoin" data-title="Diamond Dynasty #001" data-inscription="Inscription #123456" data-inscription-hash="#U1V2W3X4..." data-price="0.125 ₿" data-rarity="Legendary">
+                        <div class="aspect-square bg-gradient-to-br from-pink-500 to-rose-600 rounded-lg mb-3 overflow-hidden">
+                            <div class="w-full h-full flex flex-col items-center justify-center text-white p-4">
+                                <div class="text-4xl mb-1">💎</div>
+                                <div class="text-xs mb-1">👑 ⚡</div>
+                                <div class="text-xs font-mono bg-black bg-opacity-50 px-2 py-1 rounded">
+                                    #U1V2W3X4...
+                                </div>
+                                <div class="text-xs mt-1 opacity-75">Bitcoin Ordinal</div>
+                            </div>
+                        </div>
+                        <h4 class="font-bold mb-1">Diamond Dynasty #001</h4>
+                        <p class="text-sm opacity-75 mb-2">Bitcoin Ordinal • Inscription #123456</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-green-400 font-bold">0.125 ₿</span>
+                            <span class="text-xs bg-pink-600 px-2 py-1 rounded">Legendary</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Marketplace Actions -->
+                <div class="flex justify-center space-x-4 mb-6">
+                    <button id="mint-nft-btn" class="px-6 py-3 rounded-xl bg-purple-600 hover:bg-purple-700 transition-colors font-bold">
+                        🎨 Mint NFT
+                    </button>
+                    <button id="view-collection-btn" class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 transition-colors font-bold">
+                        👁️ View Collection
+                    </button>
+                    <button id="ordinals-info-btn" class="px-6 py-3 rounded-xl bg-orange-600 hover:bg-orange-700 transition-colors font-bold">
+                        ₿ Bitcoin Ordinals Info
+                    </button>
+                </div>
+
+                <!-- Collection Stats -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-gray-800 p-4 rounded-lg text-center">
+                        <div class="text-2xl font-bold text-purple-400">500</div>
+                        <div class="text-sm opacity-75">Total Supply</div>
+                    </div>
+                    <div class="bg-gray-800 p-4 rounded-lg text-center">
+                        <div class="text-2xl font-bold text-green-400" id="floor-price">0.3</div>
+                        <div class="text-sm opacity-75">Floor Price (ckBTC)</div>
+                    </div>
+                    <div class="bg-gray-800 p-4 rounded-lg text-center">
+                        <div class="text-2xl font-bold text-yellow-400">4%</div>
+                        <div class="text-sm opacity-75">Artist Royalty</div>
+                    </div>
+                    <div class="bg-gray-800 p-4 rounded-lg text-center">
+                        <div class="text-2xl font-bold text-blue-400" id="owners-count" aria-live="polite" aria-atomic="true">0</div>
+                        <div class="text-sm opacity-75">Unique Owners</div>
+                    </div>
+                </div>
+            </div>
+            <div id="launchpad-section" class="hidden">
+                <h2 class="text-2xl font-semibold mb-4">Zenlaunch Launchpad</h2>
+                <p class="text-gray-400">Content for the Launchpad will go here.</p>
+            </div>
+            <div id="game-section" class="hidden">
+                <h2 class="text-2xl font-semibold mb-4">Game Room</h2>
+                <!-- Slot Machine UI -->
+                <div class="mt-8">
+                    <div class="flex justify-center space-x-4 mb-4">
+                        <div id="reel1" class="slot-reel"></div>
+                        <div id="reel2" class="slot-reel"></div>
+                        <div id="reel3" class="slot-reel"></div>
+                        <div id="reel4" class="slot-reel"></div>
+                    </div>
+                    <div class="text-center mb-4">
+                        <p class="text-lg font-bold">Jackpot:</p>
+                        <p id="jackpot-amount" class="text-3xl font-mono text-yellow-400">0 ckBTC</p>
+                    </div>
+                    <div class="flex flex-col items-center space-y-4">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-lg">Bet Amount:</span>
+                            <input type="number" id="bet-amount" class="w-24 bg-gray-700 rounded-lg p-2 text-center" value="1">
+                            <select id="bet-token" class="bg-gray-700 rounded-lg p-2">
+                                <option value="poly">POLY</option>
+                                <option value="funnai">FunnAI</option>
+                                <option value="ckbtc">ckBTC</option>
+                            </select>
+                        </div>
+                        <button id="spin-button" class="px-8 py-4 rounded-xl bg-green-500 hover:bg-green-600 transition-colors text-xl font-bold">SPIN</button>
+                    </div>
+                    <div id="result-message" class="mt-4 text-center text-2xl font-bold"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Removed local Windows image reference to avoid broken asset in web builds -->
+
+    <!-- NFT Details Modal -->
+    <div id="nft-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50" role="dialog" aria-modal="true" aria-labelledby="nft-modal-title">
+        <div class="bg-gray-900 border border-white/10 rounded-xl max-w-md w-11/12 p-4 shadow-xl relative">
+            <button id="nft-modal-close" class="absolute top-2 right-2 text-gray-300 hover:text-white" aria-label="Close details">✕</button>
+            <div class="flex gap-4">
+                <img id="nft-modal-thumb" alt="NFT preview" class="w-24 h-24 rounded object-cover bg-gray-700" loading="lazy">
+                <div class="flex-1">
+                    <h3 id="nft-modal-title" class="text-xl font-semibold mb-1">NFT Title</h3>
+                    <p id="nft-modal-inscription" class="text-sm text-gray-300 mb-1">Inscription #</p>
+                    <p id="nft-modal-hash" class="text-xs font-mono text-gray-400 mb-2">#HASH...</p>
+                    <div class="flex items-center justify-between">
+                        <span id="nft-modal-price" class="text-green-400 font-bold">0 ₿</span>
+                        <span id="nft-modal-rarity" class="text-xs bg-purple-600 px-2 py-1 rounded">Rarity</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SR-only live region for announcements -->
+    <div id="aria-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <div class="quote-container fade-in">
+        <p>"The wise seek not a jackpot of gold, but a treasury of knowledge to enrich the mind, a community to nourish the spirit, and a platform to fill the pockets."</p>
+        <p class="mt-2">- A Wise Parrot</p>
+    </div>
+
+    <script>
+        // PWA Installation
+        let deferredPrompt;
+        const installBanner = document.getElementById('pwa-install-banner');
+        const installBtn = document.getElementById('pwa-install-btn');
+        const dismissBtn = document.getElementById('pwa-dismiss');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installBanner.classList.add('show');
+        });
+
+        installBtn.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                deferredPrompt = null;
+                installBanner.classList.remove('show');
+            }
+        });
+
+        dismissBtn.addEventListener('click', () => {
+            installBanner.classList.remove('show');
+        });
+
+        // Download Functions
+        document.getElementById('download-zenswap').addEventListener('click', () => {
+            downloadZenSwapWidget();
+        });
+
+        document.getElementById('share-app').addEventListener('click', () => {
+            shareApp();
+        });
+
+        document.getElementById('export-config')?.addEventListener('click', () => {
+            exportConfiguration();
+        });
+
+        // Advanced panel toggle
+        const advToggle = document.getElementById('advanced-toggle');
+        const advPanel = document.getElementById('advanced-panel');
+
+    // Admin gating: check persisted flag only (no URL-based dev flag)
+    const isAdmin = (() => {
+            try { return localStorage.getItem('poly_admin') === '1'; } catch { return false; }
+        })();
+
+        if (isAdmin) {
+            // Reveal Advanced wrapper only for admin
+            document.getElementById('advanced-wrapper')?.classList.remove('hidden');
+        } else {
+            // Ensure hidden for non-admins
+            document.getElementById('advanced-wrapper')?.classList.add('hidden');
+            advPanel?.classList.add('hidden');
+        }
+        advToggle?.addEventListener('click', () => {
+            const isHidden = advPanel?.classList.contains('hidden');
+            if (!advPanel) return;
+            if (isHidden) {
+                advPanel.classList.remove('hidden');
+                advToggle.setAttribute('aria-expanded', 'true');
+            } else {
+                advPanel.classList.add('hidden');
+                advToggle.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        // NFT Source Settings (Admin only)
+        const elJsonUrl = document.getElementById('nft-json-url');
+        const elAsset = document.getElementById('nft-asset-canister');
+        const elIndexPath = document.getElementById('nft-index-path');
+        const elUrlTpl = document.getElementById('nft-url-template');
+        const elTotal = document.getElementById('nft-total-count');
+        const elTitleTpl = document.getElementById('nft-title-template');
+    const elSave = document.getElementById('save-nft-settings');
+        const elClear = document.getElementById('clear-nft-settings');
+    const elAuto = document.getElementById('auto-detect-nft');
+        const elStatus = document.getElementById('nft-settings-status');
+
+        function loadNftSettings() {
+            try {
+                const s = JSON.parse(localStorage.getItem('poly_nft_settings') || 'null');
+                if (!s) return null;
+                elJsonUrl && (elJsonUrl.value = s.jsonUrl || '');
+                elAsset && (elAsset.value = s.assetCanister || '');
+                elIndexPath && (elIndexPath.value = s.indexPath || '');
+                elUrlTpl && (elUrlTpl.value = s.urlTemplate || '');
+                elTotal && (elTotal.value = s.totalCount || '');
+                elTitleTpl && (elTitleTpl.value = s.titleTemplate || '');
+                return s;
+            } catch { return null; }
+        }
+        function saveNftSettings() {
+            const s = {
+                jsonUrl: elJsonUrl?.value?.trim() || '',
+                assetCanister: elAsset?.value?.trim() || '',
+                indexPath: elIndexPath?.value?.trim() || '',
+                urlTemplate: elUrlTpl?.value?.trim() || '',
+                totalCount: Number(elTotal?.value || 0) || 0,
+                titleTemplate: elTitleTpl?.value?.trim() || ''
+            };
+            try { localStorage.setItem('poly_nft_settings', JSON.stringify(s)); elStatus && (elStatus.textContent = 'Saved.'); } catch {}
+            return s;
+        }
+        function clearNftSettings() {
+            try { localStorage.removeItem('poly_nft_settings'); elStatus && (elStatus.textContent = 'Cleared.'); } catch {}
+        }
+        elSave?.addEventListener('click', saveNftSettings);
+        elClear?.addEventListener('click', clearNftSettings);
+        elAuto?.addEventListener('click', autoDetectNftSource);
+        const adminSettings = loadNftSettings();
+
+        async function headOk(url) {
+            try { const r = await fetch(url, { method: 'HEAD' }); return r.ok; } catch { return false; }
+        }
+        async function autoDetectNftSource() {
+            const asset = (elAsset?.value?.trim()) || 'xvemo-ap777-77774-qaalq-cai';
+            if (!asset) { elStatus && (elStatus.textContent = 'Set Asset Canister ID first.'); return; }
+            elStatus && (elStatus.textContent = 'Detecting...');
+            // 1) Try index JSONs
+            const jsonPaths = ['/nfts.json', '/index.json', '/collection.json'];
+            for (const p of jsonPaths) {
+                const u = `https://${asset}.raw.icp0.io${p}`;
+                try {
+                    const r = await fetch(u, { cache: 'no-cache' });
+                    if (r.ok) {
+                        elJsonUrl && (elJsonUrl.value = u);
+                        elIndexPath && (elIndexPath.value = p);
+                        saveNftSettings();
+                        elStatus && (elStatus.textContent = `Detected index at ${p}`);
+                        await loadNfts();
+                        return;
+                    }
+                } catch {}
+            }
+            // 2) Probe common image templates with a few ids/exts
+            const candidates = [
+                'https://{asset}.raw.icp0.io/images/{id}.png',
+                'https://{asset}.raw.icp0.io/images/{id}.jpg',
+                'https://{asset}.raw.icp0.io/nfts/{id}.png',
+                'https://{asset}.raw.icp0.io/nfts/{id}.jpg'
+            ];
+            const sampleIds = [1, 2, 10, 100, 250, 500];
+            for (const tpl of candidates) {
+                const ok = await (async () => {
+                    for (const id of sampleIds) {
+                        const u = tpl.replace('{asset}', asset).replace('{id}', String(id));
+                        if (await headOk(u)) return true;
+                    }
+                    return false;
+                })();
+                if (ok) {
+                    elUrlTpl && (elUrlTpl.value = tpl);
+                    elTotal && (elTotal.value = elTotal?.value || '500');
+                    saveNftSettings();
+                    elStatus && (elStatus.textContent = 'Detected image template.');
+                    await loadNfts();
+                    return;
+                }
+            }
+            elStatus && (elStatus.textContent = 'Detection failed. Set fields manually.');
+        }
+        // Defaults for PolyArt on-chain assets (adjust if needed)
+        const DEFAULT_ASSET_ID = 'xvemo-ap777-77774-qaalq-cai';
+        const DEFAULT_INDEX_PATHS = ['/nfts.json', '/index.json', '/collection.json'];
+        const DEFAULT_URL_TEMPLATES = [
+            'https://{asset}.raw.icp0.io/images/{id}.png',
+            'https://{asset}.raw.icp0.io/images/{id}.jpg',
+            'https://{asset}.raw.icp0.io/nfts/{id}.png'
+        ];
+        const DEFAULT_TOTAL_COUNT = 500;
+        const DEFAULT_TITLE_TEMPLATE = 'PolyArt #{id}';
+
+        function downloadZenSwapWidget() {
+            alert('ZenSwap Widget download feature coming soon!');
+        }
+
+        async function shareApp() {
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: 'Polyglot.fi - Complete DeFi Ecosystem',
+                        text: 'Check out Polyglot.fi - DeFi trading, NFTs, and gaming on Internet Computer!',
+                        url: window.location.href
+                    });
+                } catch (err) {
+                    console.log('Share cancelled');
+                }
+            } else {
+                // Fallback for browsers without Web Share API
+                navigator.clipboard.writeText(window.location.href);
+                alert('App URL copied to clipboard!');
+            }
+        }
+
+        function exportConfiguration() {
+            const config = {
+                name: "Polyglot.fi Configuration",
+                version: "1.0.0",
+                canisters: {
+                    frontend: "vb2j2-fp777-77774-qaafq-cai",
+                    poly_token: "vu5yx-eh777-77774-qaaga-cai",
+                    zenswap: "uzt4z-lp777-77774-qaabq-cai",
+                    zenslots: "v56tl-sp777-77774-qaahq-cai",
+                    nft_marketplace: "vg3po-ix777-77774-qaafa-cai"
+                },
+                tokens: [
+                    { symbol: "POLY", canister: "vu5yx-eh777-77774-qaaga-cai" },
+                    { symbol: "ckBTC", canister: "umunu-kh777-77774-qaaca-cai" },
+                    { symbol: "ckETH", canister: "ulvla-h7777-77774-qaacq-cai" },
+                    { symbol: "ckUSDC", canister: "ufxgi-4p777-77774-qaadq-cai" },
+                    { symbol: "ckSOL", canister: "ucwa4-rx777-77774-qaada-cai" },
+                    { symbol: "FunnAI", canister: "vizcg-th777-77774-qaaea-cai" }
+                ]
+            };
+
+            const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'polyglot-config.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Slot Machine Logic
+        const symbols = ['💰', '💎', '🍒', '🍀', '🚀', '⭐', '🔔', '👑', '🌈', '7️⃣'];
+        const reels = [
+            document.getElementById('reel1'),
+            document.getElementById('reel2'),
+            document.getElementById('reel3'),
+            document.getElementById('reel4')
+        ];
+        const jackpotAmountEl = document.getElementById('jackpot-amount');
+        const spinButton = document.getElementById('spin-button');
+        const resultMessageEl = document.getElementById('result-message');
+        const onBrandSymbols = [
+            '🦜', // Parrot
+            '🧙‍♂️', // Confucius-like figure
+            '💎', // Diamond for ckBTC
+            '🪙', // Coin for POLY
+            '🧠', // Brain for FunnAI
+            '🍀', '⭐', '🔔', '👑'
+        ];
+
+        function getRandomSymbolSet(symbolsArray) {
+            let symbolSet = '';
+            for (let i = 0; i < 30; i++) {
+                symbolSet += `<span>${symbolsArray[Math.floor(Math.random() * symbolsArray.length)]}</span>`;
+            }
+            return symbolSet;
+        }
+
+        async function spinReels() {
+            spinButton.disabled = true;
+            resultMessageEl.textContent = 'Spinning...';
+            resultMessageEl.classList.remove('text-green-500', 'text-red-500');
+
+            reels.forEach(reel => {
+                reel.innerHTML = getRandomSymbolSet(onBrandSymbols);
+                reel.classList.add('slot-spin-animation');
+            });
+
+            // Simulate the spinning and a call to the backend
+            setTimeout(async () => {
+                reels.forEach(reel => {
+                    reel.classList.remove('slot-spin-animation');
+                });
+                
+                // This would be a call to the `zenslots` canister
+                const results = onBrandSymbols.slice(0, 4);
+                const finalResults = [
+                    results[Math.floor(Math.random() * results.length)],
+                    results[Math.floor(Math.random() * results.length)],
+                    results[Math.floor(Math.random() * results.length)],
+                    results[Math.floor(Math.random() * results.length)]
+                ];
+                
+                reels[0].innerHTML = `<span>${finalResults[0]}</span>`;
+                reels[1].innerHTML = `<span>${finalResults[1]}</span>`;
+                reels[2].innerHTML = `<span>${finalResults[2]}</span>`;
+                reels[3].innerHTML = `<span>${finalResults[3]}</span>`;
+
+                if (finalResults[0] === finalResults[1] && finalResults[1] === finalResults[2] && finalResults[2] === finalResults[3]) {
+                    resultMessageEl.textContent = 'JACKPOT! YOU WIN!';
+                    resultMessageEl.classList.add('text-green-500');
+                    reels.forEach(reel => reel.classList.add('slot-win'));
+                    jackpotAmountEl.textContent = `${parseFloat(jackpotAmountEl.textContent) + 1} ckBTC`;
+                } else {
+                    resultMessageEl.textContent = 'Better luck next time.';
+                    resultMessageEl.classList.add('text-red-500');
+                    reels.forEach(reel => reel.classList.remove('slot-win'));
+                }
+
+                spinButton.disabled = false;
+            }, 2000);
+        }
+
+        if (spinButton) {
+            spinButton.addEventListener('click', spinReels);
+        }
+
+        // Wallet Connection
+    function navigateToWallet() {
+            // Simulate a successful connection then show wallet
+            const walletBtn = document.getElementById('nav-wallet');
+            if (walletBtn) {
+        if (Array.isArray(navBtnEls)) { navBtnEls.forEach(b => b.classList.remove('active')); }
+                walletBtn.classList.add('active');
+            }
+            showSection('wallet-section');
+        }
+
+        document.getElementById('connect-button')?.addEventListener('click', async () => {
+            alert('Connecting with Internet Identity...');
+            navigateToWallet();
+        });
+        document.getElementById('connect-ii-button')?.addEventListener('click', async () => {
+            alert('Connecting with Internet Identity...');
+            navigateToWallet();
+        });
+
+        // Navigation
+        const navButtons = {
+            'nav-wallet': 'wallet-section',
+            'nav-dex': 'dex-section',
+            'nav-nft': 'nft-section',
+            'nav-launchpad': 'launchpad-section',
+            'nav-game': 'game-section'
+        };
+
+    const sections = document.querySelectorAll('#sections > div');
+
+        const navBtnEls = Object.keys(navButtons)
+            .map(id => document.getElementById(id))
+            .filter(Boolean);
+
+        function showSection(targetId) {
+            sections.forEach(section => {
+                if (section.id === targetId) {
+                    section.classList.remove('hidden');
+                } else {
+                    section.classList.add('hidden');
+                }
+            });
+            // Hide welcome when navigating to a feature section
+            const welcome = document.getElementById('welcome-section');
+            if (welcome) {
+                if (targetId === 'auth-section') {
+                    welcome.classList.remove('hidden');
+                } else {
+                    welcome.classList.add('hidden');
+                }
+            }
+        }
+
+    (navBtnEls || []).forEach(btn => {
+            btn.addEventListener('click', () => {
+        (navBtnEls || []).forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const targetSectionId = navButtons[btn.id];
+                showSection(targetSectionId);
+            });
+        });
+
+        // Initial state
+        showSection('auth-section');
+
+        // Dynamic greeting message
+        const greetingHeader = document.getElementById('greeting-header');
+        const getGreeting = () => {
+            const hour = new Date().getHours();
+            if (hour < 12) return "Good morning,";
+            if (hour < 18) return "Good afternoon,";
+            return "Good evening,";
+        };
+        if (greetingHeader) {
+            greetingHeader.textContent = getGreeting() + " My PolyWallet";
+        }
+
+        // NFT Collection Functions
+        async function updateCollectionStats() {
+            try {
+                // This would be a call to the PolyArt canister
+                // const collectionInfo = await polyArt.getLimitedEditionInfo();
+                
+                // Mock data for demonstration
+                const collectionInfo = {
+                    total: 500,
+                    minted: Math.floor(Math.random() * 50), // Simulate some minting progress
+                    remaining: 500 - Math.floor(Math.random() * 50)
+                };
+                
+                document.getElementById('collection-remaining').textContent = collectionInfo.remaining;
+                document.getElementById('collection-progress').textContent = `${collectionInfo.minted} / ${collectionInfo.total} minted`;
+                
+                const progressPercent = (collectionInfo.minted / collectionInfo.total) * 100;
+                const progressBar = document.getElementById('progress-bar');
+                progressBar.style.width = `${progressPercent}%`;
+                progressBar.setAttribute('aria-valuenow', String(collectionInfo.minted));
+                
+                // Update owners count (mock)
+                document.getElementById('owners-count').textContent = Math.floor(collectionInfo.minted * 0.8);
+                
+            } catch (error) {
+                console.error('Failed to update collection stats:', error);
+            }
+        }
+
+        // NFT Button Event Listeners
+        document.getElementById('mint-nft-btn')?.addEventListener('click', async () => {
+            alert('🎨 NFT Minting interface would open here!\n\nConnect your wallet to mint from the limited edition collection of 500 unique AI-generated artworks featuring bulls, bears, Confucius, and parrots with Bitcoin Ordinal integration.');
+        });
+
+        document.getElementById('view-collection-btn')?.addEventListener('click', async () => {
+            alert('👁️ Collection Gallery would open here!\n\nBrowse all 500 unique NFTs in the limited edition collection with filtering by traits, price, and rarity.');
+        });
+
+        document.getElementById('ordinals-info-btn')?.addEventListener('click', async () => {
+            alert('₿ Bitcoin Ordinals Integration Info:\n\n• Each NFT is backed by a Bitcoin Ordinal inscription\n• ICRC-7/ICRC-37 standard compliance\n• 4% artist royalty on secondary sales\n• Unique cartoonist-style artwork\n• Bulls, bears, Confucius, and parrots themes\n• Limited to 500 total pieces');
+        });
+
+        // Update collection stats when NFT section is shown
+        document.getElementById('nav-nft')?.addEventListener('click', updateCollectionStats);
+
+        // Initialize collection stats on page load
+        updateCollectionStats();
+
+        // Load NFTs dynamically from JSON and render grid
+        async function loadNfts() {
+            try {
+                const params = new URLSearchParams(location.search);
+                const directUrlOverride = params.get('nftUrl') || (adminSettings && adminSettings.jsonUrl) || (() => { try { return localStorage.getItem('poly_nfts_url'); } catch { return null; } })() || '';
+                const assetId = (adminSettings && adminSettings.assetCanister) || DEFAULT_ASSET_ID;
+                const indexPath = (adminSettings && adminSettings.indexPath) || '/nfts.json';
+                const urlTemplate = (adminSettings && adminSettings.urlTemplate) || DEFAULT_URL_TEMPLATES[0];
+                const totalCount = (adminSettings && adminSettings.totalCount) || DEFAULT_TOTAL_COUNT;
+                const titleTemplate = (adminSettings && adminSettings.titleTemplate) || DEFAULT_TITLE_TEMPLATE;
+
+                // Try direct URL first
+                let items = null;
+                async function tryLoad(url) {
+                    const sep = url.includes('?') ? '&' : '?';
+                    const res = await fetch(`${url}${sep}v=${Date.now()}`, { cache: 'no-cache' });
+                    if (!res.ok) return null;
+                    try { return await res.json(); } catch { return null; }
+                }
+                if (directUrlOverride) {
+                    items = await tryLoad(directUrlOverride);
+                }
+                // Try common index paths on asset canister
+                if (!items && assetId) {
+                    const candidates = [indexPath, ...DEFAULT_INDEX_PATHS.filter(p => p !== indexPath)];
+                    for (const p of candidates) {
+                        const url = `https://${assetId}.raw.icp0.io${p}`;
+                        items = await tryLoad(url);
+                        if (items) break;
+                    }
+                }
+                // Fallback: synthesize items using template if we know total count
+                if (!items && assetId && urlTemplate && totalCount > 0) {
+                    items = Array.from({ length: totalCount }, (_, i) => {
+                        const id = i + 1;
+                        const title = titleTemplate.replace('{id}', String(id));
+                        const image = urlTemplate
+                            .replace('{asset}', assetId)
+                            .replace('{id}', String(id));
+                        return { title, inscription: `Inscription #${id}`, inscriptionHash: `#${id}`, price: '', rarity: '', thumb: image };
+                    });
+                }
+                if (!items) throw new Error('Could not resolve NFT index.');
+                const grid = document.getElementById('nft-grid');
+                if (!grid) return;
+                grid.innerHTML = items.map(toNftCardHtml).join('');
+                // Rebind modal handlers on generated cards
+                document.querySelectorAll('.nft-card').forEach(card => {
+                    card.addEventListener('click', () => openNftModal(card));
+                    card.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openNftModal(card); }
+                    });
+                });
+                const elStatus = document.getElementById('nft-settings-status');
+                if (elStatus) elStatus.textContent = `Loaded NFTs from ${directUrlOverride ? 'direct URL' : 'asset canister'}.`;
+            } catch (e) {
+                console.warn('NFT grid fallback to static markup (could not load nfts.json).', e);
+                // Ensure static cards still open modal
+                document.querySelectorAll('.nft-card').forEach(card => {
+                    if (!card.dataset.title) return;
+                    card.addEventListener('click', () => openNftModal(card));
+                    card.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openNftModal(card); } });
+                });
+            }
+        }
+
+        function toNftCardHtml(n) {
+            const rarityBadgeClass = {
+                'Ordinal': 'bg-orange-600',
+                'Rare': 'bg-red-600',
+                'Epic': 'bg-yellow-600',
+                'Premium': 'bg-green-600',
+                'Artist': 'bg-purple-600',
+                'Legendary': 'bg-pink-600'
+            }[n.rarity] || 'bg-gray-600';
+            const safeTitle = String(n.title || 'NFT');
+            const safeInscription = String(n.inscription || '');
+            const safeHash = String(n.inscriptionHash || '');
+            const safePrice = String(n.price || '');
+            const thumb = String(n.thumb || n.image || n.media || '/icons/icon-192.png');
+            return `
+            <div class="nft-card bg-gray-800 rounded-lg p-4 border border-gray-600 hover:border-purple-500 transition-colors" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View details for ${escapeHtml(safeTitle)} priced at ${escapeHtml(safePrice)}" data-title="${escapeHtml(safeTitle)}" data-inscription="${escapeHtml(safeInscription)}" data-inscription-hash="${escapeHtml(safeHash)}" data-price="${escapeHtml(safePrice)}" data-rarity="${escapeHtml(n.rarity || '')}" data-thumb="${escapeAttr(thumb)}">
+                <div class="aspect-square rounded-lg mb-3 overflow-hidden bg-gray-700 flex items-center justify-center">
+                    <img src="${escapeAttr(thumb)}" alt="${escapeAttr(safeTitle)} thumbnail" class="w-full h-full object-cover" loading="lazy" onerror="this.onerror=null;this.src='/icons/icon-192.png'">
+                </div>
+                <h4 class="font-bold mb-1">${escapeHtml(safeTitle)}</h4>
+                <p class="text-sm opacity-75 mb-2">Bitcoin Ordinal • ${escapeHtml(safeInscription)}</p>
+                <div class="flex justify-between items-center">
+                    <span class="text-green-400 font-bold">${escapeHtml(safePrice)}</span>
+                    <span class="text-xs ${rarityBadgeClass} px-2 py-1 rounded">${escapeHtml(n.rarity || '')}</span>
+                </div>
+            </div>`;
+        }
+
+        function escapeHtml(s) {
+            return s
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+                .replaceAll("'", '&#39;');
+        }
+        function escapeAttr(s) { return escapeHtml(s); }
+
+        // Kick off NFT loading after DOM is ready
+        loadNfts();
+
+        // Service Worker registration for PWA/offline support
+    if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js?v=3').catch(() => {});
+            });
+        }
+
+        // Auto-detect brand image in /brand and apply as subtle background
+        (async function applyBrandBackground() {
+            const exts = ['jpg','jpeg','png','webp','svg'];
+            const candidates = [
+                ...exts.map(ext => `/brand/brand.${ext}`),
+                '/brand/parroticonfucious2.jpg'
+            ];
+            for (const url of candidates) {
+                try {
+                    const r = await fetch(url, { method: 'HEAD', cache: 'no-cache' });
+                    if (r.ok) {
+                        const el = document.getElementById('brand-bg');
+                        if (el) el.style.backgroundImage = `url('${url}')`;
+                        return;
+                    }
+                } catch {}
+            }
+        })();
+
+        // NFT Modal and lazy-loading hooks
+        const nftModal = document.getElementById('nft-modal');
+        const nftModalClose = document.getElementById('nft-modal-close');
+        const nftModalTitle = document.getElementById('nft-modal-title');
+        const nftModalInscription = document.getElementById('nft-modal-inscription');
+        const nftModalHash = document.getElementById('nft-modal-hash');
+        const nftModalPrice = document.getElementById('nft-modal-price');
+        const nftModalRarity = document.getElementById('nft-modal-rarity');
+        const nftModalThumb = document.getElementById('nft-modal-thumb');
+        let lastFocusedCard = null;
+
+        function openNftModal(card) {
+            lastFocusedCard = card;
+            nftModalTitle.textContent = card.dataset.title || 'NFT';
+            nftModalInscription.textContent = card.dataset.inscription || '';
+            nftModalHash.textContent = card.dataset.inscriptionHash || '';
+            nftModalPrice.textContent = card.dataset.price || '';
+            nftModalRarity.textContent = card.dataset.rarity || '';
+            const thumb = card.dataset.thumb || '';
+            if (thumb) {
+                nftModalThumb.src = thumb;
+                nftModalThumb.onerror = () => { nftModalThumb.src = '/icons/icon-192.png'; };
+            } else {
+                nftModalThumb.src = '/icons/icon-192.png';
+            }
+            nftModal.classList.remove('hidden');
+            nftModal.classList.add('flex');
+            nftModalClose.focus({ preventScroll: true });
+            const live = document.getElementById('aria-live');
+            if (live) live.textContent = `Opened details for ${nftModalTitle.textContent}`;
+        }
+
+        function closeNftModal() {
+            nftModal.classList.add('hidden');
+            nftModal.classList.remove('flex');
+            if (lastFocusedCard) lastFocusedCard.focus({ preventScroll: true });
+        }
+
+        nftModalClose?.addEventListener('click', closeNftModal);
+        nftModal?.addEventListener('click', (e) => {
+            if (e.target === nftModal) closeNftModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !nftModal.classList.contains('hidden')) closeNftModal();
+        });
+
+        document.querySelectorAll('.nft-card').forEach(card => {
+            card.addEventListener('click', () => openNftModal(card));
+            card.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openNftModal(card); }
+            });
+        });
+    </script>
+</body>
+</html>
