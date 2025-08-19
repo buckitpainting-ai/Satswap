@@ -1,6 +1,0 @@
-// Version: 1.0.0
-actor {
-  stable var jackpotThreshold : Nat;
-  stable var totalDeposits : Nat;
-  stable var totalPayouts : Nat
-};

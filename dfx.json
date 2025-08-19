@@ -80,12 +80,18 @@
         "ckusdc_ledger",
         "cksol_ledger",
         "funnai_token_canister",
-        "token_indexer_canister"
+        "token_indexer_canister",
+        "crosschain_indexer_canister"
       ]
     },
     "token_indexer_canister": {
       "type": "motoko",
       "main": "src/token_indexer_canister/main.mo"
+    },
+    "crosschain_indexer_canister": {
+      "type": "motoko",
+      "main": "src/crosschain_indexer_canister/main.mo",
+      "candid": "src/crosschain_indexer_canister/main.did"
     },
     "poly_wallet_canister": {
       "type": "motoko",

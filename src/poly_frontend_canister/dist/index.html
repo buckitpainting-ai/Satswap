@@ -1509,6 +1509,17 @@
                                             Balance: <span id="from-balance" class="text-white font-mono">0.000000</span>
                                         </div>
                                     </div>
+                                    
+                                    <!-- Chain Selection -->
+                                    <div class="mb-4">
+                                        <label class="text-xs text-gray-400 mb-2 block">Chain</label>
+                                        <select id="from-chain" class="w-full bg-gray-700 text-white rounded-lg px-3 py-2 border border-gray-600">
+                                            <option value="ICP">🟢 Internet Computer</option>
+                                            <option value="Ethereum">🔵 Ethereum</option>
+                                            <option value="Solana">🟣 Solana</option>
+                                        </select>
+                                    </div>
+                                    
                                     <div class="flex space-x-4">
                                         <input 
                                             type="number" 
@@ -1548,6 +1559,16 @@
                                             Balance: <span id="to-balance" class="text-white font-mono">0.000000</span>
                                         </div>
                                     </div>
+                                    
+                                    <!-- Chain Selection -->
+                                    <div class="mb-4">
+                                        <label class="text-xs text-gray-400 mb-2 block">Chain</label>
+                                        <select id="to-chain" class="w-full bg-gray-700 text-white rounded-lg px-3 py-2 border border-gray-600">
+                                            <option value="ICP">🟢 Internet Computer</option>
+                                            <option value="Ethereum">🔵 Ethereum</option>
+                                            <option value="Solana">🟣 Solana</option>
+                                        </select>
+                                    </div>
                                     <div class="flex space-x-4">
                                         <input 
                                             type="number" 
@@ -1563,6 +1584,40 @@
                                     <div class="text-sm text-gray-400 mt-3">
                                         ≈ $<span id="to-usd-value">0.00</span>
                                     </div>
+                                </div>
+                            </div>
+
+                            <!-- Cross-Chain Route Display -->
+                            <div id="crosschain-route" class="mt-6 bg-gradient-to-r from-purple-500/10 to-pink-500/10 rounded-xl p-4 border border-purple-500/30 hidden">
+                                <div class="flex items-center justify-between mb-3">
+                                    <h3 class="text-white font-bold text-sm">🌐 Cross-Chain Route</h3>
+                                    <div class="text-xs text-purple-300" id="route-type">Direct Swap</div>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-2">
+                                        <div class="flex items-center space-x-1">
+                                            <span id="route-from-chain" class="text-xs bg-gray-700 px-2 py-1 rounded">🟢 ICP</span>
+                                            <span id="route-from-token" class="text-white font-mono text-sm">POLY</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center space-x-1">
+                                        <div class="w-3 h-0.5 bg-purple-400"></div>
+                                        <div class="w-2 h-2 bg-purple-400 rounded-full"></div>
+                                        <div class="w-3 h-0.5 bg-purple-400"></div>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <div class="flex items-center space-x-1">
+                                            <span id="route-to-chain" class="text-xs bg-gray-700 px-2 py-1 rounded">🔵 ETH</span>
+                                            <span id="route-to-token" class="text-white font-mono text-sm">USDC</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-3 text-xs text-gray-400" id="route-steps">
+                                    Route: POLY → ckUSDC → USDC (via Chain Fusion Bridge)
+                                </div>
+                                <div class="mt-2 flex justify-between text-xs">
+                                    <span class="text-gray-400">Estimated Time:</span>
+                                    <span class="text-purple-300" id="route-time">~2-5 minutes</span>
                                 </div>
                             </div>
 
@@ -1598,7 +1653,8 @@
                                 class="w-full mt-6 py-4 bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold text-lg rounded-2xl hover:from-purple-600 hover:to-pink-600 transition-all duration-300 transform hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
                                 disabled
                             >
-                                Enter Amount
+                                <span id="swap-button-text">Enter Amount</span>
+                                <div id="swap-button-subtitle" class="text-xs mt-1 opacity-80 hidden"></div>
                             </button>
                         </div>
                     </div>
@@ -4327,15 +4383,51 @@
             deadline: 20 // 20 minutes
         };
 
+        // Cross-Chain Configuration
+        const crossChainConfig = {
+            indexerCanisterId: "uxrrr-q7777-77774-qaaaq-cai",
+            chains: {
+                "ICP": {
+                    name: "Internet Computer",
+                    icon: "🟢",
+                    nativeToken: "ICP",
+                    supportedTokens: ["POLY", "FunnAI", "ckBTC", "ckETH", "ckUSDC", "ckSOL"]
+                },
+                "Ethereum": {
+                    name: "Ethereum",
+                    icon: "🔵", 
+                    nativeToken: "ETH",
+                    supportedTokens: ["USDC", "WETH", "WBTC"]
+                },
+                "Solana": {
+                    name: "Solana",
+                    icon: "🟣",
+                    nativeToken: "SOL", 
+                    supportedTokens: ["SOL", "USDC"]
+                }
+            },
+            bridgeRoutes: [
+                { from: "ICP", to: "Ethereum", estimatedTime: "2-5 minutes" },
+                { from: "Ethereum", to: "ICP", estimatedTime: "2-5 minutes" },
+                { from: "ICP", to: "Solana", estimatedTime: "3-7 minutes" },
+                { from: "Solana", to: "ICP", estimatedTime: "3-7 minutes" }
+            ]
+        };
+
         // ZenSwap State Management
         let zenswapState = {
             fromToken: "POLY",
             toToken: "ckBTC", 
             fromAmount: "",
             toAmount: "",
+            fromChain: "ICP",
+            toChain: "ICP",
             swapRoute: [],
+            crossChainRoute: null,
+            isCrossChain: false,
             priceImpact: 0,
             transactionFee: 0,
+            bridgeFee: 0,
             isLoading: false,
             lastUpdate: 0
         };
@@ -4379,6 +4471,155 @@
             updateSwapInterface();
             
             console.log("✅ ZenSwap initialized successfully!");
+        }
+
+        // ============================================================
+        // CROSS-CHAIN FUNCTIONALITY
+        // ============================================================
+
+        // Initialize cross-chain functionality
+        function initializeCrossChain() {
+            console.log("🌐 Initializing Cross-Chain functionality...");
+            
+            setupChainSelectors();
+            setupCrossChainEventListeners();
+            
+            console.log("✅ Cross-Chain functionality initialized!");
+        }
+
+        // Setup chain selector dropdowns
+        function setupChainSelectors() {
+            const fromChainSelect = document.getElementById('from-chain');
+            const toChainSelect = document.getElementById('to-chain');
+            
+            if (!fromChainSelect || !toChainSelect) return;
+
+            // Setup change listeners
+            fromChainSelect.addEventListener('change', onChainSelectionChange);
+            toChainSelect.addEventListener('change', onChainSelectionChange);
+        }
+
+        // Setup cross-chain event listeners
+        function setupCrossChainEventListeners() {
+            // Chain selection changes
+            document.getElementById('from-chain')?.addEventListener('change', updateCrossChainInterface);
+            document.getElementById('to-chain')?.addEventListener('change', updateCrossChainInterface);
+        }
+
+        // Handle chain selection changes
+        function onChainSelectionChange() {
+            updateAvailableTokens();
+            updateCrossChainRoute();
+            updateSwapButton();
+        }
+
+        // Update available tokens based on chain selection
+        function updateAvailableTokens() {
+            const fromChain = document.getElementById('from-chain')?.value;
+            const toChain = document.getElementById('to-chain')?.value;
+            
+            updateTokenDropdownForChain('from-token', fromChain);
+            updateTokenDropdownForChain('to-token', toChain);
+        }
+
+        // Update token dropdown for specific chain
+        function updateTokenDropdownForChain(dropdownId, chain) {
+            const dropdown = document.getElementById(dropdownId);
+            if (!dropdown) return;
+
+            const chainConfig = crossChainConfig.chains[chain];
+            if (!chainConfig) return;
+
+            const currentValue = dropdown.value;
+            dropdown.innerHTML = '';
+
+            chainConfig.supportedTokens.forEach(token => {
+                const option = document.createElement('option');
+                option.value = token;
+                option.textContent = `${getTokenIcon(token)} ${token}`;
+                dropdown.appendChild(option);
+            });
+
+            // Restore previous selection if still available
+            if (chainConfig.supportedTokens.includes(currentValue)) {
+                dropdown.value = currentValue;
+            }
+        }
+
+        // Get token icon based on token symbol
+        function getTokenIcon(token) {
+            const icons = {
+                'POLY': '🔷', 'FunnAI': '🤖', 'ckBTC': '₿', 'ckETH': '⧫',
+                'ckUSDC': '💵', 'ckSOL': '☀️', 'USDC': '💵', 'WETH': '⧫',
+                'WBTC': '₿', 'SOL': '☀️', 'ETH': '⧫'
+            };
+            return icons[token] || '🪙';
+        }
+
+        // Update cross-chain route display
+        function updateCrossChainRoute() {
+            const fromChain = document.getElementById('from-chain')?.value;
+            const toChain = document.getElementById('to-chain')?.value;
+            const fromToken = document.getElementById('from-token')?.value;
+            const toToken = document.getElementById('to-token')?.value;
+
+            const routeDisplay = document.getElementById('crosschain-route');
+            if (!routeDisplay) return;
+
+            const isCrossChain = fromChain !== toChain;
+            zenswapState.isCrossChain = isCrossChain;
+            zenswapState.fromChain = fromChain;
+            zenswapState.toChain = toChain;
+
+            if (isCrossChain) {
+                routeDisplay.classList.remove('hidden');
+                updateRouteDisplay(fromChain, toChain, fromToken, toToken);
+            } else {
+                routeDisplay.classList.add('hidden');
+            }
+        }
+
+        // Update the visual route display
+        function updateRouteDisplay(fromChain, toChain, fromToken, toToken) {
+            const chainConfig = crossChainConfig.chains;
+            
+            // Update chain badges
+            document.getElementById('route-from-chain').textContent = 
+                `${chainConfig[fromChain]?.icon} ${fromChain}`;
+            document.getElementById('route-to-chain').textContent = 
+                `${chainConfig[toChain]?.icon} ${toChain}`;
+            
+            // Update token symbols
+            document.getElementById('route-from-token').textContent = fromToken;
+            document.getElementById('route-to-token').textContent = toToken;
+            
+            // Update route type and steps
+            const routeType = document.getElementById('route-type');
+            const routeSteps = document.getElementById('route-steps');
+            const routeTime = document.getElementById('route-time');
+            
+            if (fromChain === 'ICP' && toChain !== 'ICP') {
+                routeType.textContent = 'Chain Fusion Bridge';
+                routeSteps.textContent = `Route: ${fromToken} → ck${toToken} → ${toToken} (via Chain Fusion)`;
+            } else if (fromChain !== 'ICP' && toChain === 'ICP') {
+                routeType.textContent = 'Chain Fusion Bridge';
+                routeSteps.textContent = `Route: ${fromToken} → ck${fromToken} → ${toToken} (via Chain Fusion)`;
+            } else {
+                routeType.textContent = 'Multi-Hop Bridge';
+                routeSteps.textContent = `Route: ${fromToken} → ICP → ${toToken} (via Chain Fusion)`;
+            }
+            
+            // Find route timing
+            const route = crossChainConfig.bridgeRoutes.find(
+                r => r.from === fromChain && r.to === toChain
+            );
+            routeTime.textContent = route?.estimatedTime || '5-10 minutes';
+        }
+
+        // Update cross-chain interface
+        function updateCrossChainInterface() {
+            updateCrossChainRoute();
+            updateSwapButton();
         }
 
         function populateTokenDropdowns() {
@@ -4796,25 +5037,38 @@
 
         function updateSwapButton() {
             const executeSwapBtn = document.getElementById('execute-swap');
-            if (!executeSwapBtn) return;
+            const buttonText = document.getElementById('swap-button-text');
+            const buttonSubtitle = document.getElementById('swap-button-subtitle');
+            
+            if (!executeSwapBtn || !buttonText) return;
 
             const amount = parseFloat(zenswapState.fromAmount);
             const balance = mockBalances[zenswapState.fromToken] || 0;
+            const isCrossChain = zenswapState.fromChain !== zenswapState.toChain;
+
+            // Hide subtitle by default
+            buttonSubtitle.classList.add('hidden');
 
             if (!zenswapState.fromAmount || amount <= 0) {
-                executeSwapBtn.textContent = 'Enter Amount';
+                buttonText.textContent = 'Enter Amount';
                 executeSwapBtn.disabled = true;
             } else if (amount > balance) {
-                executeSwapBtn.textContent = `Insufficient ${zenswapState.fromToken} Balance`;
+                buttonText.textContent = `Insufficient ${zenswapState.fromToken} Balance`;
                 executeSwapBtn.disabled = true;
-            } else if (zenswapState.fromToken === zenswapState.toToken) {
-                executeSwapBtn.textContent = 'Select Different Tokens';
+            } else if (zenswapState.fromToken === zenswapState.toToken && !isCrossChain) {
+                buttonText.textContent = 'Select Different Tokens';
                 executeSwapBtn.disabled = true;
             } else if (zenswapState.isLoading) {
-                executeSwapBtn.textContent = 'Calculating...';
+                buttonText.textContent = 'Processing...';
                 executeSwapBtn.disabled = true;
             } else {
-                executeSwapBtn.textContent = `Swap ${zenswapState.fromToken} for ${zenswapState.toToken}`;
+                if (isCrossChain) {
+                    buttonText.textContent = `🌐 Cross-Chain Swap`;
+                    buttonSubtitle.textContent = `${zenswapState.fromToken} (${zenswapState.fromChain}) → ${zenswapState.toToken} (${zenswapState.toChain})`;
+                    buttonSubtitle.classList.remove('hidden');
+                } else {
+                    buttonText.textContent = `Swap ${zenswapState.fromToken} → ${zenswapState.toToken}`;
+                }
                 executeSwapBtn.disabled = false;
             }
         }
@@ -5189,6 +5443,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             if (document.getElementById('dex-section')) {
                 initializeZenSwap();
+                initializeCrossChain();
             }
         });
 

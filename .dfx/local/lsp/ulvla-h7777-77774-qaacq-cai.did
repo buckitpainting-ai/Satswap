@@ -1,43 +1,145 @@
-type TransferResult = 
+type TokenInfo = 
+ record {
+   allowanceSupported: bool;
+   decimals: nat8;
+   fee: nat;
+   isVerified: bool;
+   lastUpdated: int;
+   logoUrl: opt text;
+   metadata: vec record {
+                   text;
+                   text;
+                 };
+   name: text;
+   "principal": principal;
+   standard: text;
+   symbol: text;
+   totalSupply: nat;
+ };
+type Result_9 = 
  variant {
-   err: TransferError;
+   err: text;
+   ok: CrossChainTokenInfo;
+ };
+type Result_8 = 
+ variant {
+   err: text;
+   ok: TokenInfo;
+ };
+type Result_7 = 
+ variant {
+   err: text;
+   ok:
+    record {
+      bridgeFee: nat;
+      estimatedOutput: nat;
+      route: vec text;
+      swapFee: nat;
+    };
+ };
+type Result_6 = 
+ variant {
+   err: text;
+   ok:
+    record {
+      bridgeFee: nat;
+      estimatedOutput: nat;
+      estimatedTime: text;
+      route: vec text;
+      swapFee: nat;
+    };
+ };
+type Result_5 = 
+ variant {
+   err: text;
+   ok: vec record {
+             ChainType;
+             ChainType;
+           };
+ };
+type Result_4 = 
+ variant {
+   err: text;
    ok: nat;
  };
-type TransferError = 
+type Result_3 = 
  variant {
-   BadBurn: record {min_burn_amount: nat;};
-   BadFee: record {expected_fee: nat;};
-   CreatedInFuture: record {ledger_time: nat64;};
-   Duplicate: record {duplicate_of: nat;};
-   GenericError: record {
-                   error_code: nat;
-                   message: text;
+   err: text;
+   ok: vec record {
+             CrossChainTokenInfo;
+             CrossChainTokenInfo;
+           };
+ };
+type Result_2 = 
+ variant {
+   err: text;
+   ok: vec CrossChainTokenInfo;
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok: vec TokenInfo;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok: text;
+ };
+type CrossChainTokenInfo = 
+ record {
+   bridgeSupported: bool;
+   chain: ChainType;
+   decimals: nat8;
+   fee: nat;
+   icpWrappedPrincipal: opt principal;
+   isActive: bool;
+   isVerified: bool;
+   lastUpdated: int;
+   liquidityPools: vec text;
+   logoUrl: opt text;
+   marketCap: opt nat;
+   metadata: vec record {
+                   text;
+                   text;
                  };
-   InsufficientFunds: record {balance: nat;};
-   TemporarilyUnavailable;
-   TooOld;
+   name: text;
+   nativeAddress: text;
+   symbol: text;
+   tokenStandard: text;
+   totalSupply: nat;
+   volume24h: opt nat;
  };
-type TransferArgs = 
- record {
-   amount: nat;
-   created_at_time: opt nat64;
-   fee: opt nat;
-   from_subaccount: opt blob;
-   memo: opt blob;
-   to: Account;
- };
-type Account = 
- record {
-   owner: principal;
-   subaccount: opt blob;
+type ChainType = 
+ variant {
+   Ethereum;
+   ICP;
+   Solana;
  };
 service : {
-  icrc1_balance_of: (account: Account) -> (nat) query;
-  icrc1_decimals: () -> (nat8) query;
-  icrc1_fee: () -> (nat) query;
-  icrc1_name: () -> (text) query;
-  icrc1_symbol: () -> (text) query;
-  icrc1_total_supply: () -> (nat) query;
-  icrc1_transfer: (args: TransferArgs) -> (TransferResult);
-  mint: (to: Account, amount: nat) -> (TransferResult);
+  addCustomCrossChainToken: (chain: ChainType, address: text) -> (Result_9);
+  addCustomTokenViaIndexer: ("principal": principal) -> (Result_8);
+  enhancedCrossChainSwap: (fromChain: ChainType, fromTokenAddress: text,
+   toChain: ChainType, toTokenAddress: text, amount: nat) -> (Result);
+  getAllCrossChainTokens: () -> (Result_2);
+  getAvailableTokensFromIndexer: () -> (Result_1);
+  getBridgeableTokens: () -> (Result_2);
+  getCrossChainSwapEstimate: (fromChain: ChainType, fromTokenAddress: 
+   text, toChain: ChainType, toTokenAddress: text, amount: nat) -> (Result_7);
+  getCrossChainSwapStatus: (operationId: text) -> (Result);
+  getEnhancedCrossChainSwapEstimate: (fromChain: ChainType, fromTokenAddress:
+   text, toChain: ChainType, toTokenAddress: text, amount: nat) -> (Result_6);
+  getPrice: (token: principal) -> (nat) query;
+  getSupportedCrossChainRoutes: () -> (Result_5);
+  getSupportedTokens: () -> (vec principal) query;
+  getSwapEstimate: (fromToken: principal, toToken: principal, amount: 
+   nat) -> (Result_4) query;
+  getSwapEstimateWithIndexer: (fromTokenPrincipal: principal,
+   toTokenPrincipal: principal, amount: nat) -> (Result_4);
+  getTokenCountFromIndexer: () -> (Result_4);
+  getTokensByChain: (chain: ChainType) -> (Result_2);
+  getVerifiedTokensForSwap: () -> (Result_1);
+  getWrappedTokenPairs: () -> (Result_3);
+  searchCrossChainTokens: (searchTerm: text) -> (Result_2);
+  searchTokensViaIndexer: (searchTerm: text) -> (Result_1);
+  swap: (fromToken: principal, toToken: principal, amount: nat) -> (Result);
 }

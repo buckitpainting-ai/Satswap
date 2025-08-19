@@ -1,19 +1,11 @@
-type Result_1 = 
+type Result = 
  variant {
    err: text;
    ok: text;
  };
-type Result = 
- variant {
-   err: text;
-   ok;
- };
 service : {
-  getGameStats: () -> (record {
-                         jackpotAmount: nat;
-                         payoutRate: nat;
-                       }) query;
-  getOutcome: () -> (nat, nat, nat);
-  placeBet: (tokenType: text, amount: nat) -> (Result_1);
-  updatePayoutPercentage: (newPercentage: nat) -> (Result);
+  cashOut: (fromToken: principal, amount: nat, fiatCurrency: text,
+   bankAccount: text) -> (Result);
+  getBalance: (user: principal, token: text) -> (nat) query;
+  getPrice: (token: principal) -> (nat) query;
 }

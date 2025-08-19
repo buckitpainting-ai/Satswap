@@ -1,45 +1,19 @@
-type TransferResult = 
+type Result = 
  variant {
-   err: TransferError;
-   ok: nat;
+   err: text;
+   ok: text;
  };
-type TransferError = 
- variant {
-   BadBurn: record {min_burn_amount: nat;};
-   BadFee: record {expected_fee: nat;};
-   CreatedInFuture: record {ledger_time: nat64;};
-   Duplicate: record {duplicate_of: nat;};
-   GenericError: record {
-                   error_code: nat;
-                   message: text;
-                 };
-   InsufficientFunds: record {balance: nat;};
-   TemporarilyUnavailable;
-   TooOld;
- };
-type TransferArgs = 
+type Listing = 
  record {
-   amount: nat;
-   created_at_time: opt nat64;
-   fee: opt nat;
-   from_subaccount: opt blob;
-   memo: opt blob;
-   to: Account;
- };
-type Account = 
- record {
-   owner: principal;
-   subaccount: opt blob;
+   id: nat;
+   is_moderated: bool;
+   nftId: nat;
+   price: nat;
+   seller: principal;
  };
 service : {
-  getFee: (amount: nat) -> (nat) query;
-  getProfitsPrincipal: () -> (principal) query;
-  icrc1_balance_of: (account: Account) -> (nat) query;
-  icrc1_decimals: () -> (nat8) query;
-  icrc1_fee: () -> (nat) query;
-  icrc1_name: () -> (text) query;
-  icrc1_symbol: () -> (text) query;
-  icrc1_total_supply: () -> (nat) query;
-  icrc1_transfer: (args: TransferArgs) -> (TransferResult);
-  mint: (to: Account, amount: nat) -> (TransferResult);
+  buyNFT: (listingId: nat) -> (Result);
+  getListings: () -> (vec Listing) query;
+  listNFT: (nftId: nat, price: nat) -> (Result);
+  removeListing: (listingId: nat) -> (text);
 }
