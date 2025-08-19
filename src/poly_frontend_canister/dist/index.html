@@ -1310,6 +1310,10 @@
                         <span class="nav-icon">🎰</span>
                         <span class="hidden sm:inline">Games</span>
                     </button>
+                    <button id="nav-analytics" class="nav-button">
+                        <span class="nav-icon">📊</span>
+                        <span class="hidden sm:inline">Analytics</span>
+                    </button>
                 </div>
                 <button id="connect-button" class="connect-btn">
                     <span class="hidden sm:inline">Connect Wallet</span>
@@ -4079,6 +4083,54 @@
         </div>
     </div>
     
+    <!-- Analytics Section -->
+    <div id="analytics-section" class="hidden">
+        <h2 class="text-2xl font-semibold mb-4">📊 Advanced Analytics Dashboard</h2>
+        
+        <!-- Analytics Overview Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-gray-800/50 rounded-xl p-6 border border-white/10">
+                <h3 class="text-lg font-semibold mb-2">Total Portfolio Value</h3>
+                <p id="total-portfolio-value" class="text-3xl font-bold text-green-400">$0.00</p>
+                <p class="text-sm text-gray-400 mt-1">Across all chains</p>
+            </div>
+            <div class="bg-gray-800/50 rounded-xl p-6 border border-white/10">
+                <h3 class="text-lg font-semibold mb-2">Active Arbitrage Opportunities</h3>
+                <p id="arbitrage-count" class="text-3xl font-bold text-blue-400">0</p>
+                <p class="text-sm text-gray-400 mt-1">Cross-chain opportunities</p>
+            </div>
+            <div class="bg-gray-800/50 rounded-xl p-6 border border-white/10">
+                <h3 class="text-lg font-semibold mb-2">24h Trading Volume</h3>
+                <p id="daily-volume" class="text-3xl font-bold text-purple-400">$0.00</p>
+                <p class="text-sm text-gray-400 mt-1">Cross-chain volume</p>
+            </div>
+        </div>
+        
+        <!-- Portfolio Breakdown -->
+        <div class="bg-gray-800/50 rounded-xl p-6 border border-white/10 mb-8">
+            <h3 class="text-xl font-semibold mb-4">🏦 Portfolio Breakdown</h3>
+            <div id="portfolio-breakdown" class="space-y-4">
+                <p class="text-gray-400">Connect wallet to view portfolio analytics</p>
+            </div>
+        </div>
+        
+        <!-- Arbitrage Opportunities -->
+        <div class="bg-gray-800/50 rounded-xl p-6 border border-white/10 mb-8">
+            <h3 class="text-xl font-semibold mb-4">⚡ Arbitrage Opportunities</h3>
+            <div id="arbitrage-opportunities" class="space-y-4">
+                <p class="text-gray-400">Loading arbitrage opportunities...</p>
+            </div>
+        </div>
+        
+        <!-- Cross-Chain Flow Analytics -->
+        <div class="bg-gray-800/50 rounded-xl p-6 border border-white/10">
+            <h3 class="text-xl font-semibold mb-4">🌉 Cross-Chain Flow Analytics</h3>
+            <div id="crosschain-flows" class="space-y-4">
+                <p class="text-gray-400">Loading cross-chain analytics...</p>
+            </div>
+        </div>
+    </div>
+    
     <!-- Removed local Windows image reference to avoid broken asset in web builds -->
 
     <!-- NFT Details Modal -->
@@ -5568,7 +5620,8 @@
             'nav-dex': 'dex-section',
             'nav-nft': 'nft-section',
             'nav-launchpad': 'launchpad-section',
-            'nav-game': 'game-section'
+            'nav-game': 'game-section',
+            'nav-analytics': 'analytics-section'
         };
 
         // More robust: select all elements with IDs ending in -section inside #sections
@@ -6593,38 +6646,162 @@
 
         // Analytics Dashboard Functionality
         function setupAnalyticsDashboard() {
-            // Analytics type selection
-            const analyticsTypeButtons = document.querySelectorAll('.analytics-type-btn');
-            const analyticsForms = document.querySelectorAll('.analytics-form');
+            console.log('🔧 Setting up Analytics Dashboard...');
+            
+            // Load analytics data when analytics section is shown
+            document.getElementById('nav-analytics')?.addEventListener('click', loadAnalyticsData);
+            
+            // Load initial analytics data
+            loadAnalyticsData();
+        }
 
-            analyticsTypeButtons.forEach(button => {
-                button.addEventListener('click', () => {
-                    const type = button.dataset.type;
+        // Load Analytics Data from Analytics Canister
+        async function loadAnalyticsData() {
+            console.log('📊 Loading analytics data...');
+            
+            try {
+                // Load portfolio data
+                await loadPortfolioData();
+                
+                // Load arbitrage opportunities
+                await loadArbitrageOpportunities();
+                
+                // Load cross-chain flow data
+                await loadCrossChainFlows();
+                
+                console.log('✅ Analytics data loaded successfully');
+            } catch (error) {
+                console.error('❌ Error loading analytics data:', error);
+            }
+        }
+
+        // Load Portfolio Data
+        async function loadPortfolioData() {
+            try {
+                const actor = await getAnalyticsActor();
+                const portfolio = await actor.getPortfolioSummary();
+                
+                if (portfolio.ok) {
+                    const data = portfolio.ok;
+                    document.getElementById('total-portfolio-value').textContent = 
+                        `$${data.totalValue.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
                     
-                    // Update active button
-                    analyticsTypeButtons.forEach(btn => {
-                        btn.classList.remove('bg-blue-600', 'text-white', 'active');
-                        btn.classList.add('bg-gray-700', 'text-gray-300');
-                    });
-                    button.classList.remove('bg-gray-700', 'text-gray-300');
-                    button.classList.add('bg-blue-600', 'text-white', 'active');
+                    // Update portfolio breakdown
+                    const breakdown = document.getElementById('portfolio-breakdown');
+                    breakdown.innerHTML = data.assets.map(asset => `
+                        <div class="flex justify-between items-center p-3 bg-gray-700/50 rounded-lg">
+                            <div>
+                                <span class="font-medium">${asset.symbol}</span>
+                                <span class="text-sm text-gray-400 ml-2">${asset.chain}</span>
+                            </div>
+                            <div class="text-right">
+                                <div class="font-medium">$${asset.value.toLocaleString('en-US', {minimumFractionDigits: 2})}</div>
+                                <div class="text-sm text-gray-400">${asset.amount.toLocaleString()} ${asset.symbol}</div>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    console.log('Portfolio data not available:', portfolio.err);
+                }
+            } catch (error) {
+                console.error('Error loading portfolio data:', error);
+                document.getElementById('portfolio-breakdown').innerHTML = 
+                    '<p class="text-gray-400">Error loading portfolio data</p>';
+            }
+        }
 
-                    // Show/hide forms
-                    analyticsForms.forEach(form => {
-                        if (form.id === `${type}-analytics-form`) {
-                            form.classList.remove('hidden');
-                            form.classList.add('active');
-                        } else {
-                            form.classList.add('hidden');
-                            form.classList.remove('active');
-                        }
-                    });
-                });
+        // Load Arbitrage Opportunities
+        async function loadArbitrageOpportunities() {
+            try {
+                const actor = await getAnalyticsActor();
+                const opportunities = await actor.detectArbitrageOpportunities();
+                
+                if (opportunities.ok) {
+                    const data = opportunities.ok;
+                    document.getElementById('arbitrage-count').textContent = data.length;
+                    
+                    // Update opportunities list
+                    const container = document.getElementById('arbitrage-opportunities');
+                    if (data.length === 0) {
+                        container.innerHTML = '<p class="text-gray-400">No arbitrage opportunities found</p>';
+                    } else {
+                        container.innerHTML = data.map(opp => `
+                            <div class="p-4 bg-gradient-to-r from-green-900/30 to-blue-900/30 rounded-lg border border-green-500/20">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="font-medium">${opp.token}</span>
+                                    <span class="text-green-400 font-bold">+${opp.profitPercentage.toFixed(2)}%</span>
+                                </div>
+                                <div class="text-sm text-gray-300">
+                                    <div>Buy on ${opp.buyChain}: $${opp.buyPrice.toFixed(4)}</div>
+                                    <div>Sell on ${opp.sellChain}: $${opp.sellPrice.toFixed(4)}</div>
+                                    <div class="text-green-400 mt-1">Potential profit: $${opp.profitAmount.toFixed(2)}</div>
+                                </div>
+                            </div>
+                        `).join('');
+                    }
+                } else {
+                    console.log('Arbitrage data not available:', opportunities.err);
+                }
+            } catch (error) {
+                console.error('Error loading arbitrage opportunities:', error);
+                document.getElementById('arbitrage-opportunities').innerHTML = 
+                    '<p class="text-gray-400">Error loading arbitrage data</p>';
+            }
+        }
+
+        // Load Cross-Chain Flow Data
+        async function loadCrossChainFlows() {
+            try {
+                const actor = await getAnalyticsActor();
+                const dashboard = await actor.getComprehensiveDashboard();
+                
+                if (dashboard.ok) {
+                    const data = dashboard.ok;
+                    
+                    // Update daily volume
+                    const totalVolume = data.crossChainFlows.reduce((sum, flow) => sum + flow.volume, 0);
+                    document.getElementById('daily-volume').textContent = 
+                        `$${totalVolume.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+                    
+                    // Update cross-chain flows
+                    const container = document.getElementById('crosschain-flows');
+                    container.innerHTML = data.crossChainFlows.map(flow => `
+                        <div class="p-4 bg-gray-700/50 rounded-lg">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-medium">${flow.fromChain} → ${flow.toChain}</span>
+                                <span class="text-blue-400">$${flow.volume.toLocaleString('en-US', {minimumFractionDigits: 2})}</span>
+                            </div>
+                            <div class="flex justify-between text-sm text-gray-400">
+                                <span>${flow.transactions} transactions</span>
+                                <span>Avg: $${flow.averageAmount.toLocaleString('en-US', {minimumFractionDigits: 2})}</span>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    console.log('Cross-chain flow data not available:', dashboard.err);
+                }
+            } catch (error) {
+                console.error('Error loading cross-chain flows:', error);
+                document.getElementById('crosschain-flows').innerHTML = 
+                    '<p class="text-gray-400">Error loading cross-chain data</p>';
+            }
+        }
+
+        // Get Analytics Actor
+        async function getAnalyticsActor() {
+            if (!window.ic || !window.ic.agent) {
+                throw new Error('IC agent not available');
+            }
+            
+            const analyticsCanisterId = 'xjaw7-xp777-77774-qaajq-cai';
+            return await window.ic.agent.createActor(analyticsCanisterId, {
+                // Basic interface for analytics calls
+                getAllArbitrageOpportunities: () => {},
+                getPortfolioSummary: () => {},
+                detectArbitrageOpportunities: () => {},
+                getComprehensiveDashboard: () => {}
             });
-
-            // Generate report handler
-            document.querySelector('#trends-analytics-form button')?.addEventListener('click', () => {
-                alert(`📊 Generating Advanced Analytics Report\n\n` +
+        }
                       `This would create a comprehensive report including:\n\n` +
                       `📈 Market Trends:\n` +
                       `• Price movement analysis\n` +

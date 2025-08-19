@@ -93,6 +93,19 @@
       "main": "src/crosschain_indexer_canister/main.mo",
       "candid": "src/crosschain_indexer_canister/main.did"
     },
+    "analytics_canister": {
+      "type": "motoko",
+      "main": "src/analytics_canister/main.mo",
+      "dependencies": [
+        "crosschain_indexer_canister",
+        "Zenswap",
+        "poly_token_canister",
+        "ckbtc_ledger",
+        "cketh_ledger",
+        "ckusdc_ledger",
+        "cksol_ledger"
+      ]
+    },
     "poly_wallet_canister": {
       "type": "motoko",
       "main": "src/poly_wallet_canister/main.mo",
