@@ -4080,53 +4080,53 @@
                     <div id="result-message" class="mt-4 text-center text-2xl font-bold"></div>
                 </div>
             </div>
-        </div>
-    </div>
-    
-    <!-- Analytics Section -->
-    <div id="analytics-section" class="hidden">
-        <h2 class="text-2xl font-semibold mb-4">📊 Advanced Analytics Dashboard</h2>
-        
-        <!-- Analytics Overview Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <div class="bg-gray-800/50 rounded-xl p-6 border border-white/10">
-                <h3 class="text-lg font-semibold mb-2">Total Portfolio Value</h3>
-                <p id="total-portfolio-value" class="text-3xl font-bold text-green-400">$0.00</p>
-                <p class="text-sm text-gray-400 mt-1">Across all chains</p>
-            </div>
-            <div class="bg-gray-800/50 rounded-xl p-6 border border-white/10">
-                <h3 class="text-lg font-semibold mb-2">Active Arbitrage Opportunities</h3>
-                <p id="arbitrage-count" class="text-3xl font-bold text-blue-400">0</p>
-                <p class="text-sm text-gray-400 mt-1">Cross-chain opportunities</p>
-            </div>
-            <div class="bg-gray-800/50 rounded-xl p-6 border border-white/10">
-                <h3 class="text-lg font-semibold mb-2">24h Trading Volume</h3>
-                <p id="daily-volume" class="text-3xl font-bold text-purple-400">$0.00</p>
-                <p class="text-sm text-gray-400 mt-1">Cross-chain volume</p>
-            </div>
-        </div>
-        
-        <!-- Portfolio Breakdown -->
-        <div class="bg-gray-800/50 rounded-xl p-6 border border-white/10 mb-8">
-            <h3 class="text-xl font-semibold mb-4">🏦 Portfolio Breakdown</h3>
-            <div id="portfolio-breakdown" class="space-y-4">
-                <p class="text-gray-400">Connect wallet to view portfolio analytics</p>
-            </div>
-        </div>
-        
-        <!-- Arbitrage Opportunities -->
-        <div class="bg-gray-800/50 rounded-xl p-6 border border-white/10 mb-8">
-            <h3 class="text-xl font-semibold mb-4">⚡ Arbitrage Opportunities</h3>
-            <div id="arbitrage-opportunities" class="space-y-4">
-                <p class="text-gray-400">Loading arbitrage opportunities...</p>
-            </div>
-        </div>
-        
-        <!-- Cross-Chain Flow Analytics -->
-        <div class="bg-gray-800/50 rounded-xl p-6 border border-white/10">
-            <h3 class="text-xl font-semibold mb-4">🌉 Cross-Chain Flow Analytics</h3>
-            <div id="crosschain-flows" class="space-y-4">
-                <p class="text-gray-400">Loading cross-chain analytics...</p>
+            
+            <!-- Analytics Section -->
+            <div id="analytics-section" class="hidden">
+                <h2 class="text-2xl font-semibold mb-4">📊 Advanced Analytics Dashboard</h2>
+                
+                <!-- Analytics Overview Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-gray-800/50 rounded-xl p-6 border border-white/10">
+                        <h3 class="text-lg font-semibold mb-2">Total Portfolio Value</h3>
+                        <p id="total-portfolio-value" class="text-3xl font-bold text-green-400">$0.00</p>
+                        <p class="text-sm text-gray-400 mt-1">Across all chains</p>
+                    </div>
+                    <div class="bg-gray-800/50 rounded-xl p-6 border border-white/10">
+                        <h3 class="text-lg font-semibold mb-2">Active Arbitrage Opportunities</h3>
+                        <p id="arbitrage-count" class="text-3xl font-bold text-blue-400">0</p>
+                        <p class="text-sm text-gray-400 mt-1">Cross-chain opportunities</p>
+                    </div>
+                    <div class="bg-gray-800/50 rounded-xl p-6 border border-white/10">
+                        <h3 class="text-lg font-semibold mb-2">24h Trading Volume</h3>
+                        <p id="daily-volume" class="text-3xl font-bold text-purple-400">$0.00</p>
+                        <p class="text-sm text-gray-400 mt-1">Cross-chain volume</p>
+                    </div>
+                </div>
+                
+                <!-- Portfolio Breakdown -->
+                <div class="bg-gray-800/50 rounded-xl p-6 border border-white/10 mb-8">
+                    <h3 class="text-xl font-semibold mb-4">🏦 Portfolio Breakdown</h3>
+                    <div id="portfolio-breakdown" class="space-y-4">
+                        <p class="text-gray-400">Connect wallet to view portfolio analytics</p>
+                    </div>
+                </div>
+                
+                <!-- Arbitrage Opportunities -->
+                <div class="bg-gray-800/50 rounded-xl p-6 border border-white/10 mb-8">
+                    <h3 class="text-xl font-semibold mb-4">⚡ Arbitrage Opportunities</h3>
+                    <div id="arbitrage-opportunities" class="space-y-4">
+                        <p class="text-gray-400">Loading arbitrage opportunities...</p>
+                    </div>
+                </div>
+                
+                <!-- Cross-Chain Flow Analytics -->
+                <div class="bg-gray-800/50 rounded-xl p-6 border border-white/10">
+                    <h3 class="text-xl font-semibold mb-4">🌉 Cross-Chain Flow Analytics</h3>
+                    <div id="crosschain-flows" class="space-y-4">
+                        <p class="text-gray-400">Loading cross-chain analytics...</p>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -6802,20 +6802,6 @@
                 getComprehensiveDashboard: () => {}
             });
         }
-                      `This would create a comprehensive report including:\n\n` +
-                      `📈 Market Trends:\n` +
-                      `• Price movement analysis\n` +
-                      `• Volume trends and patterns\n` +
-                      `• Collection performance metrics\n\n` +
-                      `💼 Portfolio Analysis:\n` +
-                      `• Asset allocation breakdown\n` +
-                      `• ROI calculations\n` +
-                      `• Risk assessment\n\n` +
-                      `🔮 Predictive Insights:\n` +
-                      `• AI-powered price predictions\n` +
-                      `• Market sentiment analysis\n` +
-                      `• Investment recommendations`);
-            });
 
             // Mock real-time data updates
             function updateAnalyticsData() {
