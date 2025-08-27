@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Backend Connection Test</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #1a1a2e; color: white; }
+    .test-section { margin: 20px 0; padding: 15px; border: 1px solid #333; border-radius: 8px; }
+    .success { border-color: #28a745; background: rgba(40, 167, 69, 0.1); }
+    .error { border-color: #dc3545; background: rgba(220, 53, 69, 0.1); }
+    .loading { border-color: #ffc107; background: rgba(255, 193, 7, 0.1); }
+    button { padding: 10px 20px; margin: 5px; border: none; border-radius: 4px; cursor: pointer; }
+    .test-btn { background: #007bff; color: white; }
+    pre { background: #2d2d2d; padding: 10px; border-radius: 4px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>🔧 Polyglot.fi Backend Connection Test</h1>
+  
+  <div class="test-section" id="config-test">
+    <h3>📋 Configuration Test</h3>
+    <button class="test-btn" onclick="testConfig()">Test Config</button>
+    <div id="config-result"></div>
+  </div>
+  
+  <div class="test-section" id="canister-test">
+    <h3>🚀 Canister Connectivity Test</h3>
+    <button class="test-btn" onclick="testCanisterConnection()">Test Canister Connection</button>
+    <div id="canister-result"></div>
+  </div>
+  
+  <div class="test-section" id="wallet-test">
+    <h3>👛 Wallet Service Test</h3>
+    <button class="test-btn" onclick="testWalletService()">Test Wallet Service</button>
+    <div id="wallet-result"></div>
+  </div>
+  
+  <div class="test-section" id="marketplace-test">
+    <h3>🎨 Marketplace Service Test</h3>
+    <button class="test-btn" onclick="testMarketplaceService()">Test Marketplace Service</button>
+    <div id="marketplace-result"></div>
+  </div>
+  
+  <div class="test-section" id="trading-test">
+    <h3>📈 Trading Service Test</h3>
+    <button class="test-btn" onclick="testTradingService()">Test Trading Service</button>
+    <div id="trading-result"></div>
+  </div>
+  
+  <div class="test-section" id="analytics-test">
+    <h3>📊 Analytics Service Test</h3>
+    <button class="test-btn" onclick="testAnalyticsService()">Test Analytics Service</button>
+    <div id="analytics-result"></div>
+  </div>
+  
+  <div class="test-section" id="launchpad-test">
+    <h3>🚀 Launchpad Service Test</h3>
+    <button class="test-btn" onclick="testLaunchpadService()">Test Launchpad Service</button>
+    <div id="launchpad-result"></div>
+  </div>
+
+  <!-- Load dependencies -->
+  <script src="./assets/config.js"></script>
+  <script src="https://unpkg.com/@dfinity/agent@0.19.2/lib/cjs/index.js"></script>
+  <script src="https://unpkg.com/@dfinity/auth-client@0.19.2/lib/cjs/index.js"></script>
+  <script src="https://unpkg.com/@dfinity/principal@0.19.2/lib/cjs/index.js"></script>
+  <script src="./assets/services/walletService.js"></script>
+  <script src="./assets/services/marketplaceService.js"></script>
+  <script src="./assets/services/launchpadService.js"></script>
+  <script src="./assets/services/tradingService.js"></script>
+  <script src="./assets/services/analyticsService.js"></script>
+  
+  <script>
+    function showResult(elementId, content, type = 'loading') {
+      const element = document.getElementById(elementId);
+      const resultDiv = element.querySelector('div[id$="-result"]');
+      resultDiv.innerHTML = content;
+      element.className = 'test-section ' + type;
+    }
+    
+    function testConfig() {
+      showResult('config-test', 'Testing configuration...', 'loading');
+      
+      try {
+        const config = window.POLY_CONFIG;
+        if (!config) {
+          throw new Error('POLY_CONFIG not found');
+        }
+        
+        const result = `
+          <h4>✅ Configuration Loaded Successfully</h4>
+          <pre>${JSON.stringify(config, null, 2)}</pre>
+        `;
+        showResult('config-test', result, 'success');
+      } catch (error) {
+        showResult('config-test', `<h4>❌ Configuration Error</h4><pre>${error.message}</pre>`, 'error');
+      }
+    }
+    
+    async function testCanisterConnection() {
+      showResult('canister-test', 'Testing canister connectivity...', 'loading');
+      
+      try {
+        const config = window.POLY_CONFIG;
+        if (!config.CANISTER_IDS.POLY_TOKEN) {
+          throw new Error('No canister IDs configured');
+        }
+        
+        // Try to create an agent
+        if (!window.ic?.Agent) {
+          throw new Error('IC Agent not available');
+        }
+        
+        const result = `
+          <h4>✅ Canister Configuration Valid</h4>
+          <p><strong>Total Canisters:</strong> ${Object.keys(config.CANISTER_IDS).length}</p>
+          <p><strong>Network:</strong> ${config.NETWORK}</p>
+          <p><strong>Using Mocks:</strong> ${config.USE_MOCKS}</p>
+          <details>
+            <summary>View Canister IDs</summary>
+            <pre>${JSON.stringify(config.CANISTER_IDS, null, 2)}</pre>
+          </details>
+        `;
+        showResult('canister-test', result, 'success');
+      } catch (error) {
+        showResult('canister-test', `<h4>❌ Canister Connection Error</h4><pre>${error.message}</pre>`, 'error');
+      }
+    }
+    
+    async function testWalletService() {
+      showResult('wallet-test', 'Testing wallet service...', 'loading');
+      
+      try {
+        if (!window.WalletService) {
+          throw new Error('WalletService not available');
+        }
+        
+        // Test getting balances (should fail gracefully when not connected)
+        const balances = await window.WalletService.getBalances();
+        const isConnected = window.WalletService.isConnected();
+        
+        const result = `
+          <h4>✅ Wallet Service Available</h4>
+          <p><strong>Connected:</strong> ${isConnected}</p>
+          <p><strong>Current Principal:</strong> ${window.WalletService.getCurrentPrincipal() || 'None'}</p>
+          <p><strong>Sample Balances:</strong></p>
+          <pre>${JSON.stringify(balances, null, 2)}</pre>
+          <button onclick="testWalletConnection()">Test Connection</button>
+        `;
+        showResult('wallet-test', result, 'success');
+      } catch (error) {
+        showResult('wallet-test', `<h4>❌ Wallet Service Error</h4><pre>${error.message}</pre>`, 'error');
+      }
+    }
+    
+    async function testWalletConnection() {
+      try {
+        const result = await window.WalletService.connect('internet-identity');
+        alert('Connection result: ' + JSON.stringify(result, null, 2));
+      } catch (error) {
+        alert('Connection error: ' + error.message);
+      }
+    }
+    
+    async function testMarketplaceService() {
+      showResult('marketplace-test', 'Testing marketplace service...', 'loading');
+      
+      try {
+        if (!window.MarketplaceService) {
+          throw new Error('MarketplaceService not available');
+        }
+        
+        // Test getting listings
+        const listings = await window.MarketplaceService.getListings();
+        
+        const result = `
+          <h4>✅ Marketplace Service Available</h4>
+          <p><strong>Listings Found:</strong> ${listings.length}</p>
+          <p><strong>Using Real Backend:</strong> ${!window.POLY_CONFIG.USE_MOCKS}</p>
+          <details>
+            <summary>View First 3 Listings</summary>
+            <pre>${JSON.stringify(listings.slice(0, 3), null, 2)}</pre>
+          </details>
+        `;
+        showResult('marketplace-test', result, 'success');
+      } catch (error) {
+        showResult('marketplace-test', `<h4>❌ Marketplace Service Error</h4><pre>${error.message}</pre>`, 'error');
+      }
+    }
+    
+    async function testTradingService() {
+      showResult('trading-test', 'Testing trading service...', 'loading');
+      
+      try {
+        if (!window.TradingService) {
+          throw new Error('TradingService not available');
+        }
+        
+        // Test getting supported tokens
+        const tokens = await window.TradingService.getSupportedTokens();
+        const polyPrice = await window.TradingService.getTokenPrice('POLY');
+        
+        const result = `
+          <h4>✅ Trading Service Available</h4>
+          <p><strong>Supported Tokens:</strong> ${tokens.length}</p>
+          <p><strong>POLY Price:</strong> $${polyPrice}</p>
+          <p><strong>ZenSwap Integration:</strong> ${!window.POLY_CONFIG.USE_MOCKS ? 'Real' : 'Mock'}</p>
+          <details>
+            <summary>View Supported Tokens</summary>
+            <pre>${JSON.stringify(tokens, null, 2)}</pre>
+          </details>
+          <button onclick="testSwapQuote()">Test Swap Quote</button>
+        `;
+        showResult('trading-test', result, 'success');
+      } catch (error) {
+        showResult('trading-test', `<h4>❌ Trading Service Error</h4><pre>${error.message}</pre>`, 'error');
+      }
+    }
+    
+    async function testSwapQuote() {
+      try {
+        const quote = await window.TradingService.getSwapQuote('POLY', 'ckBTC', 1000);
+        alert('Swap Quote: ' + JSON.stringify(quote, null, 2));
+      } catch (error) {
+        alert('Swap Quote Error: ' + error.message);
+      }
+    }
+    
+    async function testAnalyticsService() {
+      showResult('analytics-test', 'Testing analytics service...', 'loading');
+      
+      try {
+        if (!window.AnalyticsService) {
+          throw new Error('AnalyticsService not available');
+        }
+        
+        // Test getting trading metrics
+        const metrics = await window.AnalyticsService.getTradingMetrics();
+        const polyAnalytics = await window.AnalyticsService.getTokenAnalytics('POLY');
+        
+        const result = `
+          <h4>✅ Analytics Service Available</h4>
+          <p><strong>24h Volume:</strong> $${metrics.volume24h.toLocaleString()}</p>
+          <p><strong>24h Transactions:</strong> ${metrics.transactions24h}</p>
+          <p><strong>POLY Market Cap:</strong> $${polyAnalytics.marketCap.toLocaleString()}</p>
+          <p><strong>Real Data:</strong> ${!window.POLY_CONFIG.USE_MOCKS ? 'Yes' : 'Mock'}</p>
+          <details>
+            <summary>View Full Metrics</summary>
+            <pre>${JSON.stringify({metrics, polyAnalytics}, null, 2)}</pre>
+          </details>
+        `;
+        showResult('analytics-test', result, 'success');
+      } catch (error) {
+        showResult('analytics-test', `<h4>❌ Analytics Service Error</h4><pre>${error.message}</pre>`, 'error');
+      }
+    }
+    
+    async function testLaunchpadService() {
+      showResult('launchpad-test', 'Testing launchpad service...', 'loading');
+      
+      try {
+        if (!window.LaunchpadService) {
+          throw new Error('LaunchpadService not available');
+        }
+        
+        // Test getting recent launches and stats
+        const launches = await window.LaunchpadService.recentLaunches();
+        const stats = await window.LaunchpadService.getLaunchStats();
+        
+        const result = `
+          <h4>✅ Launchpad Service Available</h4>
+          <p><strong>Recent Launches:</strong> ${launches.length}</p>
+          <p><strong>Total Projects:</strong> ${stats.totalProjects}</p>
+          <p><strong>Success Rate:</strong> ${(stats.successRate * 100).toFixed(1)}%</p>
+          <p><strong>ZenLaunch Integration:</strong> ${!window.POLY_CONFIG.USE_MOCKS ? 'Real' : 'Mock'}</p>
+          <details>
+            <summary>View Launch Stats</summary>
+            <pre>${JSON.stringify({launches: launches.slice(0,3), stats}, null, 2)}</pre>
+          </details>
+        `;
+        showResult('launchpad-test', result, 'success');
+      } catch (error) {
+        showResult('launchpad-test', `<h4>❌ Launchpad Service Error</h4><pre>${error.message}</pre>`, 'error');
+      }
+    }
+    
+    // Auto-run config test on page load
+    window.addEventListener('load', () => {
+      setTimeout(testConfig, 500);
+    });
+  </script>
+</body>
+</html>

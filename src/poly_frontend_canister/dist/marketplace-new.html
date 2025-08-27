@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NFT Marketplace • Polyglot.fi</title>
+  <meta name="theme-color" content="#0A0A0F" />
+  <meta name="description" content="Discover and trade CanisterCreatures Bulls & Bears Bitcoin Ordinals" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/core.css" />
+  <link rel="stylesheet" href="./assets/styles.css" />
+  
+  <!-- Config & ICP libs -->
+  <script src="./assets/config.js"></script>
+  <script src="https://unpkg.com/@dfinity/agent@0.19.2/lib/cjs/index.js"></script>
+  <script src="https://unpkg.com/@dfinity/auth-client@0.19.2/lib/cjs/index.js"></script>
+  
+  <!-- Services -->
+  <script src="./assets/services/walletService.js" defer></script>
+  <script src="./assets/services/marketplaceService.js" defer></script>
+  <script src="./assets/common.js" defer></script>
+  <script src="./assets/app.js" defer></script>
+  
+  <style>
+    .marketplace-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+      color: white;
+    }
+    
+    .marketplace-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    
+    .marketplace-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #00a7d4, #0066ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+    
+    .marketplace-subtitle {
+      font-size: 1.1rem;
+      color: #a0a0a0;
+      margin-bottom: 30px;
+    }
+    
+    .featured-collection {
+      background: linear-gradient(135deg, rgba(0, 167, 212, 0.1), rgba(0, 102, 255, 0.1));
+      border: 1px solid rgba(0, 167, 212, 0.3);
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 40px;
+      text-align: center;
+    }
+    
+    .collection-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.8rem;
+      margin-bottom: 10px;
+    }
+    
+    .collection-stats {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+    
+    .collection-stat {
+      text-align: center;
+    }
+    
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #00a7d4;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    
+    .stat-label {
+      font-size: 0.9rem;
+      color: #a0a0a0;
+      margin-top: 4px;
+    }
+    
+    .marketplace-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    
+    .filters {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+    
+    .filter-select {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 8px 12px;
+      color: white;
+      min-width: 120px;
+    }
+    
+    .search-input {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 8px 12px;
+      color: white;
+      min-width: 200px;
+    }
+    
+    .search-input::placeholder {
+      color: #a0a0a0;
+    }
+    
+    .view-toggle {
+      display: flex;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    
+    .view-btn {
+      background: transparent;
+      border: none;
+      padding: 8px 12px;
+      color: #a0a0a0;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .view-btn.active {
+      background: linear-gradient(135deg, #00a7d4, #0066ff);
+      color: white;
+    }
+    
+    .nft-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 25px;
+      margin-bottom: 40px;
+    }
+    
+    .nft-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    
+    .nft-card:hover {
+      transform: translateY(-5px);
+      border-color: #00a7d4;
+      box-shadow: 0 10px 30px rgba(0, 167, 212, 0.2);
+    }
+    
+    .nft-image {
+      width: 100%;
+      height: 280px;
+      background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .nft-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    
+    .nft-placeholder {
+      font-size: 3rem;
+      color: #00a7d4;
+    }
+    
+    .rarity-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    
+    .rarity-common {
+      background: rgba(128, 128, 128, 0.8);
+      color: white;
+    }
+    
+    .rarity-rare {
+      background: rgba(0, 167, 212, 0.8);
+      color: white;
+    }
+    
+    .rarity-epic {
+      background: rgba(138, 43, 226, 0.8);
+      color: white;
+    }
+    
+    .rarity-legendary {
+      background: rgba(255, 215, 0, 0.8);
+      color: black;
+    }
+    
+    .nft-info {
+      padding: 20px;
+    }
+    
+    .nft-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    
+    .nft-collection {
+      font-size: 0.9rem;
+      color: #a0a0a0;
+      margin-bottom: 12px;
+    }
+    
+    .nft-price {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    
+    .price-amount {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #00a7d4;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    
+    .price-currency {
+      font-size: 0.9rem;
+      color: #a0a0a0;
+    }
+    
+    .nft-actions {
+      display: flex;
+      gap: 8px;
+    }
+    
+    .action-btn {
+      flex: 1;
+      background: linear-gradient(135deg, #00a7d4, #0066ff);
+      border: none;
+      border-radius: 8px;
+      padding: 10px;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .action-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 15px rgba(0, 167, 212, 0.3);
+    }
+    
+    .action-btn.secondary {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .loading-spinner {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 200px;
+      font-size: 1.1rem;
+      color: #a0a0a0;
+    }
+    
+    .loading-spinner::before {
+      content: '';
+      width: 30px;
+      height: 30px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: #00a7d4;
+      animation: spin 1s linear infinite;
+      margin-right: 15px;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-top: 40px;
+    }
+    
+    .pagination-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 8px 12px;
+      color: white;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .pagination-btn:hover:not(:disabled) {
+      background: linear-gradient(135deg, #00a7d4, #0066ff);
+    }
+    
+    .pagination-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    .pagination-info {
+      margin: 0 15px;
+      color: #a0a0a0;
+    }
+    
+    @media (max-width: 768px) {
+      .marketplace-title {
+        font-size: 2rem;
+      }
+      
+      .marketplace-controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      
+      .filters {
+        justify-content: center;
+      }
+      
+      .nft-grid {
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 20px;
+      }
+      
+      .collection-stats {
+        gap: 20px;
+      }
+    }
+  </style>
+</head>
+<body class="cosmic-bg">
+  <div id="site-header"></div>
+  
+  <main class="marketplace-container">
+    <!-- Header Section -->
+    <div class="marketplace-header">
+      <h1 class="marketplace-title">🎨 NFT Marketplace</h1>
+      <p class="marketplace-subtitle">Discover and trade exclusive CanisterCreatures Bulls & Bears Bitcoin Ordinals</p>
+    </div>
+    
+    <!-- Featured Collection -->
+    <div class="featured-collection">
+      <h2 class="collection-title">🐂🐻 CanisterCreatures Collection</h2>
+      <p>500 unique Bulls & Bears Bitcoin Ordinals living on the Internet Computer</p>
+      
+      <div class="collection-stats">
+        <div class="collection-stat">
+          <div class="stat-value" id="total-supply">500</div>
+          <div class="stat-label">Total Supply</div>
+        </div>
+        <div class="collection-stat">
+          <div class="stat-value" id="floor-price">--</div>
+          <div class="stat-label">Floor Price</div>
+        </div>
+        <div class="collection-stat">
+          <div class="stat-value" id="volume-24h">--</div>
+          <div class="stat-label">24h Volume</div>
+        </div>
+        <div class="collection-stat">
+          <div class="stat-value" id="owners-count">--</div>
+          <div class="stat-label">Owners</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Marketplace Controls -->
+    <div class="marketplace-controls">
+      <div class="filters">
+        <select class="filter-select" id="collection-filter">
+          <option value="">All Collections</option>
+          <option value="canister-creatures">CanisterCreatures</option>
+        </select>
+        
+        <select class="filter-select" id="rarity-filter">
+          <option value="">All Rarities</option>
+          <option value="common">Common</option>
+          <option value="rare">Rare</option>
+          <option value="epic">Epic</option>
+          <option value="legendary">Legendary</option>
+        </select>
+        
+        <select class="filter-select" id="price-filter">
+          <option value="">All Prices</option>
+          <option value="low-to-high">Price: Low to High</option>
+          <option value="high-to-low">Price: High to Low</option>
+        </select>
+        
+        <select class="filter-select" id="status-filter">
+          <option value="">All Status</option>
+          <option value="for-sale">For Sale</option>
+          <option value="auction">Auction</option>
+        </select>
+      </div>
+      
+      <div style="display: flex; gap: 15px; align-items: center;">
+        <input type="text" class="search-input" id="search-input" placeholder="Search NFTs...">
+        
+        <div class="view-toggle">
+          <button class="view-btn active" onclick="changeView('grid')">⊞</button>
+          <button class="view-btn" onclick="changeView('list')">☰</button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- NFT Grid -->
+    <div id="nft-container">
+      <div class="loading-spinner">
+        Loading CanisterCreatures...
+      </div>
+    </div>
+    
+    <!-- Pagination -->
+    <div class="pagination" id="pagination" style="display: none;">
+      <button class="pagination-btn" id="prev-btn" onclick="changePage(-1)">← Previous</button>
+      <span class="pagination-info" id="pagination-info">Page 1 of 1</span>
+      <button class="pagination-btn" id="next-btn" onclick="changePage(1)">Next →</button>
+    </div>
+  </main>
+  
+  <script>
+    let currentPage = 1;
+    let totalPages = 1;
+    let currentNFTs = [];
+    let allNFTs = [];
+    let isConnected = false;
+    const itemsPerPage = 12;
+    
+    // Initialize marketplace
+    window.addEventListener('poly:services-ready', async () => {
+      console.log('🎨 Initializing NFT Marketplace...');
+      await loadMarketplaceData();
+      setupEventListeners();
+      
+      // Check wallet connection
+      if (window.WalletService && window.WalletService.isConnected()) {
+        isConnected = true;
+      }
+    });
+    
+    async function loadMarketplaceData() {
+      try {
+        await Promise.all([
+          loadCollectionStats(),
+          loadNFTs()
+        ]);
+      } catch (error) {
+        console.error('Failed to load marketplace data:', error);
+      }
+    }
+    
+    async function loadCollectionStats() {
+      try {
+        if (window.MarketplaceService) {
+          const stats = await window.MarketplaceService.getCanisterCreaturesStats();
+          
+          document.getElementById('floor-price').textContent = stats.floorPrice ? `${stats.floorPrice} ckBTC` : '--';
+          document.getElementById('volume-24h').textContent = stats.volume24h ? `${stats.volume24h} ckBTC` : '--';
+          document.getElementById('owners-count').textContent = stats.totalOwners || '--';
+        }
+      } catch (error) {
+        console.error('Failed to load collection stats:', error);
+      }
+    }
+    
+    async function loadNFTs() {
+      try {
+        const container = document.getElementById('nft-container');
+        container.innerHTML = '<div class="loading-spinner">Loading CanisterCreatures...</div>';
+        
+        if (window.MarketplaceService) {
+          // Load both marketplace listings and CanisterCreatures
+          const [listings, creatures] = await Promise.all([
+            window.MarketplaceService.getListings(),
+            window.MarketplaceService.getCanisterCreatures()
+          ]);
+          
+          // Combine and process NFT data
+          allNFTs = processNFTData(listings, creatures);
+          applyFilters();
+          displayNFTs();
+        }
+      } catch (error) {
+        console.error('Failed to load NFTs:', error);
+        document.getElementById('nft-container').innerHTML = '<div class="loading-spinner">Failed to load NFTs. Please try again.</div>';
+      }
+    }
+    
+    function processNFTData(listings, creatures) {
+      const nfts = [];
+      
+      // Process marketplace listings
+      if (listings.ok) {
+        listings.listings.forEach(listing => {
+          nfts.push({
+            id: listing.id,
+            title: listing.name || `NFT #${listing.tokenId}`,
+            collection: 'CanisterCreatures',
+            price: listing.price,
+            currency: 'ckBTC',
+            image: listing.image || '',
+            rarity: listing.rarity || 'common',
+            status: 'for-sale',
+            owner: listing.seller,
+            type: 'listing'
+          });
+        });
+      }
+      
+      // Process CanisterCreatures collection
+      if (creatures.ok) {
+        creatures.creatures.forEach(creature => {
+          // Skip if already in listings
+          if (!nfts.find(nft => nft.id === creature.id)) {
+            nfts.push({
+              id: creature.id,
+              title: `${creature.type} #${creature.number}`,
+              collection: 'CanisterCreatures',
+              price: null,
+              currency: 'ckBTC',
+              image: creature.image || '',
+              rarity: creature.rarity || 'common',
+              status: 'owned',
+              owner: creature.owner,
+              type: 'creature',
+              traits: creature.traits || []
+            });
+          }
+        });
+      }
+      
+      return nfts;
+    }
+    
+    function applyFilters() {
+      const collectionFilter = document.getElementById('collection-filter').value;
+      const rarityFilter = document.getElementById('rarity-filter').value;
+      const priceFilter = document.getElementById('price-filter').value;
+      const statusFilter = document.getElementById('status-filter').value;
+      const searchTerm = document.getElementById('search-input').value.toLowerCase();
+      
+      currentNFTs = allNFTs.filter(nft => {
+        if (collectionFilter && nft.collection.toLowerCase() !== collectionFilter) return false;
+        if (rarityFilter && nft.rarity !== rarityFilter) return false;
+        if (statusFilter && nft.status !== statusFilter) return false;
+        if (searchTerm && !nft.title.toLowerCase().includes(searchTerm)) return false;
+        return true;
+      });
+      
+      // Apply price sorting
+      if (priceFilter === 'low-to-high') {
+        currentNFTs.sort((a, b) => (a.price || 0) - (b.price || 0));
+      } else if (priceFilter === 'high-to-low') {
+        currentNFTs.sort((a, b) => (b.price || 0) - (a.price || 0));
+      }
+      
+      totalPages = Math.ceil(currentNFTs.length / itemsPerPage);
+      currentPage = 1;
+    }
+    
+    function displayNFTs() {
+      const container = document.getElementById('nft-container');
+      const startIndex = (currentPage - 1) * itemsPerPage;
+      const endIndex = startIndex + itemsPerPage;
+      const pageNFTs = currentNFTs.slice(startIndex, endIndex);
+      
+      if (pageNFTs.length === 0) {
+        container.innerHTML = '<div class="loading-spinner">No NFTs found matching your criteria.</div>';
+        document.getElementById('pagination').style.display = 'none';
+        return;
+      }
+      
+      container.innerHTML = `
+        <div class="nft-grid">
+          ${pageNFTs.map(nft => createNFTCard(nft)).join('')}
+        </div>
+      `;
+      
+      updatePagination();
+    }
+    
+    function createNFTCard(nft) {
+      const hasPrice = nft.price && nft.price > 0;
+      
+      return `
+        <div class="nft-card" onclick="showNFTDetails('${nft.id}')">
+          <div class="nft-image">
+            ${nft.image ? 
+              `<img src="${nft.image}" alt="${nft.title}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+               <div class="nft-placeholder" style="display: none;">${nft.type === 'creature' ? (nft.title.includes('Bull') ? '🐂' : '🐻') : '🎨'}</div>` :
+              `<div class="nft-placeholder">${nft.type === 'creature' ? (nft.title.includes('Bull') ? '🐂' : '🐻') : '🎨'}</div>`
+            }
+            <div class="rarity-badge rarity-${nft.rarity}">${nft.rarity.toUpperCase()}</div>
+          </div>
+          <div class="nft-info">
+            <div class="nft-title">${nft.title}</div>
+            <div class="nft-collection">${nft.collection}</div>
+            <div class="nft-price">
+              ${hasPrice ? 
+                `<span class="price-amount">${nft.price}</span>
+                 <span class="price-currency">${nft.currency}</span>` :
+                `<span class="price-amount">Not for sale</span>`
+              }
+            </div>
+            <div class="nft-actions">
+              ${hasPrice && nft.status === 'for-sale' ? 
+                `<button class="action-btn" onclick="event.stopPropagation(); buyNFT('${nft.id}')">Buy Now</button>` :
+                `<button class="action-btn secondary" onclick="event.stopPropagation(); showNFTDetails('${nft.id}')">View Details</button>`
+              }
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    
+    function updatePagination() {
+      const pagination = document.getElementById('pagination');
+      const prevBtn = document.getElementById('prev-btn');
+      const nextBtn = document.getElementById('next-btn');
+      const paginationInfo = document.getElementById('pagination-info');
+      
+      if (totalPages > 1) {
+        pagination.style.display = 'flex';
+        prevBtn.disabled = currentPage === 1;
+        nextBtn.disabled = currentPage === totalPages;
+        paginationInfo.textContent = `Page ${currentPage} of ${totalPages}`;
+      } else {
+        pagination.style.display = 'none';
+      }
+    }
+    
+    function changePage(direction) {
+      const newPage = currentPage + direction;
+      if (newPage >= 1 && newPage <= totalPages) {
+        currentPage = newPage;
+        displayNFTs();
+      }
+    }
+    
+    function changeView(view) {
+      document.querySelectorAll('.view-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      // View change logic can be implemented here
+    }
+    
+    function setupEventListeners() {
+      // Filter change listeners
+      ['collection-filter', 'rarity-filter', 'price-filter', 'status-filter'].forEach(id => {
+        document.getElementById(id).addEventListener('change', () => {
+          applyFilters();
+          displayNFTs();
+        });
+      });
+      
+      // Search input listener
+      document.getElementById('search-input').addEventListener('input', debounce(() => {
+        applyFilters();
+        displayNFTs();
+      }, 300));
+    }
+    
+    async function showNFTDetails(nftId) {
+      // Simple alert for now - can be enhanced with modal
+      const nft = allNFTs.find(n => n.id === nftId);
+      if (nft) {
+        alert(`NFT Details:\n\nTitle: ${nft.title}\nCollection: ${nft.collection}\nRarity: ${nft.rarity}\nStatus: ${nft.status}\n${nft.price ? `Price: ${nft.price} ${nft.currency}` : 'Not for sale'}`);
+      }
+    }
+    
+    async function buyNFT(nftId) {
+      if (!isConnected) {
+        alert('Please connect your wallet first');
+        return;
+      }
+      
+      try {
+        const nft = allNFTs.find(n => n.id === nftId);
+        if (!nft) return;
+        
+        const result = await window.MarketplaceService.purchaseNFT(nftId);
+        
+        if (result.ok) {
+          alert(`Successfully purchased ${nft.title}!`);
+          await loadMarketplaceData(); // Refresh data
+        } else {
+          alert(`Purchase failed: ${result.error}`);
+        }
+      } catch (error) {
+        alert(`Purchase error: ${error.message}`);
+      }
+    }
+    
+    function debounce(func, wait) {
+      let timeout;
+      return function executedFunction(...args) {
+        const later = () => {
+          clearTimeout(timeout);
+          func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+      };
+    }
+  </script>
+</body>
+</html>

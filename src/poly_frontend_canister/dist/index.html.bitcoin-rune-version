@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-hashes' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://icp0.io https://*.icp0.io;" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Polyglot.fi • ICP NFT Marketplace</title>
+  <meta name="theme-color" content="#0A0A0F" />
+  <meta name="description" content="Polyglot.fi – Premium NFT Marketplace and Complete DeFi ecosystem on Internet Computer Protocol" />
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/@dfinity/agent@0.19.2/lib/cjs/index.js"></script>
+  <script src="https://unpkg.com/@dfinity/auth-client@0.19.2/lib/cjs/index.js"></script>
+  <script src="https://unpkg.com/@dfinity/principal@0.19.2/lib/cjs/index.js"></script>
+  
+  <!-- Application Scripts -->
+  <script src="./assets/app.js"></script>
+  
+  <!-- Navigation Script -->
+  <script>
+    // Simple navigation system
+    function navigateToPage(pageId) {
+      // Hide all pages
+      const allPages = document.querySelectorAll('.page-section');
+      allPages.forEach(page => {
+        page.classList.remove('active');
+        page.style.display = 'none';
+      });
+      
+      // Show target page
+      const targetPage = document.getElementById(pageId + '-page');
+      if (targetPage) {
+        targetPage.classList.add('active');
+        targetPage.style.display = 'block';
+      }
+      
+      // Update navigation links
+      const allLinks = document.querySelectorAll('.nav-link');
+      allLinks.forEach(link => link.classList.remove('active'));
+      
+      const activeLink = document.querySelector(`[data-page="${pageId}"]`);
+      if (activeLink) {
+        activeLink.classList.add('active');
+      }
+    }
+    
+    // Set up navigation when DOM loads
+    document.addEventListener('DOMContentLoaded', function() {
+      const navLinks = document.querySelectorAll('.nav-link[data-page]');
+      navLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+          e.preventDefault();
+          const pageId = this.getAttribute('data-page');
+          navigateToPage(pageId);
+        });
+      });
+      
+      // Show home page by default
+      navigateToPage('home');
+    });
+  </script>
+  <!-- OLD: <script src="./assets/nft-marketplace.js"></script> --> 
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2300A7D4'/%3E%3Cstop offset='100%25' stop-color='%230066FF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='45' fill='url(%23g)'/%3E%3Ctext x='50' y='65' font-family='Orbitron,Arial,sans-serif' font-size='35' font-weight='bold' text-anchor='middle' fill='white'%3EP%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body class="cosmic-bg">
+  
+  <!-- Loading Screen -->
+  <div id="loading-screen" class="loading-screen">
+    <div class="loading-content">
+      <div class="icp-logo-pulse"></div>
+      <h2 class="loading-title">Loading Polyglot.fi</h2>
+      <div class="loading-bar">
+        <div class="loading-progress"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App Container -->
+  <div id="app" class="app-container">
+    
+    <!-- Header Navigation - HORIZONTAL ONLY -->
+    <header class="main-header">
+      <nav class="navbar">
+        <div class="nav-left">
+          <div class="logo-container">
+            <div class="logo-icon">🌟</div>
+            <span class="logo-text">Polyglot.fi</span>
+          </div>
+        </div>
+        
+        <!-- HORIZONTAL NAVIGATION TABS -->
+        <div class="nav-center">
+          <ul class="nav-tabs">
+            <li><a href="#home" class="nav-link active" data-page="home">
+              <span class="nav-icon">🏠</span>
+              <span class="nav-text">Home</span>
+            </a></li>
+            <li><a href="#nft-marketplace" class="nav-link" data-page="nft-marketplace">
+              <span class="nav-icon">🎨</span>
+              <span class="nav-text">NFT Marketplace</span>
+            </a></li>
+            <li><a href="#trading" class="nav-link" data-page="trading">
+              <span class="nav-icon">📈</span>
+              <span class="nav-text">Trading</span>
+            </a></li>
+            <li><a href="#gaming" class="nav-link" data-page="gaming">
+              <span class="nav-icon">🎮</span>
+              <span class="nav-text">Gaming</span>
+            </a></li>
+            <li><a href="#launchpad" class="nav-link" data-page="launchpad">
+              <span class="nav-icon">🚀</span>
+              <span class="nav-text">Launchpad</span>
+            </a></li>
+          </ul>
+        </div>
+        
+        <div class="nav-right">
+          <div class="wallet-section">
+            <button id="connect-wallet" class="connect-wallet-btn">
+              <span class="wallet-icon">👛</span>
+              <span class="wallet-text">Connect Wallet</span>
+            </button>
+            <div id="wallet-info" class="wallet-info hidden">
+              <div class="wallet-balance">
+                <span id="poly-balance" class="balance-amount">0 POLY</span>
+              </div>
+              <div class="wallet-address" id="wallet-address"></div>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Home Page -->
+      <section id="home-page" class="page-section active">
+        <div class="hero-section">
+          <div class="hero-content">
+            <h1 class="hero-title">
+              <span class="gradient-text">Polyglot.fi</span>
+            </h1>
+            <h2 class="hero-subtitle">Complete DeFi Ecosystem on ICP</h2>
+            <p class="hero-description">
+              Trade, Create, Game, and Govern in the most comprehensive 
+              decentralized platform on the Internet Computer Protocol.
+            </p>
+            <div class="hero-stats">
+              <div class="stat-item">
+                <div class="stat-number" id="total-volume">2.4</div>
+                <div class="stat-label">ckBTC Volume</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-number" id="total-users">156</div>
+                <div class="stat-label">Active Users</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-number">18</div>
+                <div class="stat-label">Canisters</div>
+              </div>
+            </div>
+            <div class="hero-actions">
+              <button class="primary-btn" onclick="navigateToPage('nft-marketplace')">
+                🎨 Explore NFTs
+              </button>
+              <button class="secondary-btn" onclick="navigateToPage('trading')">
+                📈 Start Trading
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- NFT Marketplace Page -->
+      <section id="nft-marketplace-page" class="page-section">
+        <div class="marketplace-header">
+          <div class="page-title-section">
+            <h1 class="page-title">
+              <span class="title-icon">🎨</span>
+              NFT Marketplace
+            </h1>
+            <p class="page-subtitle">Discover and trade premium Bitcoin Ordinals on ICP</p>
+          </div>
+          
+          <!-- Collection Stats -->
+          <div class="collection-stats">
+            <div class="stat-card">
+              <div class="stat-icon">💎</div>
+              <div class="stat-info">
+                <div class="stat-value" id="floor-price">0.05</div>
+                <div class="stat-label">Floor Price (ckBTC)</div>
+                <div class="stat-change positive">↗️ +12%</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">📊</div>
+              <div class="stat-info">
+                <div class="stat-value" id="volume-24h">2.4</div>
+                <div class="stat-label">24h Volume (ckBTC)</div>
+                <div class="stat-change positive">↗️ +34%</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">👥</div>
+              <div class="stat-info">
+                <div class="stat-value" id="unique-owners">156</div>
+                <div class="stat-label">Unique Owners</div>
+                <div class="stat-change positive">↗️ +8%</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">🏆</div>
+              <div class="stat-info">
+                <div class="stat-value">4%</div>
+                <div class="stat-label">Artist Royalty</div>
+                <div class="stat-change neutral">Fixed</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search and Filters -->
+        <div class="marketplace-controls">
+          <div class="collection-info-bar">
+            <div class="collection-summary">
+              <h2 class="collection-title">
+                <span class="collection-icon">🎨</span>
+                Bitcoin Ordinal Collection
+                <span class="collection-count">(500 pieces)</span>
+              </h2>
+              <p class="scroll-hint">← Scroll horizontally to explore the full collection →</p>
+            </div>
+          </div>
+          
+          <div class="search-section">
+            <div class="search-container">
+              <input type="text" id="nft-search" placeholder="Search NFTs by name, ID, or trait..." class="search-input">
+              <button class="search-btn">🔍</button>
+            </div>
+          </div>
+          
+          <div class="filter-section">
+            <div class="filter-group">
+              <label class="filter-label">Rarity:</label>
+              <select id="rarity-filter" class="filter-select">
+                <option value="">All Rarities</option>
+                <option value="legendary">💎 Legendary</option>
+                <option value="epic">⚡ Epic</option>
+                <option value="rare">🔥 Rare</option>
+                <option value="common">✨ Common</option>
+              </select>
+            </div>
+            
+            <div class="filter-group">
+              <label class="filter-label">Price:</label>
+              <select id="price-filter" class="filter-select">
+                <option value="">All Prices</option>
+                <option value="0-0.05">0 - 0.05 ckBTC</option>
+                <option value="0.05-0.1">0.05 - 0.1 ckBTC</option>
+                <option value="0.1-0.5">0.1 - 0.5 ckBTC</option>
+                <option value="0.5+">0.5+ ckBTC</option>
+              </select>
+            </div>
+            
+            <div class="filter-group">
+              <label class="filter-label">Sort:</label>
+              <select id="sort-filter" class="filter-select">
+                <option value="newest">Newest First</option>
+                <option value="price-low">Price: Low to High</option>
+                <option value="price-high">Price: High to Low</option>
+                <option value="rarity">By Rarity</option>
+              </select>
+            </div>
+            
+            <button id="clear-filters" class="clear-filters-btn">Clear All</button>
+          </div>
+        </div>
+
+        <!-- NFT Grid -->
+        <div class="nft-grid-container">
+          <!-- Horizontal Scroll Navigation -->
+          <div class="scroll-navigation">
+            <button id="scroll-left" class="scroll-btn scroll-left" onclick="scrollNFTGrid('left')">
+              ‹
+            </button>
+            <button id="scroll-right" class="scroll-btn scroll-right" onclick="scrollNFTGrid('right')">
+              ›
+            </button>
+          </div>
+          
+          <div id="nft-grid" class="nft-grid" style="display: flex !important; overflow-x: auto; gap: 16px;">
+            <!-- NFTs will be dynamically loaded here -->
+          </div>
+          
+          <!-- Loading State -->
+          <div id="nft-loading" class="nft-loading hidden">
+            <div class="loading-spinner"></div>
+            <p>Loading NFTs...</p>
+          </div>
+          
+          <!-- Empty State -->
+          <div id="nft-empty" class="nft-empty hidden">
+            <div class="empty-icon">🎨</div>
+            <h3>No NFTs Found</h3>
+            <p>Try adjusting your search or filters</p>
+          </div>
+        </div>
+
+        <!-- Load More -->
+        <div class="load-more-section">
+          <button id="load-more-nfts" class="load-more-btn hidden">
+            Load More NFTs
+          </button>
+        </div>
+
+        <!-- User Listings Section -->
+        <div id="user-listings-section" class="section">
+          <div class="section-header">
+            <h2 class="section-title">
+              <span class="section-icon">👤</span>
+              My NFT Collection
+              <span class="section-subtitle">Your Owned NFTs & Active Listings</span>
+            </h2>
+            <div class="marketplace-actions">
+              <button id="add-listing-btn" class="add-listing-btn">
+                📝 List Your NFT
+              </button>
+              <button id="create-nft-btn" class="create-nft-btn" onclick="navigateToPage('launchpad')">
+                🚀 Create Your Own NFT
+              </button>
+            </div>
+          </div>
+
+          <!-- Enhanced Filter Controls -->
+          <div class="marketplace-filters">
+            <div class="filter-group">
+              <span class="filter-label">Chain:</span>
+              <button class="chain-filter-btn active" data-chain="all" onclick="setChainFilter('all')">All Chains</button>
+              <button class="chain-filter-btn" data-chain="bitcoin" onclick="setChainFilter('bitcoin')">₿ Bitcoin</button>
+              <button class="chain-filter-btn" data-chain="ethereum" onclick="setChainFilter('ethereum')">Ξ Ethereum</button>
+              <button class="chain-filter-btn" data-chain="solana" onclick="setChainFilter('solana')">◎ Solana</button>
+              <button class="chain-filter-btn" data-chain="ic" onclick="setChainFilter('ic')">∞ IC</button>
+              <button class="chain-filter-btn" data-chain="polygon" onclick="setChainFilter('polygon')">⬟ Polygon</button>
+              <button class="chain-filter-btn" data-chain="avalanche" onclick="setChainFilter('avalanche')">🔺 Avalanche</button>
+            </div>
+            
+            <div class="filter-group">
+              <span class="filter-label">Price:</span>
+              <button class="price-filter-btn active" data-price="all" onclick="setPriceFilter('all')">All Prices</button>
+              <button class="price-filter-btn" data-price="low" onclick="setPriceFilter('low')">< 0.1</button>
+              <button class="price-filter-btn" data-price="mid" onclick="setPriceFilter('mid')">0.1 - 1</button>
+              <button class="price-filter-btn" data-price="high" onclick="setPriceFilter('high')"> > 1</button>
+            </div>
+            
+            <div class="filter-group">
+              <span class="filter-label">Sort:</span>
+              <button class="sort-btn active" data-sort="recent" onclick="setSortOption('recent')">⏰ Recent</button>
+              <button class="sort-btn" data-sort="price-low" onclick="setSortOption('price-low')">� Price ↑</button>
+              <button class="sort-btn" data-sort="price-high" onclick="setSortOption('price-high')">💎 Price ↓</button>
+              <button class="sort-btn" data-sort="name" onclick="setSortOption('name')">🔤 Name</button>
+            </div>
+          </div>
+
+          <!-- Add Listing Form -->
+          <div id="add-listing-form" class="add-listing-form hidden">
+            <div class="form-container enhanced-listing-form">
+              <!-- Form Header -->
+              <div class="form-header">
+                <div class="form-icon">🎨</div>
+                <h3>List Your Multichain NFT</h3>
+                <p class="form-subtitle">Sell your digital assets across multiple blockchains with zero fees</p>
+              </div>
+              
+              <form id="nft-listing-form">
+                <!-- Step Indicator -->
+                <div class="step-indicator">
+                  <div class="step active" data-step="1">
+                    <span class="step-number">1</span>
+                    <span class="step-label">Basic Info</span>
+                  </div>
+                  <div class="step" data-step="2">
+                    <span class="step-number">2</span>
+                    <span class="step-label">Pricing</span>
+                  </div>
+                  <div class="step" data-step="3">
+                    <span class="step-number">3</span>
+                    <span class="step-label">Details</span>
+                  </div>
+                </div>
+
+                <!-- Step 1: Basic Information -->
+                <div class="form-step active" data-step="1">
+                  <h4 class="step-title">📝 Basic Information</h4>
+                  
+                  <div class="form-group enhanced">
+                    <label for="nft-name" class="enhanced-label">
+                      <span class="label-text">NFT Name</span>
+                      <span class="label-required">*</span>
+                    </label>
+                    <input type="text" id="nft-name" class="enhanced-input" 
+                           placeholder="e.g., Cosmic Dragon #1234" required>
+                    <div class="input-help">Give your NFT a unique and memorable name</div>
+                  </div>
+
+                  <div class="form-group enhanced">
+                    <label for="nft-chain" class="enhanced-label">
+                      <span class="label-text">Blockchain Network</span>
+                      <span class="label-required">*</span>
+                    </label>
+                    <div class="custom-select-wrapper">
+                      <select id="nft-chain" class="enhanced-select" required>
+                        <option value="">🌐 Select Blockchain Network</option>
+                        <option value="bitcoin">₿ Bitcoin - The Original Blockchain</option>
+                        <option value="ethereum">Ξ Ethereum - Smart Contract Platform</option>
+                        <option value="solana">◎ Solana - High-Speed Network</option>
+                        <option value="ic">∞ Internet Computer - Web3 Infrastructure</option>
+                        <option value="polygon">⬟ Polygon - Layer 2 Solution</option>
+                        <option value="avalanche">🔺 Avalanche - Fast & Scalable</option>
+                      </select>
+                      <div class="select-arrow">▼</div>
+                    </div>
+                    <div class="input-help">Choose the blockchain where your NFT is minted</div>
+                  </div>
+
+                  <!-- Image Upload Section -->
+                  <div class="form-group enhanced">
+                    <label class="enhanced-label">
+                      <span class="label-text">NFT Image</span>
+                      <span class="label-required">*</span>
+                    </label>
+                    
+                    <div class="image-upload-section">
+                      <div class="upload-options">
+                        <button type="button" class="upload-btn" id="file-upload-btn">
+                          📁 Upload Image
+                        </button>
+                        <span class="upload-divider">or</span>
+                        <input type="url" id="nft-image" class="enhanced-input" 
+                               placeholder="https://your-image-url.com/image.jpg">
+                      </div>
+                      <input type="file" id="nft-file" accept="image/*" style="display: none;">
+                      
+                      <div class="image-preview" id="image-preview" style="display: none;">
+                        <img id="preview-img" src="" alt="NFT Preview">
+                        <button type="button" class="remove-image" id="remove-image">✕</button>
+                      </div>
+                    </div>
+                    <div class="input-help">Upload or provide URL for your NFT image (PNG, JPG, GIF, SVG)</div>
+                  </div>
+                </div>
+
+                <!-- Step 2: Pricing -->
+                <div class="form-step" data-step="2">
+                  <h4 class="step-title">💰 Pricing & Economics</h4>
+                  
+                  <div class="pricing-grid">
+                    <div class="form-group enhanced">
+                      <label for="nft-price" class="enhanced-label">
+                        <span class="label-text">Listing Price</span>
+                        <span class="label-required">*</span>
+                      </label>
+                      <div class="price-input-wrapper">
+                        <input type="number" id="nft-price" class="enhanced-input price-input" 
+                               step="0.001" placeholder="0.100" required>
+                        <div class="price-suggestions">
+                          <button type="button" class="price-suggestion" data-price="0.01">0.01</button>
+                          <button type="button" class="price-suggestion" data-price="0.05">0.05</button>
+                          <button type="button" class="price-suggestion" data-price="0.1">0.1</button>
+                          <button type="button" class="price-suggestion" data-price="0.5">0.5</button>
+                          <button type="button" class="price-suggestion" data-price="1.0">1.0</button>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div class="form-group enhanced">
+                      <label for="nft-price-token" class="enhanced-label">
+                        <span class="label-text">Payment Token</span>
+                        <span class="label-required">*</span>
+                      </label>
+                      <div class="custom-select-wrapper">
+                        <select id="nft-price-token" class="enhanced-select" required>
+                          <option value="ckBTC">₿ ckBTC - Chain-Key Bitcoin</option>
+                          <option value="ckETH">Ξ ckETH - Chain-Key Ethereum</option>
+                          <option value="ckUSDC">💵 ckUSDC - Stable Coin</option>
+                          <option value="ckSOL">◎ ckSOL - Chain-Key Solana</option>
+                          <option value="POLY">🌟 POLY - Platform Token</option>
+                        </select>
+                        <div class="select-arrow">▼</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="price-calculator">
+                    <div class="calc-row">
+                      <span class="calc-label">Listing Price:</span>
+                      <span class="calc-value" id="calc-listing-price">0.000 ckBTC</span>
+                    </div>
+                    <div class="calc-row">
+                      <span class="calc-label">Platform Fee (2.5%):</span>
+                      <span class="calc-value" id="calc-platform-fee">0.000 ckBTC</span>
+                    </div>
+                    <div class="calc-row">
+                      <span class="calc-label">CanisterCreature Discount:</span>
+                      <span class="calc-value success" id="calc-discount">0% (Connect wallet to check)</span>
+                    </div>
+                    <div class="calc-row total">
+                      <span class="calc-label">You Receive:</span>
+                      <span class="calc-value" id="calc-you-receive">0.000 ckBTC</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Step 3: Details -->
+                <div class="form-step" data-step="3">
+                  <h4 class="step-title">✨ NFT Details & Attributes</h4>
+                  
+                  <div class="form-group enhanced">
+                    <label for="nft-description" class="enhanced-label">
+                      <span class="label-text">Description</span>
+                    </label>
+                    <textarea id="nft-description" class="enhanced-textarea" 
+                              placeholder="Describe your NFT's unique features, story, and utility..." 
+                              rows="4"></textarea>
+                    <div class="input-help">Tell collectors what makes your NFT special</div>
+                  </div>
+
+                  <div class="form-group enhanced">
+                    <label for="nft-rarity" class="enhanced-label">
+                      <span class="label-text">Rarity Level</span>
+                      <span class="label-required">*</span>
+                    </label>
+                    <div class="rarity-selector">
+                      <div class="rarity-option" data-rarity="common">
+                        <div class="rarity-badge common">✨ Common</div>
+                        <div class="rarity-desc">Standard NFT with basic features</div>
+                      </div>
+                      <div class="rarity-option" data-rarity="rare">
+                        <div class="rarity-badge rare">🔥 Rare</div>
+                        <div class="rarity-desc">Enhanced features and limited supply</div>
+                      </div>
+                      <div class="rarity-option" data-rarity="epic">
+                        <div class="rarity-badge epic">⚡ Epic</div>
+                        <div class="rarity-desc">Unique traits and special utility</div>
+                      </div>
+                      <div class="rarity-option" data-rarity="legendary">
+                        <div class="rarity-badge legendary">💎 Legendary</div>
+                        <div class="rarity-desc">One-of-a-kind with maximum utility</div>
+                      </div>
+                    </div>
+                    <input type="hidden" id="nft-rarity" required>
+                  </div>
+
+                  <!-- Additional Attributes -->
+                  <div class="form-group enhanced">
+                    <label class="enhanced-label">
+                      <span class="label-text">Custom Attributes</span>
+                    </label>
+                    <div class="attributes-section">
+                      <div class="attribute-item">
+                        <input type="text" placeholder="Attribute name" class="attr-name">
+                        <input type="text" placeholder="Value" class="attr-value">
+                        <button type="button" class="remove-attr">✕</button>
+                      </div>
+                    </div>
+                    <button type="button" class="add-attribute">+ Add Attribute</button>
+                    <div class="input-help">Add custom properties like Background, Eyes, Accessories, etc.</div>
+                  </div>
+                </div>
+
+                <!-- Form Navigation -->
+                <div class="form-navigation">
+                  <button type="button" class="nav-btn secondary" id="prev-step" style="display: none;">
+                    ← Previous
+                  </button>
+                  <div class="nav-spacer"></div>
+                  <button type="button" class="nav-btn primary" id="next-step">
+                    Next →
+                  </button>
+                  <button type="submit" class="nav-btn success" id="submit-listing" style="display: none;">
+                    🚀 List NFT
+                  </button>
+                </div>
+
+                <!-- Cancel Button -->
+                <div class="form-footer">
+                  <button type="button" id="cancel-listing" class="cancel-btn">
+                    Cancel Listing
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- User Listings Grid -->
+          <div class="user-listings-container">
+            <div class="scroll-navigation">
+              <button id="scroll-user-left" class="scroll-btn scroll-left" onclick="scrollUserGrid('left')">‹</button>
+              <button id="scroll-user-right" class="scroll-btn scroll-right" onclick="scrollUserGrid('right')">›</button>
+            </div>
+            
+            <div id="user-listings-grid" class="nft-grid user-listings-grid">
+              <!-- User NFT listings will appear here -->
+              <div class="empty-listings">
+                <div class="empty-icon">📝</div>
+                <h3>No User Listings Yet</h3>
+                <p>Be the first to list your Bitcoin Ordinal!</p>
+                <button onclick="document.getElementById('add-listing-btn').click()" class="cta-btn">
+                  List Your NFT
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Other Pages -->
+      <section id="trading-page" class="page-section">
+        <div class="page-title-section">
+          <h1 class="page-title">�� Zenswap Trading</h1>
+          <p class="page-subtitle">Trade tokens on the most advanced DEX on ICP</p>
+        </div>
+      </section>
+
+      <section id="gaming-page" class="page-section">
+        <div class="page-title-section">
+          <h1 class="page-title">🎮 Gaming Platform</h1>
+          <p class="page-subtitle">Play and earn with Zenslots and Jackpot Nest</p>
+        </div>
+      </section>
+
+      <section id="launchpad-page" class="page-section">
+        <div class="page-title-section">
+          <h1 class="page-title">🚀 ZenLaunch Platform</h1>
+          <p class="page-subtitle">Launch tokens and NFTs with full ecosystem integration</p>
+        </div>
+
+        <!-- Launch Type Selection -->
+        <div class="launch-selection-container">
+          <h2 class="section-title">Choose Your Launch Type</h2>
+          
+          <div class="launch-options-grid">
+            <!-- IC Token Launch -->
+            <div class="launch-option-card" data-launch-type="ic-token">
+              <div class="launch-card-header">
+                <div class="launch-icon">🪙</div>
+                <div class="launch-price" id="ic-token-price">$75 USD</div>
+              </div>
+              <h3 class="launch-title">IC Token Launch</h3>
+              <p class="launch-description">Deploy ICRC-1/2 standard tokens on Internet Computer with instant ZenSwap listing</p>
+              <div class="launch-features">
+                <div class="feature-item">✅ ICRC-1/2 Standard</div>
+                <div class="feature-item">✅ Instant ZenSwap Listing</div>
+                <div class="feature-item">✅ Analytics Dashboard</div>
+                <div class="feature-item">✅ Custom Tokenomics</div>
+                <div class="feature-item">✅ 24/7 Support</div>
+              </div>
+              <div class="price-comparison">
+                <small>🔥 Competitors charge $200-500</small>
+              </div>
+              <button class="launch-select-btn" onclick="selectLaunchType('ic-token')">Select IC Token</button>
+            </div>
+
+            <!-- Cross-Chain Token Launch -->
+            <div class="launch-option-card popular" data-launch-type="cross-chain">
+              <div class="launch-card-header">
+                <div class="launch-icon">🌉</div>
+                <div class="launch-price" id="cross-chain-price">$150 USD</div>
+                <div class="popular-badge">Best Value</div>
+              </div>
+              <h3 class="launch-title">Cross-Chain Token</h3>
+              <p class="launch-description">Multi-chain deployment across IC, Ethereum, and Solana with bridge integration</p>
+              <div class="launch-features">
+                <div class="feature-item">✅ Multi-Chain Deployment</div>
+                <div class="feature-item">✅ Bridge Integration</div>
+                <div class="feature-item">✅ Cross-Chain Liquidity</div>
+                <div class="feature-item">✅ Wrapped Token Support</div>
+                <div class="feature-item">✅ Premium Support</div>
+              </div>
+              <div class="price-comparison">
+                <small>🔥 Competitors charge $1000+ per chain</small>
+              </div>
+              <button class="launch-select-btn primary" onclick="selectLaunchType('cross-chain')">Select Cross-Chain</button>
+            </div>
+
+            <!-- NFT Collection Launch -->
+            <div class="launch-option-card" data-launch-type="nft-collection">
+              <div class="launch-card-header">
+                <div class="launch-icon">🎨</div>
+                <div class="launch-price" id="nft-collection-price">$89 USD</div>
+              </div>
+              <h3 class="launch-title">NFT Collection</h3>
+              <p class="launch-description">Deploy ICRC-7 NFT collections with marketplace integration and royalty support</p>
+              <div class="launch-features">
+                <div class="feature-item">✅ ICRC-7 Standard</div>
+                <div class="feature-item">✅ Marketplace Integration</div>
+                <div class="feature-item">✅ Royalty Management</div>
+                <div class="feature-item">✅ Bulk Upload Support</div>
+                <div class="feature-item">✅ Marketing Tools</div>
+              </div>
+              <div class="price-comparison">
+                <small>🔥 Competitors charge $300-800</small>
+              </div>
+              <button class="launch-select-btn" onclick="selectLaunchType('nft-collection')">Select NFT Launch</button>
+            </div>
+
+            <!-- Bitcoin Rune Launch -->
+            <div class="launch-option-card new" data-launch-type="bitcoin-rune">
+              <div class="launch-card-header">
+                <div class="launch-icon">₿</div>
+                <div class="launch-price" id="bitcoin-rune-price">$199 USD</div>
+                <div class="new-badge">New</div>
+              </div>
+              <h3 class="launch-title">Bitcoin Rune</h3>
+              <p class="launch-description">Create Bitcoin-native fungible tokens using Runes protocol with threshold-Schnorr signatures</p>
+              <div class="launch-features">
+                <div class="feature-item">✅ Bitcoin Native</div>
+                <div class="feature-item">✅ Threshold-Schnorr</div>
+                <div class="feature-item">✅ ZenSwap Integration</div>
+                <div class="feature-item">✅ No External Wallets</div>
+                <div class="feature-item">✅ Mainnet Deployment</div>
+              </div>
+              <div class="price-comparison">
+                <small>🔥 First professional Rune launchpad</small>
+              </div>
+              <button class="launch-select-btn" onclick="selectLaunchType('bitcoin-rune')">Select Bitcoin Rune</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Launch Configuration Forms (Hidden by default) -->
+        <div id="launch-configuration" class="launch-config-container hidden">
+          
+          <!-- IC Token Launch Form -->
+          <div id="ic-token-form" class="launch-form hidden">
+            <div class="form-header">
+              <h3 class="form-title">Configure Your IC Token</h3>
+              <button class="form-close-btn" onclick="cancelLaunch()" title="Close">×</button>
+              <div class="form-progress">
+                <div class="progress-step active">1. Token Details</div>
+                <div class="progress-step">2. Payment</div>
+                <div class="progress-step">3. Deploy</div>
+              </div>
+            </div>
+
+            <div class="form-step" id="ic-token-step1">
+              <div class="form-group">
+                <label>Token Name *</label>
+                <input type="text" id="ic-token-name" placeholder="e.g., My Amazing Token" maxlength="50">
+                <small>The full name of your token</small>
+              </div>
+              
+              <div class="form-group">
+                <label>Token Symbol *</label>
+                <input type="text" id="ic-token-symbol" placeholder="e.g., MAT" maxlength="10" style="text-transform: uppercase;">
+                <small>Short abbreviation (3-5 characters)</small>
+              </div>
+              
+              <div class="form-group">
+                <label>Total Supply *</label>
+                <input type="number" id="ic-token-supply" placeholder="1000000" min="1000">
+                <small>Total number of tokens to create</small>
+              </div>
+              
+              <div class="form-group">
+                <label>Decimals</label>
+                <select id="ic-token-decimals">
+                  <option value="8" selected>8 (Recommended)</option>
+                  <option value="6">6</option>
+                  <option value="18">18 (Ethereum Style)</option>
+                </select>
+                <small>Number of decimal places</small>
+              </div>
+
+              <!-- Whitelist Configuration -->
+              <div class="whitelist-section">
+                <div class="form-group">
+                  <label class="checkbox-label">
+                    <input type="checkbox" id="ic-token-whitelist" onchange="toggleWhitelistSection('ic-token')">
+                    Enable Basic Whitelist (FREE)
+                  </label>
+                  <small>Restrict initial access to up to 100 addresses</small>
+                </div>
+
+                <div id="ic-token-whitelist-config" class="whitelist-config hidden">
+                  <div class="form-group">
+                    <label>Presale Duration (Hours)</label>
+                    <input type="number" id="ic-token-presale-duration" placeholder="24" min="1" max="168" value="24">
+                    <small>How long whitelist users have exclusive access</small>
+                  </div>
+
+                  <div class="form-group">
+                    <label>Public Launch Delay (Hours)</label>
+                    <input type="number" id="ic-token-public-delay" placeholder="0" min="0" max="168" value="0">
+                    <small>Additional delay before public launch (0 = immediate after presale)</small>
+                  </div>
+
+                  <div class="form-group">
+                    <label>Whitelist Addresses</label>
+                    <textarea 
+                      id="ic-token-whitelist-addresses" 
+                      placeholder="Enter wallet addresses, one per line:&#10;rdmx6-jaaaa-aaaaa-aaadq-cai&#10;rrkah-fqaaa-aaaaa-aaaaq-cai&#10;..."
+                      rows="5"
+                    ></textarea>
+                    <small>Enter one wallet address per line. You can add more later.</small>
+                  </div>
+
+                  <div class="whitelist-preview">
+                    <strong>Whitelist Preview:</strong>
+                    <div id="ic-token-whitelist-count">0 addresses added</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-navigation">
+                <button class="nav-btn secondary" onclick="cancelLaunch()">Cancel</button>
+                <button class="nav-btn primary" onclick="nextStep('ic-token', 2)">Continue to Payment</button>
+              </div>
+            </div>
+
+            <div class="form-step hidden" id="ic-token-step2">
+              <div class="payment-selection">
+                <h4>Select Payment Method</h4>
+                <p class="payment-note">Launch fee: <span id="current-launch-fee">$75 USD</span> equivalent</p>
+                
+                <!-- Premium Add-ons -->
+                <div class="premium-addons">
+                  <h5>🚀 Premium Add-ons (Optional)</h5>
+                  <div class="addon-options">
+                    <div class="addon-option">
+                      <input type="checkbox" id="addon-priority" value="priorityListing">
+                      <label for="addon-priority">
+                        <span class="addon-name">Priority Listing (+$25)</span>
+                        <span class="addon-desc">Fast-track to top of ZenSwap</span>
+                      </label>
+                    </div>
+                    <div class="addon-option">
+                      <input type="checkbox" id="addon-marketing" value="marketingBoost">
+                      <label for="addon-marketing">
+                        <span class="addon-name">Marketing Boost (+$50)</span>
+                        <span class="addon-desc">Featured placement & promotion</span>
+                      </label>
+                    </div>
+                    <div class="addon-option">
+                      <input type="checkbox" id="addon-audit" value="auditService">
+                      <label for="addon-audit">
+                        <span class="addon-name">Code Audit (+$200)</span>
+                        <span class="addon-desc">Professional security review</span>
+                      </label>
+                    </div>
+                    
+                    <div class="addon-option">
+                      <input type="checkbox" id="addon-whitelist" value="whitelistSetup">
+                      <label for="addon-whitelist">
+                        <span class="addon-name">Advanced Whitelist (+$25)</span>
+                        <span class="addon-desc">Unlimited addresses, merkle trees, NFT gating</span>
+                      </label>
+                    </div>
+                    
+                    <div class="addon-option">
+                      <input type="checkbox" id="addon-instant" value="instantLaunch">
+                      <label for="addon-instant">
+                        <span class="addon-name">Priority Support (+$75)</span>
+                        <span class="addon-desc">Dedicated launch manager & 24/7 support</span>
+                      </label>
+                    </div>
+                  </div>
+                  
+                  <!-- Whitelist Configuration (shows when whitelist addon is selected) -->
+                  <div id="whitelist-config" class="whitelist-configuration hidden">
+                    <h6>� Advanced Whitelist Configuration</h6>
+                    <div class="whitelist-options">
+                      <div class="form-group">
+                        <label>Whitelist Type</label>
+                        <select id="whitelist-type">
+                          <option value="addresses">Unlimited Address List</option>
+                          <option value="merkle">Merkle Tree (Gas Efficient)</option>
+                          <option value="nft-holders">NFT Holder Exclusive</option>
+                          <option value="token-holders">Token Holder Exclusive</option>
+                        </select>
+                      </div>
+                      
+                      <div class="form-group" id="manual-addresses">
+                        <label>Whitelisted Addresses (one per line)</label>
+                        <textarea id="whitelist-addresses" placeholder="Enter IC Principal addresses:&#10;rrkah-fqaaa-aaaaa-aaaaq-cai&#10;rdmx6-jaaaa-aaaaa-aaadq-cai&#10;..."></textarea>
+                        <small>Enter one IC Principal address per line</small>
+                      </div>
+                      
+                      <div class="form-group">
+                        <label>Presale Duration</label>
+                        <select id="presale-duration">
+                          <option value="1">1 Hour Presale</option>
+                          <option value="6">6 Hours Presale</option>
+                          <option value="24" selected>24 Hours Presale</option>
+                          <option value="72">3 Days Presale</option>
+                          <option value="168">1 Week Presale</option>
+                        </select>
+                      </div>
+                      
+                      <div class="form-group">
+                        <label>Whitelist Purchase Limit</label>
+                        <input type="number" id="whitelist-limit" placeholder="1000" min="1">
+                        <small>Maximum tokens each whitelisted address can buy</small>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="payment-options">
+                  <div class="payment-option" data-token="POLY">
+                    <input type="radio" name="ic-payment" value="POLY" id="ic-pay-poly" checked>
+                    <label for="ic-pay-poly">
+                      <div class="payment-info">
+                        <span class="payment-token">POLY</span>
+                        <span class="payment-amount" id="poly-amount">~1,500 POLY</span>
+                      </div>
+                      <span class="payment-badge discount">10% Discount</span>
+                    </label>
+                  </div>
+                  
+                  <div class="payment-option" data-token="ckBTC">
+                    <input type="radio" name="ic-payment" value="ckBTC" id="ic-pay-ckbtc">
+                    <label for="ic-pay-ckbtc">
+                      <div class="payment-info">
+                        <span class="payment-token">ckBTC</span>
+                        <span class="payment-amount" id="ckbtc-amount">~0.00125 ckBTC</span>
+                      </div>
+                      <span class="payment-badge">Bitcoin</span>
+                    </label>
+                  </div>
+                  
+                  <div class="payment-option" data-token="ckETH">
+                    <input type="radio" name="ic-payment" value="ckETH" id="ic-pay-cketh">
+                    <label for="ic-pay-cketh">
+                      <div class="payment-info">
+                        <span class="payment-token">ckETH</span>
+                        <span class="payment-amount" id="cketh-amount">~0.03 ckETH</span>
+                      </div>
+                      <span class="payment-badge">Ethereum</span>
+                    </label>
+                  </div>
+                  
+                  <div class="payment-option" data-token="ckUSDC">
+                    <input type="radio" name="ic-payment" value="ckUSDC" id="ic-pay-ckusdc">
+                    <label for="ic-pay-ckusdc">
+                      <div class="payment-info">
+                        <span class="payment-token">ckUSDC</span>
+                        <span class="payment-amount" id="ckusdc-amount">75 ckUSDC</span>
+                      </div>
+                      <span class="payment-badge">Stablecoin</span>
+                    </label>
+                  </div>
+                </div>
+                
+                <div class="pricing-breakdown">
+                  <div class="cost-item">
+                    <span>Base Launch Fee:</span>
+                    <span id="base-fee-display">$75 USD</span>
+                  </div>
+                  <div class="cost-item addons-cost hidden">
+                    <span>Add-ons:</span>
+                    <span id="addons-fee-display">$0 USD</span>
+                  </div>
+                  <div class="cost-item discount-item hidden">
+                    <span>Ecosystem Discount:</span>
+                    <span id="discount-display">-$7.50 USD</span>
+                  </div>
+                  <div class="cost-item total-cost">
+                    <span>Total Cost:</span>
+                    <span id="total-fee-display">$67.50 USD</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-navigation">
+                <button class="nav-btn secondary" onclick="prevStep('ic-token', 1)">Back</button>
+                <button class="nav-btn primary" onclick="nextStep('ic-token', 3)">Review & Deploy</button>
+              </div>
+            </div>
+
+            <div class="form-step hidden" id="ic-token-step3">
+              <div class="launch-review">
+                <h4>Review Your Launch</h4>
+                
+                <div class="review-item">
+                  <label>Token Name:</label>
+                  <span id="review-ic-name">-</span>
+                </div>
+                
+                <div class="review-item">
+                  <label>Symbol:</label>
+                  <span id="review-ic-symbol">-</span>
+                </div>
+                
+                <div class="review-item">
+                  <label>Total Supply:</label>
+                  <span id="review-ic-supply">-</span>
+                </div>
+                
+                <div class="review-item">
+                  <label>Payment Method:</label>
+                  <span id="review-ic-payment">-</span>
+                </div>
+                
+                <div class="review-item">
+                  <label>Launch Fee:</label>
+                  <span>$25 USD</span>
+                </div>
+
+                <div class="launch-benefits">
+                  <h5>What You Get:</h5>
+                  <ul>
+                    <li>✅ Deployed ICRC-1 token canister</li>
+                    <li>✅ Automatic ZenSwap trading pair</li>
+                    <li>✅ Analytics dashboard</li>
+                    <li>✅ Community features</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="form-navigation">
+                <button class="nav-btn secondary" onclick="prevStep('ic-token', 2)">Back</button>
+                <button class="nav-btn primary launch-btn" onclick="deployToken('ic-token')">🚀 Launch Token</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cross-Chain Form (Similar structure, different fields) -->
+          <div id="cross-chain-form" class="launch-form hidden">
+            <div class="form-header">
+              <h3 class="form-title">Configure Cross-Chain Token</h3>
+              <button class="form-close-btn" onclick="cancelLaunch()" title="Close">×</button>
+              <div class="form-progress">
+                <div class="progress-step active">1. Token Details</div>
+                <div class="progress-step">2. Chain Selection</div>
+                <div class="progress-step">3. Payment</div>
+                <div class="progress-step">4. Deploy</div>
+              </div>
+            </div>
+            
+            <!-- Form steps similar to IC token but with chain selection -->
+            <div class="form-step" id="cross-chain-step1">
+              <div class="form-group">
+                <label>Token Name *</label>
+                <input type="text" id="cross-chain-name" placeholder="e.g., Universal Token" maxlength="50">
+              </div>
+              
+              <div class="form-group">
+                <label>Token Symbol *</label>
+                <input type="text" id="cross-chain-symbol" placeholder="e.g., UNI" maxlength="10" style="text-transform: uppercase;">
+              </div>
+              
+              <div class="form-group">
+                <label>Total Supply *</label>
+                <input type="number" id="cross-chain-supply" placeholder="1000000" min="1000">
+              </div>
+
+              <div class="form-navigation">
+                <button class="nav-btn secondary" onclick="cancelLaunch()">Cancel</button>
+                <button class="nav-btn primary" onclick="nextStep('cross-chain', 2)">Select Chains</button>
+              </div>
+            </div>
+            
+            <!-- Cross-Chain Step 2: Chain Selection -->
+            <div class="form-step hidden" id="cross-chain-step2">
+              <div class="form-group">
+                <label>Select Target Chains *</label>
+                <div class="chain-selection">
+                  <label class="chain-option">
+                    <input type="checkbox" id="chain-ic" checked disabled>
+                    <span class="chain-icon">🌐</span>
+                    <span class="chain-name">Internet Computer</span>
+                    <span class="chain-note">Base deployment (required)</span>
+                  </label>
+                  <label class="chain-option">
+                    <input type="checkbox" id="chain-ethereum">
+                    <span class="chain-icon">⟠</span>
+                    <span class="chain-name">Ethereum</span>
+                    <span class="chain-note">+$30 deployment fee</span>
+                  </label>
+                  <label class="chain-option">
+                    <input type="checkbox" id="chain-bsc">
+                    <span class="chain-icon">⚡</span>
+                    <span class="chain-name">Binance Smart Chain</span>
+                    <span class="chain-note">+$20 deployment fee</span>
+                  </label>
+                  <label class="chain-option">
+                    <input type="checkbox" id="chain-polygon">
+                    <span class="chain-icon">🔷</span>
+                    <span class="chain-name">Polygon</span>
+                    <span class="chain-note">+$15 deployment fee</span>
+                  </label>
+                  <label class="chain-option">
+                    <input type="checkbox" id="chain-solana">
+                    <span class="chain-icon">🚀</span>
+                    <span class="chain-name">Solana</span>
+                    <span class="chain-note">+$25 deployment fee</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Cross-Chain Bridge</label>
+                <select id="cross-chain-bridge">
+                  <option value="zenswap">ZenSwap Multi-Chain Bridge (Recommended)</option>
+                  <option value="custom">Custom Bridge Integration (+$50)</option>
+                </select>
+                <small>ZenSwap provides automatic liquidity routing across all chains</small>
+              </div>
+
+              <div class="chain-deployment-summary">
+                <h4>Deployment Summary</h4>
+                <div class="deployment-item">
+                  <span>Internet Computer:</span>
+                  <span>Included</span>
+                </div>
+                <div class="deployment-cost">
+                  <span>Additional Chains:</span>
+                  <span id="chain-fees-total">$0</span>
+                </div>
+              </div>
+
+              <div class="form-navigation">
+                <button class="nav-btn secondary" onclick="showStep('cross-chain', 1)">Back</button>
+                <button class="nav-btn primary" onclick="nextStep('cross-chain', 3)">Continue to Payment</button>
+              </div>
+            </div>
+
+            <!-- Cross-Chain Step 3: Payment & Add-ons -->
+            <div class="form-step hidden" id="cross-chain-step3">
+              <div class="form-group">
+                <label>Payment Method</label>
+                <select id="cross-chain-payment-token">
+                  <option value="POLY">POLY Token ($150 USD)</option>
+                  <option value="ckBTC">ckBTC ($150 USD)</option>
+                  <option value="ckETH">ckETH ($150 USD)</option>
+                  <option value="ckUSDC">ckUSDC ($150 USD)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Additional Features</label>
+                <div class="addon-options">
+                  <label class="addon-option">
+                    <input type="checkbox" id="cross-chain-addon-whitelist">
+                    <span class="addon-title">Multi-Chain Whitelist (+$40)</span>
+                    <span class="addon-description">Coordinated presale across all selected chains</span>
+                  </label>
+                  <label class="addon-option">
+                    <input type="checkbox" id="cross-chain-addon-liquidity">
+                    <span class="addon-title">Auto-Liquidity Pool (+$60)</span>
+                    <span class="addon-description">Automatic ZenSwap liquidity on all chains</span>
+                  </label>
+                  <label class="addon-option">
+                    <input type="checkbox" id="cross-chain-addon-staking">
+                    <span class="addon-title">Cross-Chain Staking (+$50)</span>
+                    <span class="addon-description">Unified staking rewards across chains</span>
+                  </label>
+                  <label class="addon-option">
+                    <input type="checkbox" id="cross-chain-addon-governance">
+                    <span class="addon-title">DAO Governance (+$75)</span>
+                    <span class="addon-description">Multi-chain voting and proposals</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="cost-breakdown">
+                <div class="cost-item">
+                  <span>Base Cross-Chain Launch:</span>
+                  <span>$150</span>
+                </div>
+                <div class="cost-item">
+                  <span>Chain Deployment Fees:</span>
+                  <span id="cross-chain-fees">$0</span>
+                </div>
+                <div class="cost-item addon-costs hidden">
+                  <span>Add-ons:</span>
+                  <span id="cross-chain-addon-total">$0</span>
+                </div>
+                <div class="cost-total">
+                  <span>Total Cost:</span>
+                  <span id="cross-chain-total-cost">$150</span>
+                </div>
+              </div>
+
+              <div class="zenswap-integration">
+                <div class="integration-badge">
+                  <span class="badge-icon">🔄</span>
+                  <div class="badge-content">
+                    <strong>ZenSwap Integration</strong>
+                    <p>Automatic liquidity routing and cross-chain swaps</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-navigation">
+                <button class="nav-btn secondary" onclick="showStep('cross-chain', 2)">Back</button>
+                <button class="nav-btn primary" onclick="nextStep('cross-chain', 4)">Review & Deploy</button>
+              </div>
+            </div>
+
+            <div class="form-step hidden" id="cross-chain-step2">
+              <div class="chain-selection">
+                <h4>Select Deployment Chains</h4>
+                <p class="chain-note">Choose which chains to deploy your token on</p>
+                
+                <div class="chain-options">
+                  <div class="chain-option selected" data-chain="IC">
+                    <input type="checkbox" id="chain-ic" checked disabled>
+                    <label for="chain-ic">
+                      <div class="chain-info">
+                        <span class="chain-icon">∞</span>
+                        <span class="chain-name">Internet Computer</span>
+                      </div>
+                      <span class="chain-badge required">Required</span>
+                    </label>
+                  </div>
+                  
+                  <div class="chain-option" data-chain="Ethereum">
+                    <input type="checkbox" id="chain-eth">
+                    <label for="chain-eth">
+                      <div class="chain-info">
+                        <span class="chain-icon">Ξ</span>
+                        <span class="chain-name">Ethereum</span>
+                      </div>
+                      <span class="chain-badge">+$10</span>
+                    </label>
+                  </div>
+                  
+                  <div class="chain-option" data-chain="Solana">
+                    <input type="checkbox" id="chain-sol">
+                    <label for="chain-sol">
+                      <div class="chain-info">
+                        <span class="chain-icon">◎</span>
+                        <span class="chain-name">Solana</span>
+                      </div>
+                      <span class="chain-badge">+$10</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-navigation">
+                <button class="nav-btn secondary" onclick="prevStep('cross-chain', 1)">Back</button>
+                <button class="nav-btn primary" onclick="nextStep('cross-chain', 3)">Continue to Payment</button>
+              </div>
+            </div>
+
+            <!-- Cross-Chain Step 3: Payment & Add-ons -->
+            <div class="form-step hidden" id="cross-chain-step3">
+              <div class="form-group">
+                <label>Payment Method</label>
+                <select id="crosschain-payment-token">
+                  <option value="POLY">POLY Token ($129 USD)</option>
+                  <option value="ckBTC">ckBTC ($129 USD)</option>
+                  <option value="ckETH">ckETH ($129 USD)</option>
+                  <option value="ckUSDC">ckUSDC ($129 USD)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Cross-Chain Features</label>
+                <div class="addon-options">
+                  <label class="addon-option">
+                    <input type="checkbox" id="crosschain-addon-bridge">
+                    <span class="addon-title">Multi-Chain Bridge (+$50)</span>
+                    <span class="addon-description">Seamless token transfers between chains</span>
+                  </label>
+                  <label class="addon-option">
+                    <input type="checkbox" id="crosschain-addon-dex">
+                    <span class="addon-title">ZenSwap Integration (+$30)</span>
+                    <span class="addon-description">Direct integration with ZenSwap DEX</span>
+                  </label>
+                  <label class="addon-option">
+                    <input type="checkbox" id="crosschain-addon-analytics">
+                    <span class="addon-title">Cross-Chain Analytics (+$25)</span>
+                    <span class="addon-description">Multi-chain transaction analytics</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="cost-breakdown">
+                <div class="cost-item">
+                  <span>Base Cross-Chain Launch:</span>
+                  <span>$129</span>
+                </div>
+                <div class="cost-item addon-costs hidden">
+                  <span>Add-ons:</span>
+                  <span id="crosschain-addon-total">$0</span>
+                </div>
+                <div class="cost-total">
+                  <span>Total Cost:</span>
+                  <span id="crosschain-total-cost">$129</span>
+                </div>
+              </div>
+
+              <div class="form-navigation">
+                <button class="nav-btn secondary" onclick="showStep('cross-chain', 2)">Back</button>
+                <button class="nav-btn primary" onclick="nextStep('cross-chain', 4)">Review & Deploy</button>
+              </div>
+            </div>
+
+            <!-- Cross-Chain Step 4: Review & Deploy -->
+            <div class="form-step hidden" id="cross-chain-step4">
+              <div class="review-summary">
+                <h4>Cross-Chain Token Summary</h4>
+                <div class="review-item">
+                  <span>Token Name:</span>
+                  <span id="crosschain-review-name">-</span>
+                </div>
+                <div class="review-item">
+                  <span>Symbol:</span>
+                  <span id="crosschain-review-symbol">-</span>
+                </div>
+                <div class="review-item">
+                  <span>Total Supply:</span>
+                  <span id="crosschain-review-supply">-</span>
+                </div>
+                <div class="review-item">
+                  <span>Supported Chains:</span>
+                  <span id="crosschain-review-chains">-</span>
+                </div>
+                <div class="review-item">
+                  <span>Payment Method:</span>
+                  <span id="crosschain-review-payment">-</span>
+                </div>
+                <div class="review-item">
+                  <span>Total Cost:</span>
+                  <span id="crosschain-review-cost">-</span>
+                </div>
+              </div>
+
+              <div class="deployment-timeline">
+                <h4>Deployment Timeline</h4>
+                <div class="timeline-item">
+                  <span class="timeline-step">1.</span>
+                  <span>Deploy on Internet Computer (~2 minutes)</span>
+                </div>
+                <div class="timeline-item">
+                  <span class="timeline-step">2.</span>
+                  <span>Bridge to Ethereum (~5 minutes)</span>
+                </div>
+                <div class="timeline-item">
+                  <span class="timeline-step">3.</span>
+                  <span>Bridge to Polygon (~3 minutes)</span>
+                </div>
+                <div class="timeline-item">
+                  <span class="timeline-step">4.</span>
+                  <span>ZenSwap Integration (~2 minutes)</span>
+                </div>
+              </div>
+
+              <div class="terms-agreement">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="crosschain-terms-agreement" required>
+                  I agree to the <a href="#" target="_blank">Terms of Service</a> and understand that cross-chain deployment fees are non-refundable
+                </label>
+              </div>
+
+              <div class="form-navigation">
+                <button class="nav-btn secondary" onclick="showStep('cross-chain', 3)">Back</button>
+                <button class="nav-btn primary launch-btn" onclick="deployToken('cross-chain')">🚀 Launch Cross-Chain Token</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- NFT Collection Form -->
+          <div id="nft-collection-form" class="launch-form hidden">
+            <div class="form-header">
+              <h3 class="form-title">Configure NFT Collection</h3>
+              <button class="form-close-btn" onclick="cancelLaunch()" title="Close">×</button>
+              <div class="form-progress">
+                <div class="progress-step active">1. Collection Details</div>
+                <div class="progress-step">2. Payment</div>
+                <div class="progress-step">3. Deploy</div>
+              </div>
+            </div>
+
+            <div class="form-step" id="nft-collection-step1">
+              <div class="form-group">
+                <label>Collection Name *</label>
+                <input type="text" id="nft-name" placeholder="e.g., Amazing Art Collection" maxlength="50">
+              </div>
+              
+              <div class="form-group">
+                <label>Collection Symbol *</label>
+                <input type="text" id="nft-symbol" placeholder="e.g., AAC" maxlength="10" style="text-transform: uppercase;">
+              </div>
+              
+              <div class="form-group">
+                <label>Max Supply *</label>
+                <input type="number" id="nft-supply" placeholder="10000" min="1">
+                <small>Maximum number of NFTs that can be minted</small>
+              </div>
+              
+              <div class="form-group">
+                <label>Royalty Rate (%)</label>
+                <input type="number" id="nft-royalty" placeholder="4" min="0" max="10" step="0.1">
+                <small>Percentage you earn on secondary sales (0-10%)</small>
+              </div>
+
+              <div class="form-navigation">
+                <button class="nav-btn secondary" onclick="cancelLaunch()">Cancel</button>
+                <button class="nav-btn primary" onclick="nextStep('nft-collection', 2)">Continue to Payment</button>
+              </div>
+            </div>
+
+            <!-- NFT Collection Step 2: Payment -->
+            <div class="form-step hidden" id="nft-collection-step2">
+              <div class="form-group">
+                <label>Payment Method</label>
+                <select id="nft-payment-token">
+                  <option value="POLY">POLY Token ($89 USD)</option>
+                  <option value="ckBTC">ckBTC ($89 USD)</option>
+                  <option value="ckETH">ckETH ($89 USD)</option>
+                  <option value="ckUSDC">ckUSDC ($89 USD)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Additional Features</label>
+                <div class="addon-options">
+                  <label class="addon-option">
+                    <input type="checkbox" id="nft-addon-whitelist">
+                    <span class="addon-title">Whitelist Presale (+$20)</span>
+                    <span class="addon-description">Pre-launch whitelist for early supporters</span>
+                  </label>
+                  <label class="addon-option">
+                    <input type="checkbox" id="nft-addon-reveal">
+                    <span class="addon-title">Delayed Reveal (+$15)</span>
+                    <span class="addon-description">Hide artwork until reveal date</span>
+                  </label>
+                  <label class="addon-option">
+                    <input type="checkbox" id="nft-addon-staking">
+                    <span class="addon-title">NFT Staking (+$25)</span>
+                    <span class="addon-description">Allow holders to stake NFTs for rewards</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="cost-breakdown">
+                <div class="cost-item">
+                  <span>Base NFT Launch:</span>
+                  <span>$89</span>
+                </div>
+                <div class="cost-item addon-costs hidden">
+                  <span>Add-ons:</span>
+                  <span id="nft-addon-total">$0</span>
+                </div>
+                <div class="cost-total">
+                  <span>Total Cost:</span>
+                  <span id="nft-total-cost">$89</span>
+                </div>
+              </div>
+
+              <div class="form-navigation">
+                <button class="nav-btn secondary" onclick="showStep('nft-collection', 1)">Back</button>
+                <button class="nav-btn primary" onclick="nextStep('nft-collection', 3)">Review & Deploy</button>
+              </div>
+            </div>
+
+            <!-- NFT Collection Step 3: Review & Deploy -->
+            <div class="form-step hidden" id="nft-collection-step3">
+              <div class="review-summary">
+                <h4>NFT Collection Summary</h4>
+                <div class="review-item">
+                  <span>Collection Name:</span>
+                  <span id="nft-review-name">-</span>
+                </div>
+                <div class="review-item">
+                  <span>Symbol:</span>
+                  <span id="nft-review-symbol">-</span>
+                </div>
+                <div class="review-item">
+                  <span>Max Supply:</span>
+                  <span id="nft-review-supply">-</span>
+                </div>
+                <div class="review-item">
+                  <span>Royalty Rate:</span>
+                  <span id="nft-review-royalty">-</span>
+                </div>
+                <div class="review-item">
+                  <span>Payment Method:</span>
+                  <span id="nft-review-payment">-</span>
+                </div>
+                <div class="review-item">
+                  <span>Total Cost:</span>
+                  <span id="nft-review-cost">-</span>
+                </div>
+              </div>
+
+              <div class="terms-agreement">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="nft-terms-agreement" required>
+                  I agree to the <a href="#" target="_blank">Terms of Service</a> and understand that NFT deployment fees are non-refundable
+                </label>
+              </div>
+
+              <div class="form-navigation">
+                <button class="nav-btn secondary" onclick="showStep('nft-collection', 2)">Back</button>
+                <button class="nav-btn primary launch-btn" onclick="deployToken('nft-collection')">🚀 Launch NFT Collection</button>
+              </div>
+            </div>
+
+            <!-- Payment and Review steps similar to token forms -->
+          </div>
+
+          <!-- Bitcoin Rune Form -->
+          <div id="bitcoin-rune-form" class="launch-form hidden">
+            <div class="form-header">
+              <h3 class="form-title">Configure Bitcoin Rune</h3>
+              <button class="form-close-btn" onclick="cancelLaunch()" title="Close">×</button>
+              <div class="form-progress">
+                <div class="progress-step active">1. Rune Details</div>
+                <div class="progress-step">2. Bitcoin Config</div>
+                <div class="progress-step">3. Payment</div>
+                <div class="progress-step">4. Deploy</div>
+              </div>
+            </div>
+
+            <!-- Bitcoin Rune Step 1: Rune Details -->
+            <div class="form-step" id="bitcoin-rune-step1">
+              <div class="form-group">
+                <label>Rune Name *</label>
+                <input type="text" id="rune-name" placeholder="e.g., POLYGLOT•RUNE" maxlength="28">
+                <small>Bitcoin Rune name with • spacers (max 28 chars)</small>
+              </div>
+              
+              <div class="form-group">
+                <label>Trading Symbol *</label>
+                <input type="text" id="rune-symbol" placeholder="e.g., POLY" maxlength="10" style="text-transform: uppercase;">
+                <small>Short symbol for trading (3-10 characters)</small>
+              </div>
+              
+              <div class="form-group">
+                <label>Total Supply *</label>
+                <input type="number" id="rune-supply" placeholder="21000000" min="1">
+                <small>Total number of Rune tokens to create</small>
+              </div>
+              
+              <div class="form-group">
+                <label>Divisibility</label>
+                <select id="rune-divisibility">
+                  <option value="0">0 (No decimals - like Bitcoin)</option>
+                  <option value="8" selected>8 (Bitcoin-style)</option>
+                  <option value="18">18 (Ethereum-style)</option>
+                </select>
+                <small>Number of decimal places (0-38)</small>
+              </div>
+
+              <div class="form-navigation">
+                <button class="nav-btn primary" onclick="nextStep('bitcoin-rune', 2)">Continue to Bitcoin Config</button>
+              </div>
+            </div>
+
+            <!-- Bitcoin Rune Step 2: Bitcoin Configuration -->
+            <div class="form-step hidden" id="bitcoin-rune-step2">
+              <div class="form-group">
+                <label>Etching Method</label>
+                <select id="rune-etching-method">
+                  <option value="simple" selected>Simple Etching (Recommended)</option>
+                  <option value="advanced">Advanced with Terms</option>
+                </select>
+                <small>Simple etching creates fixed supply immediately</small>
+              </div>
+
+              <div class="form-group">
+                <label>Premine Amount</label>
+                <input type="number" id="rune-premine" placeholder="0" min="0">
+                <small>Amount to mint to creator address (0 = no premine)</small>
+              </div>
+
+              <div class="form-group">
+                <label>Open Minting</label>
+                <div class="radio-group">
+                  <label class="radio-option">
+                    <input type="radio" name="rune-minting" value="closed" checked>
+                    <span>Closed Mint (Creator only)</span>
+                  </label>
+                  <label class="radio-option">
+                    <input type="radio" name="rune-minting" value="open">
+                    <span>Open Mint (Public minting allowed)</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-navigation">
+                <button class="nav-btn secondary" onclick="showStep('bitcoin-rune', 1)">Back</button>
+                <button class="nav-btn primary" onclick="nextStep('bitcoin-rune', 3)">Continue to Payment</button>
+              </div>
+            </div>
+
+            <!-- Bitcoin Rune Step 3: Payment & Add-ons -->
+            <div class="form-step hidden" id="bitcoin-rune-step3">
+              <div class="form-group">
+                <label>Payment Method</label>
+                <select id="rune-payment-token">
+                  <option value="ckBTC">ckBTC ($199 USD)</option>
+                  <option value="POLY">POLY Token ($199 USD)</option>
+                  <option value="ckETH">ckETH ($199 USD)</option>
+                  <option value="ckUSDC">ckUSDC ($199 USD)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Bitcoin Rune Features</label>
+                <div class="addon-options">
+                  <label class="addon-option">
+                    <input type="checkbox" id="rune-addon-analytics">
+                    <span class="addon-title">Rune Analytics Dashboard (+$30)</span>
+                    <span class="addon-description">Track Rune transactions and holders</span>
+                  </label>
+                  <label class="addon-option">
+                    <input type="checkbox" id="rune-addon-zenswap">
+                    <span class="addon-title">ZenSwap Instant Listing (+$40)</span>
+                    <span class="addon-description">Immediate trading on ZenSwap DEX</span>
+                  </label>
+                  <label class="addon-option">
+                    <input type="checkbox" id="rune-addon-priority">
+                    <span class="addon-title">Priority Bitcoin Confirmation (+$25)</span>
+                    <span class="addon-description">Faster Bitcoin network confirmation</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="cost-breakdown">
+                <div class="cost-item">
+                  <span>Base Bitcoin Rune Launch:</span>
+                  <span>$199</span>
+                </div>
+                <div class="cost-item addon-costs hidden">
+                  <span>Add-ons:</span>
+                  <span id="rune-addon-total">$0</span>
+                </div>
+                <div class="cost-total">
+                  <span>Total Cost:</span>
+                  <span id="rune-total-cost">$199</span>
+                </div>
+              </div>
+
+              <div class="form-navigation">
+                <button class="nav-btn secondary" onclick="showStep('bitcoin-rune', 2)">Back</button>
+                <button class="nav-btn primary" onclick="nextStep('bitcoin-rune', 4)">Review & Deploy</button>
+              </div>
+            </div>
+
+            <!-- Bitcoin Rune Step 4: Review & Deploy -->
+            <div class="form-step hidden" id="bitcoin-rune-step4">
+              <div class="review-summary">
+                <h4>Bitcoin Rune Summary</h4>
+                <div class="review-item">
+                  <span>Rune Name:</span>
+                  <span id="rune-review-name">-</span>
+                </div>
+                <div class="review-item">
+                  <span>Symbol:</span>
+                  <span id="rune-review-symbol">-</span>
+                </div>
+                <div class="review-item">
+                  <span>Total Supply:</span>
+                  <span id="rune-review-supply">-</span>
+                </div>
+                <div class="review-item">
+                  <span>Divisibility:</span>
+                  <span id="rune-review-divisibility">-</span>
+                </div>
+                <div class="review-item">
+                  <span>Payment Method:</span>
+                  <span id="rune-review-payment">-</span>
+                </div>
+                <div class="review-item">
+                  <span>Total Cost:</span>
+                  <span id="rune-review-cost">-</span>
+                </div>
+              </div>
+
+              <div class="deployment-timeline">
+                <h4>Bitcoin Rune Deployment Timeline</h4>
+                <div class="timeline-item">
+                  <span class="timeline-step">1.</span>
+                  <span>Process payment via ckBTC (~30 seconds)</span>
+                </div>
+                <div class="timeline-item">
+                  <span class="timeline-step">2.</span>
+                  <span>Generate Bitcoin transaction (~1 minute)</span>
+                </div>
+                <div class="timeline-item">
+                  <span class="timeline-step">3.</span>
+                  <span>Broadcast to Bitcoin network (~2 minutes)</span>
+                </div>
+                <div class="timeline-item">
+                  <span class="timeline-step">4.</span>
+                  <span>Bitcoin confirmation (~10 minutes)</span>
+                </div>
+                <div class="timeline-item">
+                  <span class="timeline-step">5.</span>
+                  <span>ZenSwap integration (~2 minutes)</span>
+                </div>
+              </div>
+
+              <div class="terms-agreement">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="rune-terms-agreement" required>
+                  I agree to the <a href="#" target="_blank">Terms of Service</a> and understand that Bitcoin Rune deployment fees are non-refundable
+                </label>
+              </div>
+
+              <div class="form-navigation">
+                <button class="nav-btn secondary" onclick="showStep('bitcoin-rune', 3)">Back</button>
+                <button class="nav-btn primary launch-btn" onclick="deployToken('bitcoin-rune')">₿ Launch Bitcoin Rune</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Launches Section -->
+        <div class="recent-launches-section">
+          <div class="section-header">
+            <h2 class="section-title">
+              <span class="section-icon">🚀</span>
+              Recent Launches
+              <span class="section-subtitle">Successful token launches on ZenLaunch</span>
+            </h2>
+            <div class="view-all-launches">
+              <button class="view-all-btn">View All Launches →</button>
+            </div>
+          </div>
+
+          <div class="launches-grid">
+            <!-- Dynamic project cards will be populated by JavaScript -->
+          </div>
+
+          <!-- Launch Statistics -->
+          <div class="launch-stats-section">
+            <h3 class="stats-title">ZenLaunch Platform Statistics</h3>
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-number">147</div>
+                <div class="stat-label">Total Launches</div>
+                <div class="stat-change">+23 this month</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-number" data-stat="total-raised">$12.4M</div>
+                <div class="stat-label">Total Raised</div>
+                <div class="stat-change">+$2.1M this week</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-number" data-stat="successful-projects">89%</div>
+                <div class="stat-label">Success Rate</div>
+                <div class="stat-change">Above industry avg</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-number" data-stat="total-participants">34,567</div>
+                <div class="stat-label">Active Users</div>
+                <div class="stat-change">+1,245 this week</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Launch Status Display -->
+        <div id="launch-status" class="launch-status-container hidden">
+          <div class="status-header">
+            <div class="status-icon">🚀</div>
+            <h3 class="status-title">Launching Your Project...</h3>
+          </div>
+          
+          <div class="status-progress">
+            <div class="status-step active">
+              <div class="step-indicator">1</div>
+              <div class="step-text">Processing Payment</div>
+            </div>
+            <div class="status-step">
+              <div class="step-indicator">2</div>
+              <div class="step-text">Deploying Canister</div>
+            </div>
+            <div class="status-step">
+              <div class="step-indicator">3</div>
+              <div class="step-text">Setting up Integrations</div>
+            </div>
+            <div class="status-step">
+              <div class="step-indicator">4</div>
+              <div class="step-text">Launch Complete!</div>
+            </div>
+          </div>
+          
+          <div class="status-details">
+            <div id="status-message">Connecting to payment system...</div>
+          </div>
+        </div>
+
+        <!-- Launch Success Display -->
+        <div id="launch-success" class="launch-success-container hidden">
+          <div class="success-celebration">
+            <div class="success-icon">🎉</div>
+            <h2 class="success-title">Launch Successful!</h2>
+            <p class="success-subtitle">Your project has been deployed and is ready to use</p>
+          </div>
+          
+          <div class="success-details">
+            <div class="success-item">
+              <label>Project Name:</label>
+              <span id="success-project-name">-</span>
+            </div>
+            <div class="success-item">
+              <label>Canister ID:</label>
+              <span id="success-canister-id">-</span>
+            </div>
+            <div class="success-item">
+              <label>Launch Date:</label>
+              <span id="success-launch-date">-</span>
+            </div>
+          </div>
+          
+          <div class="success-actions">
+            <a href="#" id="success-view-zenswap" class="success-btn primary">View on ZenSwap</a>
+            <a href="#" id="success-view-marketplace" class="success-btn secondary">View on Marketplace</a>
+            <a href="#" id="success-view-analytics" class="success-btn secondary">Analytics Dashboard</a>
+          </div>
+          
+          <button class="success-btn tertiary" onclick="resetLaunchpad()">Launch Another Project</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- NFT Modal -->
+  <div id="nft-modal" class="modal hidden">
+    <div class="modal-overlay" onclick="closeNftModal()"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-nft-title">NFT Details</h3>
+        <button class="modal-close" onclick="closeNftModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-left">
+          <img id="modal-nft-image" src="" alt="NFT" class="modal-nft-image">
+        </div>
+        <div class="modal-right">
+          <div class="nft-details">
+            <div class="detail-row">
+              <span class="detail-label">Token ID:</span>
+              <span id="modal-token-id" class="detail-value"></span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Price:</span>
+              <span id="modal-price" class="detail-value"></span>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button id="buy-nft-btn" class="primary-btn">Buy NFT</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ICP Agent Libraries -->
+  <script src="https://unpkg.com/@dfinity/agent@0.19.2/lib/cjs/index.js"></script>
+  <script src="https://unpkg.com/@dfinity/candid@0.19.2/lib/cjs/index.js"></script>
+  <script src="https://unpkg.com/@dfinity/principal@0.19.2/lib/cjs/index.js"></script>
+  
+  <!-- Application Scripts -->
+  <script src="./assets/app.js"></script>
+  <!-- OLD: <script src="./assets/nft-marketplace.js"></script> -->
+
+  <!-- ============================================
+       COMPREHENSIVE WALLET CONNECTION MODAL
+       ============================================ -->
+  <div id="wallet-modal" class="wallet-modal hidden">
+    <div class="modal-overlay" onclick="closeWalletModal()"></div>
+    <div class="wallet-modal-content">
+      <!-- Modal Header -->
+      <div class="wallet-modal-header">
+        <h2 class="modal-title">
+          <span class="wallet-icon">🔗</span>
+          Connect Your Wallet
+        </h2>
+        <button class="modal-close" onclick="closeWalletModal()">✕</button>
+      </div>
+
+      <!-- Wallet Connection Status -->
+      <div id="wallet-status" class="wallet-status hidden">
+        <div class="status-indicator success">
+          <span class="status-icon">✅</span>
+          <span class="status-text">Wallet Connected Successfully!</span>
+        </div>
+        <div class="connected-wallet-info">
+          <div class="wallet-type-display">
+            <span id="connected-wallet-type">Plug Wallet</span>
+          </div>
+          <div class="wallet-address-display">
+            <span id="connected-wallet-address">Loading...</span>
+            <button class="copy-address" onclick="copyWalletAddress()">📋</button>
+          </div>
+          <div class="wallet-balance-display">
+            <span id="connected-wallet-balance">Loading balance...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wallet Options -->
+      <div id="wallet-options" class="wallet-options">
+        <div class="wallet-section">
+          <h3 class="section-title">🏦 Recommended Wallets</h3>
+          
+          <!-- Plug Wallet -->
+          <div class="wallet-option recommended" onclick="connectPlugWallet()">
+            <div class="wallet-info">
+              <div class="wallet-logo">🔌</div>
+              <div class="wallet-details">
+                <div class="wallet-name">Plug Wallet</div>
+                <div class="wallet-description">Browser extension with DeFi features</div>
+              </div>
+            </div>
+            <div class="wallet-badges">
+              <span class="badge popular">Most Popular</span>
+              <span class="badge secure">Secure</span>
+            </div>
+          </div>
+
+          <!-- Internet Identity -->
+          <div class="wallet-option recommended" onclick="connectInternetIdentity()">
+            <div class="wallet-info">
+              <div class="wallet-logo">🆔</div>
+              <div class="wallet-details">
+                <div class="wallet-name">Internet Identity</div>
+                <div class="wallet-description">Native IC authentication - no passwords needed</div>
+              </div>
+            </div>
+            <div class="wallet-badges">
+              <span class="badge native">IC Native</span>
+              <span class="badge passwordless">No Passwords</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="wallet-section">
+          <h3 class="section-title">🔧 Advanced Wallets</h3>
+          
+          <!-- NFID -->
+          <div class="wallet-option" onclick="connectNFID()">
+            <div class="wallet-info">
+              <div class="wallet-logo">🎭</div>
+              <div class="wallet-details">
+                <div class="wallet-name">NFID</div>
+                <div class="wallet-description">NFT-focused identity with social features</div>
+              </div>
+            </div>
+            <div class="wallet-badges">
+              <span class="badge nft">NFT Focused</span>
+            </div>
+          </div>
+
+          <!-- Stoic Wallet -->
+          <div class="wallet-option" onclick="connectStoicWallet()">
+            <div class="wallet-info">
+              <div class="wallet-logo">⚡</div>
+              <div class="wallet-details">
+                <div class="wallet-name">Stoic Wallet</div>
+                <div class="wallet-description">Web-based wallet for IC ecosystem</div>
+              </div>
+            </div>
+            <div class="wallet-badges">
+              <span class="badge web">Web Based</span>
+            </div>
+          </div>
+
+          <!-- Bitfinity Wallet -->
+          <div class="wallet-option" onclick="connectBitfinityWallet()">
+            <div class="wallet-info">
+              <div class="wallet-logo">🌉</div>
+              <div class="wallet-details">
+                <div class="wallet-name">Bitfinity Wallet</div>
+                <div class="wallet-description">EVM-compatible wallet for cross-chain DeFi</div>
+              </div>
+            </div>
+            <div class="wallet-badges">
+              <span class="badge evm">EVM Compatible</span>
+              <span class="badge crosschain">Cross-Chain</span>
+            </div>
+          </div>
+
+          <!-- Phantom Wallet -->
+          <div class="wallet-option" onclick="connectPhantomWallet()">
+            <div class="wallet-info">
+              <div class="wallet-logo">👻</div>
+              <div class="wallet-details">
+                <div class="wallet-name">Phantom Wallet</div>
+                <div class="wallet-description">Leading Solana wallet with cross-chain features</div>
+              </div>
+            </div>
+            <div class="wallet-badges">
+              <span class="badge solana">Solana Native</span>
+              <span class="badge crosschain">Cross-Chain</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="wallet-section">
+          <h3 class="section-title">📱 Ecosystem & Mobile</h3>
+          
+          <!-- Poly Wallet (Ecosystem Native) -->
+          <div class="wallet-option ecosystem" onclick="connectPolyWallet()">
+            <div class="wallet-info">
+              <div class="wallet-logo">🌟</div>
+              <div class="wallet-details">
+                <div class="wallet-name">Poly Wallet</div>
+                <div class="wallet-description">Native Polyglot.fi ecosystem wallet</div>
+              </div>
+            </div>
+            <div class="wallet-badges">
+              <span class="badge native">Ecosystem Native</span>
+              <span class="badge premium">Premium Features</span>
+            </div>
+          </div>
+
+          <!-- Hardware Wallet Support -->
+          <div class="wallet-option" onclick="connectHardwareWallet()">
+            <div class="wallet-info">
+              <div class="wallet-logo">🔒</div>
+              <div class="wallet-details">
+                <div class="wallet-name">Hardware Wallets</div>
+                <div class="wallet-description">Ledger, Trezor via Plug integration</div>
+              </div>
+            </div>
+            <div class="wallet-badges">
+              <span class="badge secure">Most Secure</span>
+              <span class="badge offline">Cold Storage</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wallet Modal Footer -->
+      <div class="wallet-modal-footer">
+        <div class="security-notice">
+          <span class="security-icon">🔒</span>
+          <span class="security-text">Your wallet connection is secure and encrypted</span>
+        </div>
+        <div class="help-links">
+          <a href="#" onclick="showWalletHelp()">Need help?</a>
+          <a href="#" onclick="showWalletSecurity()">Security info</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="connection-loading" class="connection-loading hidden">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">Connecting to wallet...</div>
+  </div>
+
+</body>
+</html>

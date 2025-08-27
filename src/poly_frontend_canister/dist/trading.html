@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZenSwap • Universal DEX Aggregator</title>
+  <meta name="theme-color" content="#0A0A0F" />
+  <meta name="description" content="Trade across 13+ DEXs with optimal routing and cross-chain capabilities" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/core.css" />
+  <link rel="stylesheet" href="./assets/styles.css" />
+  
+  <!-- Config & ICP libs -->
+  <script src="./assets/config.js"></script>
+  <script src="https://unpkg.com/@dfinity/agent@0.19.2/lib/cjs/index.js"></script>
+  <script src="https://unpkg.com/@dfinity/auth-client@0.19.2/lib/cjs/index.js"></script>
+  <script src="https://unpkg.com/@dfinity/principal@0.19.2/lib/cjs/index.js"></script>
+  
+  <!-- Services -->
+  <script src="./assets/services/walletService.js" defer></script>
+  <script src="./assets/services/tradingService.js" defer></script>
+  <script src="./assets/services/analyticsService.js" defer></script>
+  <script src="./assets/common.js" defer></script>
+  <script src="./assets/app.js" defer></script>
+  
+  <style>
+    .trading-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+      color: white;
+    }
+    
+    .trading-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    
+    .trading-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #00a7d4, #0066ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+    
+    .trading-subtitle {
+      font-size: 1.1rem;
+      color: #a0a0a0;
+      margin-bottom: 20px;
+    }
+    
+    .dex-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 30px;
+    }
+    
+    .dex-badge {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+    
+    .trading-layout {
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 30px;
+      margin-bottom: 30px;
+    }
+    
+    .swap-panel {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 24px;
+      backdrop-filter: blur(10px);
+    }
+    
+    .panel-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .token-input {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    
+    .token-input-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      color: #a0a0a0;
+    }
+    
+    .token-input-body {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .token-select {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 8px 12px;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      min-width: 100px;
+    }
+    
+    .amount-input {
+      background: transparent;
+      border: none;
+      color: white;
+      font-size: 1.5rem;
+      font-weight: 600;
+      flex: 1;
+      text-align: right;
+      outline: none;
+    }
+    
+    .swap-arrow {
+      text-align: center;
+      margin: 8px 0;
+    }
+    
+    .swap-arrow-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .swap-arrow-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: rotate(180deg);
+    }
+    
+    .route-info {
+      background: rgba(0, 167, 212, 0.1);
+      border: 1px solid rgba(0, 167, 212, 0.3);
+      border-radius: 8px;
+      padding: 12px;
+      margin: 16px 0;
+    }
+    
+    .route-title {
+      font-weight: 600;
+      color: #00a7d4;
+      margin-bottom: 8px;
+    }
+    
+    .route-path {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      color: #a0a0a0;
+    }
+    
+    .swap-details {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 16px 0;
+      font-size: 0.9rem;
+    }
+    
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+    }
+    
+    .swap-button {
+      width: 100%;
+      background: linear-gradient(135deg, #00a7d4, #0066ff);
+      border: none;
+      border-radius: 12px;
+      padding: 16px;
+      color: white;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .swap-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0, 167, 212, 0.3);
+    }
+    
+    .swap-button:disabled {
+      background: rgba(255, 255, 255, 0.1);
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    
+    .price-chart {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 24px;
+      height: 400px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #a0a0a0;
+    }
+    
+    .market-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-top: 30px;
+    }
+    
+    .stat-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+    
+    .stat-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #00a7d4;
+      margin-bottom: 4px;
+    }
+    
+    .stat-label {
+      color: #a0a0a0;
+      font-size: 0.9rem;
+    }
+    
+    .loading {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+    
+    @media (max-width: 768px) {
+      .trading-layout {
+        grid-template-columns: 1fr;
+      }
+      
+      .trading-title {
+        font-size: 2rem;
+      }
+      
+      .dex-badges {
+        gap: 6px;
+      }
+      
+      .dex-badge {
+        font-size: 0.7rem;
+        padding: 4px 8px;
+      }
+    }
+  </style>
+</head>
+<body class="cosmic-bg">
+  <div id="site-header"></div>
+  
+  <main class="trading-container">
+    <!-- Header Section -->
+    <div class="trading-header">
+      <h1 class="trading-title">⚡ ZenSwap DEX Aggregator</h1>
+      <p class="trading-subtitle">Trade across 13+ DEXs with optimal routing and cross-chain capabilities</p>
+      
+      <div class="dex-badges">
+        <span class="dex-badge">ICPSwap</span>
+        <span class="dex-badge">Sonic</span>
+        <span class="dex-badge">ICDex</span>
+        <span class="dex-badge">InfinitySwap</span>
+        <span class="dex-badge">KongSwap</span>
+        <span class="dex-badge">Uniswap V3</span>
+        <span class="dex-badge">SushiSwap</span>
+        <span class="dex-badge">1inch</span>
+        <span class="dex-badge">Jupiter</span>
+        <span class="dex-badge">Raydium</span>
+        <span class="dex-badge">Cetus</span>
+        <span class="dex-badge">QuickSwap</span>
+        <span class="dex-badge">Camelot</span>
+      </div>
+    </div>
+    
+    <!-- Main Trading Interface -->
+    <div class="trading-layout">
+      <!-- Swap Panel -->
+      <div class="swap-panel">
+        <div class="panel-title">
+          🔄 Swap Tokens
+        </div>
+        
+        <div class="token-input">
+          <div class="token-input-header">
+            <span>From</span>
+            <span id="from-balance">Balance: --</span>
+          </div>
+          <div class="token-input-body">
+            <select class="token-select" id="from-token">
+              <option value="">Select Token</option>
+            </select>
+            <input type="number" class="amount-input" id="from-amount" placeholder="0.0" step="any">
+          </div>
+        </div>
+        
+        <div class="swap-arrow">
+          <button class="swap-arrow-btn" onclick="swapTokens()" title="Swap tokens">
+            ↓
+          </button>
+        </div>
+        
+        <div class="token-input">
+          <div class="token-input-header">
+            <span>To</span>
+            <span id="to-balance">Balance: --</span>
+          </div>
+          <div class="token-input-body">
+            <select class="token-select" id="to-token">
+              <option value="">Select Token</option>
+            </select>
+            <input type="number" class="amount-input" id="to-amount" placeholder="0.0" readonly>
+          </div>
+        </div>
+        
+        <div class="route-info" id="route-info" style="display: none;">
+          <div class="route-title">Optimal Route Found</div>
+          <div class="route-path" id="route-path">--</div>
+        </div>
+        
+        <div class="swap-details" id="swap-details" style="display: none;">
+          <div class="detail-row">
+            <span>Exchange Rate:</span>
+            <span id="exchange-rate">--</span>
+          </div>
+          <div class="detail-row">
+            <span>Price Impact:</span>
+            <span id="price-impact">--</span>
+          </div>
+          <div class="detail-row">
+            <span>Trading Fee:</span>
+            <span id="trading-fee">--</span>
+          </div>
+          <div class="detail-row">
+            <span>Estimated Time:</span>
+            <span id="estimated-time">--</span>
+          </div>
+        </div>
+        
+        <button class="swap-button" id="swap-button" onclick="executeSwap()" disabled>
+          Connect Wallet to Trade
+        </button>
+      </div>
+      
+      <!-- Price Chart -->
+      <div class="price-chart" id="price-chart">
+        <div>
+          <h3>📈 Real-Time Price Chart</h3>
+          <p>TradingView-style charts coming soon</p>
+          <p>Currently showing: <span id="chart-pair">Select tokens to view chart</span></p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Market Statistics -->
+    <div class="market-stats">
+      <div class="stat-card">
+        <div class="stat-value" id="total-volume">$0</div>
+        <div class="stat-label">24h Volume</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="total-trades">0</div>
+        <div class="stat-label">24h Trades</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="active-users">0</div>
+        <div class="stat-label">Active Users</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="total-tvl">$0</div>
+        <div class="stat-label">Total TVL</div>
+      </div>
+    </div>
+  </main>
+  
+  <script>
+    let currentQuote = null;
+    let supportedTokens = [];
+    let isConnected = false;
+    
+    // Initialize trading interface
+    window.addEventListener('poly:services-ready', async () => {
+      console.log('🚀 Initializing ZenSwap Trading Interface...');
+      await loadSupportedTokens();
+      await loadMarketStats();
+      setupEventListeners();
+      
+      // Check wallet connection
+      if (window.WalletService && window.WalletService.isConnected()) {
+        isConnected = true;
+        updateWalletUI();
+      }
+    });
+    
+    async function loadSupportedTokens() {
+      try {
+        if (window.TradingService) {
+          supportedTokens = await window.TradingService.getSupportedTokens();
+          populateTokenSelectors();
+        }
+      } catch (error) {
+        console.error('Failed to load supported tokens:', error);
+      }
+    }
+    
+    function populateTokenSelectors() {
+      const fromSelect = document.getElementById('from-token');
+      const toSelect = document.getElementById('to-token');
+      
+      // Clear existing options except first
+      fromSelect.innerHTML = '<option value="">Select Token</option>';
+      toSelect.innerHTML = '<option value="">Select Token</option>';
+      
+      supportedTokens.forEach(token => {
+        const option1 = new Option(`${token.symbol} - ${token.name}`, token.symbol);
+        const option2 = new Option(`${token.symbol} - ${token.name}`, token.symbol);
+        fromSelect.add(option1);
+        toSelect.add(option2);
+      });
+    }
+    
+    async function loadMarketStats() {
+      try {
+        if (window.AnalyticsService) {
+          const metrics = await window.AnalyticsService.getTradingMetrics();
+          document.getElementById('total-volume').textContent = `$${metrics.volume24h.toLocaleString()}`;
+          document.getElementById('total-trades').textContent = metrics.transactions24h.toLocaleString();
+          document.getElementById('active-users').textContent = metrics.activeUsers24h.toLocaleString();
+          
+          const liquidityMetrics = await window.AnalyticsService.getLiquidityMetrics();
+          document.getElementById('total-tvl').textContent = `$${liquidityMetrics.totalValueLocked.toLocaleString()}`;
+        }
+      } catch (error) {
+        console.error('Failed to load market stats:', error);
+      }
+    }
+    
+    function setupEventListeners() {
+      const fromAmount = document.getElementById('from-amount');
+      const fromToken = document.getElementById('from-token');
+      const toToken = document.getElementById('to-token');
+      
+      fromAmount.addEventListener('input', debounce(updateQuote, 500));
+      fromToken.addEventListener('change', updateQuote);
+      toToken.addEventListener('change', updateQuote);
+    }
+    
+    async function updateQuote() {
+      const fromToken = document.getElementById('from-token').value;
+      const toToken = document.getElementById('to-token').value;
+      const amount = parseFloat(document.getElementById('from-amount').value);
+      
+      if (!fromToken || !toToken || !amount || amount <= 0) {
+        hideQuoteInfo();
+        return;
+      }
+      
+      if (fromToken === toToken) {
+        document.getElementById('to-amount').value = amount;
+        hideQuoteInfo();
+        return;
+      }
+      
+      try {
+        document.querySelector('.swap-panel').classList.add('loading');
+        
+        if (window.TradingService) {
+          currentQuote = await window.TradingService.getSwapQuote(fromToken, toToken, amount);
+          
+          if (currentQuote.ok) {
+            displayQuote(currentQuote);
+            updateSwapButton();
+          } else {
+            console.error('Quote error:', currentQuote.error);
+            hideQuoteInfo();
+          }
+        }
+      } catch (error) {
+        console.error('Failed to get quote:', error);
+        hideQuoteInfo();
+      } finally {
+        document.querySelector('.swap-panel').classList.remove('loading');
+      }
+    }
+    
+    function displayQuote(quote) {
+      document.getElementById('to-amount').value = quote.outputAmount.toFixed(6);
+      
+      // Show route info
+      const routeInfo = document.getElementById('route-info');
+      const routePath = document.getElementById('route-path');
+      routeInfo.style.display = 'block';
+      routePath.textContent = quote.route.join(' → ');
+      
+      // Show swap details
+      const swapDetails = document.getElementById('swap-details');
+      swapDetails.style.display = 'grid';
+      
+      document.getElementById('exchange-rate').textContent = quote.exchangeRate.toFixed(8);
+      document.getElementById('price-impact').textContent = `${quote.priceImpact.toFixed(2)}%`;
+      document.getElementById('trading-fee').textContent = `${quote.fee.toFixed(6)} ${document.getElementById('from-token').value}`;
+      document.getElementById('estimated-time').textContent = quote.estimatedTime;
+      
+      // Update chart pair
+      document.getElementById('chart-pair').textContent = `${document.getElementById('from-token').value}/${document.getElementById('to-token').value}`;
+    }
+    
+    function hideQuoteInfo() {
+      document.getElementById('route-info').style.display = 'none';
+      document.getElementById('swap-details').style.display = 'none';
+      document.getElementById('to-amount').value = '';
+      currentQuote = null;
+      updateSwapButton();
+    }
+    
+    function updateSwapButton() {
+      const button = document.getElementById('swap-button');
+      
+      if (!isConnected) {
+        button.textContent = 'Connect Wallet to Trade';
+        button.disabled = true;
+        button.onclick = connectWallet;
+      } else if (!currentQuote) {
+        button.textContent = 'Enter Amount';
+        button.disabled = true;
+      } else {
+        button.textContent = 'Execute Swap';
+        button.disabled = false;
+        button.onclick = executeSwap;
+      }
+    }
+    
+    async function connectWallet() {
+      try {
+        if (window.WalletService) {
+          const result = await window.WalletService.connect('internet-identity');
+          if (result.ok) {
+            isConnected = true;
+            updateWalletUI();
+            updateSwapButton();
+          } else {
+            alert('Failed to connect wallet: ' + result.error);
+          }
+        }
+      } catch (error) {
+        alert('Wallet connection error: ' + error.message);
+      }
+    }
+    
+    async function updateWalletUI() {
+      if (!window.WalletService) return;
+      
+      try {
+        const balances = await window.WalletService.getBalances();
+        // Update balance displays (implement as needed)
+      } catch (error) {
+        console.error('Failed to update wallet UI:', error);
+      }
+    }
+    
+    async function executeSwap() {
+      if (!currentQuote || !isConnected) return;
+      
+      try {
+        const button = document.getElementById('swap-button');
+        button.textContent = 'Processing...';
+        button.disabled = true;
+        
+        const fromToken = document.getElementById('from-token').value;
+        const toToken = document.getElementById('to-token').value;
+        const amount = parseFloat(document.getElementById('from-amount').value);
+        
+        if (window.TradingService) {
+          const result = await window.TradingService.executeSwap(fromToken, toToken, amount);
+          
+          if (result.ok) {
+            alert(`Swap successful!\nTransaction ID: ${result.transactionId}\nOutput: ${result.actualOutput} ${toToken}`);
+            // Refresh balances and reset form
+            updateWalletUI();
+            document.getElementById('from-amount').value = '';
+            hideQuoteInfo();
+          } else {
+            alert('Swap failed: ' + result.error);
+          }
+        }
+      } catch (error) {
+        alert('Swap error: ' + error.message);
+      } finally {
+        updateSwapButton();
+      }
+    }
+    
+    function swapTokens() {
+      const fromToken = document.getElementById('from-token');
+      const toToken = document.getElementById('to-token');
+      
+      const temp = fromToken.value;
+      fromToken.value = toToken.value;
+      toToken.value = temp;
+      
+      updateQuote();
+    }
+    
+    function debounce(func, wait) {
+      let timeout;
+      return function executedFunction(...args) {
+        const later = () => {
+          clearTimeout(timeout);
+          func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+      };
+    }
+  </script>
+</body>
+</html>

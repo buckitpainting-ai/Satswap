@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>NFT Button Test</title>
+  <style>
+    body { 
+      font-family: Arial; 
+      margin: 20px; 
+      background: #000; 
+      color: #fff; 
+      font-size: 18px;
+    }
+    .big-button { 
+      background: #00A7D4; 
+      color: white; 
+      border: none; 
+      padding: 20px 40px; 
+      border-radius: 8px; 
+      cursor: pointer; 
+      font-size: 24px;
+      margin: 30px;
+      display: block;
+      width: 300px;
+    }
+    .big-button:hover {
+      background: #0088aa;
+    }
+    #status {
+      background: #222;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px;
+      font-size: 16px;
+    }
+    #nft-grid {
+      background: #111;
+      padding: 20px;
+      margin: 20px;
+      border-radius: 8px;
+      min-height: 200px;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎯 NFT Button Test - Cache Bypass</h1>
+  <p>Current time: <span id="time"></span></p>
+  
+  <button class="big-button" onclick="testNFTLoad()">🚀 CLICK TO LOAD NFTs</button>
+  
+  <div id="status">🔄 Waiting for button click...</div>
+  
+  <div id="nft-grid">NFT results will appear here...</div>
+
+  <script src="./assets/app.js"></script>
+  
+  <script>
+    // Show current time to prove it's not cached
+    document.getElementById('time').textContent = new Date().toLocaleTimeString();
+    
+    function testNFTLoad() {
+      console.log('🎯 BIG BUTTON CLICKED!');
+      document.getElementById('status').innerHTML = '🔄 Button clicked! Testing loadNFTs...';
+      
+      // Test if our functions exist
+      console.log('📊 Function availability:');
+      console.log('- loadNFTs:', typeof loadNFTs);
+      console.log('- window.state:', typeof window.state);
+      console.log('- window.navigateToPage:', typeof window.navigateToPage);
+      
+      if (typeof loadNFTs === 'function') {
+        console.log('✅ Calling loadNFTs()...');
+        document.getElementById('status').innerHTML = '✅ loadNFTs function found! Calling it...';
+        
+        try {
+          loadNFTs();
+          document.getElementById('status').innerHTML = '🎉 loadNFTs() called successfully!';
+        } catch (error) {
+          console.error('❌ Error calling loadNFTs:', error);
+          document.getElementById('status').innerHTML = '❌ Error: ' + error.message;
+        }
+      } else {
+        console.error('❌ loadNFTs function not found');
+        document.getElementById('status').innerHTML = '❌ loadNFTs function not available';
+      }
+    }
+    
+    // Auto-check functions when page loads
+    setTimeout(() => {
+      const checks = [
+        'navigateToPage: ' + typeof window.navigateToPage,
+        'loadNFTs: ' + typeof window.loadNFTs,
+        'state: ' + typeof window.state
+      ];
+      console.log('🔍 Auto-check results:', checks.join(', '));
+    }, 2000);
+  </script>
+</body>
+</html>

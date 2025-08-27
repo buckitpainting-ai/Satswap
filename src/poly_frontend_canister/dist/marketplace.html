@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Polyglot.fi • NFT Marketplace</title>
+  <meta name="theme-color" content="#0A0A0F" />
+  <meta name="description" content="Explore the Polyglot.fi NFT Marketplace – authentic Bitcoin Ordinals & multichain NFTs." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="stylesheet" href="./assets/core.css" />
+  <link rel="stylesheet" href="./assets/styles.css" />
+  <script src="./assets/config.js"></script>
+  <script src="https://unpkg.com/@dfinity/agent@0.19.2/lib/cjs/index.js"></script>
+  <script src="https://unpkg.com/@dfinity/auth-client@0.19.2/lib/cjs/index.js"></script>
+  <script src="https://unpkg.com/@dfinity/principal@0.19.2/lib/cjs/index.js"></script>
+  <script src="./assets/services/marketplaceService.js" defer></script>
+  <script src="./assets/services/launchpadService.js" defer></script>
+  <script src="./assets/services/walletService.js" defer></script>
+  <script src="./assets/common.js" defer></script>
+  <script src="./assets/app.js" defer></script>
+  <!-- Extracted marketplace logic module (overrides heavy inline marketplace code) -->
+  <script src="./assets/marketplace/marketplace-logic.js" defer></script>
+  <script src="./assets/marketplace/marketplace-page.js" defer></script>
+</head>
+<body class="cosmic-bg">
+  <div id="site-header"></div>
+  <main class="main-content">
+    <section id="marketplace" class="marketplace-page">
+      <div class="marketplace-header">
+        <div class="page-title-section">
+          <h1 class="page-title"><span class="title-icon">🎨</span> NFT Marketplace</h1>
+          <p class="page-subtitle">Discover and trade premium Bitcoin Ordinals on ICP</p>
+        </div>
+        <div class="collection-stats">
+          <div class="stat-card"><div class="stat-icon">💎</div><div class="stat-info"><div class="stat-value" id="floor-price">0.05</div><div class="stat-label">Floor Price (ckBTC)</div><div class="stat-change positive">↗️ +12%</div></div></div>
+          <div class="stat-card"><div class="stat-icon">📊</div><div class="stat-info"><div class="stat-value" id="volume-24h">2.4</div><div class="stat-label">24h Volume (ckBTC)</div><div class="stat-change positive">↗️ +34%</div></div></div>
+          <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-info"><div class="stat-value" id="unique-owners">156</div><div class="stat-label">Unique Owners</div><div class="stat-change positive">↗️ +8%</div></div></div>
+          <div class="stat-card"><div class="stat-icon">🏆</div><div class="stat-info"><div class="stat-value">4%</div><div class="stat-label">Artist Royalty</div><div class="stat-change neutral">Fixed</div></div></div>
+        </div>
+      </div>
+      <div class="marketplace-controls">
+        <div class="collection-info-bar">
+          <div class="collection-summary">
+            <h2 class="collection-title"><span class="collection-icon">🎨</span> Bitcoin Ordinal Collection <span class="collection-count">(500 pieces)</span></h2>
+            <p class="scroll-hint">← Scroll horizontally to explore the full collection →</p>
+          </div>
+        </div>
+        <div class="search-section"><div class="search-container"><input type="text" id="nft-search" placeholder="Search NFTs by name, ID, or trait..." class="search-input"><button class="search-btn">🔍</button></div></div>
+        <div class="filter-section">
+          <div class="filter-group"><label class="filter-label">Rarity:</label><select id="rarity-filter" class="filter-select"><option value="">All Rarities</option><option value="legendary">💎 Legendary</option><option value="epic">⚡ Epic</option><option value="rare">🔥 Rare</option><option value="common">✨ Common</option></select></div>
+          <div class="filter-group"><label class="filter-label">Price:</label><select id="price-filter" class="filter-select"><option value="">All Prices</option><option value="0-0.05">0 - 0.05 ckBTC</option><option value="0.05-0.1">0.05 - 0.1 ckBTC</option><option value="0.1-0.5">0.1 - 0.5 ckBTC</option><option value="0.5+">0.5+ ckBTC</option></select></div>
+          <div class="filter-group"><label class="filter-label">Sort:</label><select id="sort-filter" class="filter-select"><option value="newest">Newest First</option><option value="price-low">Price: Low to High</option><option value="price-high">Price: High to Low</option><option value="rarity">By Rarity</option></select></div>
+          <button id="clear-filters" class="clear-filters-btn">Clear All</button>
+        </div>
+      </div>
+      <div class="nft-grid-container">
+        <div class="scroll-navigation"><button id="scroll-left" class="scroll-btn scroll-left" onclick="scrollNFTGrid('left')">‹</button><button id="scroll-right" class="scroll-btn scroll-right" onclick="scrollNFTGrid('right')">›</button></div>
+        <div id="nft-grid" class="nft-grid" style="display: flex !important; overflow-x: auto; gap: 16px;"></div>
+        <div id="nft-loading" class="nft-loading hidden"><div class="loading-spinner"></div><p>Loading NFTs...</p></div>
+        <div id="nft-empty" class="nft-empty hidden"><div class="empty-icon">🎨</div><h3>No NFTs Found</h3><p>Try adjusting your search or filters</p></div>
+      </div>
+      <div class="load-more-section"><button id="load-more-nfts" class="load-more-btn hidden">Load More NFTs</button></div>
+      <div id="user-listings-section" class="section">
+        <div class="section-header"><h2 class="section-title"><span class="section-icon">👤</span> My NFT Collection <span class="section-subtitle">Your Owned NFTs & Active Listings</span></h2><div class="marketplace-actions"><button id="add-listing-btn" class="add-listing-btn">📝 List Your NFT</button><a id="create-nft-btn" class="create-nft-btn" href="./launchpad.html">🚀 Create Your Own NFT</a></div></div>
+        <div class="marketplace-filters">
+          <div class="filter-group"><span class="filter-label">Chain:</span><button class="chain-filter-btn active" data-chain="all" onclick="setChainFilter('all')">All Chains</button><button class="chain-filter-btn" data-chain="bitcoin" onclick="setChainFilter('bitcoin')">₿ Bitcoin</button><button class="chain-filter-btn" data-chain="ethereum" onclick="setChainFilter('ethereum')">Ξ Ethereum</button><button class="chain-filter-btn" data-chain="solana" onclick="setChainFilter('solana')">◎ Solana</button><button class="chain-filter-btn" data-chain="ic" onclick="setChainFilter('ic')">∞ IC</button><button class="chain-filter-btn" data-chain="polygon" onclick="setChainFilter('polygon')">⬟ Polygon</button><button class="chain-filter-btn" data-chain="avalanche" onclick="setChainFilter('avalanche')">🔺 Avalanche</button></div>
+          <div class="filter-group"><span class="filter-label">Price:</span><button class="price-filter-btn active" data-price="all" onclick="setPriceFilter('all')">All Prices</button><button class="price-filter-btn" data-price="low" onclick="setPriceFilter('low')">< 0.1</button><button class="price-filter-btn" data-price="mid" onclick="setPriceFilter('mid')">0.1 - 1</button><button class="price-filter-btn" data-price="high" onclick="setPriceFilter('high')"> > 1</button></div>
+          <div class="filter-group"><span class="filter-label">Sort:</span><button class="sort-btn active" data-sort="recent" onclick="setSortOption('recent')">⏰ Recent</button><button class="sort-btn" data-sort="price-low" onclick="setSortOption('price-low')">💲 Price ↑</button><button class="sort-btn" data-sort="price-high" onclick="setSortOption('price-high')">💎 Price ↓</button><button class="sort-btn" data-sort="name" onclick="setSortOption('name')">🔤 Name</button></div>
+        </div>
+        <div id="add-listing-form" class="add-listing-form hidden">
+          <div class="form-container enhanced-listing-form">
+            <div class="form-header">
+              <div class="form-icon">🎨</div>
+              <h3>List Your Multichain NFT</h3>
+              <p class="form-subtitle">Sell your digital assets across multiple blockchains with zero fees</p>
+            </div>
+            <form id="nft-listing-form">
+              <div class="step-indicator">
+                <div class="step active" data-step="1"><span class="step-number">1</span><span class="step-label">Basic Info</span></div>
+                <div class="step" data-step="2"><span class="step-number">2</span><span class="step-label">Pricing</span></div>
+                <div class="step" data-step="3"><span class="step-number">3</span><span class="step-label">Details</span></div>
+              </div>
+              <div class="form-step active" data-step="1">
+                <h4 class="step-title">📝 Basic Information</h4>
+                <div class="form-group enhanced">
+                  <label for="nft-name" class="enhanced-label"><span class="label-text">NFT Name</span><span class="label-required">*</span></label>
+                  <input type="text" id="nft-name" class="enhanced-input" placeholder="e.g., Cosmic Dragon #1234" required>
+                  <div class="input-help">Give your NFT a unique and memorable name</div>
+                </div>
+                <div class="form-group enhanced">
+                  <label for="nft-chain" class="enhanced-label"><span class="label-text">Blockchain Network</span><span class="label-required">*</span></label>
+                  <div class="custom-select-wrapper">
+                    <select id="nft-chain" class="enhanced-select" required>
+                      <option value="">🌐 Select Blockchain Network</option>
+                      <option value="bitcoin">₿ Bitcoin - The Original Blockchain</option>
+                      <option value="ethereum">Ξ Ethereum - Smart Contract Platform</option>
+                      <option value="solana">◎ Solana - High-Speed Network</option>
+                      <option value="ic">∞ Internet Computer - Web3 Infrastructure</option>
+                      <option value="polygon">⬟ Polygon - Layer 2 Solution</option>
+                      <option value="avalanche">🔺 Avalanche - Fast & Scalable</option>
+                    </select>
+                    <div class="select-arrow">▼</div>
+                  </div>
+                  <div class="input-help">Choose the blockchain where your NFT is minted</div>
+                </div>
+                <div class="form-group enhanced">
+                  <label class="enhanced-label"><span class="label-text">NFT Image</span><span class="label-required">*</span></label>
+                  <div class="image-upload-section">
+                    <div class="upload-options">
+                      <button type="button" class="upload-btn" id="file-upload-btn">📁 Upload Image</button>
+                      <span class="upload-divider">or</span>
+                      <input type="url" id="nft-image" class="enhanced-input" placeholder="https://your-image-url.com/image.jpg">
+                    </div>
+                    <input type="file" id="nft-file" accept="image/*" style="display:none;">
+                    <div class="image-preview" id="image-preview" style="display:none;">
+                      <img id="preview-img" src="" alt="NFT Preview"><button type="button" class="remove-image" id="remove-image">✕</button>
+                    </div>
+                  </div>
+                  <div class="input-help">Upload or provide URL for your NFT image (PNG, JPG, GIF, SVG)</div>
+                </div>
+              </div>
+              <div class="form-step" data-step="2">
+                <h4 class="step-title">💰 Pricing & Economics</h4>
+                <div class="pricing-grid">
+                  <div class="form-group enhanced">
+                    <label for="nft-price" class="enhanced-label"><span class="label-text">Listing Price</span><span class="label-required">*</span></label>
+                    <div class="price-input-wrapper">
+                      <input type="number" id="nft-price" class="enhanced-input price-input" step="0.001" placeholder="0.100" required>
+                      <div class="price-suggestions">
+                        <button type="button" class="price-suggestion" data-price="0.01">0.01</button>
+                        <button type="button" class="price-suggestion" data-price="0.05">0.05</button>
+                        <button type="button" class="price-suggestion" data-price="0.1">0.1</button>
+                        <button type="button" class="price-suggestion" data-price="0.5">0.5</button>
+                        <button type="button" class="price-suggestion" data-price="1.0">1.0</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="form-group enhanced">
+                    <label for="nft-price-token" class="enhanced-label"><span class="label-text">Payment Token</span><span class="label-required">*</span></label>
+                    <div class="custom-select-wrapper">
+                      <select id="nft-price-token" class="enhanced-select" required>
+                        <option value="ckBTC">₿ ckBTC - Chain-Key Bitcoin</option>
+                        <option value="ckETH">Ξ ckETH - Chain-Key Ethereum</option>
+                        <option value="ckUSDC">💵 ckUSDC - Stable Coin</option>
+                        <option value="ckSOL">◎ ckSOL - Chain-Key Solana</option>
+                        <option value="POLY">🌟 POLY - Platform Token</option>
+                      </select>
+                      <div class="select-arrow">▼</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="price-calculator">
+                  <div class="calc-row"><span class="calc-label">Listing Price:</span><span class="calc-value" id="calc-listing-price">0.000 ckBTC</span></div>
+                  <div class="calc-row"><span class="calc-label">Platform Fee (2.5%):</span><span class="calc-value" id="calc-platform-fee">0.000 ckBTC</span></div>
+                  <div class="calc-row"><span class="calc-label">CanisterCreature Discount:</span><span class="calc-value success" id="calc-discount">0% (Connect wallet to check)</span></div>
+                  <div class="calc-row total"><span class="calc-label">You Receive:</span><span class="calc-value" id="calc-you-receive">0.000 ckBTC</span></div>
+                </div>
+              </div>
+              <div class="form-step" data-step="3">
+                <h4 class="step-title">✨ NFT Details & Attributes</h4>
+                <div class="form-group enhanced">
+                  <label for="nft-description" class="enhanced-label"><span class="label-text">Description</span></label>
+                  <textarea id="nft-description" class="enhanced-textarea" placeholder="Describe your NFT's unique features, story, and utility..." rows="4"></textarea>
+                  <div class="input-help">Tell collectors what makes your NFT special</div>
+                </div>
+                <div class="form-group enhanced">
+                  <label for="nft-rarity" class="enhanced-label"><span class="label-text">Rarity Level</span><span class="label-required">*</span></label>
+                  <div class="rarity-selector">
+                    <div class="rarity-option" data-rarity="common"><div class="rarity-badge common">✨ Common</div><div class="rarity-desc">Standard NFT with basic features</div></div>
+                    <div class="rarity-option" data-rarity="rare"><div class="rarity-badge rare">🔥 Rare</div><div class="rarity-desc">Enhanced features and limited supply</div></div>
+                    <div class="rarity-option" data-rarity="epic"><div class="rarity-badge epic">⚡ Epic</div><div class="rarity-desc">Unique traits and special utility</div></div>
+                    <div class="rarity-option" data-rarity="legendary"><div class="rarity-badge legendary">💎 Legendary</div><div class="rarity-desc">One-of-a-kind with maximum utility</div></div>
+                  </div>
+                  <input type="hidden" id="nft-rarity" required>
+                </div>
+                <div class="form-group enhanced">
+                  <label class="enhanced-label"><span class="label-text">Custom Attributes</span></label>
+                  <div class="attributes-section"><div class="attribute-item"><input type="text" placeholder="Attribute name" class="attr-name"><input type="text" placeholder="Value" class="attr-value"><button type="button" class="remove-attr">✕</button></div></div>
+                  <button type="button" class="add-attribute">+ Add Attribute</button>
+                  <div class="input-help">Add custom properties like Background, Eyes, Accessories, etc.</div>
+                </div>
+              </div>
+              <div class="form-navigation">
+                <button type="button" class="nav-btn secondary" id="prev-step" style="display:none;">← Previous</button>
+                <div class="nav-spacer"></div>
+                <button type="button" class="nav-btn primary" id="next-step">Next →</button>
+                <button type="submit" class="nav-btn success" id="submit-listing" style="display:none;">🚀 List NFT</button>
+              </div>
+              <div class="form-footer"><button type="button" id="cancel-listing" class="cancel-btn">Cancel Listing</button></div>
+            </form>
+          </div>
+        </div>
+        <div class="user-listings-container"><div class="scroll-navigation"><button id="scroll-user-left" class="scroll-btn scroll-left" onclick="scrollUserGrid('left')">‹</button><button id="scroll-user-right" class="scroll-btn scroll-right" onclick="scrollUserGrid('right')">›</button></div><div id="user-listings-grid" class="nft-grid user-listings-grid"><div class="empty-listings"><div class="empty-icon">📝</div><h3>No User Listings Yet</h3><p>Be the first to list your Bitcoin Ordinal!</p><button onclick="document.getElementById('add-listing-btn').click()" class="cta-btn">List Your NFT</button></div></div></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
