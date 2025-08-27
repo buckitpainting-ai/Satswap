@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Universal Wallet | Polyglot.fi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/core.css">
+  <link rel="stylesheet" href="./assets/styles.css">
+  <script src="./assets/config.js" defer></script>
+  <script src="./assets/services/walletService.js" defer></script>
+  <script src="./assets/services/tradingService.js" defer></script>
+  <script src="./assets/services/analyticsService.js" defer></script>
+  <script src="./assets/app.js" defer></script>
+  <script src="./assets/common.js" defer></script>
+  
+  <style>
+    .wallet-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 900;
+      text-align: center;
+      background: linear-gradient(135deg, #00a7d4, #0066ff, #ff6b35);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 20px;
+    }
+    
+    .wallet-subtitle {
+      text-align: center;
+      color: #a0a0a0;
+      margin-bottom: 30px;
+      font-size: 1.1rem;
+    }
+    
+    .wallet-layout {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 30px;
+      margin-bottom: 30px;
+      align-items: start;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    .wallet-sidebar {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 24px;
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 20px;
+    }
+    
+    .wallet-main {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 24px;
+      backdrop-filter: blur(10px);
+      min-height: 600px;
+    }
+    
+    .wallet-tabs {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    
+    .wallet-tab {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      color: #a0a0a0;
+      text-decoration: none;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    
+    .wallet-tab:hover, .wallet-tab.active {
+      background: rgba(0, 167, 212, 0.2);
+      border-color: #00a7d4;
+      color: white;
+    }
+    
+    .wallet-tab-icon {
+      font-size: 1.2rem;
+    }
+    
+    .connection-status {
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    
+    .status-connected {
+      background: rgba(0, 255, 100, 0.1);
+      border: 1px solid rgba(0, 255, 100, 0.3);
+      color: #00ff64;
+    }
+    
+    .status-disconnected {
+      background: rgba(255, 100, 100, 0.1);
+      border: 1px solid rgba(255, 100, 100, 0.3);
+      color: #ff6464;
+    }
+    
+    .wallet-connections {
+      display: grid;
+      gap: 12px;
+    }
+    
+    .connection-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .connection-option:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: #00a7d4;
+    }
+    
+    .connection-option.connected {
+      background: rgba(0, 255, 100, 0.1);
+      border-color: #00ff64;
+    }
+    
+    .connection-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .connection-icon {
+      font-size: 1.5rem;
+    }
+    
+    .connection-details h4 {
+      margin: 0;
+      font-size: 0.9rem;
+    }
+    
+    .connection-details p {
+      margin: 2px 0 0 0;
+      font-size: 0.75rem;
+      color: #a0a0a0;
+    }
+    
+    .connection-status-badge {
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+    
+    .badge-connected {
+      background: rgba(0, 255, 100, 0.2);
+      color: #00ff64;
+    }
+    
+    .badge-disconnected {
+      background: rgba(255, 100, 100, 0.2);
+      color: #ff6464;
+    }
+    
+    .tab-content {
+      display: none;
+    }
+    
+    .tab-content.active {
+      display: block;
+    }
+    
+    .asset-list {
+      display: grid;
+      gap: 12px;
+    }
+    
+    .asset-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      transition: all 0.2s;
+    }
+    
+    .asset-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: #00a7d4;
+    }
+    
+    .asset-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .asset-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      background: linear-gradient(135deg, #00a7d4, #0066ff);
+    }
+    
+    .asset-details h4 {
+      margin: 0;
+      font-size: 1rem;
+    }
+    
+    .asset-details p {
+      margin: 2px 0 0 0;
+      font-size: 0.8rem;
+      color: #a0a0a0;
+    }
+    
+    .asset-balance {
+      text-align: right;
+    }
+    
+    .balance-amount {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+    
+    .balance-usd {
+      font-size: 0.8rem;
+      color: #a0a0a0;
+      margin-top: 2px;
+    }
+    
+    .chain-section {
+      margin-bottom: 24px;
+    }
+    
+    .chain-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .chain-icon {
+      font-size: 1.5rem;
+    }
+    
+    .chain-name {
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+    
+    .nft-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    
+    .nft-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    
+    .nft-card:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: #00a7d4;
+      transform: translateY(-2px);
+    }
+    
+    .nft-image {
+      width: 100%;
+      height: 150px;
+      background: linear-gradient(135deg, #00a7d4, #0066ff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+    
+    .nft-info {
+      padding: 12px;
+    }
+    
+    .nft-name {
+      font-weight: 600;
+      margin: 0 0 4px 0;
+    }
+    
+    .nft-collection {
+      font-size: 0.8rem;
+      color: #a0a0a0;
+      margin: 0;
+    }
+    
+    .transaction-list {
+      display: grid;
+      gap: 12px;
+    }
+    
+    .transaction-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+    }
+    
+    .transaction-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .transaction-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+    
+    .tx-send {
+      background: rgba(255, 100, 100, 0.2);
+    }
+    
+    .tx-receive {
+      background: rgba(0, 255, 100, 0.2);
+    }
+    
+    .tx-swap {
+      background: rgba(0, 167, 212, 0.2);
+    }
+    
+    .transaction-details h4 {
+      margin: 0;
+      font-size: 0.9rem;
+    }
+    
+    .transaction-details p {
+      margin: 2px 0 0 0;
+      font-size: 0.75rem;
+      color: #a0a0a0;
+    }
+    
+    .transaction-amount {
+      text-align: right;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    
+    .amount-value {
+      font-weight: 600;
+    }
+    
+    .amount-negative {
+      color: #ff6464;
+    }
+    
+    .amount-positive {
+      color: #00ff64;
+    }
+    
+    .portfolio-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    
+    .summary-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+    
+    .summary-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    
+    .summary-label {
+      color: #a0a0a0;
+      font-size: 0.9rem;
+    }
+    
+    .action-buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+    
+    .action-btn {
+      flex: 1;
+      min-width: 120px;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, #00a7d4, #0066ff);
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .action-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0, 167, 212, 0.3);
+    }
+    
+    .action-btn.secondary {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    @media (max-width: 768px) {
+      .wallet-layout {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      
+      .wallet-sidebar {
+        position: static;
+      }
+      
+      .wallet-tabs {
+        flex-direction: row;
+        overflow-x: auto;
+        gap: 8px;
+      }
+      
+      .wallet-tab {
+        flex-shrink: 0;
+        min-width: 120px;
+      }
+      
+      .nft-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      }
+      
+      .portfolio-summary {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body class="cosmic-bg">
+  <div id="site-header"></div>
+  
+  <main class="main-content">
+    <!-- Wallet Title -->
+    <div style="text-align: center; margin-bottom: 40px;">
+      <h1 class="wallet-title">🌟 Universal Wallet</h1>
+      <p class="wallet-subtitle">Manage all your cross-chain assets and NFTs in one place</p>
+    </div>
+    
+    <!-- Main Wallet Interface -->
+    <div class="wallet-layout">
+      <!-- Sidebar -->
+      <div class="wallet-sidebar">
+        <!-- Connection Status -->
+        <div id="connection-status" class="connection-status status-disconnected">
+          <div>🔒 Not Connected</div>
+          <small>Connect a wallet to get started</small>
+        </div>
+        
+        <!-- Navigation Tabs -->
+        <div class="wallet-tabs">
+          <div class="wallet-tab active" data-tab="portfolio">
+            <span class="wallet-tab-icon">💼</span>
+            <span>Portfolio</span>
+          </div>
+          <div class="wallet-tab" data-tab="tokens">
+            <span class="wallet-tab-icon">🪙</span>
+            <span>Tokens</span>
+          </div>
+          <div class="wallet-tab" data-tab="nfts">
+            <span class="wallet-tab-icon">🖼️</span>
+            <span>NFTs</span>
+          </div>
+          <div class="wallet-tab" data-tab="history">
+            <span class="wallet-tab-icon">📜</span>
+            <span>History</span>
+          </div>
+          <div class="wallet-tab" data-tab="connections">
+            <span class="wallet-tab-icon">🔗</span>
+            <span>Connections</span>
+          </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="action-buttons">
+          <button class="action-btn" onclick="quickSwap()">
+            <span>⚡ Quick Swap</span>
+          </button>
+          <button class="action-btn secondary" onclick="receiveTokens()">
+            <span>📥 Receive</span>
+          </button>
+          <button class="action-btn secondary" onclick="sendTokens()">
+            <span>📤 Send</span>
+          </button>
+        </div>
+      </div>
+      
+      <!-- Main Content -->
+      <div class="wallet-main">
+        <!-- Portfolio Tab -->
+        <div id="portfolio-tab" class="tab-content active">
+          <h2>Portfolio Overview</h2>
+          
+          <div class="portfolio-summary">
+            <div class="summary-card">
+              <div class="summary-value" id="total-balance">$0.00</div>
+              <div class="summary-label">Total Balance</div>
+            </div>
+            <div class="summary-card">
+              <div class="summary-value" id="total-tokens">0</div>
+              <div class="summary-label">Unique Tokens</div>
+            </div>
+            <div class="summary-card">
+              <div class="summary-value" id="total-nfts">0</div>
+              <div class="summary-label">NFTs Owned</div>
+            </div>
+            <div class="summary-card">
+              <div class="summary-value" id="chains-active">0</div>
+              <div class="summary-label">Active Chains</div>
+            </div>
+          </div>
+          
+          <h3>Top Holdings</h3>
+          <div id="top-holdings" class="asset-list">
+            <!-- Will be populated by JavaScript -->
+          </div>
+        </div>
+        
+        <!-- Tokens Tab -->
+        <div id="tokens-tab" class="tab-content">
+          <h2>Token Holdings</h2>
+          
+          <!-- Internet Computer -->
+          <div class="chain-section">
+            <div class="chain-header">
+              <span class="chain-icon">🌐</span>
+              <span class="chain-name">Internet Computer</span>
+            </div>
+            <div id="ic-tokens" class="asset-list">
+              <!-- Will be populated by JavaScript -->
+            </div>
+          </div>
+          
+          <!-- Ethereum -->
+          <div class="chain-section">
+            <div class="chain-header">
+              <span class="chain-icon">🔷</span>
+              <span class="chain-name">Ethereum</span>
+            </div>
+            <div id="ethereum-tokens" class="asset-list">
+              <!-- Will be populated by JavaScript -->
+            </div>
+          </div>
+          
+          <!-- Solana -->
+          <div class="chain-section">
+            <div class="chain-header">
+              <span class="chain-icon">☀️</span>
+              <span class="chain-name">Solana</span>
+            </div>
+            <div id="solana-tokens" class="asset-list">
+              <!-- Will be populated by JavaScript -->
+            </div>
+          </div>
+          
+          <!-- Bitcoin -->
+          <div class="chain-section">
+            <div class="chain-header">
+              <span class="chain-icon">₿</span>
+              <span class="chain-name">Bitcoin</span>
+            </div>
+            <div id="bitcoin-tokens" class="asset-list">
+              <!-- Will be populated by JavaScript -->
+            </div>
+          </div>
+        </div>
+        
+        <!-- NFTs Tab -->
+        <div id="nfts-tab" class="tab-content">
+          <h2>NFT Collection</h2>
+          
+          <!-- IC NFTs -->
+          <div class="chain-section">
+            <div class="chain-header">
+              <span class="chain-icon">🌐</span>
+              <span class="chain-name">Internet Computer NFTs</span>
+            </div>
+            <div id="ic-nfts" class="nft-grid">
+              <!-- Will be populated by JavaScript -->
+            </div>
+          </div>
+          
+          <!-- Ethereum NFTs -->
+          <div class="chain-section">
+            <div class="chain-header">
+              <span class="chain-icon">🔷</span>
+              <span class="chain-name">Ethereum NFTs</span>
+            </div>
+            <div id="ethereum-nfts" class="nft-grid">
+              <!-- Will be populated by JavaScript -->
+            </div>
+          </div>
+          
+          <!-- Solana NFTs -->
+          <div class="chain-section">
+            <div class="chain-header">
+              <span class="chain-icon">☀️</span>
+              <span class="chain-name">Solana NFTs</span>
+            </div>
+            <div id="solana-nfts" class="nft-grid">
+              <!-- Will be populated by JavaScript -->
+            </div>
+          </div>
+        </div>
+        
+        <!-- History Tab -->
+        <div id="history-tab" class="tab-content">
+          <h2>Transaction History</h2>
+          
+          <div id="transaction-history" class="transaction-list">
+            <!-- Will be populated by JavaScript -->
+          </div>
+        </div>
+        
+        <!-- Connections Tab -->
+        <div id="connections-tab" class="tab-content">
+          <h2>Wallet Connections</h2>
+          
+          <div class="wallet-connections">
+            <div class="connection-option" data-wallet="internet-identity">
+              <div class="connection-info">
+                <span class="connection-icon">🌐</span>
+                <div class="connection-details">
+                  <h4>Internet Identity</h4>
+                  <p>Native IC authentication</p>
+                </div>
+              </div>
+              <span class="connection-status-badge badge-disconnected" id="ii-status">Disconnected</span>
+            </div>
+            
+            <div class="connection-option" data-wallet="plug">
+              <div class="connection-info">
+                <span class="connection-icon">🔌</span>
+                <div class="connection-details">
+                  <h4>Plug Wallet</h4>
+                  <p>IC ecosystem wallet</p>
+                </div>
+              </div>
+              <span class="connection-status-badge badge-disconnected" id="plug-status">Disconnected</span>
+            </div>
+            
+            <div class="connection-option" data-wallet="metamask">
+              <div class="connection-info">
+                <span class="connection-icon">🦊</span>
+                <div class="connection-details">
+                  <h4>MetaMask</h4>
+                  <p>Ethereum & EVM chains</p>
+                </div>
+              </div>
+              <span class="connection-status-badge badge-disconnected" id="metamask-status">Disconnected</span>
+            </div>
+            
+            <div class="connection-option" data-wallet="phantom">
+              <div class="connection-info">
+                <span class="connection-icon">👻</span>
+                <div class="connection-details">
+                  <h4>Phantom</h4>
+                  <p>Solana ecosystem wallet</p>
+                </div>
+              </div>
+              <span class="connection-status-badge badge-disconnected" id="phantom-status">Disconnected</span>
+            </div>
+            
+            <div class="connection-option" data-wallet="unisat">
+              <div class="connection-info">
+                <span class="connection-icon">₿</span>
+                <div class="connection-details">
+                  <h4>UniSat</h4>
+                  <p>Bitcoin & Runes wallet</p>
+                </div>
+              </div>
+              <span class="connection-status-badge badge-disconnected" id="unisat-status">Disconnected</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  
+  <script>
+    let isConnected = false;
+    let currentWallet = null;
+    let portfolioData = {};
+    
+    // Initialize wallet interface
+    window.addEventListener('poly:services-ready', async () => {
+      console.log('🚀 Initializing Universal Wallet...');
+      
+      initializeTabs();
+      checkWalletConnections();
+      await loadPortfolioData();
+      await loadTokenBalances();
+      await loadNFTs();
+      await loadTransactionHistory();
+      
+      console.log('✅ Universal Wallet Ready!');
+    });
+    
+    // Tab switching functionality
+    function initializeTabs() {
+      const tabs = document.querySelectorAll('.wallet-tab');
+      const contents = document.querySelectorAll('.tab-content');
+      
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          // Remove active from all tabs
+          tabs.forEach(t => t.classList.remove('active'));
+          contents.forEach(c => c.classList.remove('active'));
+          
+          // Add active to clicked tab
+          tab.classList.add('active');
+          const tabId = tab.dataset.tab + '-tab';
+          document.getElementById(tabId).classList.add('active');
+        });
+      });
+    }
+    
+    // Check wallet connection status
+    async function checkWalletConnections() {
+      const wallets = ['internet-identity', 'plug', 'metamask', 'phantom', 'unisat'];
+      
+      for (const wallet of wallets) {
+        try {
+          const isConnected = await checkWalletStatus(wallet);
+          updateConnectionStatus(wallet, isConnected);
+        } catch (error) {
+          console.error(`Error checking ${wallet}:`, error);
+        }
+      }
+    }
+    
+    async function checkWalletStatus(walletType) {
+      switch (walletType) {
+        case 'internet-identity':
+        case 'plug':
+          if (window.WalletService) {
+            const result = await window.WalletService.isConnected();
+            return result;
+          }
+          return false;
+        case 'metamask':
+          return typeof window.ethereum !== 'undefined';
+        case 'phantom':
+          return typeof window.solana !== 'undefined';
+        case 'unisat':
+          return typeof window.unisat !== 'undefined';
+        default:
+          return false;
+      }
+    }
+    
+    function updateConnectionStatus(walletType, connected) {
+      const statusElement = document.getElementById(walletType.replace('-', '') + '-status');
+      if (statusElement) {
+        statusElement.textContent = connected ? 'Connected' : 'Disconnected';
+        statusElement.className = `connection-status-badge ${connected ? 'badge-connected' : 'badge-disconnected'}`;
+      }
+      
+      const connectionOption = document.querySelector(`[data-wallet="${walletType}"]`);
+      if (connectionOption && connected) {
+        connectionOption.classList.add('connected');
+      }
+      
+      if (connected && !isConnected) {
+        isConnected = true;
+        currentWallet = walletType;
+        updateGlobalConnectionStatus();
+      }
+    }
+    
+    function updateGlobalConnectionStatus() {
+      const statusElement = document.getElementById('connection-status');
+      if (isConnected) {
+        statusElement.className = 'connection-status status-connected';
+        statusElement.innerHTML = `
+          <div>🔓 Connected via ${currentWallet}</div>
+          <small>Wallet is ready for transactions</small>
+        `;
+      } else {
+        statusElement.className = 'connection-status status-disconnected';
+        statusElement.innerHTML = `
+          <div>🔒 Not Connected</div>
+          <small>Connect a wallet to get started</small>
+        `;
+      }
+    }
+    
+    // Portfolio data loading
+    async function loadPortfolioData() {
+      try {
+        // Mock portfolio data for now
+        portfolioData = {
+          totalBalance: 12567.89,
+          totalTokens: 15,
+          totalNFTs: 8,
+          chainsActive: 4,
+          topHoldings: [
+            { symbol: 'ICP', name: 'Internet Computer', balance: 1250.5, usd: 8753.50, icon: '🌐' },
+            { symbol: 'ckBTC', name: 'Chain Key Bitcoin', balance: 0.05678, usd: 2845.67, icon: '₿' },
+            { symbol: 'POLY', name: 'Polyglot Token', balance: 50000, usd: 750.00, icon: '🌟' },
+            { symbol: 'ckETH', name: 'Chain Key Ethereum', balance: 0.8924, usd: 218.22, icon: '🔷' }
+          ]
+        };
+        
+        updatePortfolioSummary();
+        displayTopHoldings();
+      } catch (error) {
+        console.error('Error loading portfolio data:', error);
+      }
+    }
+    
+    function updatePortfolioSummary() {
+      document.getElementById('total-balance').textContent = `$${portfolioData.totalBalance.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+      document.getElementById('total-tokens').textContent = portfolioData.totalTokens;
+      document.getElementById('total-nfts').textContent = portfolioData.totalNFTs;
+      document.getElementById('chains-active').textContent = portfolioData.chainsActive;
+    }
+    
+    function displayTopHoldings() {
+      const container = document.getElementById('top-holdings');
+      container.innerHTML = portfolioData.topHoldings.map(token => `
+        <div class="asset-item">
+          <div class="asset-info">
+            <div class="asset-icon">${token.icon}</div>
+            <div class="asset-details">
+              <h4>${token.name}</h4>
+              <p>${token.symbol}</p>
+            </div>
+          </div>
+          <div class="asset-balance">
+            <div class="balance-amount">${token.balance.toLocaleString()}</div>
+            <div class="balance-usd">$${token.usd.toLocaleString('en-US', {minimumFractionDigits: 2})}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+    
+    // Load token balances for each chain
+    async function loadTokenBalances() {
+      try {
+        const chains = ['ic', 'ethereum', 'solana', 'bitcoin'];
+        
+        for (const chain of chains) {
+          await loadChainTokens(chain);
+        }
+      } catch (error) {
+        console.error('Error loading token balances:', error);
+      }
+    }
+    
+    async function loadChainTokens(chain) {
+      // Mock token data for each chain
+      const tokenData = {
+        ic: [
+          { symbol: 'ICP', name: 'Internet Computer', balance: 1250.5, usd: 8753.50, icon: '🌐' },
+          { symbol: 'POLY', name: 'Polyglot Token', balance: 50000, usd: 750.00, icon: '🌟' },
+          { symbol: 'ckBTC', name: 'Chain Key Bitcoin', balance: 0.05678, usd: 2845.67, icon: '₿' },
+          { symbol: 'ckETH', name: 'Chain Key Ethereum', balance: 0.8924, usd: 218.22, icon: '🔷' }
+        ],
+        ethereum: [
+          { symbol: 'ETH', name: 'Ethereum', balance: 2.567, usd: 6420.75, icon: '🔷' },
+          { symbol: 'USDC', name: 'USD Coin', balance: 1000, usd: 1000.00, icon: '💵' },
+          { symbol: 'WBTC', name: 'Wrapped Bitcoin', balance: 0.025, usd: 1250.00, icon: '₿' }
+        ],
+        solana: [
+          { symbol: 'SOL', name: 'Solana', balance: 15.23, usd: 456.90, icon: '☀️' },
+          { symbol: 'USDC', name: 'USD Coin (Solana)', balance: 500, usd: 500.00, icon: '💵' }
+        ],
+        bitcoin: [
+          { symbol: 'BTC', name: 'Bitcoin', balance: 0.0123, usd: 615.00, icon: '₿' },
+          { symbol: 'RUNE_001', name: 'Dragon Rune', balance: 1000, usd: 50.00, icon: '🐉' }
+        ]
+      };
+      
+      const container = document.getElementById(`${chain}-tokens`);
+      const tokens = tokenData[chain] || [];
+      
+      container.innerHTML = tokens.map(token => `
+        <div class="asset-item">
+          <div class="asset-info">
+            <div class="asset-icon">${token.icon}</div>
+            <div class="asset-details">
+              <h4>${token.name}</h4>
+              <p>${token.symbol}</p>
+            </div>
+          </div>
+          <div class="asset-balance">
+            <div class="balance-amount">${token.balance.toLocaleString()}</div>
+            <div class="balance-usd">$${token.usd.toLocaleString('en-US', {minimumFractionDigits: 2})}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+    
+    // Load NFTs for each chain
+    async function loadNFTs() {
+      try {
+        const chains = ['ic', 'ethereum', 'solana'];
+        
+        for (const chain of chains) {
+          await loadChainNFTs(chain);
+        }
+      } catch (error) {
+        console.error('Error loading NFTs:', error);
+      }
+    }
+    
+    async function loadChainNFTs(chain) {
+      // Mock NFT data
+      const nftData = {
+        ic: [
+          { name: 'Bull #123', collection: 'IC Bulls', icon: '🐂' },
+          { name: 'Bear #456', collection: 'IC Bears', icon: '🐻' },
+          { name: 'Punk #789', collection: 'IC Punks', icon: '🤖' }
+        ],
+        ethereum: [
+          { name: 'Ape #234', collection: 'Bored Apes', icon: '🐵' },
+          { name: 'Cat #567', collection: 'Cool Cats', icon: '😺' }
+        ],
+        solana: [
+          { name: 'Degen #890', collection: 'Sol Degens', icon: '🦄' },
+          { name: 'Robot #123', collection: 'Sol Robots', icon: '🤖' },
+          { name: 'Ghost #456', collection: 'Sol Ghosts', icon: '👻' }
+        ]
+      };
+      
+      const container = document.getElementById(`${chain}-nfts`);
+      const nfts = nftData[chain] || [];
+      
+      container.innerHTML = nfts.map(nft => `
+        <div class="nft-card">
+          <div class="nft-image">${nft.icon}</div>
+          <div class="nft-info">
+            <h4 class="nft-name">${nft.name}</h4>
+            <p class="nft-collection">${nft.collection}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+    
+    // Load transaction history
+    async function loadTransactionHistory() {
+      try {
+        // Mock transaction data
+        const transactions = [
+          { type: 'receive', amount: '+1.5 ETH', usd: '+$3,750.00', time: '2 hours ago', icon: '📥' },
+          { type: 'swap', amount: '100 ICP → 0.02 ckBTC', usd: '-$700.00', time: '1 day ago', icon: '🔄' },
+          { type: 'send', amount: '-500 USDC', usd: '-$500.00', time: '2 days ago', icon: '📤' },
+          { type: 'receive', amount: '+25 SOL', usd: '+$750.00', time: '3 days ago', icon: '📥' },
+          { type: 'swap', amount: '0.01 BTC → 200 ICP', usd: '-$615.00', time: '1 week ago', icon: '🔄' }
+        ];
+        
+        const container = document.getElementById('transaction-history');
+        container.innerHTML = transactions.map(tx => `
+          <div class="transaction-item">
+            <div class="transaction-info">
+              <div class="transaction-icon tx-${tx.type}">${tx.icon}</div>
+              <div class="transaction-details">
+                <h4>${tx.amount}</h4>
+                <p>${tx.time}</p>
+              </div>
+            </div>
+            <div class="transaction-amount">
+              <div class="amount-value ${tx.usd.startsWith('+') ? 'amount-positive' : 'amount-negative'}">${tx.usd}</div>
+            </div>
+          </div>
+        `).join('');
+      } catch (error) {
+        console.error('Error loading transaction history:', error);
+      }
+    }
+    
+    // Wallet connection handlers
+    document.addEventListener('click', async (e) => {
+      const connectionOption = e.target.closest('.connection-option');
+      if (connectionOption) {
+        const walletType = connectionOption.dataset.wallet;
+        await connectWallet(walletType);
+      }
+    });
+    
+    async function connectWallet(walletType) {
+      try {
+        console.log(`Connecting to ${walletType}...`);
+        
+        if (window.WalletService) {
+          const result = await window.WalletService.connect(walletType);
+          if (result.ok) {
+            updateConnectionStatus(walletType, true);
+            await loadPortfolioData();
+            await loadTokenBalances();
+          } else {
+            alert(`Failed to connect to ${walletType}: ${result.error}`);
+          }
+        } else {
+          // Mock connection for development
+          updateConnectionStatus(walletType, true);
+          await loadPortfolioData();
+          await loadTokenBalances();
+        }
+      } catch (error) {
+        console.error(`Error connecting to ${walletType}:`, error);
+        alert(`Connection error: ${error.message}`);
+      }
+    }
+    
+    // Quick action handlers
+    function quickSwap() {
+      window.location.href = './trading.html';
+    }
+    
+    function receiveTokens() {
+      alert('Receive tokens functionality - showing receive addresses for all connected chains');
+    }
+    
+    function sendTokens() {
+      alert('Send tokens functionality - multi-chain send interface');
+    }
+  </script>
+</body>
+</html>
