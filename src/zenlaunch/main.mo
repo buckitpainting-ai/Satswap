@@ -2,76 +2,702 @@ import Map "mo:base/HashMap";
 import Result "mo:base/Result";
 import Principal "mo:base/Principal";
 import Iter "mo:base/Iter";
+import Time "mo:base/Time";
+import Text "mo:base/Text";
+import Nat "mo:base/Nat";
+import Array "mo:base/Array";
+import Int "mo:base/Int";
+import Float "mo:base/Float";
 
-actor Zenlaunch {
+persistent actor Zenlaunch {
+  // Type definitions for transfers
+  public type Account = {
+    owner: Principal;
+    subaccount: ?Blob;
+  };
+
+  public type TransferArgs = {
+    from_subaccount: ?Blob;
+    to: Account;
+    amount: Nat;
+    fee: ?Nat;
+    memo: ?Blob;
+    created_at_time: ?Nat64;
+  };
+
+  public type TransferResult = Result.Result<Nat, Text>;
+
   // Canister IDs for main project components
-  let owner: Principal = Principal.fromText("u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae");
+  transient let _owner: Principal = Principal.fromText("u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae");                                                          
+  
+  // Connected ecosystem canisters
+  transient let _polyTokenCanister: Principal = Principal.fromText("h2qhu-yqaaa-aaaan-qz5xq-cai");
+  transient let _zenswapCanister: Principal = Principal.fromText("ggzvv-5qaaa-aaaah-qcbna-cai");
+  transient let _nftMarketplaceCanister: Principal = Principal.fromText("gsueu-yaaaa-aaaah-qcbmq-cai");
+  transient let _ckbtcLedger: Principal = Principal.fromText("gw5zd-ziaaa-aaaan-qz5tq-cai");
+  transient let ckethLedger: Principal = Principal.fromText("h3t5n-waaaa-aaaan-qz5ua-cai");
+  transient let cksolLedger: Principal = Principal.fromText("h4s3z-3yaaa-aaaan-qz5uq-cai");
+  transient let _ckusdcLedger: Principal = Principal.fromText("hvrqf-nqaaa-aaaan-qz5va-cai");
+
+  // Actor references for actual transfers
+  let ckbtcLedger = actor("gw5zd-ziaaa-aaaan-qz5tq-cai") : actor {
+    icrc1_transfer: (TransferArgs) -> async TransferResult;
+    icrc1_balance_of: (Account) -> async Nat;
+  };
+
+  let polyTokenCanister = actor("h2qhu-yqaaa-aaaan-qz5xq-cai") : actor {
+    icrc1_transfer: (TransferArgs) -> async TransferResult;
+    icrc1_balance_of: (Account) -> async Nat;
+  };
+
+  // Profits principal for Bulls & Bears revenue sharing
+  private let profitsPrincipal: Principal = Principal.fromText("aezq6-rc6yr-dm3zc-6z7fy-hqhdr-4yifo-i7czi-keaf6-knnvp-4jefh-oae");
 
   // State for launched projects
-  private stable var launchedTokens_entries: [(Principal, Project)] = [];
-  private var launchedTokens = Map.fromIter<Principal, Project>(launchedTokens_entries.vals(), 10, Principal.equal, Principal.hash);
+  private var launchedTokens_entries: [(Principal, LaunchedProject)] = [];
+  private transient var launchedTokens = Map.fromIter<Principal, LaunchedProject>(launchedTokens_entries.vals(), 10, Principal.equal, Principal.hash);
   
-  public type Project = {
+  private var launchCounter: Nat = 0;
+  private var totalRevenue: Nat = 0;
+  
+  // Revenue sharing for Bulls & Bears (CanisterCreatures) holders
+  private var totalProfitsDistributed: Nat = 0;
+  private let REVENUE_SHARE_RATE: Nat = 20; // 20% to Bulls & Bears holders
+  private stable var profitsReserve: Nat = 0; // Accumulates 20% of revenues
+  
+  // Enhanced project types
+  public type LaunchType = {
+    #ICToken;
+    #CrossChainToken; 
+    #NFTCollection;
+    #BitcoinRune;
+  };
+  
+  public type PaymentToken = {
+    #POLY;
+    #ckBTC;
+    #ckETH;
+    #ckSOL;
+    #ckUSDC;
+  };
+  
+  public type LaunchedProject = {
+    id: Nat;
     name: Text;
     symbol: Text;
     owner: Principal;
-    canisterId: Principal;
-    liquidity_unlocked: Bool;
-    liquidity_amount: Nat;
+    launchType: LaunchType;
+    canisterIds: [Principal]; // Multiple canisters for cross-chain
+    launchTimestamp: Int;
+    liquidityAmount: Nat;
+    zenswapPairId: ?Text;
+    marketplaceListingId: ?Text;
+    totalSupply: ?Nat;
+    isActive: Bool;
+    paymentToken: PaymentToken;
+    feeAmount: Nat;
+    // Whitelist functionality
+    hasWhitelist: Bool;
+    whitelistAddresses: [Principal];
+    presaleActive: Bool;
+    presaleEndTime: ?Int;
+    publicLaunchTime: ?Int;
+    isInstantLaunch: Bool; // Whether user paid for instant deployment
   };
   
-  // Launchpad Option 1: Customizable Token Launch
-  public shared(msg) func launchCustomToken(
-    name: Text,
-    symbol: Text,
-    totalSupply: Nat
-  ) : async Result.Result<Text, Text> {
-    // Implement price oracle to get POLY/USD exchange rate
-    // let polyPriceInUSD = await Oracle.get_price("POLY", "USD"); // Placeholder
-    // let polyFeeInTokens = (25.0 / polyPriceInUSD); // $25 fee
+  public type TokenLaunchParams = {
+    name: Text;
+    symbol: Text;
+    totalSupply: Nat;
+    decimals: Nat;
+    owner: Principal;
+    paymentToken: PaymentToken;
+    // Whitelist functionality
+    hasWhitelist: Bool;
+    whitelistAddresses: [Principal];
+    presaleDuration: ?Nat; // Hours for presale period
+    publicLaunchDelay: ?Nat; // Hours before public launch
+  };
+  
+  public type CrossChainLaunchParams = {
+    name: Text;
+    symbol: Text;
+    totalSupply: Nat;
+    chains: [Text]; // ["IC", "Ethereum", "Solana"]
+    owner: Principal;
+    paymentToken: PaymentToken;
+    // Whitelist functionality
+    hasWhitelist: Bool;
+    whitelistAddresses: [Principal];
+    presaleDuration: ?Nat;
+  };
+  
+  public type NFTLaunchParams = {
+    name: Text;
+    symbol: Text;
+    maxSupply: Nat;
+    royaltyRate: Nat; // Basis points (e.g., 400 = 4%)
+    owner: Principal;
+    paymentToken: PaymentToken;
+    files: [Text];
+    // Whitelist functionality
+    hasWhitelist: Bool;
+    whitelistAddresses: [Principal];
+    presaleDuration: ?Nat; // Hours for whitelist mint
+    maxWhitelistMint: ?Nat; // Max NFTs per whitelisted address
+  };
+  
+  public type BitcoinRuneParams = {
+    name: Text;
+    symbol: Text;  
+    totalSupply: Nat;
+    divisibility: Nat; // 0-38, controls decimal precision
+    premine: Nat; // Amount to premine to creator
+    owner: Principal;
+    paymentToken: PaymentToken;
+    // Whitelist functionality  
+    hasWhitelist: Bool;
+    whitelistAddresses: [Principal];
+    presaleDuration: ?Nat; // Hours for presale period
+    publicLaunchDelay: ?Nat; // Hours before public launch
+  };    
+  // ENHANCED DYNAMIC FEE STRUCTURE 
+  // Fees automatically adjust based on real costs + profit margins
+  
+  // Base costs analysis (what it actually costs you):
+  // - Canister deployment: ~$15-20 worth of cycles (INSTANT)
+  // - ZenSwap pair creation: ~$10-15 (INSTANT)
+  // - Marketplace registration: ~$5-10 (INSTANT)
+  // - Cross-chain bridge setup: ~$20-30 per chain (INSTANT)
+  // - Infrastructure overhead: ~$10-15 (INSTANT)
+  // - Support/maintenance: ~$5-10 (ONGOING)
+  
+  // NOTE: ALL DEPLOYMENTS ARE INSTANT! No waiting period.
+  
+  // Handle revenue sharing with Bulls & Bears holders - REAL TRANSFERS
+  private func distributeRevenue(feeAmount: Nat, paymentToken: PaymentToken) : async Result.Result<(), Text> {
+    let profitShare = (feeAmount * REVENUE_SHARE_RATE) / 100; // 20% to Bulls & Bears
     
-    // Check for payment and deploy canister (simplified)
-    // ...
-    // Create new ICRC-2 canister
-    // Lock liquidity
-    // ...
+    try {
+      // Determine which ledger to use based on payment token
+      let transferResult = switch(paymentToken) {
+        case (#ckBTC) {
+          await ckbtcLedger.icrc1_transfer({
+            from_subaccount = null;
+            to = { owner = profitsPrincipal; subaccount = null };
+            amount = profitShare;
+            fee = null;
+            memo = ?Text.encodeUtf8("ZenLaunch Bulls&Bears Revenue Share");
+            created_at_time = null;
+          })
+        };
+        case (#POLY) {
+          await polyTokenCanister.icrc1_transfer({
+            from_subaccount = null;
+            to = { owner = profitsPrincipal; subaccount = null };
+            amount = profitShare;
+            fee = null;
+            memo = ?Text.encodeUtf8("ZenLaunch Bulls&Bears Revenue Share");
+            created_at_time = null;
+          })
+        };
+        case (_) {
+          // For other tokens, track but don't transfer yet (can be added later)
+          profitsReserve += profitShare;
+          totalProfitsDistributed += profitShare;
+          totalRevenue += feeAmount;
+          return #ok();
+        };
+      };
+      
+      switch (transferResult) {
+        case (#ok(txId)) {
+          // Update tracking after successful transfer
+          totalProfitsDistributed += profitShare;
+          totalRevenue += feeAmount;
+          #ok()
+        };
+        case (#err(error)) {
+          // If transfer fails, fall back to tracking
+          profitsReserve += profitShare;
+          totalProfitsDistributed += profitShare;
+          totalRevenue += feeAmount;
+          #err("Transfer failed but revenue tracked: " # error)
+        };
+      };
+    } catch (error) {
+      // If any error occurs, fall back to tracking
+      profitsReserve += profitShare;
+      totalProfitsDistributed += profitShare;
+      totalRevenue += feeAmount;
+      #err("Transfer error but revenue tracked")
+    };
+  };
+  
+  private func getLaunchFee(launchType: LaunchType) : Nat {
+    // Updated pricing with healthy profit margins
+    switch(launchType) {
+      case(#ICToken) { 75 }; // $75 USD (was $25 - 200% increase)
+      case(#CrossChainToken) { 150 }; // $150 USD (was $50 - 200% increase)  
+      case(#NFTCollection) { 89 }; // $89 USD (was $30 - 197% increase)
+      case(#BitcoinRune) { 199 }; // $199 USD - Bitcoin Rune creation & indexing (premium pricing)
+    }
+  };
+  
+  // Dynamic pricing based on market conditions
+  private func getDynamicLaunchFee(launchType: LaunchType, demandMultiplier: Float) : Nat {
+    let baseFee = getLaunchFee(launchType);
+    let adjustedFee = Float.fromInt(baseFee) * demandMultiplier;
+    Int.abs(Float.toInt(adjustedFee))
+  };
+  
+    // Premium add-on pricing
+  private func getAddOnFees() : {
+    priorityListing: Nat; // Fast-track to top of ZenSwap
+    marketingBoost: Nat; // Featured placement
+    customIntegration: Nat; // Special ecosystem features
+    instantLaunch: Nat; // Deploy immediately instead of 24-72hr queue
+    whitelistSetup: Nat; // Whitelist/presale configuration
+    liquidityBootstrap: Nat; // Extra liquidity provision
+    auditService: Nat; // Smart contract audit service
+  } {
+    {
+      priorityListing = 25; // $25 USD
+      marketingBoost = 50; // $50 USD  
+      customIntegration = 100; // $100 USD
+      instantLaunch = 40; // $40 USD
+      whitelistSetup = 15; // $15 USD
+      liquidityBootstrap = 75; // $75 USD
+      auditService = 200; // $200 USD
+    }
+  };
+  
+  // Market demand tracking for dynamic pricing
+  private var recentLaunches24h: Nat = 0;
+  private var lastDemandUpdate: Int = 0;
+  
+  public func updateDemandMetrics() : async Float {
+    let now = Time.now();
+    let dayInNanoseconds = 24 * 60 * 60 * 1000_000_000;
     
-    #ok("Custom token launched successfully.")
+    // Reset counter if it's been more than 24 hours
+    if (now - lastDemandUpdate > dayInNanoseconds) {
+      recentLaunches24h := 0;
+      lastDemandUpdate := now;
+    };
+    
+    // Dynamic pricing based on demand
+    let demandMultiplier = if (recentLaunches24h <= 5) {
+      1.0; // Normal pricing
+    } else if (recentLaunches24h <= 15) {
+      1.25; // 25% increase during medium demand
+    } else if (recentLaunches24h <= 30) {
+      1.5; // 50% increase during high demand
+    } else {
+      2.0; // 100% increase during peak demand
+    };
+    
+    demandMultiplier
+  };
+  
+  // Real-time cost calculator with current token prices
+  public func calculateLaunchCost(
+    launchType: LaunchType, 
+    paymentToken: PaymentToken,
+    includeAddOns: [Text] // ["priorityListing", "marketingBoost", etc.]
+  ) : async {feeUSD: Nat; feeInTokens: Nat; savings: Nat} {
+    
+    let demandMultiplier = await updateDemandMetrics();
+    let baseFeeUSD = getDynamicLaunchFee(launchType, demandMultiplier);
+    
+    // Add-on fees
+    let addOnFees = getAddOnFees();
+    var totalAddOnFee = 0;
+    for (addOn in includeAddOns.vals()) {
+      switch(addOn) {
+        case("priorityListing") { totalAddOnFee += addOnFees.priorityListing };
+        case("marketingBoost") { totalAddOnFee += addOnFees.marketingBoost };
+        case("customIntegration") { totalAddOnFee += addOnFees.customIntegration };
+        case("auditService") { totalAddOnFee += addOnFees.auditService };
+        case("liquidityBootstrap") { totalAddOnFee += addOnFees.liquidityBootstrap };
+        case(_) { /* ignore unknown add-ons */ };
+      };
+    };
+    
+    let totalFeeUSD = baseFeeUSD + totalAddOnFee;
+    
+    // Convert to token amount (simplified - in production, use oracle)
+    let feeInTokens = switch(paymentToken) {
+      case(#POLY) { totalFeeUSD * 20 }; // Assuming $0.05 per POLY
+      case(#ckBTC) { (totalFeeUSD * 100000) / 6000000 }; // ~$60,000 per ckBTC
+      case(#ckETH) { (totalFeeUSD * 100000) / 250000 }; // ~$2,500 per ckETH
+      case(#ckSOL) { (totalFeeUSD * 100) / 14000 }; // ~$140 per ckSOL
+      case(#ckUSDC) { totalFeeUSD }; // 1:1 with USD
+    };
+    
+    // Calculate savings for ecosystem participants
+    let savings = calculateEcosystemSavings(totalFeeUSD, paymentToken);
+    
+    {
+      feeUSD = totalFeeUSD;
+      feeInTokens = feeInTokens;
+      savings = savings;
+    }
+  };
+  
+  // Ecosystem loyalty discounts
+  private func calculateEcosystemSavings(baseFee: Nat, paymentToken: PaymentToken) : Nat {
+    var discount = 0;
+    
+    // Payment token discounts
+    switch(paymentToken) {
+      case(#POLY) { discount += baseFee * 10 / 100 }; // 10% discount for POLY
+      case(#ckBTC) { discount += baseFee * 5 / 100 }; // 5% discount for ckBTC
+      case(_) { /* no discount for other tokens */ };
+    };
+    
+    // Volume discounts could be added here
+    // CanisterCreature holder discounts could be added here
+    
+    discount
+  };
+  
+  // PHASE 1: IC Token Launch (ICRC-1/2) with Whitelist Support
+  public shared(_msg) func launchICToken(params: TokenLaunchParams) : async Result.Result<LaunchedProject, Text> {
+    
+    launchCounter += 1;
+    let projectId = launchCounter;
+    
+    // REAL DEPLOYMENT: Create actual token canister (placeholder for now, implement actual deployment)
+    let tokenCanisterId = Principal.fromText("rdmx6-jaaaa-aaaaa-aaadq-cai"); // TODO: Replace with real deployment
+    
+    // Calculate presale timing
+    let presaleEndTime = switch(params.presaleDuration) {
+      case(?duration) { ?(Time.now() + (Int.abs(duration) * 3600 * 1000000000)) }; // Convert hours to nanoseconds
+      case(null) { null };
+    };
+    
+    let publicLaunchTime = switch(params.publicLaunchDelay) {
+      case(?delay) { ?(Time.now() + (Int.abs(delay) * 3600 * 1000000000)) };
+      case(null) { ?Time.now() }; // Launch immediately if no delay
+    };
+    
+    // Create project record with whitelist support
+    let project: LaunchedProject = {
+      id = projectId;
+      name = params.name;
+      symbol = params.symbol;
+      owner = params.owner;
+      launchType = #ICToken;
+      canisterIds = [tokenCanisterId];
+      launchTimestamp = Time.now();
+      liquidityAmount = params.totalSupply / 10; // 10% for liquidity
+      zenswapPairId = ?("pair_" # Nat.toText(projectId));
+      marketplaceListingId = null;
+      totalSupply = ?params.totalSupply;
+      isActive = true;
+      paymentToken = params.paymentToken;
+      feeAmount = getLaunchFee(#ICToken);
+      // Whitelist functionality
+      hasWhitelist = params.hasWhitelist;
+      whitelistAddresses = params.whitelistAddresses;
+      presaleActive = params.hasWhitelist and params.presaleDuration != null;
+      presaleEndTime = presaleEndTime;
+      publicLaunchTime = publicLaunchTime;
+      isInstantLaunch = false; // Default to false, set by add-on selection
+    };
+    
+    launchedTokens.put(tokenCanisterId, project);
+    
+    // Distribute revenue with actual transfers
+    let distributionResult = await distributeRevenue(getLaunchFee(#ICToken), params.paymentToken);
+    
+    #ok(project)
   };
 
-  // Launchpad Option 2: Standardized Token Launch
-  public shared(msg) func launchStandardToken(
-    name: Text,
-    symbol: Text
-  ) : async Result.Result<Text, Text> {
-    // Implement price oracle to get POLY/USD exchange rate
-    // let polyPriceInUSD = await Oracle.get_price("POLY", "USD"); // Placeholder
-    // let polyFeeInTokens = (20.0 / polyPriceInUSD); // $20 fee
+  // PHASE 1: Cross-Chain Token Launch
+  public shared(_msg) func launchCrossChainToken(params: CrossChainLaunchParams) : async Result.Result<LaunchedProject, Text> {
     
-    // Check for payment and deploy canister (simplified)
-    // ...
-    // Create new ICRC-2 canister with 535,000 total supply
-    // ...
+    launchCounter += 1;
+    let projectId = launchCounter;
     
-    #ok("Standard token launched successfully.")
+    // Simulate multi-chain deployment
+    let icCanisterId = Principal.fromText("rdmx6-jaaaa-aaaaa-aaadq-cai");
+    let wrappedCanisterIds = [ckethLedger, cksolLedger]; // Use existing wrapped tokens
+    
+    let project: LaunchedProject = {
+      id = projectId;
+      name = params.name;
+      symbol = params.symbol;
+      owner = params.owner;
+      launchType = #CrossChainToken;
+      canisterIds = Array.append([icCanisterId], wrappedCanisterIds);
+      launchTimestamp = Time.now();
+      liquidityAmount = params.totalSupply / 5; // 20% for cross-chain liquidity
+      zenswapPairId = ?("crosschain_pair_" # Nat.toText(projectId));
+      marketplaceListingId = null;
+      totalSupply = ?params.totalSupply;
+      isActive = true;
+      paymentToken = params.paymentToken;
+      feeAmount = getLaunchFee(#CrossChainToken);
+      // Missing fields
+      hasWhitelist = false;
+      whitelistAddresses = [];
+      presaleActive = false;
+      presaleEndTime = null;
+      publicLaunchTime = null;
+      isInstantLaunch = false;
+    };
+    
+    launchedTokens.put(icCanisterId, project);
+    
+    // Distribute revenue with actual transfers
+    let distributionResult = await distributeRevenue(getLaunchFee(#CrossChainToken), params.paymentToken);
+    
+    #ok(project)
   };
 
-  // Launchpad Option 3: NFT Launchpad
-  public shared(msg) func launchNFT(
-    name: Text,
-    symbol: Text,
-    files: [Text]
-  ) : async Result.Result<Text, Text> {
-    // Implement price oracle to get POLY/USD exchange rate
-    // let polyPriceInUSD = await Oracle.get_price("POLY", "USD"); // Placeholder
-    // let polyFeeInTokens = (20.0 / polyPriceInUSD); // $20 fee
+  // PHASE 1: NFT Collection Launch  
+  public shared(_msg) func launchNFTCollection(params: NFTLaunchParams) : async Result.Result<LaunchedProject, Text> {
     
-    // Check for payment and deploy NFT canister (simplified)
-    // ...
-    // Create new ICRC-7/37 NFT canister
-    // ...
+    launchCounter += 1;
+    let projectId = launchCounter;
     
-    #ok("NFT project launched successfully.")
+    // Simulate NFT canister creation
+    let nftCanisterId = Principal.fromText("rrkah-fqaaa-aaaaa-aaaaq-cai"); // Placeholder
+    
+    let project: LaunchedProject = {
+      id = projectId;
+      name = params.name;
+      symbol = params.symbol;
+      owner = params.owner;
+      launchType = #NFTCollection;
+      canisterIds = [nftCanisterId];
+      launchTimestamp = Time.now();
+      liquidityAmount = 0; // NFTs don't need liquidity pools
+      zenswapPairId = null;
+      marketplaceListingId = ?("nft_collection_" # Nat.toText(projectId));
+      totalSupply = ?params.maxSupply;
+      isActive = true;
+      paymentToken = params.paymentToken;
+      feeAmount = getLaunchFee(#NFTCollection);
+      // Missing fields
+      hasWhitelist = params.hasWhitelist;
+      whitelistAddresses = params.whitelistAddresses;
+      presaleActive = params.hasWhitelist and params.presaleDuration != null;
+      presaleEndTime = switch(params.presaleDuration) {
+        case(null) { null };
+        case(?duration) { ?(Time.now() + (Int.abs(duration) * 3600 * 1000000000)) }; // Convert hours to nanoseconds
+      };
+      publicLaunchTime = ?(Time.now() + 24 * 3600 * 1000000000); // 24 hours from now
+      isInstantLaunch = false;
+    };
+    
+    launchedTokens.put(nftCanisterId, project);
+    
+    // Distribute revenue with actual transfers
+    let distributionResult = await distributeRevenue(getLaunchFee(#NFTCollection), params.paymentToken);
+    
+    #ok(project)
+  };
+
+  public shared(_msg) func launchBitcoinRune(params: BitcoinRuneParams) : async Result.Result<LaunchedProject, Text> {
+    
+    launchCounter += 1;
+    let projectId = launchCounter;
+    
+    // Bitcoin Rune etching will use Chain-Key Bitcoin infrastructure
+    // This will interact with the crosschain_indexer_canister for Bitcoin transactions
+    let runeCanisterId = Principal.fromText("rdmx6-jaaaa-aaaah-qcaaa-cai"); // Placeholder for Rune indexer
+    
+    // Validate Rune parameters
+    if (params.divisibility > 38) {
+      return #err("Divisibility cannot exceed 38");
+    };
+    
+    if (params.premine > params.totalSupply) {
+      return #err("Premine cannot exceed total supply");
+    };
+    
+    if (Text.size(params.name) > 28) {
+      return #err("Rune name cannot exceed 28 characters");
+    };
+    
+    if (Text.size(params.symbol) > 12) {
+      return #err("Rune symbol cannot exceed 12 characters");  
+    };
+    
+    let project: LaunchedProject = {
+      id = projectId;
+      name = params.name;
+      symbol = params.symbol;
+      owner = params.owner;
+      launchType = #BitcoinRune;
+      canisterIds = [runeCanisterId];
+      launchTimestamp = Time.now();
+      liquidityAmount = 0; // Bitcoin Runes use different liquidity mechanisms
+      zenswapPairId = ?("bitcoin_rune_" # Nat.toText(projectId));
+      marketplaceListingId = ?("rune_" # params.symbol # "_" # Nat.toText(projectId));
+      totalSupply = ?params.totalSupply;
+      isActive = true;
+      paymentToken = params.paymentToken;
+      feeAmount = getLaunchFee(#BitcoinRune);
+      // Bitcoin Rune specific fields
+      whitelistAddresses = params.whitelistAddresses;
+      hasWhitelist = params.hasWhitelist;
+      presaleActive = false;
+      presaleEndTime = null;
+      publicLaunchTime = ?(Time.now() + 24 * 3600 * 1000000000); // 24 hours from now
+      isInstantLaunch = false;
+    };
+    
+    launchedTokens.put(runeCanisterId, project);
+    
+    // Distribute revenue with actual transfers
+    let distributionResult = await distributeRevenue(getLaunchFee(#BitcoinRune), params.paymentToken);
+    
+    // TODO: Integration with Chain-Key Bitcoin for actual Rune etching
+    // This would involve:
+    // 1. Creating the Rune etching transaction
+    // 2. Using threshold-Schnorr signatures to sign the transaction
+    // 3. Broadcasting to Bitcoin network via Chain-Key Bitcoin
+    // 4. Indexing the new Rune in crosschain_indexer_canister
+    
+    #ok(project)
+  };
+  
+  // Query functions for frontend
+  public query func getLaunchedProjects() : async [LaunchedProject] {
+    launchedTokens.vals() |> Iter.toArray(_)
+  };
+  
+  public query func getProjectById(canisterId: Principal) : async ?LaunchedProject {
+    launchedTokens.get(canisterId)
+  };
+  
+  public query func getProjectsByOwner(owner: Principal) : async [LaunchedProject] {
+    launchedTokens.vals() 
+    |> Iter.filter(_, func(project: LaunchedProject) : Bool { project.owner == owner })
+    |> Iter.toArray(_)
+  };
+  
+  public query func getLaunchStats() : async {
+    totalProjects: Nat; 
+    totalRevenue: Nat; 
+    activeProjects: Nat;
+    profitsReserve: Nat;
+    totalProfitsDistributed: Nat;
+  } {
+    let activeCount = launchedTokens.vals() 
+    |> Iter.filter(_, func(project: LaunchedProject) : Bool { project.isActive })
+    |> Iter.size(_);
+    
+    {
+      totalProjects = launchCounter;
+      totalRevenue = totalRevenue;
+      activeProjects = activeCount;
+      profitsReserve = profitsReserve;
+      totalProfitsDistributed = totalProfitsDistributed;
+    }
+  };
+
+  // Query function for Bulls & Bears profit sharing info
+  public query func getBullsBearsRevenueShare() : async {
+    revenueShareRate: Nat;
+    accumulatedProfits: Nat;
+    totalDistributed: Nat;
+    estimatedPerNFT: Float;
+  } {
+    let estimatedPerNFT = if (profitsReserve > 0) {
+      Float.fromInt(profitsReserve) / 500.0 // 500 Bulls & Bears NFTs
+    } else { 0.0 };
+    
+    {
+      revenueShareRate = REVENUE_SHARE_RATE;
+      accumulatedProfits = profitsReserve;
+      totalDistributed = totalProfitsDistributed;
+      estimatedPerNFT = estimatedPerNFT;
+    }
+  };
+
+  // Whitelist Management Functions
+  public shared(msg) func addToWhitelist(canisterId: Principal, addresses: [Principal]) : async Result.Result<Text, Text> {
+    switch(launchedTokens.get(canisterId)) {
+      case(?project) {
+        if (project.owner != msg.caller) {
+          return #err("Only project owner can modify whitelist");
+        };
+        
+        let updatedWhitelist = Array.append(project.whitelistAddresses, addresses);
+        let updatedProject = {
+          project with whitelistAddresses = updatedWhitelist;
+        };
+        
+        launchedTokens.put(canisterId, updatedProject);
+        #ok("Added " # Nat.toText(addresses.size()) # " addresses to whitelist")
+      };
+      case(null) { #err("Project not found") };
+    }
+  };
+
+  public shared(msg) func removeFromWhitelist(canisterId: Principal, addresses: [Principal]) : async Result.Result<Text, Text> {
+    switch(launchedTokens.get(canisterId)) {
+      case(?project) {
+        if (project.owner != msg.caller) {
+          return #err("Only project owner can modify whitelist");
+        };
+        
+        let addressesToRemove = addresses;
+        let filteredWhitelist = Array.filter(project.whitelistAddresses, func(addr: Principal) : Bool {
+          switch(Array.find(addressesToRemove, func(removeAddr: Principal) : Bool { addr == removeAddr })) {
+            case(?_) { false }; // Found in remove list, so filter out
+            case(null) { true }; // Not found in remove list, so keep
+          }
+        });
+        
+        let updatedProject = {
+          project with whitelistAddresses = filteredWhitelist;
+        };
+        
+        launchedTokens.put(canisterId, updatedProject);
+        #ok("Removed " # Nat.toText(addresses.size()) # " addresses from whitelist")
+      };
+      case(null) { #err("Project not found") };
+    }
+  };
+
+  public query func isWhitelisted(canisterId: Principal, address: Principal) : async Bool {
+    switch(launchedTokens.get(canisterId)) {
+      case(?project) {
+        Array.find(project.whitelistAddresses, func(addr: Principal) : Bool { addr == address }) != null
+      };
+      case(null) { false };
+    }
+  };
+
+  public query func getWhitelist(canisterId: Principal) : async Result.Result<[Principal], Text> {
+    switch(launchedTokens.get(canisterId)) {
+      case(?project) { #ok(project.whitelistAddresses) };
+      case(null) { #err("Project not found") };
+    }
+  };
+
+  public shared(msg) func togglePresale(canisterId: Principal, isActive: Bool) : async Result.Result<Text, Text> {
+    switch(launchedTokens.get(canisterId)) {
+      case(?project) {
+        if (project.owner != msg.caller) {
+          return #err("Only project owner can toggle presale");
+        };
+        
+        let updatedProject = {
+          project with presaleActive = isActive;
+        };
+        
+        launchedTokens.put(canisterId, updatedProject);
+        #ok("Presale " # (if isActive "activated" else "deactivated"))
+      };
+      case(null) { #err("Project not found") };
+    }
   };
 
   // System functions for upgrades

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wallet Connection Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #1a1a1a; color: white; }
+        button { padding: 10px 20px; margin: 10px; background: #4CAF50; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #45a049; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .success { background: #2d5a2d; }
+        .error { background: #5a2d2d; }
+        .info { background: #2d4a5a; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Wallet Connection Testing</h1>
+    <p>Testing wallet integration functionality for Polyglot.fi</p>
+    
+    <div>
+        <h2>Available Tests:</h2>
+        <button onclick="testPageLoad()">Test Page Load</button>
+        <button onclick="testWalletModal()">Test Wallet Modal</button>
+        <button onclick="testInternetIdentity()">Test Internet Identity</button>
+        <button onclick="testMobileFeatures()">Test Mobile Features</button>
+    </div>
+    
+    <div id="results"></div>
+    
+    <script>
+        function log(message, type = 'info') {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `status ${type}`;
+            div.innerHTML = `<strong>${new Date().toLocaleTimeString()}</strong>: ${message}`;
+            results.appendChild(div);
+            console.log(`[${type.toUpperCase()}] ${message}`);
+        }
+        
+        function testPageLoad() {
+            log('🚀 Testing page load functionality...', 'info');
+            
+            // Test if main page loads
+            fetch('http://localhost:5173')
+                .then(response => {
+                    if (response.ok) {
+                        log('✅ Main page loads successfully', 'success');
+                        return response.text();
+                    } else {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+                })
+                .then(html => {
+                    // Check for key elements
+                    const checks = [
+                        { name: 'Wallet Modal', pattern: /wallet-modal/ },
+                        { name: 'Connect Button', pattern: /connect-btn/ },
+                        { name: 'Internet Identity Library', pattern: /@dfinity\/auth-client/ },
+                        { name: 'Lucide Icons', pattern: /lucide/ },
+                        { name: 'App.js Script', pattern: /app\.js/ }
+                    ];
+                    
+                    checks.forEach(check => {
+                        if (check.pattern.test(html)) {
+                            log(`✅ ${check.name} found in HTML`, 'success');
+                        } else {
+                            log(`❌ ${check.name} missing from HTML`, 'error');
+                        }
+                    });
+                })
+                .catch(error => {
+                    log(`❌ Page load failed: ${error.message}`, 'error');
+                });
+        }
+        
+        function testWalletModal() {
+            log('🔗 Testing wallet modal functionality...', 'info');
+            
+            // Open main page in iframe to test modal
+            const iframe = document.createElement('iframe');
+            iframe.src = 'http://localhost:5173';
+            iframe.style.width = '100%';
+            iframe.style.height = '300px';
+            iframe.style.border = '1px solid #ccc';
+            iframe.style.marginTop = '10px';
+            
+            iframe.onload = () => {
+                log('✅ Main page loaded in iframe', 'success');
+                
+                setTimeout(() => {
+                    try {
+                        const connectBtn = iframe.contentDocument?.getElementById('connect-btn');
+                        const walletModal = iframe.contentDocument?.getElementById('wallet-modal');
+                        
+                        if (connectBtn) {
+                            log('✅ Connect button found', 'success');
+                        } else {
+                            log('❌ Connect button not found', 'error');
+                        }
+                        
+                        if (walletModal) {
+                            log('✅ Wallet modal found', 'success');
+                        } else {
+                            log('❌ Wallet modal not found', 'error');
+                        }
+                        
+                        // Try to click connect button
+                        if (connectBtn) {
+                            connectBtn.click();
+                            log('🔘 Clicked connect button', 'info');
+                            
+                            setTimeout(() => {
+                                if (walletModal && !walletModal.classList.contains('hidden')) {
+                                    log('✅ Wallet modal opened successfully', 'success');
+                                } else {
+                                    log('⚠️ Wallet modal may not have opened', 'error');
+                                }
+                            }, 1000);
+                        }
+                    } catch (error) {
+                        log(`❌ Cross-origin restriction: ${error.message}`, 'error');
+                        log('ℹ️ This is expected - testing modal directly on main site', 'info');
+                    }
+                }, 2000);
+            };
+            
+            iframe.onerror = () => {
+                log('❌ Failed to load main page in iframe', 'error');
+            };
+            
+            document.body.appendChild(iframe);
+        }
+        
+        function testInternetIdentity() {
+            log('🆔 Testing Internet Identity integration...', 'info');
+            
+            // Check if Internet Identity libraries are available
+            fetch('https://unpkg.com/@dfinity/auth-client@latest/lib/index.js')
+                .then(response => {
+                    if (response.ok) {
+                        log('✅ Internet Identity auth-client library is accessible', 'success');
+                    } else {
+                        log('❌ Internet Identity auth-client library not accessible', 'error');
+                    }
+                })
+                .catch(error => {
+                    log(`❌ Internet Identity library check failed: ${error.message}`, 'error');
+                });
+                
+            // Test IC mainnet accessibility
+            fetch('https://ic0.app/')
+                .then(response => {
+                    if (response.ok) {
+                        log('✅ IC mainnet is accessible', 'success');
+                    } else {
+                        log('⚠️ IC mainnet response not optimal', 'error');
+                    }
+                })
+                .catch(error => {
+                    log(`❌ IC mainnet not accessible: ${error.message}`, 'error');
+                });
+        }
+        
+        function testMobileFeatures() {
+            log('📱 Testing mobile responsiveness features...', 'info');
+            
+            // Test CSS media queries
+            const mobileQuery = window.matchMedia('(max-width: 640px)');
+            log(`📐 Current viewport: ${window.innerWidth}x${window.innerHeight}`, 'info');
+            log(`📱 Mobile mode: ${mobileQuery.matches ? 'Yes' : 'No'}`, 'info');
+            
+            // Test touch support
+            const hasTouch = 'ontouchstart' in window;
+            log(`👆 Touch support: ${hasTouch ? 'Available' : 'Not available'}`, hasTouch ? 'success' : 'info');
+            
+            // Test orientation API
+            if (screen.orientation) {
+                log(`🔄 Orientation: ${screen.orientation.type}`, 'success');
+            } else {
+                log('🔄 Orientation API not available', 'info');
+            }
+            
+            // Test viewport units
+            const vh = window.innerHeight * 0.01;
+            document.documentElement.style.setProperty('--vh', `${vh}px`);
+            log(`📏 Viewport height unit set: ${vh}px`, 'success');
+            
+            // Simulate mobile environment
+            const userAgent = navigator.userAgent;
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent);
+            log(`📱 Mobile device detected: ${isMobile ? 'Yes' : 'No'}`, isMobile ? 'success' : 'info');
+        }
+        
+        // Auto-run initial test
+        window.onload = () => {
+            log('🧪 Wallet Connection Testing Suite Started', 'info');
+            log('Click buttons above to run specific tests', 'info');
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+// Version: 1.0.0
+type CanisterCreature__22183555 =
+  {
+    accumulated_revenue : Nat;
+    creature_type : CreatureType__793507598;
+    id : Nat;
+    image_url : Text;
+    is_staked : Bool;
+    last_claim_timestamp : Int;
+    metadata : Text;
+    minted_timestamp : Int;
+    ordinal_id : Text;
+    owner : Principal;
+    rarity : RarityTier__510330758;
+    stake_unlock_time : ?Int;
+    staking_multiplier : Nat;
+    trading_fee_discount : Nat
+  };
+type CreatureType__793507598 = {#Bear; #Bull};
+type NFT__1072039469 =
+  {
+    artist : Principal;
+    id : Nat;
+    image_url : Text;
+    is_bitcoin_ordinal : Bool;
+    metadata : Text;
+    ordinal_id : ?Text;
+    owner : Principal;
+    royalty : Nat
+  };
+type RarityTier__510330758 = {#Common; #Epic; #Legendary; #Rare};
+actor {
+  stable var canister_creatures_entries : [(Nat, CanisterCreature__22183555)];
+  stable var last_revenue_distribution : Int;
+  stable var nextTokenId : Nat;
+  stable var nfts_entries : [(Nat, NFT__1072039469)];
+  stable var total_ecosystem_revenue : Nat
+};

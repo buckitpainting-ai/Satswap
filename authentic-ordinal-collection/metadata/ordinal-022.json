@@ -1,0 +1,42 @@
+{
+  "name": "CanisterBear #022",
+  "description": "A unique bear holding a POLY canister. Part of the authentic 500-piece CanisterCreatures Bitcoin Ordinal collection on Polyglot.fi",
+  "image": "ordinal-022.png",
+  "attributes": [
+    {
+      "trait_type": "Creature",
+      "value": "Bear"
+    },
+    {
+      "trait_type": "Color",
+      "value": "Black"
+    },
+    {
+      "trait_type": "Outfit",
+      "value": "Wizard"
+    },
+    {
+      "trait_type": "Stance",
+      "value": "Meditating"
+    },
+    {
+      "trait_type": "Canister Token",
+      "value": "POLY"
+    },
+    {
+      "trait_type": "Background",
+      "value": "CryptoCity"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Common"
+    }
+  ],
+  "ordinal_number": 22,
+  "collection": "CanisterCreatures",
+  "artist": "Polyglot.fi Original",
+  "royalty_percentage": 5.0,
+  "blockchain": "Bitcoin Ordinals",
+  "minted": false,
+  "inscription_ready": true
+}

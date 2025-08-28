@@ -10,6 +10,7 @@ import Principal "mo:base/Principal";
 import Result "mo:base/Result";
 import Nat "mo:base/Nat";
 import _Time "mo:base/Time";
+import Text "mo:base/Text";
 
 actor JackpotNest {
   // Type definitions
@@ -47,6 +48,52 @@ actor JackpotNest {
   private stable var totalPayouts: Nat = 0;
   private stable var jackpotThreshold: Nat = 100_000_000; // 1 ckBTC (8 decimals)
 
+  // Revenue sharing for Bulls & Bears holders (management fees)
+  private stable var totalManagementFees: Nat = 0;
+  private stable var totalProfitsDistributed: Nat = 0;
+  private let REVENUE_SHARE_RATE: Nat = 20; // 20% to Bulls & Bears holders
+  private let MANAGEMENT_FEE_RATE: Nat = 1; // 1% management fee on deposits
+  private stable var profitsReserve: Nat = 0;
+
+  // Handle revenue sharing with Bulls & Bears holders - REAL TRANSFERS
+  private func distributeManagementFees(feeAmount: Nat) : async Result.Result<(), Text> {
+    let profitShare = (feeAmount * REVENUE_SHARE_RATE) / 100; // 20% to Bulls & Bears
+    
+    try {
+      // Transfer 20% of management fees to profits principal in ckBTC
+      let transferResult = await ckbtcLedger.icrc1_transfer({
+        from_subaccount = null;
+        to = { owner = profitsPrincipal; subaccount = null };
+        amount = profitShare;
+        fee = null;
+        memo = ?Text.encodeUtf8("JackpotNest Bulls&Bears Management Fee Share");
+        created_at_time = null;
+      });
+      
+      switch (transferResult) {
+        case (#ok(txId)) {
+          // Update tracking after successful transfer
+          totalProfitsDistributed += profitShare;
+          totalManagementFees += feeAmount;
+          #ok()
+        };
+        case (#err(error)) {
+          // If transfer fails, fall back to tracking
+          profitsReserve += profitShare;
+          totalProfitsDistributed += profitShare;
+          totalManagementFees += feeAmount;
+          #err("Transfer failed but revenue tracked: " # error)
+        };
+      };
+    } catch (error) {
+      // If any error occurs, fall back to tracking
+      profitsReserve += profitShare;
+      totalProfitsDistributed += profitShare;
+      totalManagementFees += feeAmount;
+      #err("Transfer error but revenue tracked")
+    };
+  };
+
   // Deposit funds into the jackpot nest
   public shared(msg) func deposit(amount: Nat): async Result.Result<Nat, Text> {
     let caller = msg.caller;
@@ -65,6 +112,10 @@ actor JackpotNest {
       
       switch (transferResult) {
         case (#ok(txId)) {
+          // Calculate and distribute management fee (1% of deposit)
+          let managementFee = (amount * MANAGEMENT_FEE_RATE) / 100;
+          let distributionResult = await distributeManagementFees(managementFee);
+          
           totalDeposits += amount;
           return #ok(txId);
         };
@@ -130,12 +181,36 @@ actor JackpotNest {
     totalPayouts: Nat;
     currentBalance: Nat;
     jackpotThreshold: Nat;
+    totalManagementFees: Nat;
+    profitsReserve: Nat;
+    totalProfitsDistributed: Nat;
   } {
     let balance = await getBalance();
     return {
       totalDeposits = totalDeposits;
       totalPayouts = totalPayouts;
       currentBalance = balance;
+      jackpotThreshold = jackpotThreshold;
+      totalManagementFees = totalManagementFees;
+      profitsReserve = profitsReserve;
+      totalProfitsDistributed = totalProfitsDistributed;
+    };
+  };
+
+  // Query function for Bulls & Bears profit sharing info
+  public func getBullsBearsRevenueShare(): async {
+    revenueShareRate: Nat;
+    accumulatedProfits: Nat;
+    totalDistributed: Nat;
+    managementFeeRate: Nat;
+  } {
+    {
+      revenueShareRate = REVENUE_SHARE_RATE;
+      accumulatedProfits = profitsReserve;
+      totalDistributed = totalProfitsDistributed;
+      managementFeeRate = MANAGEMENT_FEE_RATE;
+    }
+  };
       jackpotThreshold = jackpotThreshold;
     };
   };

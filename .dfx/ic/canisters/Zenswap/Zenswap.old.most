@@ -1,0 +1,7 @@
+// Version: 1.0.0
+actor {
+  stable var feeBalance : Nat;
+  stable var totalSupply : Nat;
+  stable var totalValueLocked : Nat;
+  stable var transactionCount : Nat
+};

@@ -2,10 +2,55 @@
   "PolyArt": {
     "ic": "vzfue-giaaa-aaaao-a4oya-cai"
   },
+  "Zenlaunch": {
+    "ic": "g76s7-paaaa-aaaan-qz5sa-cai"
+  },
+  "Zenswap": {
+    "ic": "gy7ul-cyaaa-aaaan-qz5sq-cai"
+  },
+  "analytics_canister": {
+    "ic": "gr47x-uqaaa-aaaan-qz5ta-cai"
+  },
+  "ckbtc_ledger": {
+    "ic": "gw5zd-ziaaa-aaaan-qz5tq-cai"
+  },
+  "cketh_ledger": {
+    "ic": "h3t5n-waaaa-aaaan-qz5ua-cai"
+  },
+  "cksol_ledger": {
+    "ic": "h4s3z-3yaaa-aaaan-qz5uq-cai"
+  },
+  "ckusdc_ledger": {
+    "ic": "hvrqf-nqaaa-aaaan-qz5va-cai"
+  },
+  "crosschain_indexer_canister": {
+    "ic": "hsqwr-aiaaa-aaaan-qz5vq-cai"
+  },
+  "funnai_token_canister": {
+    "ic": "hhxh4-baaaa-aaaan-qz5wa-cai"
+  },
+  "jackpot_nest": {
+    "ic": "hawbi-myaaa-aaaan-qz5wq-cai"
+  },
+  "nft_marketplace_canister": {
+    "ic": "hjvku-2qaaa-aaaan-qz5xa-cai"
+  },
+  "poly_frontend_canister": {
+    "ic": "houma-xiaaa-aaaan-qz5xq-cai"
+  },
   "poly_token_canister": {
     "ic": "xn3rq-diaaa-aaaao-a4owa-cai"
   },
+  "poly_wallet_canister": {
+    "ic": "ftjci-eaaaa-aaaan-qz5ya-cai"
+  },
+  "token_indexer_canister": {
+    "ic": "fuie4-jyaaa-aaaan-qz5yq-cai"
+  },
   "wisemangovern_canister": {
     "ic": "xk2xe-oqaaa-aaaao-a4owq-cai"
+  },
+  "zenslots": {
+    "ic": "f5lpa-7qaaa-aaaan-qz5za-cai"
   }
 }

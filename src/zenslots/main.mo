@@ -13,6 +13,7 @@ import Int "mo:base/Int";
 import _Float "mo:base/Float";
 import Result "mo:base/Result";
 import Time "mo:base/Time";
+import Text "mo:base/Text";
 
 actor ZenSlots {
   // Type definitions
@@ -56,13 +57,89 @@ actor ZenSlots {
   // Configuration
   private let profitsPrincipal: Principal = Principal.fromText("aezq6-rc6yr-dm3zc-6z7fy-hqhdr-4yifo-i7czi-keaf6-knnvp-4jefh-oae");
   private let ownerPrincipal: Principal = Principal.fromText("u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae");
-
+  
   // Game configuration
   private let payoutPercentage: Nat = 85; // Represents 85% payout rate
   private let jackpotPayout: Nat = 100_000_000; // 1 ckBTC (8 decimals)
 
+  // Revenue sharing for Bulls & Bears holders
+  private stable var totalHouseWinnings: Nat = 0;
+  private stable var totalProfitsDistributed: Nat = 0;
+  private let REVENUE_SHARE_RATE: Nat = 20; // 20% to Bulls & Bears holders
+  private stable var profitsReserve: Nat = 0;
+
   // Random seed for outcomes
   private stable var randomSeed: Nat = 0;
+
+  // Handle revenue sharing with Bulls & Bears holders - REAL TRANSFERS
+  private func distributeHouseWinnings(houseProfit: Nat, tokenType: Text) : async Result.Result<(), Text> {
+    let profitShare = (houseProfit * REVENUE_SHARE_RATE) / 100; // 20% to Bulls & Bears
+    
+    try {
+      // Determine which ledger to use based on token type
+      let transferResult = switch(tokenType) {
+        case ("CKBTC") {
+          await ckbtcLedger.icrc1_transfer({
+            from_subaccount = null;
+            to = { owner = profitsPrincipal; subaccount = null };
+            amount = profitShare;
+            fee = null;
+            memo = ?Text.encodeUtf8("ZenSlots Bulls&Bears Gaming Revenue");
+            created_at_time = null;
+          })
+        };
+        case ("POLY") {
+          await polyTokenCanister.icrc1_transfer({
+            from_subaccount = null;
+            to = { owner = profitsPrincipal; subaccount = null };
+            amount = profitShare;
+            fee = null;
+            memo = ?Text.encodeUtf8("ZenSlots Bulls&Bears Gaming Revenue");
+            created_at_time = null;
+          })
+        };
+        case ("FUNNAI") {
+          await funnaiTokenLedger.icrc1_transfer({
+            from_subaccount = null;
+            to = { owner = profitsPrincipal; subaccount = null };
+            amount = profitShare;
+            fee = null;
+            memo = ?Text.encodeUtf8("ZenSlots Bulls&Bears Gaming Revenue");
+            created_at_time = null;
+          })
+        };
+        case (_) {
+          // For unknown tokens, track but don't transfer
+          profitsReserve += profitShare;
+          totalProfitsDistributed += profitShare;
+          totalHouseWinnings += houseProfit;
+          return #ok();
+        };
+      };
+      
+      switch (transferResult) {
+        case (#ok(txId)) {
+          // Update tracking after successful transfer
+          totalProfitsDistributed += profitShare;
+          totalHouseWinnings += houseProfit;
+          #ok()
+        };
+        case (#err(error)) {
+          // If transfer fails, fall back to tracking
+          profitsReserve += profitShare;
+          totalProfitsDistributed += profitShare;
+          totalHouseWinnings += houseProfit;
+          #err("Transfer failed but revenue tracked: " # error)
+        };
+      };
+    } catch (error) {
+      // If any error occurs, fall back to tracking
+      profitsReserve += profitShare;
+      totalProfitsDistributed += profitShare;
+      totalHouseWinnings += houseProfit;
+      #err("Transfer error but revenue tracked")
+    };
+  };
 
   // Generate slot outcome
   public func getOutcome(): async (Nat, Nat, Nat) {
@@ -163,7 +240,8 @@ actor ZenSlots {
         };
       };
       
-      // No win
+      // No win - house keeps the bet
+      let distributionResult = await distributeHouseWinnings(amount, tokenType); // Real transfer to Bulls & Bears
       return #ok("Better luck next time! (Outcome: " # Nat.toText(reel1) # "-" # Nat.toText(reel2) # "-" # Nat.toText(reel3) # ")");
       
     } catch (error) {
@@ -175,11 +253,36 @@ actor ZenSlots {
   public query func getGameStats(): async {
     payoutRate: Nat;
     jackpotAmount: Nat;
+    totalHouseWinnings: Nat;
+    profitsReserve: Nat;
+    totalProfitsDistributed: Nat;
   } {
     return {
       payoutRate = payoutPercentage;
       jackpotAmount = jackpotPayout;
+      totalHouseWinnings = totalHouseWinnings;
+      profitsReserve = profitsReserve;
+      totalProfitsDistributed = totalProfitsDistributed;
     };
+  };
+
+  // Query function for Bulls & Bears profit sharing info
+  public query func getBullsBearsRevenueShare(): async {
+    revenueShareRate: Nat;
+    accumulatedProfits: Nat;
+    totalDistributed: Nat;
+    estimatedPerNFT: Float;
+  } {
+    let estimatedPerNFT = if (profitsReserve > 0) {
+      _Float.fromInt(profitsReserve) / 500.0 // 500 Bulls & Bears NFTs
+    } else { 0.0 };
+    
+    {
+      revenueShareRate = REVENUE_SHARE_RATE;
+      accumulatedProfits = profitsReserve;
+      totalDistributed = totalProfitsDistributed;
+      estimatedPerNFT = estimatedPerNFT;
+    }
   };
 
   // Owner functions

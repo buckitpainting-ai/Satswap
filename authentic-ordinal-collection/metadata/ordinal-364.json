@@ -1,0 +1,42 @@
+{
+  "name": "CanisterBear #364",
+  "description": "A unique bear holding a ckBTC canister. Part of the authentic 500-piece CanisterCreatures Bitcoin Ordinal collection on Polyglot.fi",
+  "image": "ordinal-364.png",
+  "attributes": [
+    {
+      "trait_type": "Creature",
+      "value": "Bear"
+    },
+    {
+      "trait_type": "Color",
+      "value": "Chocolate"
+    },
+    {
+      "trait_type": "Outfit",
+      "value": "Futuristic"
+    },
+    {
+      "trait_type": "Stance",
+      "value": "Sitting"
+    },
+    {
+      "trait_type": "Canister Token",
+      "value": "ckBTC"
+    },
+    {
+      "trait_type": "Background",
+      "value": "QuantumVault"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Rare"
+    }
+  ],
+  "ordinal_number": 364,
+  "collection": "CanisterCreatures",
+  "artist": "Polyglot.fi Original",
+  "royalty_percentage": 5.0,
+  "blockchain": "Bitcoin Ordinals",
+  "minted": false,
+  "inscription_ready": true
+}

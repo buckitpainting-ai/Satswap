@@ -1,0 +1,42 @@
+{
+  "name": "CanisterBear #129",
+  "description": "A unique bear holding a ICP canister. Part of the authentic 500-piece CanisterCreatures Bitcoin Ordinal collection on Polyglot.fi",
+  "image": "ordinal-129.png",
+  "attributes": [
+    {
+      "trait_type": "Creature",
+      "value": "Bear"
+    },
+    {
+      "trait_type": "Color",
+      "value": "Golden"
+    },
+    {
+      "trait_type": "Outfit",
+      "value": "Military"
+    },
+    {
+      "trait_type": "Stance",
+      "value": "Alert"
+    },
+    {
+      "trait_type": "Canister Token",
+      "value": "ICP"
+    },
+    {
+      "trait_type": "Background",
+      "value": "TradingFloor"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Common"
+    }
+  ],
+  "ordinal_number": 129,
+  "collection": "CanisterCreatures",
+  "artist": "Polyglot.fi Original",
+  "royalty_percentage": 5.0,
+  "blockchain": "Bitcoin Ordinals",
+  "minted": false,
+  "inscription_ready": true
+}

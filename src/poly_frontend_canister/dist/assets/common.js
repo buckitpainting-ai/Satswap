@@ -7,9 +7,28 @@
       .then(html => {
         headerTarget.innerHTML = html;
         highlightActiveNav();
-        // Defer wallet init to existing app.js if present
+        // Initialize wallet button after header loads
+        initializeWalletButton();
       })
       .catch(err => console.error('Failed to load header partial:', err));
+  }
+
+  // Initialize wallet button functionality
+  function initializeWalletButton() {
+    // Wait for services to be available
+    const checkServices = () => {
+      if (window.WalletService && window.connectWallet) {
+        const connectBtn = document.getElementById('connect-wallet');
+        if (connectBtn) {
+          connectBtn.addEventListener('click', window.connectWallet);
+          console.log('✅ Wallet button initialized');
+        }
+      } else {
+        // Retry after a short delay
+        setTimeout(checkServices, 100);
+      }
+    };
+    checkServices();
   }
 
   function highlightActiveNav(){

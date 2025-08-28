@@ -1,0 +1,42 @@
+{
+  "name": "CanisterBull #186",
+  "description": "A unique bull holding a ckUSDC canister. Part of the authentic 500-piece CanisterCreatures Bitcoin Ordinal collection on Polyglot.fi",
+  "image": "ordinal-186.png",
+  "attributes": [
+    {
+      "trait_type": "Creature",
+      "value": "Bull"
+    },
+    {
+      "trait_type": "Color",
+      "value": "Silver"
+    },
+    {
+      "trait_type": "Outfit",
+      "value": "Royal"
+    },
+    {
+      "trait_type": "Stance",
+      "value": "Walking"
+    },
+    {
+      "trait_type": "Canister Token",
+      "value": "ckUSDC"
+    },
+    {
+      "trait_type": "Background",
+      "value": "TradingFloor"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Common"
+    }
+  ],
+  "ordinal_number": 186,
+  "collection": "CanisterCreatures",
+  "artist": "Polyglot.fi Original",
+  "royalty_percentage": 5.0,
+  "blockchain": "Bitcoin Ordinals",
+  "minted": false,
+  "inscription_ready": true
+}

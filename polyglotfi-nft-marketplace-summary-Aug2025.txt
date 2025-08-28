@@ -1,0 +1,37 @@
+# Polyglot.fi NFT Marketplace - Recent Work Summary (August 2025)
+
+## Key Changes & Improvements
+
+### 1. Horizontal Scroll NFT Collection
+- Converted the main 500-piece Bitcoin Ordinals collection from vertical grid to horizontal scroll layout.
+- Implemented responsive flexbox CSS and navigation arrows for smooth horizontal browsing.
+- Ensured sample data generation and proper rarity/pricing display.
+
+### 2. JavaScript & CSS Debugging
+- Identified and removed legacy JavaScript (`nft-marketplace.js`) that was causing vertical layout and old canister requests.
+- Fixed browser caching and service worker issues to ensure new code loads.
+- Added strong CSS and JS overrides to enforce horizontal layout.
+
+### 3. Loading Screen & Initialization
+- Fixed loading spinner logic so the marketplace appears after initialization.
+- Improved app.js to hide loading screen and show main content reliably.
+
+### 4. User Listings Section
+- Added a new "Community Marketplace" section for user-listed Bitcoin Ordinals NFTs.
+- Created a form for users to list NFTs with name, price, image, description, and rarity.
+- Listings are stored in localStorage and displayed in a horizontal scroll grid below the main collection.
+- Added buy/remove buttons and notification system for user actions.
+- Ensured the section only appears on the NFT Marketplace page, not the home/landing page.
+
+### 5. Multichain Planning
+- Discussed and planned a unified multichain user listings section with chain selection/filtering.
+- Next steps: Audit existing smart contract integration in polyglot.fi before adding new code.
+
+## Next Steps
+- Audit and connect to existing smart contract/multichain integration points.
+- Expand user listings to support multiple blockchains with chain selection/filtering.
+- Continue improving UI/UX and backend integration as needed.
+
+---
+
+This file is for reference only and is **not used by the project runtime**.

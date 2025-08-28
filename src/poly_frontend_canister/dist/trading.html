@@ -1180,7 +1180,7 @@
       console.log('🚀 Initializing ZenSwap Trading Interface...');
       await loadSupportedTokens();
       await loadMarketStats();
-      // setupEventListeners(); // TODO: Implement this function
+      setupEventListeners();
       
       // Initialize advanced trading features
       await initializeAdvancedFeatures();
@@ -1279,6 +1279,74 @@
       }
     }
     
+    function setupEventListeners() {
+      console.log('🎯 Setting up core event listeners...');
+      
+      // Token swap form listeners
+      const fromAmountInput = document.getElementById('from-amount');
+      const toAmountInput = document.getElementById('to-amount');
+      const fromTokenSelect = document.getElementById('from-token');
+      const toTokenSelect = document.getElementById('to-token');
+      const swapButton = document.getElementById('swap-button');
+      
+      if (fromAmountInput) {
+        fromAmountInput.addEventListener('input', debounce(updateQuote, 500));
+      }
+      
+      if (fromTokenSelect) {
+        fromTokenSelect.addEventListener('change', updateQuote);
+      }
+      
+      if (toTokenSelect) {
+        toTokenSelect.addEventListener('change', updateQuote);
+      }
+      
+      if (swapButton) {
+        swapButton.addEventListener('click', executeSwap);
+      }
+      
+      // Advanced options listeners
+      const crossChainSwap = document.getElementById('cross-chain-swap');
+      const multiHopRouting = document.getElementById('multi-hop-routing');
+      const maxHops = document.getElementById('max-hops');
+      
+      if (crossChainSwap) {
+        crossChainSwap.addEventListener('change', updateQuote);
+      }
+      
+      if (multiHopRouting) {
+        multiHopRouting.addEventListener('change', updateQuote);
+      }
+      
+      if (maxHops) {
+        maxHops.addEventListener('input', debounce(updateQuote, 500));
+      }
+      
+      // Token swap direction button
+      const swapDirectionBtn = document.getElementById('swap-direction');
+      if (swapDirectionBtn) {
+        swapDirectionBtn.addEventListener('click', function() {
+          const fromToken = fromTokenSelect?.value;
+          const toToken = toTokenSelect?.value;
+          const fromAmount = fromAmountInput?.value;
+          
+          if (fromTokenSelect && toTokenSelect) {
+            fromTokenSelect.value = toToken || '';
+            toTokenSelect.value = fromToken || '';
+          }
+          
+          if (fromAmountInput && toAmountInput) {
+            fromAmountInput.value = toAmountInput.value || '';
+            toAmountInput.value = '';
+          }
+          
+          updateQuote();
+        });
+      }
+      
+      console.log('✅ Core event listeners setup complete');
+    }
+
     function setupEnhancedEventListeners() {
       // Original event listeners
       const fromAmount = document.getElementById('from-amount');
@@ -1311,15 +1379,18 @@
     async function updateQuote() {
       const fromToken = document.getElementById('from-token').value;
       const toToken = document.getElementById('to-token').value;
-      const amount = parseFloat(document.getElementById('from-amount').value);
-      const crossChainEnabled = document.getElementById('cross-chain-swap')?.checked || false;
-      const multiHopEnabled = document.getElementById('multi-hop-routing')?.checked || true;
-      const maxHops = parseInt(document.getElementById('max-hops')?.value || 3);
+      const amountStr = document.getElementById('from-amount')?.value || '';
+      const amount = parseFloat(amountStr);
       
-      if (!fromToken || !toToken || !amount || amount <= 0) {
+      // Input validation
+      if (!fromToken || !toToken || !amountStr || isNaN(amount) || amount <= 0) {
         hideQuoteInfo();
         return;
       }
+      
+      const crossChainEnabled = document.getElementById('cross-chain-swap')?.checked || false;
+      const multiHopEnabled = document.getElementById('multi-hop-routing')?.checked || true;
+      const maxHops = parseInt(document.getElementById('max-hops')?.value || 3);
       
       if (fromToken === toToken) {
         document.getElementById('to-amount').value = amount;
@@ -1455,7 +1526,7 @@
         }
 
         if (!window.WalletService) {
-          alert('Wallet service not available. Please refresh the page.');
+          showErrorNotification('Wallet service not available. Please refresh the page.');
           return;
         }
 
@@ -1471,11 +1542,11 @@
           
           console.log(`✅ Successfully connected with ${walletType}`);
         } else {
-          alert(`Failed to connect with ${walletType}: ${result.error}`);
+          showErrorNotification(`Failed to connect with ${walletType}: ${result.error}`);
         }
       } catch (error) {
         console.error('Wallet connection error:', error);
-        alert(`Wallet connection failed: ${error.message}`);
+        showErrorNotification(`Wallet connection failed: ${error.message}`);
       }
     }
 
@@ -1517,23 +1588,30 @@
         
         const fromToken = document.getElementById('from-token').value;
         const toToken = document.getElementById('to-token').value;
-        const amount = parseFloat(document.getElementById('from-amount').value);
+        const amountStr = document.getElementById('from-amount')?.value || '';
+        const amount = parseFloat(amountStr);
+        
+        // Input validation
+        if (!fromToken || !toToken || !amountStr || isNaN(amount) || amount <= 0) {
+          showErrorNotification('Please enter valid swap details');
+          return;
+        }
         
         if (window.TradingService) {
           const result = await window.TradingService.executeSwap(fromToken, toToken, amount);
           
           if (result.ok) {
-            alert(`Swap successful!\nTransaction ID: ${result.transactionId}\nOutput: ${result.actualOutput} ${toToken}`);
+            showSuccessNotification(`Swap successful!\nTransaction ID: ${result.transactionId}\nOutput: ${result.actualOutput} ${toToken}`);
             // Refresh balances and reset form
             updateWalletUI();
             document.getElementById('from-amount').value = '';
             hideQuoteInfo();
           } else {
-            alert('Swap failed: ' + result.error);
+            showErrorNotification('Swap failed: ' + result.error);
           }
         }
       } catch (error) {
-        alert('Swap error: ' + error.message);
+        showErrorNotification('Swap error: ' + error.message);
       } finally {
         updateSwapButton();
       }
@@ -1549,7 +1627,88 @@
       
       updateQuote();
     }
-    
+
+    // Professional notification system
+    function showSuccessNotification(message) {
+      createNotification(message, 'success');
+    }
+
+    function showErrorNotification(message) {
+      createNotification(message, 'error');
+    }
+
+    function showInfoNotification(message) {
+      createNotification(message, 'info');
+    }
+
+    function createNotification(message, type) {
+      // Remove existing notifications
+      const existing = document.querySelectorAll('.notification');
+      existing.forEach(n => n.remove());
+
+      // Create notification element
+      const notification = document.createElement('div');
+      notification.className = `notification notification-${type}`;
+      notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 16px 20px;
+        border-radius: 8px;
+        color: white;
+        font-weight: 500;
+        z-index: 10000;
+        min-width: 300px;
+        max-width: 400px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        backdrop-filter: blur(10px);
+        animation: slideIn 0.3s ease-out;
+        ${type === 'success' ? 'background: linear-gradient(135deg, #00a7d4, #0066ff);' : ''}
+        ${type === 'error' ? 'background: linear-gradient(135deg, #ff4444, #cc0000);' : ''}
+        ${type === 'info' ? 'background: linear-gradient(135deg, #6c757d, #495057);' : ''}
+      `;
+
+      // Add close button
+      const closeBtn = document.createElement('button');
+      closeBtn.innerHTML = '×';
+      closeBtn.style.cssText = `
+        position: absolute;
+        top: 8px;
+        right: 12px;
+        background: none;
+        border: none;
+        color: white;
+        font-size: 20px;
+        cursor: pointer;
+        opacity: 0.7;
+      `;
+      closeBtn.onclick = () => notification.remove();
+
+      notification.innerHTML = message;
+      notification.appendChild(closeBtn);
+      document.body.appendChild(notification);
+
+      // Auto-remove after 5 seconds
+      setTimeout(() => {
+        if (notification.parentNode) {
+          notification.remove();
+        }
+      }, 5000);
+    }
+
+    // Add CSS animation for notifications
+    if (!document.getElementById('notification-styles')) {
+      const style = document.createElement('style');
+      style.id = 'notification-styles';
+      style.textContent = `
+        @keyframes slideIn {
+          from { transform: translateX(100%); opacity: 0; }
+          to { transform: translateX(0); opacity: 1; }
+        }
+      `;
+      document.head.appendChild(style);
+    }
+
     function debounce(func, wait) {
       let timeout;
       return function executedFunction(...args) {

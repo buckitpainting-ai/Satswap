@@ -9,16 +9,19 @@
     </div>
     <div class="nav-center">
       <ul class="nav-tabs" id="main-nav-tabs">
-  <li><a href="./index.html" data-page="home" class="nav-link"><span class="nav-icon">🏠</span><span class="nav-text">Home</span></a></li>
-  <li><a href="./trading.html" data-page="trading" class="nav-link"><span class="nav-icon">⚡</span><span class="nav-text">ZenSwap DEX</span><span class="nav-badge">13+ DEXs</span></a></li>
-  <li><a href="./wallet.html" data-page="wallet" class="nav-link"><span class="nav-icon">🌟</span><span class="nav-text">Universal Wallet</span><span class="nav-badge">Multi-Chain</span></a></li>
-  <li><a href="./marketplace-new.html" data-page="marketplace" class="nav-link"><span class="nav-icon">🎨</span><span class="nav-text">NFT Marketplace</span><span class="nav-badge">Bulls & Bears</span></a></li>
-  <li><a href="./analytics.html" data-page="analytics" class="nav-link"><span class="nav-icon">📊</span><span class="nav-text">Analytics</span><span class="nav-badge">Real-time</span></a></li>
-  <li><a href="./launchpad.html" data-page="launchpad" class="nav-link"><span class="nav-icon">🚀</span><span class="nav-text">Launchpad</span></a></li>
+  <li><a href="./trading.html" data-page="trading" class="nav-link nav-item-1"><span class="nav-icon">⚡</span><span class="nav-text">ZenSwap DEX</span><span class="nav-badge">13+ DEXs</span></a></li>
+  <li><a href="./wallet.html" data-page="wallet" class="nav-link nav-item-2"><span class="nav-icon">🌟</span><span class="nav-text">Universal Wallet</span><span class="nav-badge">Multi-Chain</span></a></li>
+  <li><a href="./gaming.html" data-page="gaming" class="nav-link nav-item-3"><span class="nav-icon">🎮</span><span class="nav-text">Gaming</span><span class="nav-badge">Cross-Chain</span></a></li>
+  <li><a href="./marketplace-new.html" data-page="marketplace" class="nav-link nav-item-4"><span class="nav-icon">🎨</span><span class="nav-text">NFT Marketplace</span><span class="nav-badge">Bulls & Bears</span></a></li>
+  <li><a href="./analytics.html" data-page="analytics" class="nav-link nav-item-5"><span class="nav-icon">📊</span><span class="nav-text">Analytics</span><span class="nav-badge">Real-time</span></a></li>
+  <li><a href="./launchpad.html" data-page="launchpad" class="nav-link nav-item-6"><span class="nav-icon">🚀</span><span class="nav-text">Launchpad</span></a></li>
       </ul>
     </div>
     <div class="nav-right">
       <div class="wallet-section">
+        <a href="./index.html" class="home-button" title="Home">
+          <span class="nav-icon">🏠</span>
+        </a>
         <button id="connect-wallet" class="connect-wallet-btn">
           <span class="wallet-icon">👛</span>
           <span class="wallet-text">Connect Wallet</span>
@@ -33,3 +36,78 @@
     </div>
   </nav>
 </header>
+
+<!-- Shared Wallet Selection Modal -->
+<div id="wallet-modal" class="wallet-modal" style="display: none;">
+  <div class="wallet-modal-content">
+    <div class="wallet-modal-header">
+      <h3>Connect Your Wallet</h3>
+      <button class="close-btn" onclick="closeWalletModal()">&times;</button>
+    </div>
+    <div class="wallet-options">
+      <button class="wallet-option" onclick="selectWallet('internet-identity')">
+        <div class="wallet-icon">🆔</div>
+        <div class="wallet-info">
+          <div class="wallet-name">Internet Identity</div>
+          <div class="wallet-desc">Native IC authentication</div>
+        </div>
+      </button>
+      <button class="wallet-option" onclick="selectWallet('plug')">
+        <div class="wallet-icon">🔌</div>
+        <div class="wallet-info">
+          <div class="wallet-name">Plug Wallet</div>
+          <div class="wallet-desc">Full-featured IC wallet</div>
+        </div>
+      </button>
+      <button class="wallet-option" onclick="selectWallet('stoic')">
+        <div class="wallet-icon">🏛️</div>
+        <div class="wallet-info">
+          <div class="wallet-name">Stoic Wallet</div>
+          <div class="wallet-desc">Simple & secure</div>
+        </div>
+      </button>
+      <button class="wallet-option" onclick="selectWallet('bitfinity')">
+        <div class="wallet-icon">♾️</div>
+        <div class="wallet-info">
+          <div class="wallet-name">Bitfinity Wallet</div>
+          <div class="wallet-desc">Multi-chain support</div>
+        </div>
+      </button>
+      <button class="wallet-option" onclick="selectWallet('nfid')">
+        <div class="wallet-icon">🎭</div>
+        <div class="wallet-info">
+          <div class="wallet-name">NFID</div>
+          <div class="wallet-desc">Social login integration</div>
+        </div>
+      </button>
+      <button class="wallet-option" onclick="selectWallet('astrox')">
+        <div class="wallet-icon">🌟</div>
+        <div class="wallet-info">
+          <div class="wallet-name">AstroX ME</div>
+          <div class="wallet-desc">Mobile-first wallet</div>
+        </div>
+      </button>
+      <button class="wallet-option" onclick="selectWallet('phantom')">
+        <div class="wallet-icon">👻</div>
+        <div class="wallet-info">
+          <div class="wallet-name">Phantom</div>
+          <div class="wallet-desc">Popular multi-chain wallet</div>
+        </div>
+      </button>
+      <button class="wallet-option" onclick="selectWallet('metamask')" style="opacity: 0.6;">
+        <div class="wallet-icon">🦊</div>
+        <div class="wallet-info">
+          <div class="wallet-name">MetaMask</div>
+          <div class="wallet-desc">Cross-chain (coming soon)</div>
+        </div>
+      </button>
+      <button class="wallet-option" onclick="selectWallet('walletconnect')" style="opacity: 0.6;">
+        <div class="wallet-icon">🔗</div>
+        <div class="wallet-info">
+          <div class="wallet-name">WalletConnect</div>
+          <div class="wallet-desc">Mobile wallets (coming soon)</div>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>

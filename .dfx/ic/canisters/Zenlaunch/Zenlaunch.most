@@ -1,0 +1,35 @@
+// Version: 1.0.0
+type LaunchType__367257070 =
+  {#BitcoinRune; #CrossChainToken; #ICToken; #NFTCollection};
+type LaunchedProject__1041324353 =
+  {
+    canisterIds : [Principal];
+    feeAmount : Nat;
+    hasWhitelist : Bool;
+    id : Nat;
+    isActive : Bool;
+    isInstantLaunch : Bool;
+    launchTimestamp : Int;
+    launchType : LaunchType__367257070;
+    liquidityAmount : Nat;
+    marketplaceListingId : ?Text;
+    name : Text;
+    owner : Principal;
+    paymentToken : PaymentToken__813578648;
+    presaleActive : Bool;
+    presaleEndTime : ?Int;
+    publicLaunchTime : ?Int;
+    symbol : Text;
+    totalSupply : ?Nat;
+    whitelistAddresses : [Principal];
+    zenswapPairId : ?Text
+  };
+type PaymentToken__813578648 = {#POLY; #ckBTC; #ckETH; #ckSOL; #ckUSDC};
+actor {
+  stable var lastDemandUpdate : Int;
+  stable var launchCounter : Nat;
+  stable var launchedTokens_entries :
+    [(Principal, LaunchedProject__1041324353)];
+  stable var recentLaunches24h : Nat;
+  stable var totalRevenue : Nat
+};

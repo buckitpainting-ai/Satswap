@@ -65,8 +65,6 @@
 
     // Enhanced swap execution with advanced parameters
     async executeAdvancedSwap(params) {
-      console.log('🔄 Executing advanced swap:', params);
-      
       if (cfg.USE_MOCKS) {
         // Mock successful swap for development
         const mockResult = {
@@ -93,8 +91,6 @@
 
     // Limit order functionality
     async placeLimitOrder(params) {
-      console.log('📋 Placing limit order:', params);
-      
       if (cfg.USE_MOCKS) {
         const mockResult = {
           success: true,
@@ -118,8 +114,6 @@
 
     // DCA strategy management
     async startDCAStrategy(params) {
-      console.log('📈 Starting DCA strategy:', params);
-      
       if (cfg.USE_MOCKS) {
         const mockResult = {
           success: true,
@@ -143,8 +137,6 @@
 
     // Gas estimation
     async estimateGas(params) {
-      console.log('⛽ Estimating gas costs:', params);
-      
       if (cfg.USE_MOCKS) {
         const baseGas = Math.random() * 15 + 5;
         const strategyMultipliers = {
@@ -175,8 +167,6 @@
 
     // Current price fetching
     async getCurrentPrice(fromToken, toToken) {
-      console.log('💰 Getting current price:', fromToken, 'to', toToken);
-      
       if (cfg.USE_MOCKS) {
         // Generate realistic mock prices
         const basePrice = Math.random() * 1000 + 100;
@@ -194,8 +184,6 @@
 
     // Portfolio data
     async getPortfolioData() {
-      console.log('💼 Loading portfolio data');
-      
       if (cfg.USE_MOCKS) {
         return {
           currentAPY: (Math.random() * 15 + 5).toFixed(2),
@@ -223,8 +211,6 @@
 
     // Yield farming opportunities
     async getYieldOpportunities() {
-      console.log('🌾 Loading yield opportunities');
-      
       if (cfg.USE_MOCKS) {
         return [
           {
@@ -368,7 +354,7 @@
     const agent = global.ic?.plug?.agent || await createAgent();
     const zenswapActor = global.ic.Actor.createActor(
       ({ IDL }) => IDL.Service({
-        enhancedCrossChainSwapEstimate: IDL.Func([
+        getEnhancedCrossChainSwapEstimate: IDL.Func([
           IDL.Text, // fromToken
           IDL.Text, // toToken  
           IDL.Nat,  // amount
@@ -393,7 +379,7 @@
       { agent, canisterId: cfg.CANISTER_IDS.ZENSWAP }
     );
     
-    const result = await zenswapActor.enhancedCrossChainSwapEstimate(
+    const result = await zenswapActor.getEnhancedCrossChainSwapEstimate(
       fromToken,
       toToken,
       BigInt(Math.floor(amount * 100000000)), // Convert to smallest units
@@ -431,7 +417,7 @@
     const agent = global.ic?.plug?.agent || await createAgent();
     const zenswapActor = global.ic.Actor.createActor(
       ({ IDL }) => IDL.Service({
-        executeOptimalSwap: IDL.Func([
+        executeSwap: IDL.Func([
           IDL.Text, // fromToken
           IDL.Text, // toToken
           IDL.Nat,  // amount
@@ -448,7 +434,7 @@
       { agent, canisterId: cfg.CANISTER_IDS.ZENSWAP }
     );
     
-    const result = await zenswapActor.executeOptimalSwap(
+    const result = await zenswapActor.executeSwap(
       fromToken,
       toToken,
       BigInt(Math.floor(amount * 100000000)),

@@ -90,7 +90,7 @@
   window.closeWalletModal = function() {
     const modal = document.getElementById('wallet-modal');
     if (modal) {
-      modal.classList.add('hidden');
+      modal.style.display = 'none';
     }
   }
 
@@ -195,69 +195,69 @@
 
   // ========== WALLET CONNECTION ==========
   async function connectWallet() {
+    // Show wallet selection modal
+    document.getElementById('wallet-modal').style.display = 'flex';
+  }
+
+  // Shared wallet modal functions
+  function closeWalletModal() {
+    document.getElementById('wallet-modal').style.display = 'none';
+  }
+
+  async function selectWallet(walletType) {
     try {
-      state.loading = true;
-      updateUI();
-
-      // Try Internet Identity or Plug Wallet
-      if (window.ic?.plug) {
-        const result = await window.ic.plug.requestConnect({
-          whitelist: Object.values(CANISTERS),
-          host: 'https://ic0.app'
-        });
-
-        if (result) {
-          state.connected = true;
-          state.principal = await window.ic.plug.agent.getPrincipal();
-          state.walletType = 'plug';
-          
-          // Initialize canister actors
-          const actorsInitialized = await initializeActors();
-          if (actorsInitialized) {
-            console.log('🎉 Connected to Plug Wallet and initialized actors');
-            
-            // Get balance and user's CanisterCreatures
-            await updateBalance();
-            await loadUserCanisterCreatures();
-          }
-        }
-      } else if (window.ic?.authClient) {
-        // Internet Identity connection
-        const authClient = await window.ic.authClient.create();
-        await authClient.login({
-          identityProvider: 'https://identity.ic0.app',
-          onSuccess: async () => {
-            state.connected = true;
-            const identity = authClient.getIdentity();
-            state.principal = identity.getPrincipal();
-            state.walletType = 'ii';
-            
-            // Initialize canister actors
-            const actorsInitialized = await initializeActors();
-            if (actorsInitialized) {
-              console.log('🎉 Connected to Internet Identity and initialized actors');
-              
-              await updateBalance();
-              await loadUserCanisterCreatures();
-            }
-          }
-        });
-      } else {
-        // Fallback for testing
-        state.connected = true;
-        state.principal = { toString: () => 'test-principal' };
-        state.walletType = 'test';
-        state.balance = '10.5';
+      console.log(`Connecting to ${walletType} wallet...`);
+      
+      // Wait for services to be ready
+      if (!window.WalletService) {
+        console.log('WalletService not ready, waiting...');
+        await waitForServices();
       }
 
-      state.loading = false;
-      updateUI();
+      if (!window.WalletService) {
+        alert('Wallet service not available. Please refresh the page.');
+        return;
+      }
+
+      const result = await window.WalletService.connect(walletType);
+      
+      if (result.ok) {
+        state.connected = true;
+        state.principal = result.principal;
+        state.walletType = walletType;
+        
+        updateUI();
+        closeWalletModal();
+        
+        // Initialize actors and update balance
+        await initializeActors();
+        await updateBalance();
+        
+        console.log(`✅ Successfully connected with ${walletType}`);
+      } else {
+        alert(`Failed to connect with ${walletType}: ${result.error}`);
+      }
     } catch (error) {
-      console.error('Wallet connection failed:', error);
-      state.loading = false;
-      state.connected = false;
-      updateUI();
+      console.error('Wallet connection error:', error);
+      alert(`Wallet connection failed: ${error.message}`);
     }
+  }
+
+  // Wait for services to load
+  function waitForServices(timeout = 5000) {
+    return new Promise((resolve, reject) => {
+      const startTime = Date.now();
+      const checkServices = () => {
+        if (window.WalletService) {
+          resolve();
+        } else if (Date.now() - startTime > timeout) {
+          reject(new Error('Services failed to load within timeout'));
+        } else {
+          setTimeout(checkServices, 100);
+        }
+      };
+      checkServices();
+    });
   }
 
   async function updateBalance() {
@@ -443,7 +443,7 @@
           </div>
         </div>
         <div class="nft-actions">
-          <button class="buy-btn" onclick="event.stopPropagation(); buyNft('${nft.id}')">
+          <button class="buy-btn" onclick="event.stopPropagation(); alert('NFT purchasing coming soon!')">
             ⚡ Mint Now
           </button>
         </div>
@@ -1975,13 +1975,37 @@
     }
   }
 
+  // ========== MODAL FUNCTIONS ==========
+  function openNftModal(nftId) {
+    console.log('Opening NFT modal for:', nftId);
+    // In a real implementation, this would show an NFT details modal
+    // For now, just call the existing showNFTDetails function
+    if (typeof showNFTDetails === 'function') {
+      showNFTDetails(nftId);
+    } else {
+      alert(`Opening NFT ${nftId} details...`);
+    }
+  }
+
+  function closeNftModal() {
+    console.log('Closing NFT modal');
+    // In a real implementation, this would hide the modal
+    // For now, just log the action
+    const modal = document.querySelector('.nft-modal, .modal, [id*="modal"]');
+    if (modal) {
+      modal.style.display = 'none';
+      modal.classList.remove('active', 'open');
+    }
+  }
+
   // ========== GLOBAL FUNCTIONS ==========
   // Expose functions globally for HTML onclick handlers
   window.navigateToPage = navigateToPage;
   window.openNftModal = openNftModal;
   window.closeNftModal = closeNftModal;
-  window.buyNft = buyNft;
+  // window.buyNft = buyNft; // Removed - function doesn't exist
   window.connectWallet = connectWallet;
+  window.selectWallet = selectWallet;
   window.scrollNFTGrid = scrollNFTGrid;
   window.loadNFTs = loadNFTs;
   window.state = state;

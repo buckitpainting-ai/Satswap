@@ -3,22 +3,654 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Polyglot.fi • Gaming</title>
+  <title>Polyglot.fi • Cross-Chain Gaming Platform</title>
   <meta name="theme-color" content="#0A0A0F" />
   <link rel="stylesheet" href="./assets/core.css" />
   <link rel="stylesheet" href="./assets/styles.css" />
   <script src="./assets/common.js" defer></script>
   <script src="./assets/app.js" defer></script>
+  <script src="./assets/services/gamingService.js" defer></script>
 </head>
 <body class="cosmic-bg">
   <div id="site-header"></div>
   <main class="main-content">
-    <section id="gaming" class="gaming-page">
-      <div class="page-title-section">
-        <h1 class="page-title">🎮 Gaming Platform</h1>
-        <p class="page-subtitle">ZenSlots & Jackpot Nest modules coming soon</p>
+    <!-- Gaming Platform Header -->
+    <section class="gaming-header">
+      <div class="container">
+        <div class="page-title-section">
+          <h1 class="page-title">🎮 Cross-Chain Gaming Platform</h1>
+          <p class="page-subtitle">Play with tokens from IC, Ethereum, Solana & Bitcoin</p>
+        </div>
+        
+        <!-- Gaming Stats Overview -->
+        <div class="gaming-stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">🎰</div>
+            <div class="stat-content">
+              <div class="stat-value" id="total-players">3,421</div>
+              <div class="stat-label">Active Players</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">💰</div>
+            <div class="stat-content">
+              <div class="stat-value" id="total-volume">₿ 234.56</div>
+              <div class="stat-label">Total Volume</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🏆</div>
+            <div class="stat-content">
+              <div class="stat-value" id="current-jackpot">₿ 1.0</div>
+              <div class="stat-label">Current Jackpot</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">⚡</div>
+            <div class="stat-content">
+              <div class="stat-value" id="cross-chain-txs">8,765</div>
+              <div class="stat-label">Cross-Chain Txs</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gaming Platform Content -->
+    <section class="gaming-platform">
+      <div class="container">
+        <div class="gaming-layout">
+          
+          <!-- Featured Games Section -->
+          <div class="featured-games">
+            <h2 class="section-title">🌟 Featured Games</h2>
+            
+            <!-- ZenSlots Game -->
+            <div class="game-card zenslots-card">
+              <div class="game-header">
+                <div class="game-icon">🎰</div>
+                <div class="game-info">
+                  <h3 class="game-title">ZenSlots</h3>
+                  <p class="game-description">Cross-chain slot machine with Bitcoin jackpots</p>
+                  <div class="game-stats">
+                    <span class="stat">1,247 players</span>
+                    <span class="stat">₿ 45.67 volume</span>
+                    <span class="stat">85% payout</span>
+                  </div>
+                </div>
+                <div class="game-status">
+                  <span class="status-badge live">LIVE</span>
+                </div>
+              </div>
+              
+              <div class="game-content">
+                <!-- Slot Machine Interface -->
+                <div class="slot-machine">
+                  <div class="slot-reels">
+                    <div class="reel" id="reel-1">
+                      <div class="reel-symbol">🍒</div>
+                    </div>
+                    <div class="reel" id="reel-2">
+                      <div class="reel-symbol">🍋</div>
+                    </div>
+                    <div class="reel" id="reel-3">
+                      <div class="reel-symbol">🍊</div>
+                    </div>
+                  </div>
+                  
+                  <div class="slot-controls">
+                    <div class="bet-controls">
+                      <label for="bet-token">Token:</label>
+                      <select id="bet-token" class="token-select">
+                        <option value="CKBTC">ckBTC</option>
+                        <option value="POLY">POLY</option>
+                        <option value="FUNNAI">FUNNAI</option>
+                      </select>
+                      
+                      <label for="bet-amount">Amount:</label>
+                      <input type="number" id="bet-amount" class="bet-input" 
+                             min="0.001" max="10" step="0.001" value="0.01" />
+                    </div>
+                    
+                    <button id="spin-button" class="spin-button">
+                      <span class="button-text">SPIN</span>
+                      <span class="button-amount">0.01 ckBTC</span>
+                    </button>
+                  </div>
+                </div>
+                
+                <!-- Game Result Display -->
+                <div id="game-result" class="game-result hidden">
+                  <div class="result-message" id="result-message"></div>
+                  <div class="result-payout" id="result-payout"></div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Jackpot Nest Game -->
+            <div class="game-card jackpot-card">
+              <div class="game-header">
+                <div class="game-icon">🎲</div>
+                <div class="game-info">
+                  <h3 class="game-title">Jackpot Nest</h3>
+                  <p class="game-description">Multi-chain lottery with instant payouts</p>
+                  <div class="game-stats">
+                    <span class="stat">234 players</span>
+                    <span class="stat">₿ 8.90 volume</span>
+                    <span class="stat">Cross-chain</span>
+                  </div>
+                </div>
+                <div class="game-status">
+                  <span class="status-badge live">LIVE</span>
+                </div>
+              </div>
+              
+              <div class="game-content">
+                <div class="jackpot-info">
+                  <div class="jackpot-pool">
+                    <h4>Current Jackpot Pool</h4>
+                    <div class="pool-amount" id="jackpot-pool-amount">₿ 3.33</div>
+                    <div class="pool-progress">
+                      <div class="progress-bar">
+                        <div class="progress-fill" id="jackpot-progress" style="width: 75%"></div>
+                      </div>
+                      <div class="progress-text">₿ 0.67 to next jackpot</div>
+                    </div>
+                  </div>
+                  
+                  <div class="deposit-controls">
+                    <h4>Contribute to Jackpot</h4>
+                    <div class="deposit-form">
+                      <input type="number" id="deposit-amount" class="deposit-input" 
+                             min="0.01" max="100" step="0.01" value="0.1" 
+                             placeholder="Amount (ckBTC)" />
+                      <button id="deposit-button" class="deposit-button">
+                        Deposit ₿ 0.1
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Coming Soon Games -->
+            <div class="coming-soon-games">
+              <h3 class="section-subtitle">🚀 Coming Soon</h3>
+              <div class="upcoming-games-grid">
+                <div class="upcoming-game">
+                  <div class="game-icon">⚔️</div>
+                  <h4>Chain Wars</h4>
+                  <p>Strategy game with real tokens</p>
+                  <span class="coming-soon-badge">Q3 2025</span>
+                </div>
+                <div class="upcoming-game">
+                  <div class="game-icon">🏆</div>
+                  <h4>DeFi Derby</h4>
+                  <p>Prediction markets on DEX protocols</p>
+                  <span class="coming-soon-badge">Q4 2025</span>
+                </div>
+                <div class="upcoming-game">
+                  <div class="game-icon">💎</div>
+                  <h4>NFT Treasure Hunt</h4>
+                  <p>Cross-chain scavenger hunt</p>
+                  <span class="coming-soon-badge">Q4 2025</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Gaming Sidebar -->
+          <div class="gaming-sidebar">
+            
+            <!-- User Gaming Portfolio -->
+            <div class="sidebar-section gaming-portfolio">
+              <h3 class="sidebar-title">🎯 Your Gaming Stats</h3>
+              <div class="portfolio-stats">
+                <div class="portfolio-item">
+                  <span class="portfolio-label">Total Wagered</span>
+                  <span class="portfolio-value" id="user-wagered">₿ 12.45</span>
+                </div>
+                <div class="portfolio-item">
+                  <span class="portfolio-label">Total Won</span>
+                  <span class="portfolio-value profit" id="user-won">₿ 15.67</span>
+                </div>
+                <div class="portfolio-item">
+                  <span class="portfolio-label">Net Profit</span>
+                  <span class="portfolio-value profit" id="user-profit">+₿ 3.22</span>
+                </div>
+                <div class="portfolio-item">
+                  <span class="portfolio-label">Win Rate</span>
+                  <span class="portfolio-value" id="user-winrate">65%</span>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Recent Winners -->
+            <div class="sidebar-section recent-winners">
+              <h3 class="sidebar-title">🏆 Recent Winners</h3>
+              <div class="winners-list" id="recent-winners">
+                <div class="winner-item">
+                  <div class="winner-info">
+                    <span class="winner-address">xyz...abc</span>
+                    <span class="winner-game">ZenSlots</span>
+                  </div>
+                  <div class="winner-amount">+₿ 0.5</div>
+                  <div class="winner-time">5m ago</div>
+                </div>
+                <div class="winner-item">
+                  <div class="winner-info">
+                    <span class="winner-address">def...ghi</span>
+                    <span class="winner-game">ZenSlots</span>
+                  </div>
+                  <div class="winner-amount">+💰 0.25</div>
+                  <div class="winner-time">10m ago</div>
+                </div>
+                <div class="winner-item">
+                  <div class="winner-info">
+                    <span class="winner-address">jkl...mno</span>
+                    <span class="winner-game">ZenSlots</span>
+                  </div>
+                  <div class="winner-amount">+🔥 0.1</div>
+                  <div class="winner-time">15m ago</div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Gaming Achievements -->
+            <div class="sidebar-section achievements">
+              <h3 class="sidebar-title">🏅 Achievements</h3>
+              <div class="achievements-list">
+                <div class="achievement unlocked">
+                  <div class="achievement-icon">🎯</div>
+                  <div class="achievement-info">
+                    <span class="achievement-name">First Win</span>
+                    <span class="achievement-desc">Won your first game</span>
+                  </div>
+                </div>
+                <div class="achievement locked">
+                  <div class="achievement-icon">💰</div>
+                  <div class="achievement-info">
+                    <span class="achievement-name">Jackpot Hunter</span>
+                    <span class="achievement-desc">Hit a jackpot</span>
+                  </div>
+                </div>
+                <div class="achievement unlocked">
+                  <div class="achievement-icon">⛓️</div>
+                  <div class="achievement-info">
+                    <span class="achievement-name">Chain Master</span>
+                    <span class="achievement-desc">Play on all chains</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Cross-Chain Gaming Info -->
+            <div class="sidebar-section chain-info">
+              <h3 class="sidebar-title">⛓️ Cross-Chain Gaming</h3>
+              <div class="chain-stats">
+                <div class="chain-item">
+                  <span class="chain-name">🌐 Internet Computer</span>
+                  <span class="chain-volume">₿ 125.45</span>
+                </div>
+                <div class="chain-item">
+                  <span class="chain-name">🔷 Ethereum</span>
+                  <span class="chain-volume">₿ 89.23</span>
+                </div>
+                <div class="chain-item">
+                  <span class="chain-name">🟣 Solana</span>
+                  <span class="chain-volume">₿ 67.89</span>
+                </div>
+                <div class="chain-item">
+                  <span class="chain-name">₿ Bitcoin</span>
+                  <span class="chain-volume">₿ 234.56</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
+
+  <!-- Gaming JavaScript -->
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      console.log('🎮 Gaming Platform Loaded');
+      
+      // Initialize gaming interface
+      await initializeGaming();
+      
+      // Set up game controls
+      setupGameControls();
+      
+      // Load gaming data
+      await loadGamingData();
+    });
+    
+    async function initializeGaming() {
+      // Wait for gaming service to be ready
+      if (typeof window.gamingService === 'undefined') {
+        console.log('Waiting for gaming service...');
+        await new Promise(resolve => {
+          const checkService = () => {
+            if (window.gamingService) {
+              resolve();
+            } else {
+              setTimeout(checkService, 100);
+            }
+          };
+          checkService();
+        });
+      }
+      
+      console.log('Gaming service ready');
+    }
+    
+    function setupGameControls() {
+      // ZenSlots controls
+      const spinButton = document.getElementById('spin-button');
+      const betTokenSelect = document.getElementById('bet-token');
+      const betAmountInput = document.getElementById('bet-amount');
+      
+      // Update spin button text when bet changes
+      function updateSpinButton() {
+        const token = betTokenSelect.value;
+        const amount = betAmountInput.value;
+        const buttonAmount = spinButton.querySelector('.button-amount');
+        buttonAmount.textContent = `${amount} ${token}`;
+      }
+      
+      betTokenSelect.addEventListener('change', updateSpinButton);
+      betAmountInput.addEventListener('input', updateSpinButton);
+      
+      // Spin button click handler
+      spinButton.addEventListener('click', async () => {
+        await playZenSlots();
+      });
+      
+      // Jackpot deposit controls
+      const depositButton = document.getElementById('deposit-button');
+      const depositAmountInput = document.getElementById('deposit-amount');
+      
+      function updateDepositButton() {
+        const amount = depositAmountInput.value;
+        depositButton.textContent = `Deposit ₿ ${amount}`;
+      }
+      
+      depositAmountInput.addEventListener('input', updateDepositButton);
+      
+      depositButton.addEventListener('click', async () => {
+        await depositToJackpot();
+      });
+    }
+    
+    async function playZenSlots() {
+      const spinButton = document.getElementById('spin-button');
+      const resultDiv = document.getElementById('game-result');
+      const resultMessage = document.getElementById('result-message');
+      const resultPayout = document.getElementById('result-payout');
+      const reels = [
+        document.getElementById('reel-1'),
+        document.getElementById('reel-2'),
+        document.getElementById('reel-3')
+      ];
+      
+      try {
+        // Disable spin button
+        spinButton.disabled = true;
+        spinButton.querySelector('.button-text').textContent = 'SPINNING...';
+        
+        // Hide previous result
+        resultDiv.classList.add('hidden');
+        
+        // Animate reels
+        animateReels(reels);
+        
+        // Get bet parameters
+        const tokenType = document.getElementById('bet-token').value;
+        const betAmount = parseFloat(document.getElementById('bet-amount').value);
+        
+        // Validate bet
+        const validation = window.gamingService.validateBetAmount(betAmount, tokenType, 'zenSlots');
+        if (!validation.valid) {
+          throw new Error(validation.error);
+        }
+        
+        // Play game
+        const result = await window.gamingService.playZenSlots(tokenType, betAmount);
+        
+        // Wait for animation
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        
+        // Show result
+        displaySlotResult(result, reels);
+        
+        // Show result message
+        resultMessage.textContent = result.message;
+        if (result.payout > 0) {
+          resultPayout.textContent = `You won ${result.payout} ${tokenType}!`;
+          resultPayout.classList.add('win');
+        } else {
+          resultPayout.textContent = '';
+          resultPayout.classList.remove('win');
+        }
+        
+        resultDiv.classList.remove('hidden');
+        
+        // Update gaming data
+        await loadGamingData();
+        
+      } catch (error) {
+        console.error('Slot game error:', error);
+        resultMessage.textContent = error.message;
+        resultDiv.classList.remove('hidden');
+      } finally {
+        // Re-enable spin button
+        spinButton.disabled = false;
+        spinButton.querySelector('.button-text').textContent = 'SPIN';
+      }
+    }
+    
+    function animateReels(reels) {
+      const symbols = ['🍒', '🍋', '🍊', '🍇', '⭐', '💎', '🔔', '🍀', '7️⃣', '💰'];
+      
+      reels.forEach((reel, index) => {
+        const symbolDiv = reel.querySelector('.reel-symbol');
+        symbolDiv.style.animation = 'spin 2s ease-out';
+        
+        // Change symbols during animation
+        let symbolIndex = 0;
+        const symbolInterval = setInterval(() => {
+          symbolDiv.textContent = symbols[symbolIndex % symbols.length];
+          symbolIndex++;
+        }, 100);
+        
+        setTimeout(() => {
+          clearInterval(symbolInterval);
+          symbolDiv.style.animation = '';
+        }, 2000);
+      });
+    }
+    
+    function displaySlotResult(result, reels) {
+      const symbols = ['🍒', '🍋', '🍊', '🍇', '⭐', '💎', '🔔', '🍀', '7️⃣', '💰'];
+      
+      result.outcome.forEach((outcomeValue, index) => {
+        const reel = reels[index];
+        const symbolDiv = reel.querySelector('.reel-symbol');
+        symbolDiv.textContent = symbols[outcomeValue];
+        
+        // Add win animation for matching symbols
+        if (result.resultType !== 'loss') {
+          reel.classList.add('winning-reel');
+          setTimeout(() => reel.classList.remove('winning-reel'), 3000);
+        }
+      });
+    }
+    
+    async function depositToJackpot() {
+      const depositButton = document.getElementById('deposit-button');
+      const depositAmount = parseFloat(document.getElementById('deposit-amount').value);
+      
+      try {
+        depositButton.disabled = true;
+        depositButton.textContent = 'Depositing...';
+        
+        const result = await window.gamingService.depositToJackpot(depositAmount);
+        
+        if (result.success) {
+          // Update jackpot display
+          await loadJackpotData();
+          
+          // Show success message
+          showNotification(result.message, 'success');
+        }
+        
+      } catch (error) {
+        console.error('Deposit error:', error);
+        showNotification('Deposit failed: ' + error.message, 'error');
+      } finally {
+        depositButton.disabled = false;
+        const amount = document.getElementById('deposit-amount').value;
+        depositButton.textContent = `Deposit ₿ ${amount}`;
+      }
+    }
+    
+    async function loadGamingData() {
+      try {
+        // Load gaming stats
+        const stats = await window.gamingService.getCrossChainGamingStats();
+        updateGamingStats(stats);
+        
+        // Load user portfolio
+        const portfolio = await window.gamingService.getGamingPortfolio();
+        updateUserPortfolio(portfolio);
+        
+        // Load jackpot data
+        await loadJackpotData();
+        
+        // Load ZenSlots stats
+        const zenStats = await window.gamingService.getZenSlotsStats();
+        updateZenSlotsStats(zenStats);
+        
+      } catch (error) {
+        console.error('Failed to load gaming data:', error);
+      }
+    }
+    
+    async function loadJackpotData() {
+      const jackpotStatus = await window.gamingService.getJackpotStatus();
+      if (jackpotStatus) {
+        document.getElementById('jackpot-pool-amount').textContent = `₿ ${jackpotStatus.currentBalance}`;
+        document.getElementById('current-jackpot').textContent = `₿ ${jackpotStatus.currentBalance}`;
+        
+        // Update progress bar
+        const progressPercentage = (jackpotStatus.currentBalance / jackpotStatus.jackpotThreshold) * 100;
+        document.getElementById('jackpot-progress').style.width = `${Math.min(progressPercentage, 100)}%`;
+      }
+    }
+    
+    function updateGamingStats(stats) {
+      if (stats.totalPlayers) {
+        document.getElementById('total-players').textContent = stats.totalPlayers.toLocaleString();
+      }
+      if (stats.crossChainTransactions) {
+        document.getElementById('cross-chain-txs').textContent = stats.crossChainTransactions.toLocaleString();
+      }
+    }
+    
+    function updateUserPortfolio(portfolio) {
+      if (portfolio.totalWagered !== undefined) {
+        document.getElementById('user-wagered').textContent = `₿ ${portfolio.totalWagered}`;
+        document.getElementById('user-won').textContent = `₿ ${portfolio.totalWon}`;
+        document.getElementById('user-profit').textContent = `${portfolio.netProfit >= 0 ? '+' : ''}₿ ${portfolio.netProfit}`;
+        document.getElementById('user-winrate').textContent = `${Math.round(portfolio.winRate * 100)}%`;
+      }
+    }
+    
+    function updateZenSlotsStats(stats) {
+      // Update recent winners
+      if (stats.recentWins) {
+        const winnersContainer = document.getElementById('recent-winners');
+        winnersContainer.innerHTML = stats.recentWins.map(win => `
+          <div class="winner-item">
+            <div class="winner-info">
+              <span class="winner-address">${win.player}</span>
+              <span class="winner-game">ZenSlots</span>
+            </div>
+            <div class="winner-amount">+${getTokenSymbol(win.token)} ${win.amount}</div>
+            <div class="winner-time">${getTimeAgo(win.time)}</div>
+          </div>
+        `).join('');
+      }
+    }
+    
+    function getTokenSymbol(token) {
+      const symbols = { CKBTC: '₿', POLY: '💰', FUNNAI: '🔥' };
+      return symbols[token] || token;
+    }
+    
+    function getTimeAgo(timestamp) {
+      const diff = Date.now() - timestamp;
+      const minutes = Math.floor(diff / 60000);
+      if (minutes < 1) return 'Just now';
+      if (minutes < 60) return `${minutes}m ago`;
+      const hours = Math.floor(minutes / 60);
+      return `${hours}h ago`;
+    }
+    
+    function showNotification(message, type = 'info') {
+      // Create and show notification
+      const notification = document.createElement('div');
+      notification.className = `notification ${type}`;
+      notification.textContent = message;
+      document.body.appendChild(notification);
+      
+      setTimeout(() => {
+        notification.remove();
+      }, 3000);
+    }
+    
+    // CSS for gaming animations
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes spin {
+        0% { transform: translateY(0) rotateX(0deg); }
+        50% { transform: translateY(-20px) rotateX(180deg); }
+        100% { transform: translateY(0) rotateX(360deg); }
+      }
+      
+      .winning-reel {
+        animation: glow 1s ease-in-out infinite alternate;
+      }
+      
+      @keyframes glow {
+        from { box-shadow: 0 0 5px #ff6b35; }
+        to { box-shadow: 0 0 20px #ff6b35, 0 0 30px #ff6b35; }
+      }
+      
+      .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 12px 20px;
+        border-radius: 6px;
+        color: white;
+        font-weight: 500;
+        z-index: 1000;
+        animation: slideIn 0.3s ease-out;
+      }
+      
+      .notification.success { background: #10b981; }
+      .notification.error { background: #ef4444; }
+      .notification.info { background: #3b82f6; }
+      
+      @keyframes slideIn {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+      }
+    `;
+    document.head.appendChild(style);
+  </script>
 </body>
 </html>
