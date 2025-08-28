@@ -27,13 +27,54 @@
   <main class="main-content">
     <section id="launchpad" class="launchpad-page">
       <div class="page-title-section"><h1 class="page-title">🚀 ZenLaunch Platform</h1><p class="page-subtitle">Launch tokens and NFTs with full ecosystem integration</p></div>
+      
       <div class="launch-selection-container">
         <h2 class="section-title">Choose Your Launch Type</h2>
         <div class="launch-options-grid">
-          <div class="launch-option-card" data-launch-type="ic-token"><div class="launch-card-header"><div class="launch-icon">🪙</div><div class="launch-price" id="ic-token-price">$75 USD</div></div><h3 class="launch-title">IC Token Launch</h3><p class="launch-description">Deploy ICRC-1/2 standard tokens on Internet Computer with instant ZenSwap listing</p><div class="launch-features"><div class="feature-item">✅ ICRC-1/2 Standard</div><div class="feature-item">✅ Instant ZenSwap Listing</div><div class="feature-item">✅ Analytics Dashboard</div><div class="feature-item">✅ Custom Tokenomics</div><div class="feature-item">✅ 24/7 Support</div></div><div class="price-comparison"><small>🔥 Competitors charge $200-500</small></div><button class="launch-select-btn" onclick="selectLaunchType('ic-token')">Select IC Token</button></div>
-          <div class="launch-option-card popular" data-launch-type="cross-chain"><div class="launch-card-header"><div class="launch-icon">🌉</div><div class="launch-price" id="cross-chain-price">$150 USD</div><div class="popular-badge">Best Value</div></div><h3 class="launch-title">Cross-Chain Token</h3><p class="launch-description">Multi-chain deployment across IC, Ethereum, and Solana with bridge integration</p><div class="launch-features"><div class="feature-item">✅ Multi-Chain Deployment</div><div class="feature-item">✅ Bridge Integration</div><div class="feature-item">✅ Cross-Chain Liquidity</div><div class="feature-item">✅ Wrapped Token Support</div><div class="feature-item">✅ Premium Support</div></div><div class="price-comparison"><small>🔥 Competitors charge $1000+ per chain</small></div><button class="launch-select-btn primary" onclick="selectLaunchType('cross-chain')">Select Cross-Chain</button></div>
-          <div class="launch-option-card" data-launch-type="nft-collection"><div class="launch-card-header"><div class="launch-icon">🎨</div><div class="launch-price" id="nft-collection-price">$89 USD</div></div><h3 class="launch-title">NFT Collection</h3><p class="launch-description">Deploy ICRC-7 NFT collections with marketplace integration and royalty support</p><div class="launch-features"><div class="feature-item">✅ ICRC-7 Standard</div><div class="feature-item">✅ Marketplace Integration</div><div class="feature-item">✅ Royalty Management</div><div class="feature-item">✅ Bulk Upload Support</div><div class="feature-item">✅ Marketing Tools</div></div><div class="price-comparison"><small>🔥 Competitors charge $300-800</small></div><button class="launch-select-btn" onclick="selectLaunchType('nft-collection')">Select NFT Launch</button></div>
-          <div class="launch-option-card new" data-launch-type="bitcoin-rune"><div class="launch-card-header"><div class="launch-icon">₿</div><div class="launch-price" id="bitcoin-rune-price">$199 USD</div><div class="new-badge">New</div></div><h3 class="launch-title">Bitcoin Rune</h3><p class="launch-description">Create Bitcoin-native fungible tokens using Runes protocol with threshold-Schnorr signatures</p><div class="launch-features"><div class="feature-item">✅ Bitcoin Native</div><div class="feature-item">✅ Threshold-Schnorr</div><div class="feature-item">✅ ZenSwap Integration</div><div class="feature-item">✅ No External Wallets</div><div class="feature-item">✅ Mainnet Deployment</div></div><div class="price-comparison"><small>🔥 First professional Rune launchpad</small></div><button class="launch-select-btn" onclick="selectLaunchType('bitcoin-rune')">Select Bitcoin Rune</button></div>
+      <div class="launch-selection-container">
+        <h2 class="section-title">Choose Your Launch Type</h2>
+        <div class="launch-options-grid">
+          <div class="launch-option-card" data-launch-type="ic-token"><div class="launch-card-header"><div class="launch-icon">🪙</div><div class="launch-price" id="ic-token-price">$75 USD</div></div><h3 class="launch-title">IC Token Launch</h3><p class="launch-description">Deploy ICRC-1/2 standard tokens on Internet Computer with instant ZenSwap listing</p><div class="launch-features"><div class="feature-item">✅ ICRC-1/2 Standard</div><div class="feature-item">✅ Instant ZenSwap Listing</div><div class="feature-item">✅ Auto-Trading Pair Creation</div><div class="feature-item">✅ Analytics Dashboard</div><div class="feature-item">✅ Custom Tokenomics</div><div class="feature-item">✅ 24/7 Support</div></div><div class="zenswap-integration"><div class="integration-badge">🔥 ZenSwap Auto-Integration</div><p class="integration-note">Your token automatically gets trading pairs on all 14 supported DEXs!</p></div><div class="price-comparison"><small>🔥 Competitors charge $200-500</small></div><button class="launch-select-btn" onclick="selectLaunchType('ic-token')">Select IC Token</button></div>
+          <div class="launch-option-card popular" data-launch-type="cross-chain"><div class="launch-card-header"><div class="launch-icon">🌉</div><div class="launch-price" id="cross-chain-price">$150 USD</div><div class="popular-badge">Best Value</div></div><h3 class="launch-title">Cross-Chain Token</h3><p class="launch-description">Multi-chain deployment across IC, Ethereum, and Solana with bridge integration</p><div class="launch-features"><div class="feature-item">✅ Multi-Chain Deployment</div><div class="feature-item">✅ ZenSwap Bridge Integration</div><div class="feature-item">✅ Cross-Chain Liquidity</div><div class="feature-item">✅ 14-DEX Auto-Listing</div><div class="feature-item">✅ Wrapped Token Support</div><div class="feature-item">✅ Premium Support</div></div><div class="zenswap-integration"><div class="integration-badge premium">🚀 Full Ecosystem Integration</div><p class="integration-note">Trade on Ethereum, Solana, IC + 11 more chains via ZenSwap!</p></div><div class="price-comparison"><small>🔥 Competitors charge $1000+ per chain</small></div><button class="launch-select-btn primary" onclick="selectLaunchType('cross-chain')">Select Cross-Chain</button></div>
+          <div class="launch-option-card" data-launch-type="nft-collection"><div class="launch-card-header"><div class="launch-icon">🎨</div><div class="launch-price" id="nft-collection-price">$89 USD</div></div><h3 class="launch-title">NFT Collection</h3><p class="launch-description">Deploy ICRC-7 NFT collections with marketplace integration and royalty support</p><div class="launch-features"><div class="feature-item">✅ ICRC-7 Standard</div><div class="feature-item">✅ ZenSwap NFT Trading</div><div class="feature-item">✅ Marketplace Integration</div><div class="feature-item">✅ Royalty Management</div><div class="feature-item">✅ Bulk Upload Support</div><div class="feature-item">✅ Marketing Tools</div></div><div class="zenswap-integration"><div class="integration-badge nft">🎨 NFT Marketplace Ready</div><p class="integration-note">Instant NFT trading on ZenSwap + external marketplaces</p></div><div class="price-comparison"><small>🔥 Competitors charge $300-800</small></div><button class="launch-select-btn" onclick="selectLaunchType('nft-collection')">Select NFT Launch</button></div>
+          <div class="launch-option-card new" data-launch-type="bitcoin-rune"><div class="launch-card-header"><div class="launch-icon">₿</div><div class="launch-price" id="bitcoin-rune-price">$199 USD</div><div class="new-badge">New</div></div><h3 class="launch-title">Bitcoin Rune</h3><p class="launch-description">Create Bitcoin-native fungible tokens using Runes protocol with threshold-Schnorr signatures</p><div class="launch-features"><div class="feature-item">✅ Bitcoin Native</div><div class="feature-item">✅ Threshold-Schnorr</div><div class="feature-item">✅ ZenSwap BTC Integration</div><div class="feature-item">✅ No External Wallets</div><div class="feature-item">✅ Mainnet Deployment</div><div class="feature-item">✅ Advanced Analytics</div></div><div class="zenswap-integration"><div class="integration-badge bitcoin">₿ Bitcoin DeFi Ready</div><p class="integration-note">First Rune launchpad with ZenSwap trading integration!</p></div><div class="price-comparison"><small>🔥 First professional Rune launchpad</small></div><button class="launch-select-btn" onclick="selectLaunchType('bitcoin-rune')">Select Bitcoin Rune</button></div>
+        </div>
+      </div>
+
+      <!-- Project Showcase Section -->
+      <div class="showcase-section">
+        <div class="showcase-header">
+          <h2 class="section-title">🌟 Recent Launches</h2>
+          <div class="platform-stats">
+            <div class="stat-item">
+              <span class="stat-number" id="total-projects">0</span>
+              <span class="stat-label">Total Launches</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number" id="active-projects">0</span>
+              <span class="stat-label">Active Projects</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number" id="total-raised">$0</span>
+              <span class="stat-label">Total Raised</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number" id="success-rate">0%</span>
+              <span class="stat-label">Success Rate</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="projects-grid" id="projects-grid">
+          <div class="loading-placeholder">
+            <div class="loading-spinner"></div>
+            <p>Loading recent launches...</p>
+          </div>
+        </div>
+        
+        <div class="showcase-footer">
+          <p class="showcase-note">All projects automatically integrate with ZenSwap for instant trading 🚀</p>
+          <button class="view-all-btn" onclick="window.location.href='./projects.html'">View All Projects →</button>
         </div>
       </div>
       <div id="launch-configuration" class="launch-config-container hidden">
