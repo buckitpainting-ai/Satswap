@@ -1,6 +1,6 @@
 // Launchpad service abstraction (real token launches via ZenLaunch)
 (function(global){
-  const cfg = global.POLY_CONFIG || { USE_MOCKS: true };
+  const cfg = global.POLY_CONFIG || { USE_MOCKS: false };
   const db = { launches: [] };
 
   // Preload mock launches if file exists

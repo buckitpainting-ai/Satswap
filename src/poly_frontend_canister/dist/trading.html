@@ -22,8 +22,8 @@
   <script src="./assets/services/walletService.js" defer></script>
   <script src="./assets/services/tradingService.js" defer></script>
   <script src="./assets/services/analyticsService.js" defer></script>
-  <script src="./assets/common.js" defer></script>
   <script src="./assets/app.js" defer></script>
+  <script src="./assets/common.js" defer></script>
   
   <style>
     .trading-container {
@@ -689,6 +689,100 @@
         justify-content: center;
       }
     }
+
+    /* Wallet Modal Styles */
+    .wallet-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .wallet-modal-content {
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      border-radius: 16px;
+      padding: 30px;
+      max-width: 500px;
+      width: 90%;
+      border: 1px solid rgba(0, 167, 212, 0.3);
+    }
+
+    .wallet-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+    }
+
+    .wallet-modal-header h3 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: white;
+      margin: 0;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: #a0a0a0;
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: 5px;
+    }
+
+    .close-btn:hover {
+      color: white;
+    }
+
+    .wallet-options {
+      display: grid;
+      gap: 12px;
+    }
+
+    .wallet-option {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 15px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: left;
+    }
+
+    .wallet-option:hover {
+      background: rgba(0, 167, 212, 0.1);
+      border-color: rgba(0, 167, 212, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .wallet-icon {
+      font-size: 2rem;
+      min-width: 40px;
+    }
+
+    .wallet-info {
+      flex: 1;
+    }
+
+    .wallet-name {
+      font-weight: 600;
+      color: white;
+      margin-bottom: 4px;
+    }
+
+    .wallet-desc {
+      font-size: 0.85rem;
+      color: #a0a0a0;
+    }
   </style>
 </head>
 <body class="cosmic-bg">
@@ -1086,7 +1180,7 @@
       console.log('🚀 Initializing ZenSwap Trading Interface...');
       await loadSupportedTokens();
       await loadMarketStats();
-      setupEventListeners();
+      // setupEventListeners(); // TODO: Implement this function
       
       // Initialize advanced trading features
       await initializeAdvancedFeatures();
@@ -1348,21 +1442,58 @@
       }
     }
     
-    async function connectWallet() {
+    // connectWallet now handled by shared app.js function
+    
+    async function selectWalletForTrading(walletType) {
       try {
-        if (window.WalletService) {
-          const result = await window.WalletService.connect('internet-identity');
-          if (result.ok) {
-            isConnected = true;
-            updateWalletUI();
-            updateSwapButton();
-          } else {
-            alert('Failed to connect wallet: ' + result.error);
-          }
+        console.log(`Connecting to ${walletType} wallet...`);
+        
+        // Wait for services to be ready
+        if (!window.WalletService) {
+          console.log('WalletService not ready, waiting...');
+          await waitForServices();
+        }
+
+        if (!window.WalletService) {
+          alert('Wallet service not available. Please refresh the page.');
+          return;
+        }
+
+        const result = await window.WalletService.connect(walletType);
+        
+        if (result.ok) {
+          isConnected = true;
+          currentPrincipal = result.principal;
+          
+          updateWalletUI();
+          updateSwapButton();
+          document.getElementById('wallet-modal').style.display = 'none';
+          
+          console.log(`✅ Successfully connected with ${walletType}`);
+        } else {
+          alert(`Failed to connect with ${walletType}: ${result.error}`);
         }
       } catch (error) {
-        alert('Wallet connection error: ' + error.message);
+        console.error('Wallet connection error:', error);
+        alert(`Wallet connection failed: ${error.message}`);
       }
+    }
+
+    // Wait for services to load
+    function waitForServices(timeout = 5000) {
+      return new Promise((resolve, reject) => {
+        const startTime = Date.now();
+        const checkServices = () => {
+          if (window.WalletService) {
+            resolve();
+          } else if (Date.now() - startTime > timeout) {
+            reject(new Error('Services failed to load within timeout'));
+          } else {
+            setTimeout(checkServices, 100);
+          }
+        };
+        checkServices();
+      });
     }
     
     async function updateWalletUI() {
@@ -2003,5 +2134,81 @@
       }
     });
   </script>
+
+  <!-- Wallet Selection Modal -->
+  <div id="wallet-modal" class="wallet-modal" style="display: none;">
+    <div class="wallet-modal-content">
+      <div class="wallet-modal-header">
+        <h3>Connect Your Wallet</h3>
+        <button class="close-btn" onclick="closeWalletModal()">&times;</button>
+      </div>
+      <div class="wallet-options">
+        <button class="wallet-option" onclick="selectWalletForTrading('internet-identity')">
+          <div class="wallet-icon">🆔</div>
+          <div class="wallet-info">
+            <div class="wallet-name">Internet Identity</div>
+            <div class="wallet-desc">Native IC authentication</div>
+          </div>
+        </button>
+        <button class="wallet-option" onclick="selectWalletForTrading('plug')">
+          <div class="wallet-icon">🔌</div>
+          <div class="wallet-info">
+            <div class="wallet-name">Plug Wallet</div>
+            <div class="wallet-desc">Full-featured IC wallet</div>
+          </div>
+        </button>
+        <button class="wallet-option" onclick="selectWalletForTrading('stoic')">
+          <div class="wallet-icon">🏛️</div>
+          <div class="wallet-info">
+            <div class="wallet-name">Stoic Wallet</div>
+            <div class="wallet-desc">Simple & secure</div>
+          </div>
+        </button>
+        <button class="wallet-option" onclick="selectWalletForTrading('bitfinity')">
+          <div class="wallet-icon">♾️</div>
+          <div class="wallet-info">
+            <div class="wallet-name">Bitfinity Wallet</div>
+            <div class="wallet-desc">Multi-chain support</div>
+          </div>
+        </button>
+        <button class="wallet-option" onclick="selectWalletForTrading('nfid')">
+          <div class="wallet-icon">🎭</div>
+          <div class="wallet-info">
+            <div class="wallet-name">NFID</div>
+            <div class="wallet-desc">Social login integration</div>
+          </div>
+        </button>
+        <button class="wallet-option" onclick="selectWalletForTrading('astrox')">
+          <div class="wallet-icon">🌟</div>
+          <div class="wallet-info">
+            <div class="wallet-name">AstroX ME</div>
+            <div class="wallet-desc">Mobile-first wallet</div>
+          </div>
+        </button>
+        <button class="wallet-option" onclick="selectWalletForTrading('phantom')">
+          <div class="wallet-icon">👻</div>
+          <div class="wallet-info">
+            <div class="wallet-name">Phantom</div>
+            <div class="wallet-desc">Popular multi-chain wallet</div>
+          </div>
+        </button>
+        <button class="wallet-option" onclick="selectWalletForTrading('metamask')" style="opacity: 0.6;">
+          <div class="wallet-icon">🦊</div>
+          <div class="wallet-info">
+            <div class="wallet-name">MetaMask</div>
+            <div class="wallet-desc">Cross-chain (coming soon)</div>
+          </div>
+        </button>
+        <button class="wallet-option" onclick="selectWalletForTrading('walletconnect')" style="opacity: 0.6;">
+          <div class="wallet-icon">🔗</div>
+          <div class="wallet-info">
+            <div class="wallet-name">WalletConnect</div>
+            <div class="wallet-desc">Mobile wallets (coming soon)</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>

@@ -1,6 +1,6 @@
 // Analytics service abstraction (real trading data and metrics)
 (function(global){
-  const cfg = global.POLY_CONFIG || { USE_MOCKS: true };
+  const cfg = global.POLY_CONFIG || { USE_MOCKS: false };
   
   const service = {
     async getTradingMetrics() {

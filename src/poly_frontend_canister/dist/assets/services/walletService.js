@@ -1,6 +1,6 @@
 // Wallet service abstraction (authentication + balances)
 (function(global){
-  const cfg = global.POLY_CONFIG || { USE_MOCKS: true };
+  const cfg = global.POLY_CONFIG || { USE_MOCKS: false };
   
   let currentPrincipal = null;
   let authClient = null;
@@ -12,12 +12,28 @@
       }
       
       try {
-        if (kind === 'internet-identity' || kind === 'ii') {
-          return await connectInternetIdentity();
-        } else if (kind === 'plug') {
-          return await connectPlug();
-        } else {
-          return { ok: false, error: 'Unsupported wallet type: ' + kind };
+        switch(kind) {
+          case 'internet-identity':
+          case 'ii':
+            return await connectInternetIdentity();
+          case 'plug':
+            return await connectPlug();
+          case 'stoic':
+            return await connectStoic();
+          case 'bitfinity':
+            return await connectBitfinity();
+          case 'nfid':
+            return await connectNFID();
+          case 'astrox':
+            return await connectAstroX();
+          case 'phantom':
+            return await connectPhantom();
+          case 'metamask':
+            return await connectMetaMask();
+          case 'walletconnect':
+            return await connectWalletConnect();
+          default:
+            return { ok: false, error: 'Unsupported wallet type: ' + kind };
         }
       } catch (error) {
         return { ok: false, error: error.message };
@@ -56,8 +72,18 @@
   
   // Internet Identity connection
   async function connectInternetIdentity() {
-    if (!global.ic?.plug && global.AuthClient) {
-      authClient = await global.AuthClient.create();
+    // Try to access AuthClient from global scope or require it
+    let AuthClient = global.AuthClient;
+    if (!AuthClient && global.require) {
+      try {
+        AuthClient = global.require('@dfinity/auth-client').AuthClient;
+      } catch (e) {
+        console.log('Could not require @dfinity/auth-client');
+      }
+    }
+    
+    if (AuthClient) {
+      authClient = await AuthClient.create();
       
       return new Promise((resolve) => {
         authClient.login({
@@ -76,7 +102,7 @@
         });
       });
     }
-    return { ok: false, error: 'AuthClient not available' };
+    return { ok: false, error: 'Internet Identity AuthClient not available' };
   }
   
   // Plug wallet connection
@@ -95,6 +121,94 @@
       }
     }
     return { ok: false, error: 'Plug wallet not available or connection failed' };
+  }
+
+  // Stoic Wallet connection
+  async function connectStoic() {
+    if (global.StoicIdentity) {
+      try {
+        const identity = await global.StoicIdentity.connect();
+        if (identity) {
+          currentPrincipal = identity.getPrincipal().toString();
+          return {
+            ok: true,
+            walletType: 'stoic',
+            principal: currentPrincipal
+          };
+        }
+      } catch (error) {
+        return { ok: false, error: 'Stoic wallet connection failed: ' + error.message };
+      }
+    }
+    return { ok: false, error: 'Stoic wallet not available' };
+  }
+
+  // Bitfinity Wallet connection
+  async function connectBitfinity() {
+    if (global.ic?.infinityWallet) {
+      try {
+        const whitelist = Object.values(cfg.CANISTER_IDS || {});
+        const connected = await global.ic.infinityWallet.requestConnect({ whitelist });
+        
+        if (connected) {
+          currentPrincipal = await global.ic.infinityWallet.getPrincipal().toString();
+          return {
+            ok: true,
+            walletType: 'bitfinity',
+            principal: currentPrincipal
+          };
+        }
+      } catch (error) {
+        return { ok: false, error: 'Bitfinity wallet connection failed: ' + error.message };
+      }
+    }
+    return { ok: false, error: 'Bitfinity wallet not available' };
+  }
+
+  // NFID connection
+  async function connectNFID() {
+    try {
+      if (global.NFID) {
+        const identity = await global.NFID.connect({
+          applicationName: "Bulls & Bears Marketplace",
+          applicationLogo: "https://polyglot.fi/logo.png",
+        });
+        
+        if (identity) {
+          currentPrincipal = identity.getPrincipal().toString();
+          return {
+            ok: true,
+            walletType: 'nfid',
+            principal: currentPrincipal
+          };
+        }
+      }
+    } catch (error) {
+      return { ok: false, error: 'NFID connection failed: ' + error.message };
+    }
+    return { ok: false, error: 'NFID not available' };
+  }
+
+  // AstroX ME Wallet connection
+  async function connectAstroX() {
+    if (global.icx?.astroX) {
+      try {
+        const whitelist = Object.values(cfg.CANISTER_IDS || {});
+        const connected = await global.icx.astroX.requestConnect({ whitelist });
+        
+        if (connected) {
+          currentPrincipal = await global.icx.astroX.getPrincipal().toString();
+          return {
+            ok: true,
+            walletType: 'astrox',
+            principal: currentPrincipal
+          };
+        }
+      } catch (error) {
+        return { ok: false, error: 'AstroX wallet connection failed: ' + error.message };
+      }
+    }
+    return { ok: false, error: 'AstroX wallet not available' };
   }
   
   // Get real balances from canisters
@@ -145,6 +259,54 @@
     }
     
     return balances;
+  }
+
+  // Phantom Wallet connection
+  async function connectPhantom() {
+    if (global.phantom?.ethereum || global.phantom?.solana) {
+      try {
+        // Check if Phantom supports IC (future feature)
+        if (global.phantom.ic) {
+          const accounts = await global.phantom.ic.connect();
+          if (accounts && accounts.length > 0) {
+            currentPrincipal = accounts[0];
+            return { ok: true, walletType: 'phantom', principal: currentPrincipal };
+          }
+        }
+        // Fallback: show info about IC support
+        return { ok: false, error: 'Phantom wallet does not yet support Internet Computer. Please use another wallet.' };
+      } catch (error) {
+        return { ok: false, error: 'Phantom connection failed: ' + error.message };
+      }
+    }
+    return { ok: false, error: 'Phantom wallet not detected' };
+  }
+
+  // MetaMask connection (for cross-chain features)
+  async function connectMetaMask() {
+    if (global.ethereum?.isMetaMask) {
+      try {
+        // Note: MetaMask doesn't directly support IC, but could be used for cross-chain features
+        const accounts = await global.ethereum.request({ method: 'eth_requestAccounts' });
+        if (accounts && accounts.length > 0) {
+          // For demo purposes - would need bridge for real IC integration
+          return { ok: false, error: 'MetaMask integration coming soon for cross-chain features' };
+        }
+      } catch (error) {
+        return { ok: false, error: 'MetaMask connection failed: ' + error.message };
+      }
+    }
+    return { ok: false, error: 'MetaMask not detected' };
+  }
+
+  // WalletConnect integration
+  async function connectWalletConnect() {
+    try {
+      // WalletConnect would require additional setup for IC support
+      return { ok: false, error: 'WalletConnect integration coming soon' };
+    } catch (error) {
+      return { ok: false, error: 'WalletConnect failed: ' + error.message };
+    }
   }
   
   global.WalletService = service;

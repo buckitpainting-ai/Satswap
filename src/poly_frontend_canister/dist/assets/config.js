@@ -1,7 +1,7 @@
 // Global configuration & feature flags for Polyglot.fi frontend
 // This file is safe to load on all pages.
 window.POLY_CONFIG = {
-  USE_MOCKS: false,             // Toggle mock data layer - NOW USING REAL CANISTERS
+  USE_MOCKS: false,             // REAL WALLET CONNECTIONS ENABLED v2.0
   NETWORK: 'ic',                // Active network / environment
   CANISTER_IDS: {
     // Core Platform

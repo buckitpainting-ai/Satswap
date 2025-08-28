@@ -1,6 +1,6 @@
 // Trading service abstraction (ZenSwap DEX aggregator with 13+ DEXs)
 (function(global){
-  const cfg = global.POLY_CONFIG || { USE_MOCKS: true };
+  const cfg = global.POLY_CONFIG || { USE_MOCKS: false };
   
   const service = {
     // Get supported tokens with enhanced metadata
