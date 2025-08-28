@@ -1,0 +1,461 @@
+/* PWA Specific Styles */
+.pwa-standalone {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+.pwa-installed {
+  /* Styles when running as installed PWA */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* PWA Install Banner */
+.pwa-banner {
+  position: fixed;
+  bottom: 80px;
+  left: 16px;
+  right: 16px;
+  background: linear-gradient(135deg, #00A7D4 0%, #0066CC 100%);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 8px 32px rgba(0, 167, 212, 0.3);
+  z-index: 1000;
+  transform: translateY(0);
+  transition: transform 0.3s ease;
+}
+
+.pwa-banner.hidden {
+  transform: translateY(120%);
+  pointer-events: none;
+}
+
+.pwa-banner-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pwa-banner-icon {
+  font-size: 32px;
+  flex-shrink: 0;
+}
+
+.pwa-banner-text {
+  flex: 1;
+}
+
+.pwa-banner-text h3 {
+  margin: 0 0 4px 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: white;
+}
+
+.pwa-banner-text p {
+  margin: 0;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.pwa-install-button {
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.pwa-install-button:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: translateY(-1px);
+}
+
+.pwa-dismiss-button {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 20px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease;
+  flex-shrink: 0;
+}
+
+.pwa-dismiss-button:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* PWA Header */
+.pwa-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  background: linear-gradient(135deg, #00A7D4 0%, #0066CC 100%);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(0, 167, 212, 0.3);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+}
+
+.pwa-header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.pwa-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-icon {
+  font-size: 24px;
+  animation: pulse 2s infinite;
+}
+
+.pwa-brand h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: white;
+  font-family: 'Orbitron', sans-serif;
+}
+
+.pwa-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.network-status,
+.sync-status,
+.security-status {
+  font-size: 16px;
+  cursor: help;
+  transition: transform 0.2s ease;
+}
+
+.network-status:hover,
+.sync-status:hover,
+.security-status:hover {
+  transform: scale(1.2);
+}
+
+/* PWA Main Content */
+.pwa-main-content {
+  margin-top: 64px;
+  margin-bottom: 80px;
+  min-height: calc(100vh - 144px);
+  padding: 20px 16px;
+}
+
+/* PWA Bottom Navigation */
+.pwa-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 80px;
+  background: rgba(13, 13, 13, 0.95);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(0, 167, 212, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 8px 16px;
+  z-index: 100;
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 8px 12px;
+  border-radius: 8px;
+  min-width: 60px;
+}
+
+.nav-item:hover {
+  color: var(--text-primary);
+  background: rgba(0, 167, 212, 0.1);
+}
+
+.nav-item.active {
+  color: #00A7D4;
+  background: rgba(0, 167, 212, 0.1);
+}
+
+.nav-item.active .nav-icon {
+  transform: scale(1.1);
+}
+
+.nav-icon {
+  font-size: 20px;
+  transition: transform 0.2s ease;
+}
+
+.nav-label {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* PWA Loading States */
+.pwa-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid rgba(0, 167, 212, 0.3);
+  border-top: 4px solid #00A7D4;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 16px;
+}
+
+.pwa-trading-loaded,
+.wallet-features {
+  padding: 20px;
+  background: rgba(0, 167, 212, 0.05);
+  border: 1px solid rgba(0, 167, 212, 0.2);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.pwa-trading-loaded h3,
+.wallet-features h3 {
+  margin: 0 0 12px 0;
+  color: var(--text-primary);
+  font-size: 18px;
+}
+
+.pwa-trading-loaded ul,
+.wallet-features ul {
+  text-align: left;
+  margin: 16px 0;
+  padding-left: 20px;
+}
+
+.pwa-trading-loaded li,
+.wallet-features li {
+  margin: 8px 0;
+  color: var(--text-secondary);
+}
+
+.pwa-error {
+  padding: 40px 20px;
+  text-align: center;
+  color: #EF4444;
+}
+
+.pwa-error button {
+  margin-top: 16px;
+  background: #EF4444;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+/* Trading Container Adjustments */
+.trading-container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.trading-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.page-title {
+  margin: 0 0 8px 0;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-family: 'Orbitron', sans-serif;
+}
+
+.page-subtitle {
+  margin: 0;
+  font-size: 16px;
+  color: var(--text-secondary);
+}
+
+/* Wallet Container Adjustments */
+.wallet-container {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* Responsive PWA Design */
+@media (max-width: 768px) {
+  .pwa-main-content {
+    padding: 16px 12px;
+  }
+  
+  .pwa-header {
+    height: 56px;
+  }
+  
+  .pwa-main-content {
+    margin-top: 56px;
+    margin-bottom: 80px;
+  }
+  
+  .pwa-brand h1 {
+    font-size: 18px;
+  }
+  
+  .page-title {
+    font-size: 24px;
+  }
+  
+  .nav-icon {
+    font-size: 18px;
+  }
+  
+  .nav-label {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 480px) {
+  .pwa-banner {
+    left: 12px;
+    right: 12px;
+    padding: 12px;
+  }
+  
+  .pwa-banner-text h3 {
+    font-size: 14px;
+  }
+  
+  .pwa-banner-text p {
+    font-size: 12px;
+  }
+  
+  .pwa-install-button {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+}
+
+/* PWA Dark Mode Enhancements */
+@media (prefers-color-scheme: dark) {
+  .pwa-header {
+    background: linear-gradient(135deg, rgba(0, 167, 212, 0.9) 0%, rgba(0, 102, 204, 0.9) 100%);
+  }
+  
+  .pwa-bottom-nav {
+    background: rgba(13, 13, 13, 0.98);
+  }
+}
+
+/* Animation Keyframes */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+/* PWA Specific Utility Classes */
+.pwa-only {
+  display: none;
+}
+
+.pwa-installed .pwa-only {
+  display: block;
+}
+
+.pwa-hidden {
+  display: none !important;
+}
+
+/* iOS Safari specific fixes */
+@supports (-webkit-touch-callout: none) {
+  .pwa-standalone {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Prevent text selection in PWA mode */
+.pwa-installed * {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+.pwa-installed input,
+.pwa-installed textarea {
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
+  user-select: text;
+}
+
+/* PWA Landscape orientation support */
+@media (orientation: landscape) and (max-height: 600px) {
+  .pwa-header {
+    height: 48px;
+  }
+  
+  .pwa-main-content {
+    margin-top: 48px;
+    margin-bottom: 60px;
+  }
+  
+  .pwa-bottom-nav {
+    height: 60px;
+    padding: 4px 16px;
+  }
+  
+  .nav-icon {
+    font-size: 16px;
+  }
+  
+  .nav-label {
+    font-size: 10px;
+  }
+}

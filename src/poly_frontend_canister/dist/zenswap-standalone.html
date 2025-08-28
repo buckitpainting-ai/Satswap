@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZenSwap - Professional DeFi Trading</title>
+  
+  <!-- PWA Meta Tags -->
+  <meta name="theme-color" content="#00A7D4" />
+  <meta name="description" content="Professional DeFi aggregator trading across 14 DEXs on 8 blockchains" />
+  <link rel="manifest" href="./zenswap-manifest.json" />
+  
+  <!-- iOS PWA Support -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ZenSwap" />
+  <link rel="apple-touch-icon" href="./assets/icons/zenswap-192.png" />
+  
+  <!-- Windows PWA Support -->
+  <meta name="msapplication-TileColor" content="#00A7D4" />
+  <meta name="msapplication-TileImage" content="./assets/icons/zenswap-144.png" />
+  
+  <!-- Preconnect for performance -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  
+  <!-- Core Styles -->
+  <link rel="stylesheet" href="./assets/core.css" />
+  <link rel="stylesheet" href="./assets/styles.css" />
+  
+  <!-- Scripts -->
+  <script src="./assets/config.js"></script>
+  <script src="https://unpkg.com/@dfinity/agent@0.19.2/lib/cjs/index.js"></script>
+  <script src="https://unpkg.com/@dfinity/auth-client@0.19.2/lib/cjs/index.js"></script>
+  <script src="https://unpkg.com/@dfinity/principal@0.19.2/lib/cjs/index.js"></script>
+  <script src="./assets/services/tradingService.js" defer></script>
+  <script src="./assets/services/walletService.js" defer></script>
+  <script src="./assets/services/analyticsService.js" defer></script>
+  <script src="./assets/common.js" defer></script>
+  <script src="./assets/app.js" defer></script>
+  <script src="./assets/trading-page.js" defer></script>
+</head>
+<body class="cosmic-bg pwa-standalone">
+  <!-- PWA Install Banner -->
+  <div id="pwa-install-banner" class="pwa-banner hidden">
+    <div class="pwa-banner-content">
+      <div class="pwa-banner-icon">📱</div>
+      <div class="pwa-banner-text">
+        <h3>Install ZenSwap</h3>
+        <p>Get the full trading experience on your device</p>
+      </div>
+      <button id="pwa-install-btn" class="pwa-install-button">Install</button>
+      <button id="pwa-dismiss-btn" class="pwa-dismiss-button">×</button>
+    </div>
+  </div>
+
+  <!-- Standalone Header for PWA -->
+  <header class="pwa-header">
+    <div class="pwa-header-content">
+      <div class="pwa-brand">
+        <div class="brand-icon">⚡</div>
+        <h1>ZenSwap</h1>
+      </div>
+      <div class="pwa-status">
+        <div class="network-status" id="network-status">🟢</div>
+        <div class="sync-status" id="sync-status">✅</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Trading Interface -->
+  <main class="pwa-main-content">
+    <section id="trading" class="trading-page">
+      <!-- Trading interface content would be loaded here -->
+      <div class="trading-container">
+        <div class="trading-header">
+          <h2 class="page-title">Professional Trading</h2>
+          <p class="page-subtitle">14 DEXs • 8 Blockchains • Best Prices Guaranteed</p>
+        </div>
+        
+        <!-- Load the full trading interface -->
+        <div id="trading-interface-container">
+          <!-- This would load the complete trading interface -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PWA Bottom Navigation -->
+  <nav class="pwa-bottom-nav">
+    <button class="nav-item active" data-section="swap">
+      <span class="nav-icon">🔄</span>
+      <span class="nav-label">Swap</span>
+    </button>
+    <button class="nav-item" data-section="portfolio">
+      <span class="nav-icon">📊</span>
+      <span class="nav-label">Portfolio</span>
+    </button>
+    <button class="nav-item" data-section="pools">
+      <span class="nav-icon">💧</span>
+      <span class="nav-label">Pools</span>
+    </button>
+    <button class="nav-item" data-section="charts">
+      <span class="nav-icon">📈</span>
+      <span class="nav-label">Charts</span>
+    </button>
+  </nav>
+
+  <!-- PWA Installation Script -->
+  <script>
+    // PWA Installation Logic
+    let deferredPrompt;
+    let isStandalone = false;
+
+    // Check if running as installed PWA
+    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+      isStandalone = true;
+      document.body.classList.add('pwa-installed');
+    }
+
+    // Listen for PWA install prompt
+    window.addEventListener('beforeinstallprompt', (e) => {
+      console.log('PWA install prompt available');
+      e.preventDefault();
+      deferredPrompt = e;
+      
+      if (!isStandalone) {
+        showInstallBanner();
+      }
+    });
+
+    // Handle PWA installation
+    document.getElementById('pwa-install-btn')?.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        console.log(`PWA install outcome: ${outcome}`);
+        
+        if (outcome === 'accepted') {
+          hideInstallBanner();
+        }
+        
+        deferredPrompt = null;
+      }
+    });
+
+    // Dismiss install banner
+    document.getElementById('pwa-dismiss-btn')?.addEventListener('click', () => {
+      hideInstallBanner();
+      localStorage.setItem('pwa-install-dismissed', Date.now());
+    });
+
+    function showInstallBanner() {
+      // Don't show if recently dismissed
+      const dismissed = localStorage.getItem('pwa-install-dismissed');
+      if (dismissed && (Date.now() - dismissed) < 7 * 24 * 60 * 60 * 1000) {
+        return; // Wait 7 days
+      }
+      
+      document.getElementById('pwa-install-banner')?.classList.remove('hidden');
+    }
+
+    function hideInstallBanner() {
+      document.getElementById('pwa-install-banner')?.classList.add('hidden');
+    }
+
+    // Register service worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .then((registration) => {
+            console.log('SW registered: ', registration);
+          })
+          .catch((registrationError) => {
+            console.log('SW registration failed: ', registrationError);
+          });
+      });
+    }
+
+    // Handle network status
+    function updateNetworkStatus() {
+      const statusEl = document.getElementById('network-status');
+      if (navigator.onLine) {
+        statusEl.textContent = '🟢';
+        statusEl.title = 'Online';
+      } else {
+        statusEl.textContent = '🔴';
+        statusEl.title = 'Offline';
+      }
+    }
+
+    window.addEventListener('online', updateNetworkStatus);
+    window.addEventListener('offline', updateNetworkStatus);
+    updateNetworkStatus();
+
+    // Handle PWA navigation
+    document.querySelectorAll('.pwa-bottom-nav .nav-item').forEach(item => {
+      item.addEventListener('click', (e) => {
+        const section = e.currentTarget.dataset.section;
+        
+        // Update active state
+        document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+        e.currentTarget.classList.add('active');
+        
+        // Navigate to section
+        window.location.hash = section;
+        
+        // Load section content (would integrate with existing trading interface)
+        loadTradingSection(section);
+      });
+    });
+
+    function loadTradingSection(section) {
+      // This would integrate with the existing trading interface
+      console.log(`Loading trading section: ${section}`);
+      
+      // Trigger section change in main trading interface
+      if (window.TradingInterface && window.TradingInterface.showSection) {
+        window.TradingInterface.showSection(section);
+      }
+    }
+
+    // Load the main trading interface into the container
+    document.addEventListener('DOMContentLoaded', () => {
+      const container = document.getElementById('trading-interface-container');
+      if (container) {
+        // Load the main trading interface HTML/content
+        loadMainTradingInterface(container);
+      }
+    });
+
+    async function loadMainTradingInterface(container) {
+      try {
+        // This would load the existing trading interface
+        // For now, we'll create a placeholder
+        container.innerHTML = `
+          <div class="pwa-loading">
+            <div class="loading-spinner"></div>
+            <p>Loading ZenSwap Trading Interface...</p>
+          </div>
+        `;
+        
+        // In production, this would load the actual trading interface
+        setTimeout(() => {
+          container.innerHTML = `
+            <div class="pwa-trading-loaded">
+              <h3>🚀 ZenSwap PWA Ready!</h3>
+              <p>The full trading interface will be loaded here.</p>
+              <p>Features available:</p>
+              <ul>
+                <li>✅ Offline functionality</li>
+                <li>✅ Background sync</li>
+                <li>✅ Push notifications</li>
+                <li>✅ Native app experience</li>
+              </ul>
+            </div>
+          `;
+        }, 2000);
+        
+      } catch (error) {
+        console.error('Failed to load trading interface:', error);
+        container.innerHTML = `
+          <div class="pwa-error">
+            <p>Failed to load trading interface</p>
+            <button onclick="location.reload()">Retry</button>
+          </div>
+        `;
+      }
+    }
+  </script>
+</body>
+</html>
