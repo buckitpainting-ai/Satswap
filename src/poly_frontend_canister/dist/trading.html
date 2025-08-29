@@ -14,13 +14,14 @@
   
   <!-- Config & ICP libs -->
   <script src="./assets/config.js"></script>
+  <script src="./js/config.js"></script>
   <script src="https://unpkg.com/@dfinity/agent@0.19.2/lib/umd/index.js"></script>
   <script src="https://unpkg.com/@dfinity/auth-client@0.19.2/lib/umd/index.js"></script>
   <script src="https://unpkg.com/@dfinity/principal@0.19.2/lib/umd/index.js"></script>
   
   <!-- Services -->
   <script src="./assets/services/walletService.js" defer></script>
-  <script src="./assets/services/tradingService.js" defer></script>
+  <script src="./js/ic-bridge.js" defer></script>
   <script src="./assets/services/analyticsService.js" defer></script>
   <script src="./assets/services/fiatRampService.js" defer></script>
   <script src="./assets/fiatRampUI.js" defer></script>
@@ -79,6 +80,126 @@
       padding: 6px 12px;
       font-size: 0.8rem;
       font-weight: 500;
+    }
+    
+    /* App Download Section */
+    .app-download-section {
+      background: rgba(0, 167, 212, 0.1);
+      border: 1px solid rgba(0, 167, 212, 0.3);
+      border-radius: 16px;
+      padding: 24px;
+      margin: 30px auto;
+      max-width: 800px;
+    }
+    
+    .download-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    
+    .download-tab {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 12px 20px;
+      color: #a0a0a0;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    
+    .download-tab:hover {
+      background: rgba(0, 167, 212, 0.2);
+      border-color: rgba(0, 167, 212, 0.5);
+      color: #00a7d4;
+    }
+    
+    .download-tab.active {
+      background: rgba(0, 167, 212, 0.3);
+      border-color: #00a7d4;
+      color: #00a7d4;
+    }
+    
+    .tab-icon {
+      font-size: 1.2rem;
+    }
+    
+    .download-content {
+      position: relative;
+    }
+    
+    .download-option {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    
+    .download-option.active {
+      display: flex;
+    }
+    
+    .download-info h3 {
+      color: #00a7d4;
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    
+    .download-info p {
+      color: #a0a0a0;
+      font-size: 0.9rem;
+      margin: 0;
+    }
+    
+    .download-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    
+    .download-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: none;
+    }
+    
+    .download-btn.primary {
+      background: linear-gradient(135deg, #00a7d4, #0066ff);
+      color: white;
+    }
+    
+    .download-btn.primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0, 167, 212, 0.4);
+    }
+    
+    .download-btn.secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: #a0a0a0;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .download-btn.secondary:hover {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
     }
     
     .trading-layout {
@@ -1019,6 +1140,39 @@
         font-size: 0.7rem;
         padding: 4px 8px;
       }
+      
+      /* Mobile download section */
+      .app-download-section {
+        padding: 16px;
+        margin: 20px auto;
+      }
+      
+      .download-tabs {
+        flex-direction: column;
+        gap: 8px;
+      }
+      
+      .download-tab {
+        justify-content: center;
+        padding: 12px 16px;
+      }
+      
+      .download-option {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+      
+      .download-actions {
+        width: 100%;
+        justify-content: center;
+      }
+      
+      .download-btn {
+        flex: 1;
+        justify-content: center;
+        min-width: 120px;
+      }
     }
     
     @media (max-width: 1200px) {
@@ -1154,6 +1308,71 @@
         <span class="dex-badge">Cetus</span>
         <span class="dex-badge">QuickSwap</span>
         <span class="dex-badge">Camelot</span>
+      </div>
+      
+      <!-- Download/Install Section -->
+      <div class="app-download-section">
+        <div class="download-tabs">
+          <button class="download-tab active" data-app="zenswap">
+            <span class="tab-icon">⚡</span>
+            <span class="tab-text">ZenSwap App</span>
+          </button>
+          <button class="download-tab" data-app="widget">
+            <span class="tab-icon">🧩</span>
+            <span class="tab-text">Widget</span>
+          </button>
+          <button class="download-tab" data-app="wallet">
+            <span class="tab-icon">💳</span>
+            <span class="tab-text">ZenWallet</span>
+          </button>
+        </div>
+        
+        <div class="download-content">
+          <div class="download-option active" id="zenswap-download">
+            <div class="download-info">
+              <h3>ZenSwap Standalone App</h3>
+              <p>Full-featured DEX aggregator for desktop and mobile</p>
+            </div>
+            <div class="download-actions">
+              <a href="zenswap-standalone.html" target="_blank" class="download-btn primary">
+                <span>🚀</span> Launch App
+              </a>
+              <button class="download-btn secondary" onclick="installZenSwapPWA()">
+                <span>📱</span> Install PWA
+              </button>
+            </div>
+          </div>
+          
+          <div class="download-option" id="widget-download">
+            <div class="download-info">
+              <h3>ZenSwap Widget</h3>
+              <p>Embeddable trading widget for your website</p>
+            </div>
+            <div class="download-actions">
+              <a href="zenswap-widget.html" target="_blank" class="download-btn primary">
+                <span>🧩</span> View Widget
+              </a>
+              <button class="download-btn secondary" onclick="copyWidgetCode()">
+                <span>📋</span> Copy Embed Code
+              </button>
+            </div>
+          </div>
+          
+          <div class="download-option" id="wallet-download">
+            <div class="download-info">
+              <h3>ZenWallet</h3>
+              <p>Multi-chain wallet with DeFi integration</p>
+            </div>
+            <div class="download-actions">
+              <a href="zenwallet-standalone.html" target="_blank" class="download-btn primary">
+                <span>💳</span> Launch Wallet
+              </a>
+              <button class="download-btn secondary" onclick="installZenWalletPWA()">
+                <span>📱</span> Install PWA
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
     
@@ -2300,7 +2519,84 @@
           hideTokenModal();
         }
       });
+      
+      // Download Tab Functionality
+      const downloadTabs = document.querySelectorAll('.download-tab');
+      const downloadOptions = document.querySelectorAll('.download-option');
+      
+      downloadTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          // Remove active from all tabs and options
+          downloadTabs.forEach(t => t.classList.remove('active'));
+          downloadOptions.forEach(o => o.classList.remove('active'));
+          
+          // Add active to clicked tab
+          tab.classList.add('active');
+          
+          // Show corresponding option
+          const appType = tab.dataset.app;
+          document.getElementById(`${appType}-download`).classList.add('active');
+        });
+      });
     });
+    
+    // PWA Installation Functions
+    let deferredPrompt;
+    
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+    
+    function installZenSwapPWA() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then((choiceResult) => {
+          if (choiceResult.outcome === 'accepted') {
+            console.log('ZenSwap PWA installed');
+          }
+          deferredPrompt = null;
+        });
+      } else {
+        // Fallback - open standalone app
+        window.open('zenswap-standalone.html', '_blank');
+      }
+    }
+    
+    function installZenWalletPWA() {
+      // For now, open the standalone wallet
+      window.open('zenwallet-standalone.html', '_blank');
+    }
+    
+    function copyWidgetCode() {
+      const widgetCode = `<iframe 
+  src="${window.location.origin}/zenswap-widget.html" 
+  width="400" 
+  height="600" 
+  frameborder="0"
+  style="border-radius: 16px; box-shadow: 0 8px 32px rgba(0,0,0,0.3);">
+</iframe>`;
+      
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(widgetCode).then(() => {
+          alert('✅ Widget embed code copied to clipboard!');
+        });
+      } else {
+        // Fallback for older browsers
+        const textArea = document.createElement('textarea');
+        textArea.value = widgetCode;
+        document.body.appendChild(textArea);
+        textArea.select();
+        try {
+          document.execCommand('copy');
+          alert('✅ Widget embed code copied to clipboard!');
+        } catch (err) {
+          alert('❌ Failed to copy. Please copy manually from the console.');
+          console.log('Widget Embed Code:', widgetCode);
+        }
+        document.body.removeChild(textArea);
+      }
+    }
   </script>
 </body>
 </html>
