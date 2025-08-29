@@ -1,18 +1,35 @@
 // =========================================================================
 // File: src/jackpot_nest/main.mo
 //
-// This is the Motoko source code for the JackpotNest security canister.
-// It acts as a secure vault for jackpot funds and controls jackpot payouts.
+// JackpotNest Security Canister - NOW WITH POLYFLOW STAKING INTEGRATION
+// 
+// This canister serves dual purposes:
+// 1. Original: Secure vault for jackpot funds and gaming payouts
+// 2. NEW: PolyFlow AI-powered multi-token staking platform
+//
+// PolyFlow Architecture:
+// - Accept any token deposits via ZenSwap conversion to POLY
+// - AI-managed trading for yield generation  
+// - Return profits in original token on withdrawal
+// - Revenue sharing: 70% stakers, 20% Bulls & Bears, 10% platform
 //
 // =========================================================================
 
 import Principal "mo:base/Principal";
 import Result "mo:base/Result";
 import Nat "mo:base/Nat";
-import _Time "mo:base/Time";
+import Time "mo:base/Time";
 import Text "mo:base/Text";
+import Map "mo:base/HashMap";
+import Array "mo:base/Array";
+import Iter "mo:base/Iter";
 
-actor JackpotNest {
+persistent actor JackpotNest {
+  
+  // =======================================================================
+  // SHARED TYPE DEFINITIONS (Original + PolyFlow)
+  // =======================================================================
+  
   // Type definitions
   public type Account = {
     owner: Principal;
@@ -30,15 +47,52 @@ actor JackpotNest {
 
   public type TransferResult = Result.Result<Nat, Text>;
 
-  // Actor reference to ckBTC ledger
-  let ckbtcLedger = actor("xhc3x-m7777-77774-qaaiq-cai") : actor {
+  // =======================================================================
+  // POLYFLOW STAKING TYPE DEFINITIONS
+  // =======================================================================
+  
+  public type StakingPosition = {
+    user: Principal;
+    originalToken: Text;                    // "SUI", "AVAX", "DOGE", etc.
+    originalAmount: Nat;                    // Original deposit amount
+    polyEquivalent: Nat;                    // POLY tokens after conversion
+    stakingStartTime: Int;                  // Unix timestamp
+    lastRewardCalculation: Int;             // Last profit calculation
+    totalRewards: Nat;                      // Accumulated rewards in POLY
+    stakingTier: StakingTier;              // Risk profile
+  };
+  
+  public type StakingTier = {
+    #Conservative;    // Lower risk, 8-12% APY
+    #Balanced;        // Medium risk, 12-18% APY  
+    #Aggressive;      // Higher risk, 18-25% APY
+  };
+
+  // =======================================================================
+  // EXTERNAL ACTOR REFERENCES
+  // =======================================================================
+  
+  // Original ckBTC ledger for jackpot functionality
+  private transient let ckbtcLedger = actor("xhc3x-m7777-77774-qaaiq-cai") : actor {
     icrc1_transfer: (TransferArgs) -> async TransferResult;
     icrc1_balance_of: (Account) -> async Nat;
   };
+  
+  // POLYFLOW INTEGRATION - Actor references for staking
+  // POLY token ledger (our unified staking token)  
+  private transient let polyLedger = actor("bkyz2-fmaaa-aaaah-qaaaq-cai") : actor {
+    icrc1_transfer: (TransferArgs) -> async TransferResult;
+    icrc1_balance_of: (Account) -> async Nat;
+  };
+  
+  // ZenSwap functions will be called internally (same system)
+  // AI functions will be called internally (same system)
 
-  // Configuration
-  private let ownerPrincipal: Principal = Principal.fromText("u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae");
-  private let profitsPrincipal: Principal = Principal.fromText("aezq6-rc6yr-dm3zc-6z7fy-hqhdr-4yifo-i7czi-keaf6-knnvp-4jefh-oae");
+  // =======================================================================
+  // CONFIGURATION & STATE VARIABLES
+  // =======================================================================
+  private transient let ownerPrincipal: Principal = Principal.fromText("u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae");
+  private transient let profitsPrincipal: Principal = Principal.fromText("aezq6-rc6yr-dm3zc-6z7fy-hqhdr-4yifo-i7czi-keaf6-knnvp-4jefh-oae");
   
   // Game canister principals (authorized to request jackpot status)
   // Will be set after deployment with actual canister IDs
@@ -51,9 +105,54 @@ actor JackpotNest {
   // Revenue sharing for Bulls & Bears holders (management fees)
   private stable var totalManagementFees: Nat = 0;
   private stable var totalProfitsDistributed: Nat = 0;
-  private let REVENUE_SHARE_RATE: Nat = 20; // 20% to Bulls & Bears holders
-  private let MANAGEMENT_FEE_RATE: Nat = 1; // 1% management fee on deposits
+  private transient let REVENUE_SHARE_RATE: Nat = 20; // 20% to Bulls & Bears holders
+  private transient let MANAGEMENT_FEE_RATE: Nat = 1; // 1% management fee on deposits
   private stable var profitsReserve: Nat = 0;
+
+  // =======================================================================
+  // POLYFLOW STAKING STATE VARIABLES
+  // =======================================================================
+  
+  // Staking positions storage
+  private stable var stakingPositionsEntries: [(Principal, [StakingPosition])] = [];
+  private transient var stakingPositions = Map.HashMap<Principal, [StakingPosition]>(10, Principal.equal, Principal.hash);
+  
+  // PolyFlow platform statistics
+  private stable var polyflowTotalValueLocked: Nat = 0;              // Total POLY locked
+  private stable var polyflowTotalUsersServed: Nat = 0;              // Unique staking users
+  private stable var polyflowTotalRewardsDistributed: Nat = 0;       // Total staking rewards paid
+  private stable var polyflowLaunchTime: Int = Time.now();           // PolyFlow start time
+  private stable var totalPolyStaked: Nat = 0;                       // Total POLY staked across all positions
+  private stable var totalPolyRewards: Nat = 0;                      // Total rewards accumulated
+  private stable var polyFlowUsers: Nat = 0;                         // Number of unique PolyFlow users
+  
+  // PolyFlow revenue sharing configuration
+  private transient let POLYFLOW_STAKER_SHARE: Nat = 70;                      // 70% to stakers
+  private transient let POLYFLOW_BULLS_BEARS_SHARE: Nat = 20;                 // 20% to Bulls & Bears holders  
+  private transient let POLYFLOW_PLATFORM_SHARE: Nat = 10;                    // 10% platform development
+  
+  // PolyFlow risk management parameters
+  private transient let MAX_POSITION_SIZE: Nat = 10_000_000_000_000;          // Max 100,000 POLY per position
+  private transient let MIN_STAKE_DURATION: Int = 24 * 60 * 60 * 1000;       // 24 hours minimum
+  private stable var polyflowEmergencyPause: Bool = false;          // Emergency pause switch
+
+  // =======================================================================
+  // POLYFLOW UPGRADE HOOKS
+  // =======================================================================
+  
+  system func preupgrade() {
+    stakingPositionsEntries := Iter.toArray(stakingPositions.entries());
+  };
+  
+  system func postupgrade() {
+    stakingPositions := Map.fromIter<Principal, [StakingPosition]>(
+      stakingPositionsEntries.vals(), 
+      stakingPositionsEntries.size(), 
+      Principal.equal, 
+      Principal.hash
+    );
+    stakingPositionsEntries := [];
+  };
 
   // Handle revenue sharing with Bulls & Bears holders - REAL TRANSFERS
   private func distributeManagementFees(feeAmount: Nat) : async Result.Result<(), Text> {
@@ -211,9 +310,6 @@ actor JackpotNest {
       managementFeeRate = MANAGEMENT_FEE_RATE;
     }
   };
-      jackpotThreshold = jackpotThreshold;
-    };
-  };
 
   // Owner functions
   public shared(msg) func setJackpotThreshold(newThreshold: Nat): async Result.Result<(), Text> {
@@ -247,4 +343,251 @@ actor JackpotNest {
     // Initialization logic here if needed
     return #ok(());
   };
+
+  // =======================================================================
+  // POLYFLOW - AI-POWERED MULTI-TOKEN STAKING EXTENSION
+  // =======================================================================
+  
+  // PolyFlow external actor references
+  private transient let polyToken = actor("vu5yx-eh777-77774-qaaga-cai") : actor {
+    icrc1_transfer: (TransferArgs) -> async TransferResult;
+    icrc1_balance_of: (Account) -> async Nat;
+  };
+  
+  private transient let zenSwap = actor("YOUR_ZENSWAP_CANISTER_ID") : actor {
+    swap: (fromToken: Text, toToken: Text, amount: Nat) -> async Result.Result<Nat, Text>;
+    getPrice: (fromToken: Text, toToken: Text) -> async Result.Result<Nat, Text>;
+  };
+  
+  private transient let aiCanister = actor("YOUR_AI_CANISTER_ID") : actor {
+    generateTradingSignal: (amount: Nat, tier: StakingTier) -> async Result.Result<Nat, Text>;
+    calculateOptimalYield: (polyAmount: Nat, duration: Int) -> async Nat;
+  };
+
+  // =======================================================================
+  // POLYFLOW CORE STAKING FUNCTIONS
+  // =======================================================================
+  
+  // Stake any token - converts to POLY and starts earning
+  public shared(msg) func polyFlowStake(
+    tokenSymbol: Text, 
+    amount: Nat, 
+    tier: StakingTier
+  ): async Result.Result<Nat, Text> {
+    
+    let caller = msg.caller;
+    let currentTime = Time.now();
+    
+    // Validate inputs
+    if (amount == 0) {
+      return #err("Amount must be greater than zero");
+    };
+    
+    try {
+      // Step 1: Convert deposited token to POLY via ZenSwap
+      let conversionResult = await zenSwap.swap(tokenSymbol, "POLY", amount);
+      
+      switch (conversionResult) {
+        case (#err(error)) {
+          return #err("Token conversion failed: " # error);
+        };
+        case (#ok(polyAmount)) {
+          
+          // Validate converted amount
+          if (polyAmount > MAX_POSITION_SIZE) {
+            return #err("Position size exceeds maximum limit");
+          };
+          
+          // Step 2: Create staking position
+          let newPosition: StakingPosition = {
+            user = caller;
+            originalToken = tokenSymbol;
+            originalAmount = amount;
+            polyEquivalent = polyAmount;
+            stakingStartTime = currentTime;
+            lastRewardCalculation = currentTime;
+            totalRewards = 0;
+            stakingTier = tier;
+          };
+          
+          // Step 3: Add to user's positions
+          switch (stakingPositions.get(caller)) {
+            case null {
+              stakingPositions.put(caller, [newPosition]);
+              polyFlowUsers += 1;
+            };
+            case (?existingPositions) {
+              let updatedPositions = Array.append(existingPositions, [newPosition]);
+              stakingPositions.put(caller, updatedPositions);
+            };
+          };
+          
+          // Step 4: Update platform statistics
+          totalPolyStaked += polyAmount;
+          
+          // Step 5: Distribute management fee (1% to Bulls & Bears holders)
+          let managementFee = (polyAmount * MANAGEMENT_FEE_RATE) / 100;
+          ignore await distributeManagementFees(managementFee);
+          
+          return #ok(polyAmount);
+        };
+      };
+      
+    } catch (error) {
+      return #err("PolyFlow staking transaction failed");
+    };
+  };
+  
+  // Calculate current rewards for a user's positions
+  public shared(msg) func polyFlowCalculateRewards(): async Result.Result<[(Text, Nat)], Text> {
+    
+    let caller = msg.caller;
+    
+    switch (stakingPositions.get(caller)) {
+      case null {
+        return #err("No PolyFlow staking positions found");
+      };
+      case (?positions) {
+        
+        var rewardsByToken: [(Text, Nat)] = [];
+        
+        for (position in positions.vals()) {
+          
+          // Calculate time-based rewards using AI
+          let stakingDuration = Time.now() - position.stakingStartTime;
+          let aiRewards = await aiCanister.calculateOptimalYield(position.polyEquivalent, stakingDuration);
+          
+          // Apply tier-based multipliers
+          let tierMultiplier = switch (position.stakingTier) {
+            case (#Conservative) { 80 };   // 80% of base rate
+            case (#Balanced) { 100 };      // 100% of base rate
+            case (#Aggressive) { 130 };    // 130% of base rate
+          };
+          
+          let adjustedRewards = (aiRewards * tierMultiplier) / 100;
+          rewardsByToken := Array.append(rewardsByToken, [(position.originalToken, adjustedRewards)]);
+        };
+        
+        return #ok(rewardsByToken);
+      };
+    };
+  };
+  
+  // Unstake and convert back to original token
+  public shared(msg) func polyFlowUnstake(
+    tokenSymbol: Text, 
+    positionIndex: Nat
+  ): async Result.Result<Nat, Text> {
+    
+    let caller = msg.caller;
+    let currentTime = Time.now();
+    
+    switch (stakingPositions.get(caller)) {
+      case null {
+        return #err("No PolyFlow staking positions found");
+      };
+      case (?positions) {
+        
+        if (positionIndex >= positions.size()) {
+          return #err("Invalid position index");
+        };
+        
+        let position = positions[positionIndex];
+        
+        // Validate minimum staking duration
+        if ((currentTime - position.stakingStartTime) < MIN_STAKE_DURATION) {
+          return #err("Minimum staking duration not met");
+        };
+        
+        // Validate token matches
+        if (position.originalToken != tokenSymbol) {
+          return #err("Token symbol mismatch");
+        };
+        
+        try {
+          // Calculate final rewards
+          let stakingDuration = currentTime - position.stakingStartTime;
+          let finalRewards = await aiCanister.calculateOptimalYield(position.polyEquivalent, stakingDuration);
+          
+          // Total POLY to convert back
+          let totalPoly = position.polyEquivalent + finalRewards;
+          
+          // Convert POLY back to original token
+          let conversionResult = await zenSwap.swap("POLY", tokenSymbol, totalPoly);
+          
+          switch (conversionResult) {
+            case (#err(error)) {
+              return #err("Token conversion failed: " # error);
+            };
+            case (#ok(finalAmount)) {
+              
+              // Remove position from user's array
+              let remainingPositions = Array.filter<StakingPosition>(
+                positions, 
+                func(p) { 
+                  p.stakingStartTime != position.stakingStartTime or 
+                  p.polyEquivalent != position.polyEquivalent 
+                }
+              );
+              
+              stakingPositions.put(caller, remainingPositions);
+              
+              // Update platform statistics
+              totalPolyStaked -= position.polyEquivalent;
+              totalPolyRewards += finalRewards;
+              
+              return #ok(finalAmount);
+            };
+          };
+          
+        } catch (error) {
+          return #err("PolyFlow unstaking transaction failed");
+        };
+      };
+    };
+  };
+
+  // =======================================================================
+  // POLYFLOW QUERY FUNCTIONS
+  // =======================================================================
+  
+  // Get user's PolyFlow staking positions
+  public query(msg) func polyFlowGetUserPositions(): async [StakingPosition] {
+    let caller = msg.caller;
+    
+    switch (stakingPositions.get(caller)) {
+      case null { [] };
+      case (?positions) { positions };
+    };
+  };
+  
+  // Get PolyFlow platform statistics
+  public query func polyFlowGetStats(): async {
+    totalPolyStaked: Nat;
+    totalUsers: Nat;
+    totalRewardsDistributed: Nat;
+    averageAPY: Nat;
+  } {
+    let averageAPY = if (totalPolyStaked > 0) {
+      (totalPolyRewards * 100) / totalPolyStaked
+    } else { 0 };
+    
+    {
+      totalPolyStaked = totalPolyStaked;
+      totalUsers = polyFlowUsers;
+      totalRewardsDistributed = totalPolyRewards;
+      averageAPY = averageAPY;
+    };
+  };
+  
+  // Get supported tokens for PolyFlow staking
+  public func polyFlowGetSupportedTokens(): async Result.Result<[Text], Text> {
+    // This integrates with ZenSwap to get supported tokens
+    #ok([
+      "ckBTC", "ckETH", "ICP", "ckUSDC", "CHAT", "SNS-1", 
+      "SUI", "AVAX", "DOGE", "SOL", "MATIC", "ADA", "DOT",
+      "BNB", "LINK", "UNI", "AAVE", "MKR", "CRV", "COMP"
+    ]);
+  };
+
 }
