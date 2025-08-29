@@ -1,0 +1,368 @@
+/* 🌐 MULTI-TLD DOMAIN EMPIRE STYLES */
+
+/* Domain Registry Launch Option */
+.domain-registry-features {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.domain-feature {
+  background: rgba(0, 167, 212, 0.1);
+  border: 1px solid rgba(0, 167, 212, 0.3);
+  border-radius: 8px;
+  padding: 12px;
+  text-align: center;
+}
+
+.tld-showcase {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+
+.tld-badge {
+  background: linear-gradient(135deg, #00a7d4, #0066ff);
+  color: white;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.domain-pricing {
+  background: rgba(255, 215, 0, 0.1);
+  border: 1px solid rgba(255, 215, 0, 0.3);
+  border-radius: 8px;
+  padding: 16px;
+  margin: 16px 0;
+}
+
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.price-tier {
+  text-align: center;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 6px;
+}
+
+.price-tier .tier-name {
+  font-weight: 600;
+  color: #ffd700;
+  font-size: 0.9rem;
+}
+
+.price-tier .tier-price {
+  color: white;
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 4px 0;
+}
+
+.price-tier .tier-example {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.8rem;
+}
+
+/* Domain Marketplace Styles */
+.domain-marketplace-section {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 24px;
+  margin: 20px 0;
+}
+
+.domain-filters {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.domain-filter-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.7);
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.domain-filter-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+}
+
+.domain-filter-btn.active {
+  background: linear-gradient(135deg, #00a7d4, #0066ff);
+  border-color: #00a7d4;
+  color: white;
+}
+
+.domain-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.domain-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 20px;
+  transition: all 0.3s;
+  cursor: pointer;
+}
+
+.domain-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 30px rgba(0, 167, 212, 0.2);
+  border-color: rgba(0, 167, 212, 0.5);
+}
+
+.domain-name {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: white;
+  margin-bottom: 8px;
+  word-break: break-word;
+}
+
+.domain-tld {
+  background: linear-gradient(135deg, #00a7d4, #0066ff);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-left: 4px;
+}
+
+.domain-price {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #00ff88;
+  margin: 12px 0;
+}
+
+.domain-price .currency {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.domain-stats {
+  display: flex;
+  justify-content: space-between;
+  margin: 12px 0;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.domain-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+
+.domain-tag {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.8);
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.domain-tag.premium {
+  background: linear-gradient(135deg, #ffd700, #ffb347);
+  color: #000;
+}
+
+.domain-tag.new {
+  background: linear-gradient(135deg, #00ff88, #00d4aa);
+  color: #000;
+}
+
+.domain-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.domain-btn {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 0.9rem;
+}
+
+.domain-btn.primary {
+  background: linear-gradient(135deg, #00a7d4, #0066ff);
+  color: white;
+}
+
+.domain-btn.primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 15px rgba(0, 167, 212, 0.3);
+}
+
+.domain-btn.secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.domain-btn.secondary:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+}
+
+/* Domain Search */
+.domain-search {
+  position: relative;
+  margin-bottom: 24px;
+}
+
+.domain-search-input {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  padding: 16px 50px 16px 20px;
+  color: white;
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+.domain-search-input::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.domain-search-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: linear-gradient(135deg, #00a7d4, #0066ff);
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* Premium Domain Showcase */
+.premium-domains {
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), rgba(255, 140, 0, 0.1));
+  border: 1px solid rgba(255, 215, 0, 0.3);
+  border-radius: 16px;
+  padding: 24px;
+  margin: 20px 0;
+}
+
+.premium-domains h3 {
+  color: #ffd700;
+  margin-bottom: 20px;
+  font-size: 1.3rem;
+}
+
+.premium-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 16px;
+}
+
+.premium-domain {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 215, 0, 0.2);
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+}
+
+.premium-domain-name {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #ffd700;
+  margin-bottom: 8px;
+}
+
+.premium-domain-price {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #00ff88;
+  margin-bottom: 8px;
+}
+
+.premium-domain-desc {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.85rem;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .domain-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .domain-filters {
+    flex-direction: column;
+  }
+  
+  .premium-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .pricing-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Animation Effects */
+@keyframes domainPulse {
+  0% { box-shadow: 0 0 0 0 rgba(0, 167, 212, 0.4); }
+  70% { box-shadow: 0 0 0 10px rgba(0, 167, 212, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 167, 212, 0); }
+}
+
+.domain-card.featured {
+  animation: domainPulse 2s infinite;
+}
+
+.domain-card.sold {
+  opacity: 0.6;
+  filter: grayscale(50%);
+}
+
+.domain-card.sold::after {
+  content: "SOLD";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-15deg);
+  background: #ff4444;
+  color: white;
+  padding: 8px 24px;
+  font-weight: 700;
+  font-size: 1.2rem;
+  border-radius: 8px;
+  z-index: 10;
+}

@@ -42,10 +42,54 @@
         </div>
       </div>
       <div class="marketplace-controls">
-        <div class="collection-info-bar">
+        <div class="collection-filter-tabs">
+          <button class="filter-tab active" data-collection="ordinals" onclick="switchCollection('ordinals')">
+            🎨 Bitcoin Ordinals <span class="count">(500)</span>
+          </button>
+          <button class="filter-tab" data-collection="domains" onclick="switchCollection('domains')">
+            🌐 ZenDomains <span class="count" id="domain-count">(1,247)</span>
+          </button>
+          <button class="filter-tab" data-collection="all" onclick="switchCollection('all')">
+            🏆 All Collections <span class="count">(1,747)</span>
+          </button>
+        </div>
+        
+        <div class="collection-info-bar" id="ordinals-info">
           <div class="collection-summary">
             <h2 class="collection-title"><span class="collection-icon">🎨</span> Bitcoin Ordinal Collection <span class="collection-count">(500 pieces)</span></h2>
             <p class="scroll-hint">← Scroll horizontally to explore the full collection →</p>
+          </div>
+        </div>
+        
+        <div class="collection-info-bar" id="domains-info" style="display: none;">
+          <div class="collection-summary">
+            <h2 class="collection-title"><span class="collection-icon">🌐</span> ZenDomains Registry <span class="collection-count">(1,247 domains)</span></h2>
+            <p class="scroll-hint">Trade premium blockchain domains across multiple TLDs</p>
+          </div>
+          <div class="domain-filters">
+            <select class="domain-tld-filter" id="tld-filter" onchange="filterByTLD()">
+              <option value="all">All TLDs</option>
+              <option value="zen">🧘 .zen</option>
+              <option value="btc">₿ .btc</option>
+              <option value="eth">🔷 .eth</option>
+              <option value="sol">☀️ .sol</option>
+              <option value="icp">♾️ .icp</option>
+            </select>
+            <select class="domain-price-filter" id="price-filter" onchange="filterByPrice()">
+              <option value="all">All Prices</option>
+              <option value="0-100">$0 - $100</option>
+              <option value="100-1000">$100 - $1,000</option>
+              <option value="1000-10000">$1K - $10K</option>
+              <option value="10000-100000">$10K - $100K</option>
+              <option value="100000+">$100K+</option>
+            </select>
+            <select class="domain-length-filter" id="length-filter" onchange="filterByLength()">
+              <option value="all">All Lengths</option>
+              <option value="1-3">1-3 chars</option>
+              <option value="4-6">4-6 chars</option>
+              <option value="7-10">7-10 chars</option>
+              <option value="10+">10+ chars</option>
+            </select>
           </div>
         </div>
         <div class="search-section"><div class="search-container"><input type="text" id="nft-search" placeholder="Search NFTs by name, ID, or trait..." class="search-input"><button class="search-btn">🔍</button></div></div>
