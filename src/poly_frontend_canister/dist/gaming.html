@@ -3,13 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Polyglot.fi • Cross-Chain Gaming Platform</title>
+  <title>Polyglot.fi • Cross-Chain Gaming Platform | Crypto Casino & NFT Gaming</title>
+  <meta name="description" content="Play crypto poker, slots, crash games & dice on the premier Web3 gaming platform. Bitcoin jackpots, NFT bonuses, provably fair games. CanisterCreatures holders get exclusive rewards!" />
+  <meta name="keywords" content="crypto casino, bitcoin gambling, web3 gaming, NFT casino, crypto poker, bitcoin slots, crash game, provably fair, Internet Computer gaming, CanisterCreatures, cross-chain casino, crypto dice" />
   <meta name="theme-color" content="#0A0A0F" />
+  <meta property="og:title" content="🎰 Crypto Casino & Web3 Gaming Platform | Polyglot.fi" />
+  <meta property="og:description" content="Win Bitcoin jackpots! Play crypto poker, enhanced slots, crash games. NFT holders get exclusive bonuses. Provably fair gaming on Internet Computer." />
+  <meta property="og:image" content="https://polyglot.fi/assets/gaming-preview.png" />
+  <meta property="og:url" content="https://gaming.zen" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="🎰 Win Bitcoin Jackpots - Crypto Casino Gaming" />
+  <meta name="twitter:description" content="Professional crypto casino with poker, slots, crash games. NFT bonuses, provably fair, cross-chain betting!" />
+  <link rel="canonical" href="https://gaming.zen" />
+  
+  <!-- Domain Resolution Meta -->
+  <meta name="zen-domain" content="gaming.zen" />
+  <meta name="domain-owner" content="polyglotfi" />
+  <meta name="domain-type" content="gaming-platform" />
   <link rel="stylesheet" href="./assets/core.css" />
   <link rel="stylesheet" href="./assets/styles.css" />
+  <link rel="stylesheet" href="./assets/enhanced-gaming-styles.css" />
+  <link rel="stylesheet" href="./assets/canistercreatures-gaming-styles.css" />
   <script src="./assets/common.js" defer></script>
   <script src="./assets/app.js" defer></script>
   <script src="./assets/services/gamingService.js" defer></script>
+  <script src="./assets/enhanced-gaming-platform.js" defer></script>
+  <script src="./assets/canistercreatures-gaming-integration.js" defer></script>
+  <script src="./assets/gaming-revenue-optimizer.js" defer></script>
 </head>
 <body class="cosmic-bg">
   <div id="site-header"></div>
@@ -84,45 +104,136 @@
               </div>
               
               <div class="game-content">
-                <!-- Slot Machine Interface -->
-                <div class="slot-machine">
-                  <div class="slot-reels">
-                    <div class="reel" id="reel-1">
-                      <div class="reel-symbol">🍒</div>
+                <!-- Enhanced 5-Reel Crypto Slot Machine -->
+                <div id="enhanced-crypto-slots" class="enhanced-slot-machine">
+                  <div class="slot-frame">
+                    <div class="jackpot-display">
+                      <div class="jackpot-label">PROGRESSIVE JACKPOT</div>
+                      <div class="jackpot-amount" id="progressive-jackpot">₿ 12.3456</div>
                     </div>
-                    <div class="reel" id="reel-2">
-                      <div class="reel-symbol">🍋</div>
+                    
+                    <div class="slot-reels-container">
+                      <div class="reel-set">
+                        <div class="reel enhanced-reel" id="reel-1">
+                          <div class="reel-symbols">
+                            <div class="reel-symbol">₿</div>
+                            <div class="reel-symbol">💎</div>
+                            <div class="reel-symbol">🚀</div>
+                          </div>
+                        </div>
+                        <div class="reel enhanced-reel" id="reel-2">
+                          <div class="reel-symbols">
+                            <div class="reel-symbol">⚡</div>
+                            <div class="reel-symbol">🐂</div>
+                            <div class="reel-symbol">�</div>
+                          </div>
+                        </div>
+                        <div class="reel enhanced-reel" id="reel-3">
+                          <div class="reel-symbols">
+                            <div class="reel-symbol">💎</div>
+                            <div class="reel-symbol">🚀</div>
+                            <div class="reel-symbol">⚡</div>
+                          </div>
+                        </div>
+                        <div class="reel enhanced-reel" id="reel-4">
+                          <div class="reel-symbols">
+                            <div class="reel-symbol">🐂</div>
+                            <div class="reel-symbol">₿</div>
+                            <div class="reel-symbol">�</div>
+                          </div>
+                        </div>
+                        <div class="reel enhanced-reel" id="reel-5">
+                          <div class="reel-symbols">
+                            <div class="reel-symbol">🚀</div>
+                            <div class="reel-symbol">💎</div>
+                            <div class="reel-symbol">⚡</div>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div class="paylines-overlay">
+                        <div class="payline active" data-line="1"></div>
+                        <div class="payline" data-line="2"></div>
+                        <div class="payline" data-line="3"></div>
+                        <div class="payline" data-line="4"></div>
+                        <div class="payline" data-line="5"></div>
+                      </div>
                     </div>
-                    <div class="reel" id="reel-3">
-                      <div class="reel-symbol">🍊</div>
+                    
+                    <div class="win-display" id="win-display">
+                      <div class="win-animation"></div>
+                      <div class="win-amount" id="win-amount"></div>
                     </div>
                   </div>
                   
-                  <div class="slot-controls">
-                    <div class="bet-controls">
-                      <label for="bet-token">Token:</label>
-                      <select id="bet-token" class="token-select">
-                        <option value="CKBTC">ckBTC</option>
-                        <option value="POLY">POLY</option>
-                        <option value="FUNNAI">FUNNAI</option>
-                      </select>
+                  <div class="slot-controls enhanced-controls">
+                    <div class="bet-section">
+                      <div class="bet-controls">
+                        <label for="bet-token">Token:</label>
+                        <select id="bet-token" class="token-select enhanced-select">
+                          <option value="CKBTC">ckBTC</option>
+                          <option value="POLY">POLY</option>
+                          <option value="FUNNAI">FUNNAI</option>
+                        </select>
+                        
+                        <label for="bet-amount">Amount:</label>
+                        <input type="number" id="bet-amount" class="bet-input enhanced-input" 
+                               min="0.001" max="10" step="0.001" value="0.01" />
+                      </div>
                       
-                      <label for="bet-amount">Amount:</label>
-                      <input type="number" id="bet-amount" class="bet-input" 
-                             min="0.001" max="10" step="0.001" value="0.01" />
+                      <div class="paylines-control">
+                        <label for="active-paylines">Paylines:</label>
+                        <select id="active-paylines" class="paylines-select">
+                          <option value="1">1 Line</option>
+                          <option value="3" selected>3 Lines</option>
+                          <option value="5">5 Lines</option>
+                        </select>
+                      </div>
                     </div>
                     
-                    <button id="spin-button" class="spin-button">
-                      <span class="button-text">SPIN</span>
-                      <span class="button-amount">0.01 ckBTC</span>
-                    </button>
+                    <div class="action-buttons">
+                      <button id="spin-button" class="spin-button enhanced-spin">
+                        <div class="button-content">
+                          <span class="button-icon">🎰</span>
+                          <span class="button-text">SPIN</span>
+                          <span class="button-amount">0.01 ckBTC</span>
+                        </div>
+                      </button>
+                      
+                      <button id="auto-spin-button" class="auto-spin-button">
+                        <span>AUTO</span>
+                      </button>
+                      
+                      <button id="max-bet-button" class="max-bet-button">
+                        <span>MAX BET</span>
+                      </button>
+                    </div>
+                    
+                    <div class="game-stats">
+                      <div class="stat-item">
+                        <span class="stat-label">Balance:</span>
+                        <span class="stat-value" id="player-balance">0.0000 ckBTC</span>
+                      </div>
+                      <div class="stat-item">
+                        <span class="stat-label">Last Win:</span>
+                        <span class="stat-value" id="last-win">0.0000 ckBTC</span>
+                      </div>
+                      <div class="stat-item">
+                        <span class="stat-label">Total Wins:</span>
+                        <span class="stat-value" id="total-wins">0.0000 ckBTC</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
                 
-                <!-- Game Result Display -->
-                <div id="game-result" class="game-result hidden">
-                  <div class="result-message" id="result-message"></div>
-                  <div class="result-payout" id="result-payout"></div>
+                <!-- Enhanced Game Result Display -->
+                <div id="enhanced-game-result" class="enhanced-game-result">
+                  <div class="result-animation" id="result-animation"></div>
+                  <div class="result-content">
+                    <div class="result-message" id="result-message"></div>
+                    <div class="result-payout" id="result-payout"></div>
+                    <div class="result-details" id="result-details"></div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -167,6 +278,344 @@
                       <button id="deposit-button" class="deposit-button">
                         Deposit ₿ 0.1
                       </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- New Enhanced Games Section -->
+            <div class="enhanced-games-section">
+              <h2 class="section-title">🎮 Enhanced Games</h2>
+              
+              <!-- Crypto Poker Game -->
+              <div class="game-card poker-card">
+                <div class="game-header">
+                  <div class="game-icon">🃏</div>
+                  <div class="game-info">
+                    <h3 class="game-title">Crypto Poker</h3>
+                    <p class="game-description">Texas Hold'em with crypto betting</p>
+                    <div class="game-stats">
+                      <span class="stat">6-player tables</span>
+                      <span class="stat">Real-time multiplayer</span>
+                      <span class="stat">Tournament mode</span>
+                    </div>
+                  </div>
+                  <div class="game-status">
+                    <span class="status-badge beta">BETA</span>
+                  </div>
+                </div>
+                
+                <div class="game-content">
+                  <div id="crypto-poker" class="crypto-poker-game">
+                    <div class="poker-table">
+                      <div class="table-center">
+                        <div class="community-cards" id="community-cards">
+                          <div class="card-slot"></div>
+                          <div class="card-slot"></div>
+                          <div class="card-slot"></div>
+                          <div class="card-slot"></div>
+                          <div class="card-slot"></div>
+                        </div>
+                        <div class="pot-info">
+                          <div class="pot-label">Pot</div>
+                          <div class="pot-amount" id="pot-amount">₿ 0.05</div>
+                        </div>
+                      </div>
+                      
+                      <div class="player-positions">
+                        <div class="player-seat seat-1" data-seat="1">
+                          <div class="player-info">
+                            <div class="player-name">You</div>
+                            <div class="player-chips">₿ 1.00</div>
+                          </div>
+                          <div class="player-cards">
+                            <div class="card hidden"></div>
+                            <div class="card hidden"></div>
+                          </div>
+                        </div>
+                        
+                        <div class="player-seat seat-2 empty" data-seat="2">
+                          <div class="join-button">Join Table</div>
+                        </div>
+                        
+                        <div class="player-seat seat-3 empty" data-seat="3">
+                          <div class="join-button">Join Table</div>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div class="poker-controls">
+                      <div class="action-buttons">
+                        <button id="poker-fold" class="poker-action-btn fold-btn">Fold</button>
+                        <button id="poker-call" class="poker-action-btn call-btn">Call ₿ 0.01</button>
+                        <button id="poker-raise" class="poker-action-btn raise-btn">Raise</button>
+                      </div>
+                      
+                      <div class="betting-controls">
+                        <label for="raise-amount">Raise Amount:</label>
+                        <input type="number" id="raise-amount" min="0.01" max="10" step="0.01" value="0.02">
+                        <button id="all-in-btn" class="all-in-btn">All In</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Crash Game -->
+              <div class="game-card crash-card">
+                <div class="game-header">
+                  <div class="game-icon">📈</div>
+                  <div class="game-info">
+                    <h3 class="game-title">Crash Game</h3>
+                    <p class="game-description">Multiplier prediction with instant payouts</p>
+                    <div class="game-stats">
+                      <span class="stat">Real-time multiplier</span>
+                      <span class="stat">Auto cash-out</span>
+                      <span class="stat">Provably fair</span>
+                    </div>
+                  </div>
+                  <div class="game-status">
+                    <span class="status-badge live">LIVE</span>
+                  </div>
+                </div>
+                
+                <div class="game-content">
+                  <div id="crash-game" class="crash-game-interface">
+                    <div class="crash-chart">
+                      <div class="multiplier-display">
+                        <div class="current-multiplier" id="current-multiplier">1.00x</div>
+                        <div class="multiplier-status" id="multiplier-status">Next round in 10s</div>
+                      </div>
+                      
+                      <div class="chart-container">
+                        <canvas id="crash-chart" width="400" height="200"></canvas>
+                      </div>
+                      
+                      <div class="crash-history">
+                        <div class="history-label">Recent Crashes:</div>
+                        <div class="history-items" id="crash-history">
+                          <span class="crash-item high">2.45x</span>
+                          <span class="crash-item low">1.08x</span>
+                          <span class="crash-item medium">1.87x</span>
+                          <span class="crash-item high">3.21x</span>
+                          <span class="crash-item low">1.23x</span>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div class="crash-controls">
+                      <div class="bet-section">
+                        <label for="crash-bet">Bet Amount:</label>
+                        <input type="number" id="crash-bet" min="0.01" max="100" step="0.01" value="0.1">
+                        
+                        <label for="auto-cashout">Auto Cash-out at:</label>
+                        <input type="number" id="auto-cashout" min="1.01" max="100" step="0.01" value="2.00">
+                      </div>
+                      
+                      <div class="action-section">
+                        <button id="place-bet" class="crash-bet-btn">Place Bet</button>
+                        <button id="cash-out" class="cash-out-btn" disabled>Cash Out</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Enhanced Dice Game -->
+              <div class="game-card dice-card">
+                <div class="game-header">
+                  <div class="game-icon">🎲</div>
+                  <div class="game-info">
+                    <h3 class="game-title">Provably Fair Dice</h3>
+                    <p class="game-description">Customizable probability with instant results</p>
+                    <div class="game-stats">
+                      <span class="stat">Adjustable odds</span>
+                      <span class="stat">Instant payout</span>
+                      <span class="stat">Provably fair</span>
+                    </div>
+                  </div>
+                  <div class="game-status">
+                    <span class="status-badge live">LIVE</span>
+                  </div>
+                </div>
+                
+                <div class="game-content">
+                  <div id="dice-game" class="dice-game-interface">
+                    <div class="dice-visual">
+                      <div class="dice-container">
+                        <div class="dice" id="dice-1">
+                          <div class="dice-face">?</div>
+                        </div>
+                        <div class="dice" id="dice-2">
+                          <div class="dice-face">?</div>
+                        </div>
+                      </div>
+                      
+                      <div class="result-display">
+                        <div class="last-result" id="last-roll-result">Roll the dice!</div>
+                        <div class="win-probability" id="win-probability">50% chance to win</div>
+                      </div>
+                    </div>
+                    
+                    <div class="dice-controls">
+                      <div class="bet-setup">
+                        <div class="bet-input-group">
+                          <label for="dice-bet">Bet Amount:</label>
+                          <input type="number" id="dice-bet" min="0.01" max="100" step="0.01" value="0.1">
+                        </div>
+                        
+                        <div class="prediction-group">
+                          <label for="roll-prediction">Roll Over:</label>
+                          <input type="range" id="roll-prediction" min="2" max="98" value="50">
+                          <span id="prediction-value">50</span>
+                        </div>
+                        
+                        <div class="payout-display">
+                          <span class="payout-label">Payout:</span>
+                          <span class="payout-multiplier" id="payout-multiplier">2.00x</span>
+                        </div>
+                      </div>
+                      
+                      <button id="roll-dice" class="dice-roll-btn">🎲 Roll Dice</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Crypto Roulette Game -->
+            <div class="game-card roulette-card">
+              <div class="game-header">
+                <div class="game-icon">🎡</div>
+                <div class="game-info">
+                  <h3 class="game-title">Crypto Roulette</h3>
+                  <p class="game-description">European roulette with crypto betting</p>
+                  <div class="game-stats">
+                    <span class="stat">Single zero</span>
+                    <span class="stat">2.7% house edge</span>
+                    <span class="stat">Live spins</span>
+                  </div>
+                </div>
+                <div class="game-status">
+                  <span class="status-badge live">LIVE</span>
+                </div>
+              </div>
+              
+              <div class="game-content">
+                <div id="crypto-roulette" class="crypto-roulette-game">
+                  <div class="roulette-wheel">
+                    <div class="wheel-container">
+                      <canvas id="roulette-canvas" width="300" height="300"></canvas>
+                      <div class="wheel-ball" id="roulette-ball"></div>
+                      <div class="wheel-result" id="wheel-result">32</div>
+                    </div>
+                  </div>
+                  
+                  <div class="betting-board">
+                    <div class="number-grid">
+                      <div class="number-row">
+                        <div class="bet-cell zero" data-bet="0">0</div>
+                        <div class="bet-cell red" data-bet="1">1</div>
+                        <div class="bet-cell black" data-bet="2">2</div>
+                        <div class="bet-cell red" data-bet="3">3</div>
+                      </div>
+                      <div class="number-row">
+                        <div class="bet-cell black" data-bet="4">4</div>
+                        <div class="bet-cell red" data-bet="5">5</div>
+                        <div class="bet-cell black" data-bet="6">6</div>
+                      </div>
+                    </div>
+                    
+                    <div class="outside-bets">
+                      <div class="bet-cell outside red-black" data-bet="red">RED</div>
+                      <div class="bet-cell outside red-black" data-bet="black">BLACK</div>
+                      <div class="bet-cell outside" data-bet="even">EVEN</div>
+                      <div class="bet-cell outside" data-bet="odd">ODD</div>
+                    </div>
+                  </div>
+                  
+                  <div class="roulette-controls">
+                    <div class="chip-selector">
+                      <div class="chip" data-value="0.01">0.01</div>
+                      <div class="chip selected" data-value="0.05">0.05</div>
+                      <div class="chip" data-value="0.1">0.1</div>
+                      <div class="chip" data-value="0.5">0.5</div>
+                    </div>
+                    
+                    <div class="game-actions">
+                      <button id="clear-bets" class="roulette-btn clear">Clear Bets</button>
+                      <button id="spin-wheel" class="roulette-btn spin">Spin Wheel</button>
+                      <button id="repeat-bet" class="roulette-btn repeat">Repeat Bet</button>
+                    </div>
+                    
+                    <div class="bet-summary">
+                      <span>Total Bet: <span id="total-bet">0.00</span> ckBTC</span>
+                      <span>Potential Win: <span id="potential-win">0.00</span> ckBTC</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Crypto Blackjack Game -->
+            <div class="game-card blackjack-card">
+              <div class="game-header">
+                <div class="game-icon">🃏</div>
+                <div class="game-info">
+                  <h3 class="game-title">Crypto Blackjack</h3>
+                  <p class="game-description">Classic 21 with perfect basic strategy</p>
+                  <div class="game-stats">
+                    <span class="stat">0.5% house edge</span>
+                    <span class="stat">3:2 blackjack</span>
+                    <span class="stat">Insurance available</span>
+                  </div>
+                </div>
+                <div class="game-status">
+                  <span class="status-badge live">LIVE</span>
+                </div>
+              </div>
+              
+              <div class="game-content">
+                <div id="crypto-blackjack" class="crypto-blackjack-game">
+                  <div class="blackjack-table">
+                    <div class="dealer-section">
+                      <div class="dealer-label">Dealer</div>
+                      <div class="dealer-cards" id="dealer-cards">
+                        <div class="card hidden">🂠</div>
+                        <div class="card">🂡</div>
+                      </div>
+                      <div class="dealer-total" id="dealer-total">?</div>
+                    </div>
+                    
+                    <div class="player-section">
+                      <div class="player-label">You</div>
+                      <div class="player-cards" id="player-cards">
+                        <div class="card">🃞</div>
+                        <div class="card">🃍</div>
+                      </div>
+                      <div class="player-total" id="player-total">19</div>
+                    </div>
+                  </div>
+                  
+                  <div class="blackjack-controls">
+                    <div class="bet-section">
+                      <label for="blackjack-bet">Bet Amount:</label>
+                      <input type="number" id="blackjack-bet" min="0.01" max="10" step="0.01" value="0.1">
+                      <button id="deal-cards" class="blackjack-btn deal">Deal</button>
+                    </div>
+                    
+                    <div class="game-actions">
+                      <button id="hit-btn" class="blackjack-btn hit">Hit</button>
+                      <button id="stand-btn" class="blackjack-btn stand">Stand</button>
+                      <button id="double-btn" class="blackjack-btn double">Double</button>
+                      <button id="split-btn" class="blackjack-btn split" disabled>Split</button>
+                      <button id="insurance-btn" class="blackjack-btn insurance" disabled>Insurance</button>
+                    </div>
+                    
+                    <div class="game-info">
+                      <span>Balance: <span id="blackjack-balance">1.0000</span> ckBTC</span>
+                      <span>Wins: <span id="blackjack-wins">0</span></span>
                     </div>
                   </div>
                 </div>
