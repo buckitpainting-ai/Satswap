@@ -1,0 +1,145 @@
+type TradingSignal = 
+ record {
+   confidence: float64;
+   reasoning: text;
+   signal: text;
+   stopLoss: opt float64;
+   targetPrice: opt float64;
+   timeframe: text;
+   timestamp: int;
+   tokenSymbol: text;
+ };
+type TokenPrice = 
+ record {
+   chain: text;
+   price: float64;
+   source: text;
+   symbol: text;
+   timestamp: int;
+ };
+type Result_7 = 
+ variant {
+   err: text;
+   ok: vec CrossChainFlow;
+ };
+type Result_6 = 
+ variant {
+   err: text;
+   ok: vec MarketTrend;
+ };
+type Result_5 = 
+ variant {
+   err: text;
+   ok: PortfolioAnalytics;
+ };
+type Result_4 = 
+ variant {
+   err: text;
+   ok: vec ArbitrageOpportunity;
+ };
+type Result_3 = 
+ variant {
+   err: text;
+   ok: vec TradingSignal;
+ };
+type Result_2 = 
+ variant {
+   err: text;
+   ok: vec TokenPrice;
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok: text;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok;
+ };
+type PortfolioPosition = 
+ record {
+   allocation: float64;
+   balance: float64;
+   chain: text;
+   priceChange24h: float64;
+   tokenSymbol: text;
+   unrealizedPnL: float64;
+   valueUSD: float64;
+ };
+type PortfolioAnalytics = 
+ record {
+   chainDistribution: vec record {
+                            text;
+                            float64;
+                          };
+   diversificationScore: float64;
+   riskScore: float64;
+   topPositions: vec PortfolioPosition;
+   totalPnL24h: float64;
+   totalPnLPercent24h: float64;
+   totalValueUSD: float64;
+ };
+type MarketTrend = 
+ record {
+   chain: text;
+   confidence: float64;
+   liquidityChange: float64;
+   priceVelocity: float64;
+   tokenSymbol: text;
+   trend: text;
+   volumeChange24h: float64;
+ };
+type CrossChainFlow = 
+ record {
+   avgBridgeTime: float64;
+   fromChain: text;
+   popularityScore: float64;
+   successRate: float64;
+   toChain: text;
+   tokenSymbol: text;
+   volume24h: float64;
+ };
+type ArbitrageOpportunity = 
+ record {
+   buyChain: text;
+   buyPrice: float64;
+   estimatedGasCost: float64;
+   netProfit: float64;
+   profitMargin: float64;
+   profitPercent: float64;
+   sellChain: text;
+   sellPrice: float64;
+   timestamp: int;
+   tokenSymbol: text;
+ };
+service : {
+  analyzeCrossChainFlows: () -> (Result_7);
+  analyzeMarketTrends: () -> (Result_6);
+  analyzePortfolio: (userPositions: vec PortfolioPosition) -> (Result_5);
+  detectArbitrageOpportunities: () -> (Result_4);
+  generateTradingSignals: () -> (Result_3);
+  getArbitrageOpportunities: () -> (vec ArbitrageOpportunity);
+  getComprehensiveDashboard: () ->
+   (record {
+      arbitrageOpportunities: vec ArbitrageOpportunity;
+      crossChainFlows: vec CrossChainFlow;
+      latestPrices: vec record {
+                          text;
+                          TokenPrice;
+                        };
+      marketTrends: vec MarketTrend;
+      tradingSignals: vec TradingSignal;
+    });
+  getCrossChainFlows: () -> (vec CrossChainFlow);
+  getLatestPrices: () -> (vec record {
+                                text;
+                                TokenPrice;
+                              });
+  getMarketTrends: () -> (vec MarketTrend);
+  getTokenPriceHistory: (tokenSymbol: text) -> (Result_2);
+  getTradingSignals: () -> (vec TradingSignal);
+  initializeAnalytics: () -> (Result_1);
+  updateTokenPrice: (tokenSymbol: text, price: float64, chain: text, source:
+   text) -> (Result);
+}

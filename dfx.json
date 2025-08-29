@@ -54,6 +54,17 @@
         "funnai_token_canister"
       ]
     },
+    "website_builder_canister": {
+      "type": "motoko",
+      "main": "src/website_builder_canister/main.mo",
+      "candid": "src/website_builder_canister/main.did",
+      "dependencies": [
+        "poly_token_canister",
+        "nft_marketplace_canister",
+        "poly_wallet_canister",
+        "poly_frontend_canister"
+      ]
+    },
     "ckbtc_ledger": {
       "type": "motoko",
       "main": "src/ckbtc_ledger/main.mo"
@@ -151,6 +162,18 @@
       "main": "src/jackpot_nest/main.mo",
       "dependencies": [
         "ckbtc_ledger"
+      ]
+    },
+    "ai_canister": {
+      "type": "motoko",
+      "main": "src/ai_canister/main.mo",
+      "candid": "src/ai_canister/main.did",
+      "dependencies": [
+        "website_builder_canister",
+        "Zenswap",
+        "nft_marketplace_canister",
+        "zenslots",
+        "analytics_canister"
       ]
     }
   },

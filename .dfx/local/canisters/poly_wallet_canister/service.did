@@ -1,0 +1,11 @@
+type Result = 
+ variant {
+   err: text;
+   ok: text;
+ };
+service : {
+  cashOut: (fromToken: principal, amount: nat, fiatCurrency: text,
+   bankAccount: text) -> (Result);
+  getBalance: (user: principal, token: text) -> (nat) query;
+  getPrice: (token: principal) -> (nat) query;
+}
