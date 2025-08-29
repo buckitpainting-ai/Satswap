@@ -1,33 +1,416 @@
-// 🌐 DOMAIN REGISTRY CONFIGURATION
-// Multi-TLD Blockchain Domain System Configuration
+// 🌐 REVOLUTIONARY DOMAIN REGISTRY CONFIGURATION
+// Complete TLD Universe + Lifetime Ownership System
 
 const DOMAIN_CONFIG = {
-    // 🏗️ SUPPORTED TLDs
+    // 🚀 MASSIVE TLD EXPANSION - ALL LOGICAL TLDs
     supportedTLDs: [
-        {
-            tld: 'zen',
-            name: 'ZEN Domains',
-            description: 'Peaceful DeFi domains for meditation and balance',
-            icon: '🧘',
-            color: '#00a7d4',
-            basePrice: 25,
-            multiplier: 1.5,
-            featured: true
-        },
+        // 🏆 TIER 1: PREMIUM BLOCKCHAIN TLDs
         {
             tld: 'btc',
             name: 'Bitcoin Domains',
             description: 'Bitcoin ecosystem domains for BTC projects',
             icon: '₿',
             color: '#f7931a',
-            basePrice: 25,
-            multiplier: 3.0,
-            featured: true
+            tier: 'premium',
+            annualPrice: 25,
+            lifetimePrice: 250, // 10x annual = lifetime
+            operationalCost: 1.00
         },
         {
             tld: 'eth',
-            name: 'Ethereum Domains',
+            name: 'Ethereum Domains', 
             description: 'Ethereum ecosystem domains for ETH projects',
+            icon: 'Ξ',
+            color: '#627eea',
+            tier: 'premium',
+            annualPrice: 20,
+            lifetimePrice: 200,
+            operationalCost: 1.00
+        },
+        {
+            tld: 'sol',
+            name: 'Solana Domains',
+            description: 'Solana ecosystem domains for SOL projects',
+            icon: '☀',
+            color: '#9945ff',
+            tier: 'premium',
+            annualPrice: 15,
+            lifetimePrice: 150,
+            operationalCost: 1.00
+        },
+        
+        // 🥈 TIER 2: MAJOR BLOCKCHAIN TLDs
+        {
+            tld: 'icp',
+            name: 'Internet Computer Domains',
+            description: 'IC ecosystem domains - native Web3',
+            icon: '∞',
+            color: '#3b00b9',
+            tier: 'standard',
+            annualPrice: 12,
+            lifetimePrice: 120,
+            operationalCost: 0.50
+        },
+        {
+            tld: 'zen',
+            name: 'ZEN Domains',
+            description: 'Peaceful DeFi domains for meditation and balance',
+            icon: '🧘',
+            color: '#00a7d4',
+            tier: 'standard',
+            annualPrice: 10,
+            lifetimePrice: 100,
+            operationalCost: 0.50
+        },
+        {
+            tld: 'matic',
+            name: 'Polygon Domains',
+            description: 'Polygon ecosystem domains',
+            icon: '⬟',
+            color: '#8247e5',
+            tier: 'standard',
+            annualPrice: 12,
+            lifetimePrice: 120,
+            operationalCost: 1.00
+        },
+        {
+            tld: 'arb',
+            name: 'Arbitrum Domains',
+            description: 'Arbitrum Layer 2 domains',
+            icon: '🌉',
+            color: '#28a0f0',
+            tier: 'standard',
+            annualPrice: 12,
+            lifetimePrice: 120,
+            operationalCost: 1.00
+        },
+        {
+            tld: 'op',
+            name: 'Optimism Domains',
+            description: 'Optimism Layer 2 domains',
+            icon: '🔴',
+            color: '#ff0420',
+            tier: 'standard',
+            annualPrice: 12,
+            lifetimePrice: 120,
+            operationalCost: 1.00
+        },
+        {
+            tld: 'avax',
+            name: 'Avalanche Domains',
+            description: 'Avalanche ecosystem domains',
+            icon: '🏔️',
+            color: '#e84142',
+            tier: 'standard',
+            annualPrice: 12,
+            lifetimePrice: 120,
+            operationalCost: 1.00
+        },
+        {
+            tld: 'dot',
+            name: 'Polkadot Domains',
+            description: 'Polkadot ecosystem domains',
+            icon: '⚫',
+            color: '#e6007a',
+            tier: 'standard',
+            annualPrice: 12,
+            lifetimePrice: 120,
+            operationalCost: 1.00
+        },
+        {
+            tld: 'atom',
+            name: 'Cosmos Domains',
+            description: 'Cosmos ecosystem domains',
+            icon: '⚛️',
+            color: '#2e3148',
+            tier: 'standard',
+            annualPrice: 12,
+            lifetimePrice: 120,
+            operationalCost: 1.00
+        },
+        
+        // 🥉 TIER 3: DEFI/CRYPTO TLDs - COMPETITIVE PRICING
+        {
+            tld: 'defi',
+            name: 'DeFi Domains',
+            description: 'Decentralized Finance projects',
+            icon: '🏦',
+            color: '#00ff88',
+            tier: 'competitive',
+            annualPrice: 8,
+            lifetimePrice: 80,
+            operationalCost: 0.50
+        },
+        {
+            tld: 'nft',
+            name: 'NFT Domains',
+            description: 'NFT projects and marketplaces',
+            icon: '🎨',
+            color: '#ff6b6b',
+            tier: 'competitive',
+            annualPrice: 8,
+            lifetimePrice: 80,
+            operationalCost: 0.50
+        },
+        {
+            tld: 'dao',
+            name: 'DAO Domains',
+            description: 'Decentralized Autonomous Organizations',
+            icon: '🏛️',
+            color: '#4ecdc4',
+            tier: 'competitive',
+            annualPrice: 8,
+            lifetimePrice: 80,
+            operationalCost: 0.50
+        },
+        {
+            tld: 'web3',
+            name: 'Web3 Domains',
+            description: 'Next generation internet applications',
+            icon: '🌐',
+            color: '#667eea',
+            tier: 'competitive',
+            annualPrice: 8,
+            lifetimePrice: 80,
+            operationalCost: 0.50
+        },
+        {
+            tld: 'crypto',
+            name: 'Crypto Domains',
+            description: 'General cryptocurrency projects',
+            icon: '🪙',
+            color: '#f093fb',
+            tier: 'competitive',
+            annualPrice: 8,
+            lifetimePrice: 80,
+            operationalCost: 0.50
+        },
+        {
+            tld: 'dex',
+            name: 'DEX Domains',
+            description: 'Decentralized exchanges',
+            icon: '🔄',
+            color: '#4facfe',
+            tier: 'competitive',
+            annualPrice: 8,
+            lifetimePrice: 80,
+            operationalCost: 0.50
+        },
+        {
+            tld: 'swap',
+            name: 'Swap Domains',
+            description: 'Token swapping platforms',
+            icon: '↔️',
+            color: '#43e97b',
+            tier: 'competitive',
+            annualPrice: 8,
+            lifetimePrice: 80,
+            operationalCost: 0.50
+        },
+        
+        // 🏪 TIER 4: BUSINESS/COMMERCIAL TLDs - ULTRA COMPETITIVE
+        {
+            tld: 'shop',
+            name: 'Shop Domains',
+            description: 'E-commerce and shopping platforms',
+            icon: '🛍️',
+            color: '#ff9a9e',
+            tier: 'ultra-competitive',
+            annualPrice: 6,
+            lifetimePrice: 60,
+            operationalCost: 0.50
+        },
+        {
+            tld: 'store',
+            name: 'Store Domains',
+            description: 'Online stores and marketplaces',
+            icon: '🏪',
+            color: '#fecfef',
+            tier: 'ultra-competitive',
+            annualPrice: 6,
+            lifetimePrice: 60,
+            operationalCost: 0.50
+        },
+        {
+            tld: 'app',
+            name: 'App Domains',
+            description: 'Applications and software',
+            icon: '📱',
+            color: '#667eea',
+            tier: 'ultra-competitive',
+            annualPrice: 6,
+            lifetimePrice: 60,
+            operationalCost: 0.50
+        },
+        {
+            tld: 'game',
+            name: 'Game Domains',
+            description: 'Gaming platforms and projects',
+            icon: '🎮',
+            color: '#764ba2',
+            tier: 'ultra-competitive',
+            annualPrice: 6,
+            lifetimePrice: 60,
+            operationalCost: 0.50
+        },
+        {
+            tld: 'ai',
+            name: 'AI Domains',
+            description: 'Artificial Intelligence projects',
+            icon: '🤖',
+            color: '#667eea',
+            tier: 'ultra-competitive',
+            annualPrice: 6,
+            lifetimePrice: 60,
+            operationalCost: 0.50
+        },
+        
+        // 🎯 TIER 5: FUN/CREATIVE TLDs - BUDGET FRIENDLY
+        {
+            tld: 'meme',
+            name: 'Meme Domains',
+            description: 'Meme coins and fun projects',
+            icon: '😂',
+            color: '#ff6b6b',
+            tier: 'budget',
+            annualPrice: 5,
+            lifetimePrice: 50,
+            operationalCost: 0.50
+        },
+        {
+            tld: 'fun',
+            name: 'Fun Domains',
+            description: 'Entertainment and fun projects',
+            icon: '🎉',
+            color: '#4ecdc4',
+            tier: 'budget',
+            annualPrice: 5,
+            lifetimePrice: 50,
+            operationalCost: 0.50
+        },
+        {
+            tld: 'cool',
+            name: 'Cool Domains',
+            description: 'Cool and trendy projects',
+            icon: '😎',
+            color: '#45b7d1',
+            tier: 'budget',
+            annualPrice: 5,
+            lifetimePrice: 50,
+            operationalCost: 0.50
+        },
+        {
+            tld: 'space',
+            name: 'Space Domains',
+            description: 'Space and cosmic themed projects',
+            icon: '🚀',
+            color: '#667eea',
+            tier: 'budget',
+            annualPrice: 5,
+            lifetimePrice: 50,
+            operationalCost: 0.50
+        },
+        
+        // 🍕 TIER 6: LIFESTYLE/BRAND TLDs - MASS MARKET
+        {
+            tld: 'pizza',
+            name: 'Pizza Domains',
+            description: 'Food and restaurant domains',
+            icon: '🍕',
+            color: '#ff6b35',
+            tier: 'mass-market',
+            annualPrice: 4,
+            lifetimePrice: 40,
+            operationalCost: 0.50
+        },
+        {
+            tld: 'coffee',
+            name: 'Coffee Domains',
+            description: 'Coffee shops and cafes',
+            icon: '☕',
+            color: '#8b4513',
+            tier: 'mass-market',
+            annualPrice: 4,
+            lifetimePrice: 40,
+            operationalCost: 0.50
+        },
+        {
+            tld: 'music',
+            name: 'Music Domains',
+            description: 'Musicians and music platforms',
+            icon: '🎵',
+            color: '#ff6b6b',
+            tier: 'mass-market',
+            annualPrice: 4,
+            lifetimePrice: 40,
+            operationalCost: 0.50
+        },
+        {
+            tld: 'art',
+            name: 'Art Domains',
+            description: 'Artists and art platforms',
+            icon: '🎨',
+            color: '#4ecdc4',
+            tier: 'mass-market',
+            annualPrice: 4,
+            lifetimePrice: 40,
+            operationalCost: 0.50
+        },
+        {
+            tld: 'photo',
+            name: 'Photo Domains',
+            description: 'Photography and visual content',
+            icon: '📸',
+            color: '#667eea',
+            tier: 'mass-market',
+            annualPrice: 4,
+            lifetimePrice: 40,
+            operationalCost: 0.50
+        }
+    ],
+
+    // 💰 LIFETIME OWNERSHIP ADVANTAGE
+    ownershipOptions: {
+        annual: {
+            name: 'Annual Subscription',
+            description: 'Pay yearly, traditional model',
+            icon: '📅',
+            renewable: true,
+            benefit: 'Lower upfront cost'
+        },
+        lifetime: {
+            name: 'Lifetime Ownership',
+            description: 'Pay once, own forever - IC advantage!',
+            icon: '♾️',
+            renewable: false,
+            benefit: 'Never pay again! True ownership NFT',
+            advantage: '10x better than traditional domains'
+        }
+    },
+
+    // 📊 COMPETITIVE ANALYSIS
+    competitorComparison: {
+        traditional: {
+            '.com': { provider: 'GoDaddy', annual: 15, lifetime: 'Not available' },
+            '.net': { provider: 'Namecheap', annual: 12, lifetime: 'Not available' },
+            '.org': { provider: 'Porkbun', annual: 8, lifetime: 'Not available' }
+        },
+        ourAdvantage: {
+            lifetimeOwnership: true,
+            nftOwnership: true,
+            crossChainResolution: true,
+            noRenewalFees: true,
+            realOwnership: true
+        }
+    },
+
+    // 🎯 PRICING STRATEGY EXPLANATION
+    pricingStrategy: {
+        principle: 'Lifetime ownership + competitive annual pricing',
+        lifetimeMultiplier: 10, // Lifetime = 10x annual
+        profitMargin: '400-800%', // $1 cost → $4-8 price
+        competitiveAdvantage: '90% lower operational costs than traditional DNS'
+    }
             icon: 'Ξ',
             color: '#627eea',
             basePrice: 25,

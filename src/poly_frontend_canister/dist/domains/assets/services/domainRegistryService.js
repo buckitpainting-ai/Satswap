@@ -4,17 +4,40 @@
 
 class DomainRegistryService {
     constructor() {
-        this.supportedTLDs = ['zen', 'btc', 'eth', 'sol', 'icp'];
+        // 🌐 MASSIVE TLD EXPANSION - All logical TLDs supported
+        this.supportedTLDs = [
+            // Premium Blockchain TLDs
+            'btc', 'eth', 'sol', 'icp', 'zen',
+            // Major Blockchain TLDs  
+            'matic', 'arb', 'op', 'avax', 'dot', 'atom',
+            // DeFi/Crypto TLDs
+            'defi', 'nft', 'dao', 'web3', 'crypto', 'dex', 'swap',
+            // Business TLDs
+            'shop', 'store', 'app', 'game', 'ai',
+            // Fun/Creative TLDs
+            'meme', 'fun', 'cool', 'space',
+            // Lifestyle/Brand TLDs
+            'pizza', 'coffee', 'music', 'art', 'photo'
+        ];
+        
         this.reservedDomains = new Set();
         this.domainNFTs = new Map();
         this.pricingTiers = new Map();
         this.auctionDomains = new Map();
         
+        // 💎 LIFETIME OWNERSHIP SYSTEM
+        this.ownershipTypes = {
+            ANNUAL: 'annual',
+            LIFETIME: 'lifetime'
+        };
+        
         this.initializeReservedDomains();
         this.initializePricingTiers();
         this.initializePremiumAuctions();
         
-        console.log('🌐 Domain Registry Service initialized with', this.supportedTLDs.length, 'TLDs');
+        console.log('🚀 Revolutionary Domain Registry initialized!');
+        console.log('📊 Supported TLDs:', this.supportedTLDs.length);
+        console.log('♾️ Lifetime ownership: ENABLED');
     }
 
     // 🏗️ INITIALIZATION METHODS
@@ -163,37 +186,95 @@ class DomainRegistryService {
         };
     }
 
-    calculateDomainPrice(domainName, tld) {
+    calculateDomainPrice(domainName, tld, ownershipType = 'annual') {
         const length = domainName.length;
         
-        // Two character domains
-        if (length <= 2) {
-            return 50000; // $50,000
-        }
+        // Get TLD configuration from DOMAIN_CONFIG
+        const tldConfig = window.DOMAIN_CONFIG?.supportedTLDs?.find(t => t.tld === tld);
+        const annualPrice = tldConfig?.annualPrice || this.getDefaultPrice(tld);
+        const lifetimePrice = tldConfig?.lifetimePrice || (annualPrice * 10);
         
-        // Short domains (3-4 chars)
-        if (length <= 4) {
-            return 1000; // $1,000
-        }
+        // Length-based multipliers (shorter = more expensive)
+        let lengthMultiplier = 1;
+        if (length <= 2) lengthMultiplier = 20;      // 2-char: 20x premium
+        else if (length === 3) lengthMultiplier = 10;  // 3-char: 10x premium  
+        else if (length === 4) lengthMultiplier = 5;   // 4-char: 5x premium
+        else if (length === 5) lengthMultiplier = 2;   // 5-char: 2x premium
+        else lengthMultiplier = 1;                      // 6+ char: normal price
         
-        // Premium keywords
+        // Premium keyword detection
         const premiumKeywords = [
-            'trade', 'swap', 'defi', 'nft', 'dao', 'web3', 'crypto', 
-            'bitcoin', 'ethereum', 'solana', 'money', 'bank', 'pay'
+            'bitcoin', 'ethereum', 'solana', 'crypto', 'defi', 'nft', 'dao', 'web3',
+            'bank', 'pay', 'shop', 'store', 'buy', 'sell', 'trade', 'swap',
+            'app', 'game', 'ai', 'meta', 'super', 'best', 'top', 'pro', 'max'
         ];
         
-        if (premiumKeywords.includes(domainName.toLowerCase())) {
-            return 5000; // $5,000
+        let keywordMultiplier = 1;
+        if (premiumKeywords.some(keyword => domainName.toLowerCase().includes(keyword))) {
+            keywordMultiplier = 3; // 3x for premium keywords
         }
         
-        // TLD-specific pricing
-        const tldMultipliers = {
-            'btc': 3.0,
-            'eth': 2.5,
-            'sol': 2.0,
-            'zen': 1.5,
-            'icp': 1.0
+        // Calculate final prices
+        const baseAnnual = Math.max(annualPrice * lengthMultiplier * keywordMultiplier, annualPrice);
+        const baseLifetime = Math.max(lifetimePrice * lengthMultiplier * keywordMultiplier, lifetimePrice);
+        
+        return ownershipType === 'lifetime' ? baseLifetime : baseAnnual;
+    }
+    
+    getDefaultPrice(tld) {
+        const defaultPrices = {
+            // Premium blockchain
+            'btc': 25, 'eth': 20, 'sol': 15,
+            // Standard blockchain  
+            'icp': 12, 'zen': 10, 'matic': 12, 'arb': 12, 'op': 12, 'avax': 12, 'dot': 12, 'atom': 12,
+            // Competitive
+            'defi': 8, 'nft': 8, 'dao': 8, 'web3': 8, 'crypto': 8, 'dex': 8, 'swap': 8,
+            // Ultra-competitive
+            'shop': 6, 'store': 6, 'app': 6, 'game': 6, 'ai': 6,
+            // Budget
+            'meme': 5, 'fun': 5, 'cool': 5, 'space': 5,
+            // Mass market
+            'pizza': 4, 'coffee': 4, 'music': 4, 'art': 4, 'photo': 4
         };
+        return defaultPrices[tld] || 5;
+    }
+    
+    // 💎 GET PRICING OPTIONS FOR DOMAIN
+    getDomainPricingOptions(domainName, tld) {
+        const annual = this.calculateDomainPrice(domainName, tld, 'annual');
+        const lifetime = this.calculateDomainPrice(domainName, tld, 'lifetime');
+        const tldConfig = window.DOMAIN_CONFIG?.supportedTLDs?.find(t => t.tld === tld);
+        
+        return {
+            domain: `${domainName}.${tld}`,
+            options: {
+                annual: {
+                    price: annual,
+                    type: 'annual',
+                    period: '1 year',
+                    renewal: 'Required yearly',
+                    total10Years: annual * 10,
+                    description: 'Pay yearly, like traditional domains'
+                },
+                lifetime: {
+                    price: lifetime,
+                    type: 'lifetime', 
+                    period: 'Forever',
+                    renewal: 'Never expires',
+                    total10Years: lifetime,
+                    description: 'Pay once, own forever - IC advantage!',
+                    savings: Math.max(0, (annual * 10) - lifetime),
+                    advantage: 'True ownership NFT - Never lose your domain!'
+                }
+            },
+            recommendation: lifetime < (annual * 8) ? 'lifetime' : 'annual',
+            tldInfo: {
+                name: tldConfig?.name || `${tld.toUpperCase()} Domains`,
+                tier: tldConfig?.tier || 'standard',
+                icon: tldConfig?.icon || '🌐'
+            }
+        };
+    }
         
         const basePrice = 25; // $25 base price
         const multiplier = tldMultipliers[tld] || 1.0;
