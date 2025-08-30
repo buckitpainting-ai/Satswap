@@ -1,0 +1,79 @@
+type WebsiteSettings = 
+ record {
+   customCode: text;
+   favicon: text;
+   seoDescription: text;
+   seoTitle: text;
+ };
+type WebsiteContent = 
+ record {
+   assets: vec Asset;
+   css: text;
+   html: text;
+   js: text;
+ };
+type Website = 
+ record {
+   content: WebsiteContent;
+   createdAt: int;
+   domain: text;
+   id: text;
+   isPublished: bool;
+   owner: principal;
+   settings: WebsiteSettings;
+   subscription: SubscriptionInfo;
+   template: text;
+   updatedAt: int;
+ };
+type Template = 
+ record {
+   category: text;
+   css: text;
+   html: text;
+   id: text;
+   isPremium: bool;
+   js: text;
+   name: text;
+   thumbnail: text;
+   web3Features: vec text;
+ };
+type SubscriptionInfo = 
+ record {
+   autoRenew: bool;
+   expiresAt: int;
+   plan: text;
+   status: text;
+ };
+type Result_2 = 
+ variant {
+   err: text;
+   ok: Website;
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok: bool;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok: text;
+ };
+type Asset = 
+ record {
+   contentType: text;
+   data: blob;
+   filename: text;
+   id: text;
+   size: nat;
+ };
+service : {
+  createWebsite: (domain: text, templateId: text) -> (Result);
+  getTemplates: () -> (vec Template);
+  getUserWebsites: () -> (vec Website);
+  getWebsite: (websiteId: text) -> (Result_2);
+  publishWebsite: (websiteId: text) -> (Result);
+  updateWebsite: (websiteId: text, content: WebsiteContent) -> (Result_1);
+  uploadAsset: (websiteId: text, filename: text, contentType: text, data:
+   blob) -> (Result);
+}

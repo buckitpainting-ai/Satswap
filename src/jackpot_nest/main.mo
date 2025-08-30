@@ -93,6 +93,7 @@ persistent actor JackpotNest {
   // =======================================================================
   private transient let ownerPrincipal: Principal = Principal.fromText("u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae");
   private transient let profitsPrincipal: Principal = Principal.fromText("aezq6-rc6yr-dm3zc-6z7fy-hqhdr-4yifo-i7czi-keaf6-knnvp-4jefh-oae");
+  private transient let creatorPrincipal: Principal = Principal.fromText("oqmwk-joxtl-7k7is-oitsz-f7vh3-gl5hj-tytcy-5lztc-sg6vl-adb5x-fqe");
   
   // Game canister principals (authorized to request jackpot status)
   // Will be set after deployment with actual canister IDs
@@ -106,6 +107,7 @@ persistent actor JackpotNest {
   private stable var totalManagementFees: Nat = 0;
   private stable var totalProfitsDistributed: Nat = 0;
   private transient let REVENUE_SHARE_RATE: Nat = 20; // 20% to Bulls & Bears holders
+  private transient let CREATOR_FEE_RATE: Nat = 5; // 5% of remaining 80% (4% of total) to creator
   private transient let MANAGEMENT_FEE_RATE: Nat = 1; // 1% management fee on deposits
   private stable var profitsReserve: Nat = 0;
 

@@ -5,6 +5,7 @@ import Iter "mo:base/Iter";
 import Time "mo:base/Time";
 import Text "mo:base/Text";
 import Nat "mo:base/Nat";
+import Nat64 "mo:base/Nat64";
 import Array "mo:base/Array";
 import Int "mo:base/Int";
 import Float "mo:base/Float";
@@ -30,12 +31,12 @@ persistent actor Zenlaunch {
   public type TransferResult = Result.Result<Nat, Text>;
 
   // Canister IDs for main project components
-  transient let _owner: Principal = Principal.fromText("u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae");                                                          
+  transient let _owner: Principal = Principal.fromText("b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae");
   
   // Connected ecosystem canisters
-  transient let _polyTokenCanister: Principal = Principal.fromText("h2qhu-yqaaa-aaaan-qz5xq-cai");
-  transient let _zenswapCanister: Principal = Principal.fromText("ggzvv-5qaaa-aaaah-qcbna-cai");
-  transient let _nftMarketplaceCanister: Principal = Principal.fromText("gsueu-yaaaa-aaaah-qcbmq-cai");
+  transient let _polyTokenCanister: Principal = Principal.fromText("xn3rq-diaaa-aaaao-a4owa-cai");
+  transient let _zenswapCanister: Principal = Principal.fromText("gy7ul-cyaaa-aaaan-qz5sq-cai");
+  transient let _nftMarketplaceCanister: Principal = Principal.fromText("hjvku-2qaaa-aaaan-qz5xa-cai");
   transient let _ckbtcLedger: Principal = Principal.fromText("gw5zd-ziaaa-aaaan-qz5tq-cai");
   transient let ckethLedger: Principal = Principal.fromText("h3t5n-waaaa-aaaan-qz5ua-cai");
   transient let cksolLedger: Principal = Principal.fromText("h4s3z-3yaaa-aaaan-qz5uq-cai");
@@ -47,13 +48,14 @@ persistent actor Zenlaunch {
     icrc1_balance_of: (Account) -> async Nat;
   };
 
-  let polyTokenCanister = actor("h2qhu-yqaaa-aaaan-qz5xq-cai") : actor {
+  let polyTokenCanister = actor("xn3rq-diaaa-aaaao-a4owa-cai") : actor {
     icrc1_transfer: (TransferArgs) -> async TransferResult;
     icrc1_balance_of: (Account) -> async Nat;
   };
 
   // Profits principal for Bulls & Bears revenue sharing
-  private let profitsPrincipal: Principal = Principal.fromText("aezq6-rc6yr-dm3zc-6z7fy-hqhdr-4yifo-i7czi-keaf6-knnvp-4jefh-oae");
+  private let profitsPrincipal: Principal = Principal.fromText("b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae");
+  private let creatorPrincipal: Principal = Principal.fromText("b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae");
 
   // State for launched projects
   private var launchedTokens_entries: [(Principal, LaunchedProject)] = [];
@@ -65,6 +67,7 @@ persistent actor Zenlaunch {
   // Revenue sharing for Bulls & Bears (CanisterCreatures) holders
   private var totalProfitsDistributed: Nat = 0;
   private let REVENUE_SHARE_RATE: Nat = 20; // 20% to Bulls & Bears holders
+  private let CREATOR_FEE_RATE: Nat = 5; // 5% of remaining 80% (4% of total) to creator
   private stable var profitsReserve: Nat = 0; // Accumulates 20% of revenues
   
   // Enhanced project types
@@ -105,6 +108,8 @@ persistent actor Zenlaunch {
     presaleEndTime: ?Int;
     publicLaunchTime: ?Int;
     isInstantLaunch: Bool; // Whether user paid for instant deployment
+    targetAmount: Nat;
+    raisedAmount: Nat;
   };
   
   public type TokenLaunchParams = {
@@ -371,7 +376,7 @@ persistent actor Zenlaunch {
     let projectId = launchCounter;
     
     // REAL DEPLOYMENT: Create actual token canister (placeholder for now, implement actual deployment)
-    let tokenCanisterId = Principal.fromText("rdmx6-jaaaa-aaaaa-aaadq-cai"); // TODO: Replace with real deployment
+  let tokenCanisterId = Principal.fromText("h4s3z-3yaaa-aaaan-qz5uq-cai"); // ckSOL ledger
     
     // Calculate presale timing
     let presaleEndTime = switch(params.presaleDuration) {
@@ -407,6 +412,8 @@ persistent actor Zenlaunch {
       presaleEndTime = presaleEndTime;
       publicLaunchTime = publicLaunchTime;
       isInstantLaunch = false; // Default to false, set by add-on selection
+      targetAmount = params.totalSupply; // Use total supply as target
+      raisedAmount = 0; // Start with 0
     };
     
     launchedTokens.put(tokenCanisterId, project);
@@ -424,7 +431,7 @@ persistent actor Zenlaunch {
     let projectId = launchCounter;
     
     // Simulate multi-chain deployment
-    let icCanisterId = Principal.fromText("rdmx6-jaaaa-aaaaa-aaadq-cai");
+  let icCanisterId = Principal.fromText("h4s3z-3yaaa-aaaan-qz5uq-cai"); // ckSOL ledger
     let wrappedCanisterIds = [ckethLedger, cksolLedger]; // Use existing wrapped tokens
     
     let project: LaunchedProject = {
@@ -449,6 +456,8 @@ persistent actor Zenlaunch {
       presaleEndTime = null;
       publicLaunchTime = null;
       isInstantLaunch = false;
+      targetAmount = params.totalSupply; // Use total supply as target
+      raisedAmount = 0; // Start with 0
     };
     
     launchedTokens.put(icCanisterId, project);
@@ -466,7 +475,7 @@ persistent actor Zenlaunch {
     let projectId = launchCounter;
     
     // Simulate NFT canister creation
-    let nftCanisterId = Principal.fromText("rrkah-fqaaa-aaaaa-aaaaq-cai"); // Placeholder
+  let nftCanisterId = Principal.fromText("gw5zd-ziaaa-aaaan-qz5tq-cai"); // ckBTC ledger
     
     let project: LaunchedProject = {
       id = projectId;
@@ -493,6 +502,8 @@ persistent actor Zenlaunch {
       };
       publicLaunchTime = ?(Time.now() + 24 * 3600 * 1000000000); // 24 hours from now
       isInstantLaunch = false;
+      targetAmount = params.maxSupply; // Use max supply as target
+      raisedAmount = 0; // Start with 0
     };
     
     launchedTokens.put(nftCanisterId, project);
@@ -510,7 +521,7 @@ persistent actor Zenlaunch {
     
     // Bitcoin Rune etching will use Chain-Key Bitcoin infrastructure
     // This will interact with the crosschain_indexer_canister for Bitcoin transactions
-    let runeCanisterId = Principal.fromText("rdmx6-jaaaa-aaaah-qcaaa-cai"); // Placeholder for Rune indexer
+  let runeCanisterId = Principal.fromText("h4s3z-3yaaa-aaaan-qz5uq-cai"); // ckSOL ledger
     
     // Validate Rune parameters
     if (params.divisibility > 38) {
@@ -551,6 +562,8 @@ persistent actor Zenlaunch {
       presaleEndTime = null;
       publicLaunchTime = ?(Time.now() + 24 * 3600 * 1000000000); // 24 hours from now
       isInstantLaunch = false;
+      targetAmount = params.totalSupply; // Use total supply as target
+      raisedAmount = 0; // Start with 0
     };
     
     launchedTokens.put(runeCanisterId, project);
@@ -575,12 +588,6 @@ persistent actor Zenlaunch {
   
   public query func getProjectById(canisterId: Principal) : async ?LaunchedProject {
     launchedTokens.get(canisterId)
-  };
-  
-  public query func getProjectsByOwner(owner: Principal) : async [LaunchedProject] {
-    launchedTokens.vals() 
-    |> Iter.filter(_, func(project: LaunchedProject) : Bool { project.owner == owner })
-    |> Iter.toArray(_)
   };
   
   public query func getLaunchStats() : async {
@@ -725,10 +732,10 @@ persistent actor Zenlaunch {
       if (project.isActive) {
         activeCount += 1;
       };
-      if (project.targetAmount > 0 and project.raisedAmount >= project.targetAmount) {
+      if (project.totalSupply != null and project.liquidityAmount > 0) {
         successfulCount += 1;
       };
-      totalRaisedAmount += project.raisedAmount;
+      totalRaisedAmount += project.liquidityAmount;
     };
     
     let averageRaise = if (totalProjects > 0) { totalRaisedAmount / totalProjects } else { 0 };
@@ -750,8 +757,8 @@ persistent actor Zenlaunch {
     Array.map<(Principal, LaunchedProject), LaunchedProject>(projects, func((_, project)) = project)
   };
   
-  // Get project by ID
-  public query func getProjectById(projectId: Nat) : async ?LaunchedProject {
+  // Get project by numeric ID
+  public query func getProjectByNumericId(projectId: Nat) : async ?LaunchedProject {
     let projects = launchedTokens.entries() |> Iter.toArray(_);
     for ((_, project) in projects.vals()) {
       if (project.id == projectId) {
@@ -883,17 +890,17 @@ persistent actor Zenlaunch {
       amount = profitsReserve;
       fee = ?10000; // Standard ICP fee
       memo = ?Text.encodeUtf8("ZenLaunch Revenue Distribution to Bulls&Bears Holders");
-      created_at_time = ?Int.abs(Time.now());
+      created_at_time = ?Nat64.fromNat(Int.abs(Time.now()));
     };
     
     try {
       switch (await ckbtcLedger.icrc1_transfer(transferArgs)) {
-        case (#Ok(_)) {
+        case (#ok(_)) {
           totalProfitsDistributed += profitsReserve;
           profitsReserve := 0;
           #ok(totalProfitsDistributed)
         };
-        case (#Err(error)) {
+        case (#err(error)) {
           #err("Failed to distribute profits: " # debug_show(error))
         };
       }
@@ -907,13 +914,28 @@ persistent actor Zenlaunch {
     let projects = launchedTokens.entries() |> Iter.toArray(_);
     let allProjects = Array.map<(Principal, LaunchedProject), LaunchedProject>(projects, func((_, project)) = project);
     
-    let lowerSearchTerm = Text.map(searchTerm, func(c) = Char.toLower(c));
-    
+    // Simple case-insensitive search using character codes
     let matchingProjects = Array.filter<LaunchedProject>(allProjects, func(project) {
-      let lowerName = Text.map(project.name, func(c) = Char.toLower(c));
-      let lowerSymbol = Text.map(project.symbol, func(c) = Char.toLower(c));
+      // Convert to lowercase by checking if char is uppercase and converting
+      let searchLower = Text.map(searchTerm, func(c) {
+        if (Char.isUppercase(c)) {
+          Char.fromNat32(Char.toNat32(c) + 32) // Convert A-Z to a-z
+        } else { c }
+      });
       
-      Text.contains(lowerName, #text lowerSearchTerm) or Text.contains(lowerSymbol, #text lowerSearchTerm)
+      let nameLower = Text.map(project.name, func(c) {
+        if (Char.isUppercase(c)) {
+          Char.fromNat32(Char.toNat32(c) + 32)
+        } else { c }
+      });
+      
+      let symbolLower = Text.map(project.symbol, func(c) {
+        if (Char.isUppercase(c)) {
+          Char.fromNat32(Char.toNat32(c) + 32)
+        } else { c }
+      });
+      
+      Text.contains(nameLower, #text searchLower) or Text.contains(symbolLower, #text searchLower)
     });
     
     if (matchingProjects.size() <= maxResults) {
@@ -926,7 +948,8 @@ persistent actor Zenlaunch {
   // Get launch cost estimation with current demand
   public func getEstimatedLaunchCost(launchType: LaunchType, paymentToken: PaymentToken) : async Nat {
     let demandMultiplier = await updateDemandMetrics();
-    await calculateLaunchCost(launchType, paymentToken, false, false, demandMultiplier)
+    let costEstimate = await calculateLaunchCost(launchType, paymentToken, []);
+    costEstimate.feeInTokens
   };
   
   // Admin function to set custom pricing

@@ -1,5 +1,5 @@
 export const idlFactory = ({ IDL }) => {
-  const Result = IDL.Variant({ 'ok' : IDL.Text, 'err' : IDL.Text });
+  const Result_1 = IDL.Variant({ 'ok' : IDL.Text, 'err' : IDL.Text });
   const LaunchType = IDL.Variant({
     'ICToken' : IDL.Null,
     'BitcoinRune' : IDL.Null,
@@ -13,6 +13,7 @@ export const idlFactory = ({ IDL }) => {
     'ckSOL' : IDL.Null,
     'ckUSDC' : IDL.Null,
   });
+  const Result_4 = IDL.Variant({ 'ok' : IDL.Nat, 'err' : IDL.Text });
   const LaunchedProject = IDL.Record({
     'id' : IDL.Nat,
     'feeAmount' : IDL.Nat,
@@ -23,6 +24,8 @@ export const idlFactory = ({ IDL }) => {
     'totalSupply' : IDL.Opt(IDL.Nat),
     'isActive' : IDL.Bool,
     'presaleEndTime' : IDL.Opt(IDL.Int),
+    'targetAmount' : IDL.Nat,
+    'raisedAmount' : IDL.Nat,
     'isInstantLaunch' : IDL.Bool,
     'marketplaceListingId' : IDL.Opt(IDL.Text),
     'liquidityAmount' : IDL.Nat,
@@ -35,7 +38,7 @@ export const idlFactory = ({ IDL }) => {
     'zenswapPairId' : IDL.Opt(IDL.Text),
     'launchTimestamp' : IDL.Int,
   });
-  const Result_2 = IDL.Variant({
+  const Result_3 = IDL.Variant({
     'ok' : IDL.Vec(IDL.Principal),
     'err' : IDL.Text,
   });
@@ -52,7 +55,7 @@ export const idlFactory = ({ IDL }) => {
     'paymentToken' : PaymentToken,
     'symbol' : IDL.Text,
   });
-  const Result_1 = IDL.Variant({ 'ok' : LaunchedProject, 'err' : IDL.Text });
+  const Result_2 = IDL.Variant({ 'ok' : LaunchedProject, 'err' : IDL.Text });
   const CrossChainLaunchParams = IDL.Record({
     'presaleDuration' : IDL.Opt(IDL.Nat),
     'owner' : IDL.Principal,
@@ -89,10 +92,11 @@ export const idlFactory = ({ IDL }) => {
     'symbol' : IDL.Text,
     'royaltyRate' : IDL.Nat,
   });
+  const Result = IDL.Variant({ 'ok' : IDL.Null, 'err' : IDL.Text });
   return IDL.Service({
     'addToWhitelist' : IDL.Func(
         [IDL.Principal, IDL.Vec(IDL.Principal)],
-        [Result],
+        [Result_1],
         [],
       ),
     'calculateLaunchCost' : IDL.Func(
@@ -106,13 +110,34 @@ export const idlFactory = ({ IDL }) => {
         ],
         [],
       ),
+    'distributeProfits' : IDL.Func([], [Result_4], []),
+    'getAllProjects' : IDL.Func([], [IDL.Vec(LaunchedProject)], ['query']),
+    'getBullsBearsRevenueShare' : IDL.Func(
+        [],
+        [
+          IDL.Record({
+            'revenueShareRate' : IDL.Nat,
+            'totalDistributed' : IDL.Nat,
+            'estimatedPerNFT' : IDL.Float64,
+            'accumulatedProfits' : IDL.Nat,
+          }),
+        ],
+        ['query'],
+      ),
+    'getEstimatedLaunchCost' : IDL.Func(
+        [LaunchType, PaymentToken],
+        [IDL.Nat],
+        [],
+      ),
     'getLaunchStats' : IDL.Func(
         [],
         [
           IDL.Record({
             'activeProjects' : IDL.Nat,
+            'profitsReserve' : IDL.Nat,
             'totalProjects' : IDL.Nat,
             'totalRevenue' : IDL.Nat,
+            'totalProfitsDistributed' : IDL.Nat,
           }),
         ],
         ['query'],
@@ -123,32 +148,86 @@ export const idlFactory = ({ IDL }) => {
         [IDL.Opt(LaunchedProject)],
         ['query'],
       ),
+    'getProjectByNumericId' : IDL.Func(
+        [IDL.Nat],
+        [IDL.Opt(LaunchedProject)],
+        ['query'],
+      ),
     'getProjectsByOwner' : IDL.Func(
         [IDL.Principal],
         [IDL.Vec(LaunchedProject)],
         ['query'],
       ),
-    'getWhitelist' : IDL.Func([IDL.Principal], [Result_2], ['query']),
+    'getProjectsByType' : IDL.Func(
+        [LaunchType],
+        [IDL.Vec(LaunchedProject)],
+        ['query'],
+      ),
+    'getRevenueStats' : IDL.Func(
+        [],
+        [
+          IDL.Record({
+            'revenueShareRate' : IDL.Nat,
+            'profitsReserve' : IDL.Nat,
+            'totalRevenue' : IDL.Nat,
+            'totalProfitsDistributed' : IDL.Nat,
+          }),
+        ],
+        ['query'],
+      ),
+    'getStats' : IDL.Func(
+        [],
+        [
+          IDL.Record({
+            'activeProjects' : IDL.Nat,
+            'averageRaise' : IDL.Nat,
+            'totalProjects' : IDL.Nat,
+            'totalRaised' : IDL.Nat,
+            'monthlyGrowth' : IDL.Float64,
+            'successfulProjects' : IDL.Nat,
+            'zenswapIntegrations' : IDL.Nat,
+          }),
+        ],
+        ['query'],
+      ),
+    'getTrendingProjects' : IDL.Func(
+        [IDL.Nat],
+        [IDL.Vec(LaunchedProject)],
+        ['query'],
+      ),
+    'getWhitelist' : IDL.Func([IDL.Principal], [Result_3], ['query']),
     'isWhitelisted' : IDL.Func(
         [IDL.Principal, IDL.Principal],
         [IDL.Bool],
         ['query'],
       ),
-    'launchBitcoinRune' : IDL.Func([BitcoinRuneParams], [Result_1], []),
+    'launchBitcoinRune' : IDL.Func([BitcoinRuneParams], [Result_2], []),
     'launchCrossChainToken' : IDL.Func(
         [CrossChainLaunchParams],
+        [Result_2],
+        [],
+      ),
+    'launchICToken' : IDL.Func([TokenLaunchParams], [Result_2], []),
+    'launchNFTCollection' : IDL.Func([NFTLaunchParams], [Result_2], []),
+    'registerZenSwapIntegration' : IDL.Func([IDL.Nat, IDL.Text], [Result], []),
+    'removeFromWhitelist' : IDL.Func(
+        [IDL.Principal, IDL.Vec(IDL.Principal)],
         [Result_1],
         [],
       ),
-    'launchICToken' : IDL.Func([TokenLaunchParams], [Result_1], []),
-    'launchNFTCollection' : IDL.Func([NFTLaunchParams], [Result_1], []),
-    'removeFromWhitelist' : IDL.Func(
-        [IDL.Principal, IDL.Vec(IDL.Principal)],
+    'searchProjects' : IDL.Func(
+        [IDL.Text, IDL.Nat],
+        [IDL.Vec(LaunchedProject)],
+        ['query'],
+      ),
+    'setCustomPricing' : IDL.Func([LaunchType, IDL.Nat], [Result], []),
+    'togglePresale' : IDL.Func([IDL.Principal, IDL.Bool], [Result_1], []),
+    'updateDemandMetrics' : IDL.Func([], [IDL.Float64], []),
+    'updateProjectStatus' : IDL.Func(
+        [IDL.Nat, IDL.Bool, IDL.Opt(IDL.Nat)],
         [Result],
         [],
       ),
-    'togglePresale' : IDL.Func([IDL.Principal, IDL.Bool], [Result], []),
-    'updateDemandMetrics' : IDL.Func([], [IDL.Float64], []),
   });
 };
 export const init = ({ IDL }) => { return []; };

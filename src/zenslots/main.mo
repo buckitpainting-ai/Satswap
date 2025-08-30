@@ -34,28 +34,29 @@ actor ZenSlots {
   public type TransferResult = Result.Result<Nat, Text>;
 
     // Actor references to other canisters
-  let polyTokenCanister = actor("wykia-ph777-77774-qaama-cai") : actor {
+  let polyTokenCanister = actor("xn3rq-diaaa-aaaao-a4owa-cai") : actor {
     icrc1_transfer: (TransferArgs) -> async TransferResult;
     icrc1_balance_of: (Account) -> async Nat;
   };
 
-  let ckbtcLedger = actor("xhc3x-m7777-77774-qaaiq-cai") : actor {
+  let ckbtcLedger = actor("gw5zd-ziaaa-aaaan-qz5tq-cai") : actor {
     icrc1_transfer: (TransferArgs) -> async TransferResult;
     icrc1_balance_of: (Account) -> async Nat;
   };
 
-  let funnaiTokenLedger = actor("x3gbg-37777-77774-qaakq-cai") : actor {
+  let funnaiTokenLedger = actor("hhxh4-baaaa-aaaan-qz5wa-cai") : actor {
     icrc1_transfer: (TransferArgs) -> async TransferResult;
     icrc1_balance_of: (Account) -> async Nat;
   };
 
-  let jackpotNest = actor("wdpuf-v7777-77774-qaaoq-cai") : actor {
+  let jackpotNest = actor("hawbi-myaaa-aaaan-qz5wq-cai") : actor {
     isFunded: (Nat) -> async Bool;
     payout: (Principal, Nat) -> async TransferResult;
   };
 
   // Configuration
   private let profitsPrincipal: Principal = Principal.fromText("aezq6-rc6yr-dm3zc-6z7fy-hqhdr-4yifo-i7czi-keaf6-knnvp-4jefh-oae");
+  private let creatorPrincipal: Principal = Principal.fromText("oqmwk-joxtl-7k7is-oitsz-f7vh3-gl5hj-tytcy-5lztc-sg6vl-adb5x-fqe");
   private let ownerPrincipal: Principal = Principal.fromText("u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae");
   
   // Game configuration
@@ -66,6 +67,7 @@ actor ZenSlots {
   private stable var totalHouseWinnings: Nat = 0;
   private stable var totalProfitsDistributed: Nat = 0;
   private let REVENUE_SHARE_RATE: Nat = 20; // 20% to Bulls & Bears holders
+  private let CREATOR_FEE_RATE: Nat = 5; // 5% of remaining 80% (4% of total) to creator
   private stable var profitsReserve: Nat = 0;
 
   // Random seed for outcomes

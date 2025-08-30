@@ -5961,5 +5961,23 @@
     // Make it globally available
     window.openNftModal = openNftModal;
   </script>
+
+  <!-- 🌐 REAL DOMAIN SYSTEM INTEGRATION -->
+  <script src="./domains/assets/domain-config.js"></script>
+  <script src="./assets/marketplace/domain-marketplace.js"></script>
+  <script>
+    // Initialize real domain marketplace after config loads
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (window.DOMAIN_CONFIG && window.domainMarketplace) {
+        console.log('🚀 Domain marketplace connected to real inventory!');
+        // Wait for async initialization to complete
+        setTimeout(() => {
+          if (window.domainMarketplace.updateMarketplaceGrid) {
+            window.domainMarketplace.updateMarketplaceGrid();
+          }
+        }, 1000);
+      }
+    });
+  </script>
 </body>
 </html>

@@ -1,0 +1,67 @@
+// Version: 1.0.0
+type Account__489132018 = {owner : Principal; subaccount : ?Blob};
+type LaunchType__367257070 =
+  {#BitcoinRune; #CrossChainToken; #ICToken; #NFTCollection};
+type LaunchedProject__1041324353 =
+  {
+    canisterIds : [Principal];
+    feeAmount : Nat;
+    hasWhitelist : Bool;
+    id : Nat;
+    isActive : Bool;
+    isInstantLaunch : Bool;
+    launchTimestamp : Int;
+    launchType : LaunchType__367257070;
+    liquidityAmount : Nat;
+    marketplaceListingId : ?Text;
+    name : Text;
+    owner : Principal;
+    paymentToken : PaymentToken__813578648;
+    presaleActive : Bool;
+    presaleEndTime : ?Int;
+    publicLaunchTime : ?Int;
+    raisedAmount : Nat;
+    symbol : Text;
+    targetAmount : Nat;
+    totalSupply : ?Nat;
+    whitelistAddresses : [Principal];
+    zenswapPairId : ?Text
+  };
+type PaymentToken__813578648 = {#POLY; #ckBTC; #ckETH; #ckSOL; #ckUSDC};
+type Result__929040560<Ok, Err> = {#err : Err; #ok : Ok};
+type TransferArgs__631070733 =
+  {
+    amount : Nat;
+    created_at_time : ?Nat64;
+    fee : ?Nat;
+    from_subaccount : ?Blob;
+    memo : ?Blob;
+    to : Account__489132018
+  };
+type TransferResult__750691526 = Result__929040560<Nat, Text>;
+actor {
+  stable CREATOR_FEE_RATE : Nat;
+  stable REVENUE_SHARE_RATE : Nat;
+  stable ckbtcLedger :
+    actor {
+      icrc1_balance_of : shared Account__489132018 -> async Nat;
+      icrc1_transfer :
+        shared TransferArgs__631070733 -> async TransferResult__750691526
+    };
+  stable creatorPrincipal : Principal;
+  stable var lastDemandUpdate : Int;
+  stable var launchCounter : Nat;
+  stable var launchedTokens_entries :
+    [(Principal, LaunchedProject__1041324353)];
+  stable polyTokenCanister :
+    actor {
+      icrc1_balance_of : shared Account__489132018 -> async Nat;
+      icrc1_transfer :
+        shared TransferArgs__631070733 -> async TransferResult__750691526
+    };
+  stable profitsPrincipal : Principal;
+  stable var profitsReserve : Nat;
+  stable var recentLaunches24h : Nat;
+  stable var totalProfitsDistributed : Nat;
+  stable var totalRevenue : Nat
+};

@@ -9,10 +9,21 @@ type Result =
    ok;
  };
 service : {
-  getGameStats: () -> (record {
-                         jackpotAmount: nat;
-                         payoutRate: nat;
-                       }) query;
+  getBullsBearsRevenueShare: () ->
+   (record {
+      accumulatedProfits: nat;
+      estimatedPerNFT: float64;
+      revenueShareRate: nat;
+      totalDistributed: nat;
+    }) query;
+  getGameStats: () ->
+   (record {
+      jackpotAmount: nat;
+      payoutRate: nat;
+      profitsReserve: nat;
+      totalHouseWinnings: nat;
+      totalProfitsDistributed: nat;
+    }) query;
   getOutcome: () -> (nat, nat, nat);
   placeBet: (tokenType: text, amount: nat) -> (Result_1);
   updatePayoutPercentage: (newPercentage: nat) -> (Result);

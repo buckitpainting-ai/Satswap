@@ -8,6 +8,9 @@
   "Zenswap": {
     "ic": "gy7ul-cyaaa-aaaan-qz5sq-cai"
   },
+  "ai_canister": {
+    "ic": "sjfbb-7iaaa-aaaan-qz6hq-cai"
+  },
   "analytics_canister": {
     "ic": "gr47x-uqaaa-aaaan-qz5ta-cai"
   },
@@ -44,8 +47,14 @@
   "poly_wallet_canister": {
     "ic": "ftjci-eaaaa-aaaan-qz5ya-cai"
   },
+  "polyflow": {
+    "ic": "qtzj5-byaaa-aaaan-qz6iq-cai"
+  },
   "token_indexer_canister": {
     "ic": "fuie4-jyaaa-aaaan-qz5yq-cai"
+  },
+  "website_builder_canister": {
+    "ic": "quypj-maaaa-aaaan-qz6ia-cai"
   },
   "wisemangovern_canister": {
     "ic": "xk2xe-oqaaa-aaaao-a4owq-cai"

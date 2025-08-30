@@ -7,9 +7,24 @@ export type Result = { 'ok' : null } |
 export type Result_1 = { 'ok' : string } |
   { 'err' : string };
 export interface _SERVICE {
+  'getBullsBearsRevenueShare' : ActorMethod<
+    [],
+    {
+      'revenueShareRate' : bigint,
+      'totalDistributed' : bigint,
+      'estimatedPerNFT' : number,
+      'accumulatedProfits' : bigint,
+    }
+  >,
   'getGameStats' : ActorMethod<
     [],
-    { 'payoutRate' : bigint, 'jackpotAmount' : bigint }
+    {
+      'profitsReserve' : bigint,
+      'totalHouseWinnings' : bigint,
+      'payoutRate' : bigint,
+      'totalProfitsDistributed' : bigint,
+      'jackpotAmount' : bigint,
+    }
   >,
   'getOutcome' : ActorMethod<[], [bigint, bigint, bigint]>,
   'placeBet' : ActorMethod<[string, bigint], Result_1>,

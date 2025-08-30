@@ -175,6 +175,17 @@
         "zenslots",
         "analytics_canister"
       ]
+    },
+    "polyflow": {
+      "type": "motoko",
+      "main": "src/polyflow/main.mo",
+      "candid": "src/polyflow/polyflow.did",
+      "dependencies": [
+        "poly_token_canister",
+        "jackpot_nest",
+        "Zenswap",
+        "ai_canister"
+      ]
     }
   },
   "defaults": {

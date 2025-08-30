@@ -6,6 +6,7 @@ import Result "mo:base/Result";
 import Array "mo:base/Array";
 import Iter "mo:base/Iter";
 import Debug "mo:base/Debug";
+import Nat "mo:base/Nat";
 
 actor WebsiteBuilder {
     
@@ -307,38 +308,21 @@ actor WebsiteBuilder {
             name = "Crypto Portfolio";
             category = "Finance";
             thumbnail = "/templates/crypto-portfolio-thumb.jpg";
-            html = """
-                <header class="hero-section">
-                    <h1>Welcome to My Crypto Journey</h1>
-                    <wallet-connect-component></wallet-connect-component>
-                </header>
-                <section class="portfolio-section">
-                    <nft-gallery collection="canistercreatures"></nft-gallery>
-                    <crypto-stats-widget></crypto-stats-widget>
-                </section>
-                <footer>
-                    <p>Built with create.zen</p>
-                </footer>
-            """;
-            css = """
-                .hero-section { 
-                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-                    padding: 80px 20px;
-                    text-align: center;
-                    color: white;
-                }
-                .portfolio-section { 
-                    padding: 60px 20px;
-                    max-width: 1200px;
-                    margin: 0 auto;
-                }
-                .nft-gallery {
-                    display: grid;
-                    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-                    gap: 20px;
-                    margin: 40px 0;
-                }
-            """;
+            html = "<header class=\"hero-section\">" #
+                   "<h1>Welcome to My Crypto Journey</h1>" #
+                   "<wallet-connect-component></wallet-connect-component>" #
+                   "</header>" #
+                   "<section class=\"portfolio-section\">" #
+                   "<nft-gallery collection=\"canistercreatures\"></nft-gallery>" #
+                   "<crypto-stats-widget></crypto-stats-widget>" #
+                   "</section>" #
+                   "<footer><p>Built with create.zen</p></footer>";
+            css = ".hero-section { " #
+                  "background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); " #
+                  "padding: 80px 20px; text-align: center; color: white; } " #
+                  ".portfolio-section { padding: 60px 20px; max-width: 1200px; margin: 0 auto; } " #
+                  ".nft-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); " #
+                  "gap: 20px; margin: 40px 0; }";
             js = "";
             web3Features = ["wallet-connect", "nft-gallery", "crypto-stats"];
             isPremium = false;
@@ -349,29 +333,20 @@ actor WebsiteBuilder {
             name = "DAO Landing Page";
             category = "Community";
             thumbnail = "/templates/dao-landing-thumb.jpg";
-            html = """
-                <header class="dao-header">
-                    <h1>Welcome to Our DAO</h1>
-                    <p>Decentralized governance for the future</p>
-                    <dao-stats-widget></dao-stats-widget>
-                </header>
-                <section class="governance-section">
-                    <voting-widget></voting-widget>
-                    <proposal-list></proposal-list>
-                </section>
-            """;
-            css = """
-                .dao-header {
-                    background: #1a1a2e;
-                    color: #eee;
-                    padding: 100px 20px;
-                    text-align: center;
-                }
-                .governance-section {
-                    padding: 60px 20px;
-                    background: #f8f9fa;
-                }
-            """;
+            html = "<header class=\"dao-header\">" #
+                   "<h1>Welcome to Our DAO</h1>" #
+                   "<p>Decentralized governance for the future</p>" #
+                   "<dao-stats-widget></dao-stats-widget>" #
+                   "</header>" #
+                   "<section class=\"governance-section\">" #
+                   "<voting-widget></voting-widget>" #
+                   "<proposal-list></proposal-list>" #
+                   "</section>";
+            css = ".dao-header { " #
+                  "background: #1a1a2e; color: #eee; " #
+                  "padding: 100px 20px; text-align: center; } " #
+                  ".governance-section { " #
+                  "padding: 60px 20px; background: #f8f9fa; }";
             js = "";
             web3Features = ["dao-stats", "voting", "proposals"];
             isPremium = false;

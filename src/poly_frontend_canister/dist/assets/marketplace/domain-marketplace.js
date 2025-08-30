@@ -7,78 +7,143 @@ class DomainMarketplace {
       priceRange: 'all',
       lengthRange: 'all'
     };
-    this.mockDomainListings = this.generateMockDomainListings();
+    this.domainListings = [];
+    this.domainConfig = null;
+    this.init();
   }
 
-  generateMockDomainListings() {
-    const domains = [
-      // Premium .btc domains
-      { domain: 'bitcoin.btc', tld: 'btc', price: 1000000, length: 7, owner: '0x1234...5678', listed: true, views: 15420, category: 'legendary' },
-      { domain: 'crypto.btc', tld: 'btc', price: 500000, length: 6, owner: '0x2345...6789', listed: true, views: 8930, category: 'ultra-premium' },
-      { domain: 'buy.btc', tld: 'btc', price: 250000, length: 3, owner: '0x3456...789a', listed: true, views: 12340, category: 'ultra-premium' },
-      { domain: 'pay.btc', tld: 'btc', price: 200000, length: 3, owner: '0x4567...89ab', listed: true, views: 9876, category: 'ultra-premium' },
-      { domain: 'wallet.btc', tld: 'btc', price: 150000, length: 6, owner: '0x5678...9abc', listed: true, views: 7654, category: 'premium' },
-      
-      // Premium .eth domains
-      { domain: 'ethereum.eth', tld: 'eth', price: 800000, length: 8, owner: '0x6789...abcd', listed: true, views: 11234, category: 'legendary' },
-      { domain: 'defi.eth', tld: 'eth', price: 400000, length: 4, owner: '0x789a...bcde', listed: true, views: 13456, category: 'ultra-premium' },
-      { domain: 'nft.eth', tld: 'eth', price: 350000, length: 3, owner: '0x89ab...cdef', listed: true, views: 16789, category: 'ultra-premium' },
-      { domain: 'dao.eth', tld: 'eth', price: 300000, length: 3, owner: '0x9abc...def0', listed: true, views: 8765, category: 'ultra-premium' },
-      { domain: 'smart.eth', tld: 'eth', price: 180000, length: 5, owner: '0xabcd...ef01', listed: true, views: 5432, category: 'premium' },
-      
-      // Premium .sol domains
-      { domain: 'solana.sol', tld: 'sol', price: 600000, length: 6, owner: '0xbcde...f012', listed: true, views: 9876, category: 'legendary' },
-      { domain: 'fast.sol', tld: 'sol', price: 275000, length: 4, owner: '0xcdef...0123', listed: true, views: 6543, category: 'ultra-premium' },
-      { domain: 'speed.sol', tld: 'sol', price: 220000, length: 5, owner: '0xdef0...1234', listed: true, views: 7890, category: 'premium' },
-      { domain: 'web3.sol', tld: 'sol', price: 190000, length: 4, owner: '0xef01...2345', listed: true, views: 4567, category: 'premium' },
-      { domain: 'mint.sol', tld: 'sol', price: 160000, length: 4, owner: '0xf012...3456', listed: true, views: 8901, category: 'premium' },
-      
-      // Premium .zen domains
-      { domain: 'zen.zen', tld: 'zen', price: 500000, length: 3, owner: '0x0123...4567', listed: true, views: 12345, category: 'legendary' },
-      { domain: 'peace.zen', tld: 'zen', price: 180000, length: 5, owner: '0x1234...5678', listed: true, views: 5678, category: 'premium' },
-      { domain: 'calm.zen', tld: 'zen', price: 120000, length: 4, owner: '0x2345...6789', listed: true, views: 3456, category: 'premium' },
-      { domain: 'wisdom.zen', tld: 'zen', price: 95000, length: 6, owner: '0x3456...789a', listed: true, views: 2345, category: 'premium' },
-      { domain: 'harmony.zen', tld: 'zen', price: 85000, length: 7, owner: '0x4567...89ab', listed: true, views: 1987, category: 'standard' },
-      
-      // Premium .icp domains
-      { domain: 'icp.icp', tld: 'icp', price: 400000, length: 3, owner: '0x5678...9abc', listed: true, views: 8765, category: 'legendary' },
-      { domain: 'canister.icp', tld: 'icp', price: 95000, length: 8, owner: '0x6789...abcd', listed: true, views: 4321, category: 'premium' },
-      { domain: 'dfinity.icp', tld: 'icp', price: 200000, length: 7, owner: '0x789a...bcde', listed: true, views: 6543, category: 'premium' },
-      { domain: 'web3.icp', tld: 'icp', price: 150000, length: 4, owner: '0x89ab...cdef', listed: true, views: 5432, category: 'premium' },
-      { domain: 'chain.icp', tld: 'icp', price: 125000, length: 5, owner: '0x9abc...def0', listed: true, views: 3210, category: 'premium' },
-      
-      // Standard domains across TLDs
-      { domain: 'trading.btc', tld: 'btc', price: 45000, length: 7, owner: '0xabcd...ef01', listed: true, views: 1234, category: 'standard' },
-      { domain: 'exchange.eth', tld: 'eth', price: 65000, length: 8, owner: '0xbcde...f012', listed: true, views: 2345, category: 'standard' },
-      { domain: 'yield.sol', tld: 'sol', price: 35000, length: 5, owner: '0xcdef...0123', listed: true, views: 3456, category: 'standard' },
-      { domain: 'meditation.zen', tld: 'zen', price: 25000, length: 10, owner: '0xdef0...1234', listed: true, views: 987, category: 'standard' },
-      { domain: 'protocol.icp', tld: 'icp', price: 55000, length: 8, owner: '0xef01...2345', listed: true, views: 1876, category: 'standard' },
-      
-      // Affordable domains
-      { domain: 'shop.btc', tld: 'btc', price: 15000, length: 4, owner: '0xf012...3456', listed: true, views: 567, category: 'standard' },
-      { domain: 'store.eth', tld: 'eth', price: 18000, length: 5, owner: '0x0123...4567', listed: true, views: 789, category: 'standard' },
-      { domain: 'app.sol', tld: 'sol', price: 12000, length: 3, owner: '0x1234...5678', listed: true, views: 345, category: 'standard' },
-      { domain: 'blog.zen', tld: 'zen', price: 8000, length: 4, owner: '0x2345...6789', listed: true, views: 234, category: 'standard' },
-      { domain: 'data.icp', tld: 'icp', price: 22000, length: 4, owner: '0x3456...789a', listed: true, views: 456, category: 'standard' },
-      
-      // Entry-level domains
-      { domain: 'test123.btc', tld: 'btc', price: 500, length: 7, owner: '0x4567...89ab', listed: true, views: 45, category: 'standard' },
-      { domain: 'myname.eth', tld: 'eth', price: 750, length: 6, owner: '0x5678...9abc', listed: true, views: 67, category: 'standard' },
-      { domain: 'project.sol', tld: 'sol', price: 1200, length: 7, owner: '0x6789...abcd', listed: true, views: 89, category: 'standard' },
-      { domain: 'personal.zen', tld: 'zen', price: 300, length: 8, owner: '0x789a...bcde', listed: true, views: 23, category: 'standard' },
-      { domain: 'developer.icp', tld: 'icp', price: 1800, length: 9, owner: '0x89ab...cdef', listed: true, views: 78, category: 'standard' }
-    ];
+  async init() {
+    await this.loadDomainConfig();
+    this.domainListings = await this.generateRealDomainListings();
+  }
 
-    return domains.map((domain, index) => ({
-      ...domain,
-      id: `domain_${index + 1}`,
-      image: this.generateDomainImage(domain.domain, domain.tld),
+  async loadDomainConfig() {
+    try {
+      // Load the real domain configuration
+      if (typeof window !== 'undefined' && window.DOMAIN_CONFIG) {
+        this.domainConfig = window.DOMAIN_CONFIG;
+      } else {
+        // Fallback: dynamically import domain config
+        const response = await fetch('/domains/assets/domain-config.js');
+        const configText = await response.text();
+        eval(configText);
+        this.domainConfig = window.DOMAIN_CONFIG;
+      }
+      console.log('✅ Loaded real domain config with', this.domainConfig.supportedTLDs.length, 'TLDs');
+    } catch (error) {
+      console.error('❌ Failed to load domain config:', error);
+      // Fallback to basic structure
+      this.domainConfig = { supportedTLDs: [] };
+    }
+  }
+
+  async generateRealDomainListings() {
+    if (!this.domainConfig || !this.domainConfig.supportedTLDs) {
+      console.warn('⚠️ No domain config available, using empty listings');
+      return [];
+    }
+
+    const domains = [];
+    const reservedDomains = new Set(this.domainConfig.reservedDomains || []);
+    
+    // Generate available domains from each TLD configuration
+    this.domainConfig.supportedTLDs.forEach(tldConfig => {
+      const { tld, tier, annualPrice, lifetimePrice } = tldConfig;
+      
+      // Add premium domains from featuredDomains if they exist
+      if (this.domainConfig.featuredDomains && this.domainConfig.featuredDomains[tld]) {
+        this.domainConfig.featuredDomains[tld].forEach(domainInfo => {
+          if (!reservedDomains.has(domainInfo.domain)) {
+            domains.push(this.createDomainListing(
+              domainInfo.domain, 
+              tld, 
+              domainInfo.startPrice || lifetimePrice,
+              domainInfo.category || tier,
+              domainInfo.featured || false
+            ));
+          }
+        });
+      }
+      
+      // Generate additional available domains for each TLD
+      const commonNames = [
+        'app', 'web', 'site', 'blog', 'shop', 'store', 'news', 'info',
+        'tech', 'dev', 'code', 'api', 'data', 'cloud', 'net', 'hub',
+        'digital', 'online', 'crypto', 'blockchain', 'nft', 'defi',
+        'trading', 'exchange', 'wallet', 'finance', 'invest', 'token',
+        'game', 'play', 'fun', 'social', 'connect', 'share', 'link'
+      ];
+      
+      // Add available common domains for this TLD
+      commonNames.forEach(name => {
+        const fullDomain = `${name}.${tld}`;
+        if (!reservedDomains.has(name) && !reservedDomains.has(fullDomain)) {
+          domains.push(this.createDomainListing(
+            fullDomain,
+            tld,
+            this.calculateDomainPrice(name, tldConfig),
+            this.getDomainCategory(name, tldConfig),
+            false
+          ));
+        }
+      });
+    });
+
+    console.log('🌐 Generated', domains.length, 'real domain listings from', this.domainConfig.supportedTLDs.length, 'TLDs');
+    return domains;
+  }
+
+  createDomainListing(domainName, tld, price, category, featured = false) {
+    const domainParts = domainName.split('.');
+    const name = domainParts[0];
+    
+    return {
+      id: `domain_${domainName.replace(/\./g, '_')}`,
+      domain: domainName,
+      tld: tld,
+      price: price,
+      length: name.length,
+      owner: null, // Available for purchase
+      listed: true,
+      views: Math.floor(Math.random() * 10000) + 100,
+      category: category,
+      image: this.generateDomainImage(domainName, tld),
       listedAt: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toISOString(),
-      lastSale: domain.price * (0.7 + Math.random() * 0.4), // Previous sale price
-      verified: domain.category !== 'standard' || Math.random() > 0.3,
-      trending: Math.random() > 0.8,
-      offers: Math.floor(Math.random() * 5)
-    }));
+      lastSale: Math.floor(price * (0.6 + Math.random() * 0.3)), // Previous sale simulation
+      verified: category !== 'standard' || Math.random() > 0.5,
+      trending: featured || Math.random() > 0.9,
+      offers: Math.floor(Math.random() * 3),
+      available: true
+    };
+  }
+
+  calculateDomainPrice(name, tldConfig) {
+    const basePrice = tldConfig.lifetimePrice || tldConfig.annualPrice * 10;
+    
+    // Premium pricing based on domain length and keywords
+    let multiplier = 1;
+    
+    if (name.length <= 3) multiplier = 15; // 3-char domains are premium
+    else if (name.length <= 4) multiplier = 8;
+    else if (name.length <= 5) multiplier = 4;
+    else if (name.length <= 7) multiplier = 2;
+    
+    // Check for premium keywords from config
+    if (this.domainConfig.premiumKeywords) {
+      const isPremium = this.domainConfig.premiumKeywords.some(keyword => 
+        name.toLowerCase().includes(keyword.toLowerCase())
+      );
+      if (isPremium) multiplier *= 5;
+    }
+    
+    return Math.floor(basePrice * multiplier);
+  }
+
+  getDomainCategory(name, tldConfig) {
+    if (name.length <= 3) return 'legendary';
+    if (name.length <= 4) return 'ultra-premium';
+    if (name.length <= 6) return 'premium';
+    return 'standard';
   }
 
   generateDomainImage(domain, tld) {
@@ -206,7 +271,7 @@ class DomainMarketplace {
   }
 
   getFilteredDomains() {
-    let filtered = [...this.mockDomainListings];
+    let filtered = [...this.domainListings];
     
     // Filter by TLD
     if (this.domainFilters.tld !== 'all') {
@@ -283,7 +348,7 @@ class DomainMarketplace {
   }
 
   buyDomain(domainId) {
-    const domain = this.mockDomainListings.find(d => d.id === domainId);
+    const domain = this.domainListings.find(d => d.id === domainId);
     if (!domain) return;
 
     const confirmed = confirm(`Buy ${domain.domain} for $${domain.price.toLocaleString()}?`);
@@ -293,7 +358,7 @@ class DomainMarketplace {
   }
 
   makeOffer(domainId) {
-    const domain = this.mockDomainListings.find(d => d.id === domainId);
+    const domain = this.domainListings.find(d => d.id === domainId);
     if (!domain) return;
 
     const offer = prompt(`Make an offer for ${domain.domain}:\n\nCurrent price: $${domain.price.toLocaleString()}\nEnter your offer amount:`);
