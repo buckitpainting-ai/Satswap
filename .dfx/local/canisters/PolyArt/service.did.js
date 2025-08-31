@@ -23,6 +23,22 @@ export const idlFactory = ({ IDL }) => {
     'ordinal_id' : IDL.Text,
     'stake_unlock_time' : IDL.Opt(IDL.Int),
   });
+  const DomainNFT = IDL.Record({
+    'id' : IDL.Nat,
+    'tld' : IDL.Text,
+    'purchase_price' : IDL.Nat,
+    'dns_records' : IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)),
+    'domain' : IDL.Text,
+    'image_url' : IDL.Text,
+    'owner' : IDL.Principal,
+    'metadata' : IDL.Text,
+    'last_resolution_check' : IDL.Int,
+    'transfer_count' : IDL.Nat,
+    'expiry_timestamp' : IDL.Opt(IDL.Int),
+    'registrar' : IDL.Principal,
+    'registration_timestamp' : IDL.Int,
+    'is_lifetime' : IDL.Bool,
+  });
   const NFT = IDL.Record({
     'id' : IDL.Nat,
     'image_url' : IDL.Text,
@@ -57,7 +73,17 @@ export const idlFactory = ({ IDL }) => {
         [IDL.Vec(IDL.Tuple(IDL.Nat, CanisterCreature))],
         ['query'],
       ),
+    'getAllDomainNFTs' : IDL.Func(
+        [],
+        [IDL.Vec(IDL.Tuple(IDL.Nat, DomainNFT))],
+        ['query'],
+      ),
     'getAllNFTs' : IDL.Func([], [IDL.Vec(IDL.Tuple(IDL.Nat, NFT))], ['query']),
+    'getDomainsByOwner' : IDL.Func(
+        [IDL.Principal],
+        [IDL.Vec(DomainNFT)],
+        ['query'],
+      ),
     'getEcosystemStats' : IDL.Func(
         [],
         [
@@ -85,6 +111,7 @@ export const idlFactory = ({ IDL }) => {
     'getUserCanisterCreatures' : IDL.Func([IDL.Text], [Result_5], ['query']),
     'icrc7_metadata' : IDL.Func([IDL.Nat], [Result_4], ['query']),
     'icrc7_owner_of' : IDL.Func([IDL.Nat], [Result_3], ['query']),
+    'isDomainAvailable' : IDL.Func([IDL.Text], [IDL.Bool], ['query']),
     'mint' : IDL.Func(
         [IDL.Principal, IDL.Principal, IDL.Text, IDL.Text, IDL.Nat],
         [Result_1],
@@ -97,6 +124,19 @@ export const idlFactory = ({ IDL }) => {
       ),
     'mintCanisterCreature' : IDL.Func(
         [IDL.Principal, CreatureType, RarityTier, IDL.Text, IDL.Text, IDL.Text],
+        [Result_1],
+        [],
+      ),
+    'mintDomain' : IDL.Func(
+        [
+          IDL.Principal,
+          IDL.Text,
+          IDL.Text,
+          IDL.Nat,
+          IDL.Bool,
+          IDL.Text,
+          IDL.Text,
+        ],
         [Result_1],
         [],
       ),
@@ -125,6 +165,12 @@ export const idlFactory = ({ IDL }) => {
         [IDL.Nat, IDL.Principal],
         [Result],
         [],
+      ),
+    'transferDomain' : IDL.Func([IDL.Text, IDL.Principal], [Result], []),
+    'verifyDomainOwnership' : IDL.Func(
+        [IDL.Text, IDL.Principal],
+        [IDL.Bool],
+        ['query'],
       ),
   });
 };

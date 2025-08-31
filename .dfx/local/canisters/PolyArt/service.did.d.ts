@@ -20,6 +20,22 @@ export interface CanisterCreature {
 }
 export type CreatureType = { 'Bear' : null } |
   { 'Bull' : null };
+export interface DomainNFT {
+  'id' : bigint,
+  'tld' : string,
+  'purchase_price' : bigint,
+  'dns_records' : Array<[string, string]>,
+  'domain' : string,
+  'image_url' : string,
+  'owner' : Principal,
+  'metadata' : string,
+  'last_resolution_check' : bigint,
+  'transfer_count' : bigint,
+  'expiry_timestamp' : [] | [bigint],
+  'registrar' : Principal,
+  'registration_timestamp' : bigint,
+  'is_lifetime' : boolean,
+}
 export interface NFT {
   'id' : bigint,
   'image_url' : string,
@@ -54,7 +70,9 @@ export interface _SERVICE {
     [],
     Array<[bigint, CanisterCreature]>
   >,
+  'getAllDomainNFTs' : ActorMethod<[], Array<[bigint, DomainNFT]>>,
   'getAllNFTs' : ActorMethod<[], Array<[bigint, NFT]>>,
+  'getDomainsByOwner' : ActorMethod<[Principal], Array<DomainNFT>>,
   'getEcosystemStats' : ActorMethod<
     [],
     {
@@ -72,6 +90,7 @@ export interface _SERVICE {
   'getUserCanisterCreatures' : ActorMethod<[string], Result_5>,
   'icrc7_metadata' : ActorMethod<[bigint], Result_4>,
   'icrc7_owner_of' : ActorMethod<[bigint], Result_3>,
+  'isDomainAvailable' : ActorMethod<[string], boolean>,
   'mint' : ActorMethod<
     [Principal, Principal, string, string, bigint],
     Result_1
@@ -82,6 +101,10 @@ export interface _SERVICE {
   >,
   'mintCanisterCreature' : ActorMethod<
     [Principal, CreatureType, RarityTier, string, string, string],
+    Result_1
+  >,
+  'mintDomain' : ActorMethod<
+    [Principal, string, string, bigint, boolean, string, string],
     Result_1
   >,
   'mintLaunchCanisterCreature' : ActorMethod<
@@ -104,6 +127,8 @@ export interface _SERVICE {
   'recordEcosystemRevenue' : ActorMethod<[bigint], Result>,
   'stakeCanisterCreature' : ActorMethod<[bigint, bigint], Result>,
   'transferCanisterCreature' : ActorMethod<[bigint, Principal], Result>,
+  'transferDomain' : ActorMethod<[string, Principal], Result>,
+  'verifyDomainOwnership' : ActorMethod<[string, Principal], boolean>,
 }
 export declare const idlFactory: IDL.InterfaceFactory;
 export declare const init: (args: { IDL: typeof IDL }) => IDL.Type[];

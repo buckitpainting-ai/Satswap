@@ -8,7 +8,7 @@ import Iter "mo:base/Iter";
 import Debug "mo:base/Debug";
 import Nat "mo:base/Nat";
 
-actor WebsiteBuilder {
+persistent actor WebsiteBuilder {
     
     // Type definitions
     public type Website = {
@@ -72,9 +72,9 @@ actor WebsiteBuilder {
     private stable var templatesEntries: [(Text, Template)] = [];
     
     // Runtime storage
-    private var websites = Map.HashMap<Text, Website>(0, Text.equal, Text.hash);
-    private var templates = Map.HashMap<Text, Template>(0, Text.equal, Text.hash);
-    private var userWebsites = Map.HashMap<Principal, [Text]>(0, Principal.equal, Principal.hash);
+    private transient var websites = Map.HashMap<Text, Website>(0, Text.equal, Text.hash);
+    private transient var templates = Map.HashMap<Text, Template>(0, Text.equal, Text.hash);
+    private transient var userWebsites = Map.HashMap<Principal, [Text]>(0, Principal.equal, Principal.hash);
     
     // Initialize with default templates
     system func preupgrade() {
@@ -291,9 +291,18 @@ actor WebsiteBuilder {
     // Private helper functions
     
     private func verifyDomainOwnership(domain: Text, owner: Principal): async Bool {
-        // In production, this would call the domain registry canister
-        // For now, return true for testing
-        true
+        // 🌐 REAL DOMAIN VERIFICATION - Connect to PolyArt domain registry
+        let polyart_canister = actor("vzfue-giaaa-aaaao-a4oya-cai") : actor {
+            verifyDomainOwnership: (Text, Principal) -> async Bool;
+        };
+        
+        try {
+            await polyart_canister.verifyDomainOwnership(domain, owner)
+        } catch (error) {
+            // Fallback: if canister call fails, deny access for security
+            Debug.print("Domain verification failed");
+            false
+        }
     };
     
     private func checkSubscription(user: Principal): async Bool {

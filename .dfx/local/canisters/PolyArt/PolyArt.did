@@ -46,6 +46,26 @@ type NFT =
    owner: principal;
    royalty: nat;
  };
+type DomainNFT = 
+ record {
+   dns_records: vec record {
+                      text;
+                      text;
+                    };
+   domain: text;
+   expiry_timestamp: opt int;
+   id: nat;
+   image_url: text;
+   is_lifetime: bool;
+   last_resolution_check: int;
+   metadata: text;
+   owner: principal;
+   purchase_price: nat;
+   registrar: principal;
+   registration_timestamp: int;
+   tld: text;
+   transfer_count: nat;
+ };
 type CreatureType = 
  variant {
    Bear;
@@ -77,10 +97,15 @@ service : {
                                         nat;
                                         CanisterCreature;
                                       }) query;
+  getAllDomainNFTs: () -> (vec record {
+                                 nat;
+                                 DomainNFT;
+                               }) query;
   getAllNFTs: () -> (vec record {
                            nat;
                            NFT;
                          }) query;
+  getDomainsByOwner: (owner: principal) -> (vec DomainNFT) query;
   getEcosystemStats: () ->
    (record {
       lastDistribution: int;
@@ -98,6 +123,7 @@ service : {
   getUserCanisterCreatures: (userPrincipal: text) -> (Result_5) query;
   icrc7_metadata: (id: nat) -> (Result_4) query;
   icrc7_owner_of: (id: nat) -> (Result_3) query;
+  isDomainAvailable: (domain: text) -> (bool) query;
   mint: (owner: principal, artist: principal, metadata: text, image_url:
    text, royalty_rate: nat) -> (Result_1);
   mintBitcoinOrdinal: (owner: principal, artist: principal, metadata: 
@@ -105,6 +131,8 @@ service : {
   mintCanisterCreature: (owner: principal, creature_type: CreatureType,
    rarity: RarityTier, metadata: text, image_url: text, ordinal_id: text) ->
    (Result_1);
+  mintDomain: (owner: principal, domain: text, tld: text, purchase_price:
+   nat, is_lifetime: bool, metadata: text, image_url: text) -> (Result_1);
   mintLaunchCanisterCreature: (params:
    record {
      creature_type: CreatureType;
@@ -119,4 +147,7 @@ service : {
   recordEcosystemRevenue: (amount: nat) -> (Result);
   stakeCanisterCreature: (tokenId: nat, stakeDuration: nat) -> (Result);
   transferCanisterCreature: (tokenId: nat, newOwner: principal) -> (Result);
+  transferDomain: (domain: text, new_owner: principal) -> (Result);
+  verifyDomainOwnership: (domain: text, claimed_owner: principal) ->
+   (bool) query;
 }
