@@ -7,11 +7,11 @@
     async getSupportedTokens() {
       if (cfg.USE_MOCKS) {
         return [
-          { symbol: 'POLY', name: 'Polyglot Token', decimals: 8, price: 0.0023, chains: ['IC'], dexSupport: ['ICPSwap', 'Sonic'] },
-          { symbol: 'ckBTC', name: 'Chain-key Bitcoin', decimals: 8, price: 43250, chains: ['IC', 'Bitcoin'], dexSupport: ['ICPSwap', 'Sonic', 'InfinitySwap'] },
-          { symbol: 'ckETH', name: 'Chain-key Ethereum', decimals: 8, price: 2630, chains: ['IC', 'Ethereum'], dexSupport: ['ICPSwap', 'Sonic'] },
-          { symbol: 'ckUSDC', name: 'Chain-key USDC', decimals: 8, price: 1.00, chains: ['IC', 'Ethereum'], dexSupport: ['ICPSwap', 'Sonic', 'InfinitySwap'] },
-          { symbol: 'ckSOL', name: 'Chain-key Solana', decimals: 8, price: 142.75, chains: ['IC', 'Solana'], dexSupport: ['ICPSwap'] },
+          { symbol: 'POLY', name: 'Polyglot Token', decimals: 8, price: 0.025, chains: ['IC'], dexSupport: ['ZenSwap'] },
+          { symbol: 'ckBTC', name: 'Chain-key Bitcoin', decimals: 8, price: 108687, chains: ['IC', 'Bitcoin'], dexSupport: ['ZenSwap'] },
+          { symbol: 'ckETH', name: 'Chain-key Ethereum', decimals: 8, price: 4435, chains: ['IC', 'Ethereum'], dexSupport: ['ZenSwap'] },
+          { symbol: 'ckUSDC', name: 'Chain-key USDC', decimals: 8, price: 1.00, chains: ['IC', 'Ethereum'], dexSupport: ['ZenSwap'] },
+          { symbol: 'ckSOL', name: 'Chain-key Solana', decimals: 8, price: 203, chains: ['IC', 'Solana'], dexSupport: ['ZenSwap'] },
           { symbol: 'FunnAI', name: 'FunnAI Token', decimals: 8, price: 0.0156, chains: ['IC'], dexSupport: ['ICPSwap'] }
         ];
       }
@@ -821,11 +821,11 @@
     async getTokenPrice(tokenSymbol) {
       if (cfg.USE_MOCKS) {
         const mockPrices = {
-          'POLY': 0.0023,
-          'ckBTC': 43250.00,
-          'ckETH': 2630.50,
+          'POLY': 0.025,
+          'ckBTC': 108687.00,
+          'ckETH': 4435.00,
           'ckUSDC': 1.00,
-          'ckSOL': 142.75,
+          'ckSOL': 203.00,
           'FunnAI': 0.0156
         };
         return mockPrices[tokenSymbol] || 0;

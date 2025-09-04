@@ -20,7 +20,9 @@
             launchpad: !!window.LaunchpadService,
             wallet: !!window.WalletService,
             trading: !!window.TradingService,
-            analytics: !!window.AnalyticsService
+            analytics: !!window.AnalyticsService,
+            security: !!window.securityMonitor,
+            governance: !!window.governanceController
           }
         };
         window.dispatchEvent(new CustomEvent('poly:services-ready', { detail }));
@@ -72,6 +74,7 @@
     wisemangovern: 'xk2xe-oqaaa-aaaao-a4owq-cai',
     poly_wallet: 'ftjci-eaaaa-aaaan-qz5ya-cai',
     analytics: 'gr47x-uqaaa-aaaan-qz5ta-cai',
+    ai_canister: 'gj8k3-haaaa-aaaan-qz5ra-cai', // PolyglotAI - Main AI processing hub
     crosschain_indexer: 'hsqwr-aiaaa-aaaan-qz5vq-cai',
     token_indexer: 'fuie4-jyaaa-aaaan-qz5yq-cai',
     ckbtc_ledger: 'gw5zd-ziaaa-aaaan-qz5tq-cai',
@@ -119,9 +122,12 @@
         actors.ckbtcLedger = await createActor(agent, CANISTERS.ckbtc_ledger);
         actors.ckethLedger = await createActor(agent, CANISTERS.cketh_ledger);
         actors.ckusdcLedger = await createActor(agent, CANISTERS.ckusdc_ledger);
+        actors.zenswap = await createActor(agent, CANISTERS.zenswap);
         actors.zenlaunch = await createActor(agent, CANISTERS.zenlaunch);
+        actors.aiCanister = await createActor(agent, CANISTERS.ai_canister);
+        actors.polyWallet = await createActor(agent, CANISTERS.poly_wallet);
         
-        console.log('✅ Canister actors initialized including ZenLaunch');
+        console.log('✅ Canister actors initialized including ZenSwap, ZenLaunch & PolyglotAI');
         return true;
       }
     } catch (error) {
@@ -262,12 +268,31 @@
 
   async function updateBalance() {
     try {
-      if (state.principal && window.ic?.plug) {
-        const balance = await window.ic.plug.requestBalance();
-        state.balance = balance?.[0]?.amount || '0.00';
+      if (!state.principal || !window.WalletService) {
+        console.warn('Cannot update balance: no principal or WalletService');
+        return;
       }
+      
+      console.log('🔄 Updating wallet balances...');
+      
+      // Get real balances from WalletService
+      const balances = await window.WalletService.getBalances();
+      console.log('✅ Retrieved balances:', balances);
+      
+      // Update POLY balance in state
+      state.balance = balances.POLY ? balances.POLY.toFixed(3) : '0.000';
+      
+      // Store all balances for other components to use
+      state.balances = balances;
+      
+      // Update UI
+      updateWalletUI();
+      
+      console.log(`✅ Balance updated: ${state.balance} POLY`);
+      
     } catch (error) {
       console.error('Failed to fetch balance:', error);
+      state.balance = '0.000';
     }
   }
 
@@ -435,7 +460,7 @@
           <h3 class="nft-name">${nft.name}</h3>
           <div class="nft-price">
             <span class="price-amount">${nft.price} ckBTC</span>
-            <span class="price-usd">($${(parseFloat(nft.price) * 45000).toFixed(0)})</span>
+            <span class="price-usd">($${(parseFloat(nft.price) * 108687).toFixed(0)})</span>
           </div>
           <div class="nft-stats">
             <span class="trait-count">${Object.keys(nft.traits).length} traits</span>
@@ -663,6 +688,16 @@
     console.log('🔧 Using LOCAL sample data (not fetching from IC)');
     
     await initializeAgent();
+    
+    // Initialize Security Systems
+    console.log('🛡️ Initializing security systems...');
+    if (window.securityMonitor) {
+      console.log('✅ Security Monitor loaded');
+    }
+    if (window.governanceController) {
+      console.log('✅ Governance Controller loaded');
+    }
+    
     setupEventListeners();
     setupNavigation(); // Add navigation setup
     updateUI();
@@ -1544,7 +1579,7 @@
 
   // Cross-chain pricing functions
   const tokenPrices = {
-    'ckBTC': 45000,
+    'ckBTC': 108687, // Updated Aug 31, 2025
     'ckETH': 2500,
     'ckUSDC': 1,
     'ckSOL': 150,
@@ -4663,6 +4698,54 @@
       }
     }, 1000);
   });
+
+  // =========================================================================
+  // POLY TOKEN UTILITY FUNCTIONS
+  // =========================================================================
+
+  // Copy POLY token canister ID to clipboard
+  window.copyCanisterId = async function() {
+    const canisterId = 'xn3rq-diaaa-aaaao-a4owa-cai';
+    
+    try {
+      await navigator.clipboard.writeText(canisterId);
+      
+      // Visual feedback
+      const copyBtn = document.querySelector('.copy-btn');
+      const originalHTML = copyBtn.innerHTML;
+      
+      copyBtn.innerHTML = '<span class="copy-icon">✅</span>';
+      copyBtn.style.background = 'rgba(34, 197, 94, 0.3)';
+      
+      // Show toast notification
+      showToast('POLY Token Canister ID copied to clipboard!', 'success');
+      
+      // Reset button after 2 seconds
+      setTimeout(() => {
+        copyBtn.innerHTML = originalHTML;
+        copyBtn.style.background = 'rgba(255, 215, 0, 0.2)';
+      }, 2000);
+      
+    } catch (err) {
+      // Fallback for older browsers
+      const textArea = document.createElement('textarea');
+      textArea.value = canisterId;
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+      
+      showToast('POLY Token Canister ID copied!', 'success');
+    }
+  };
+
+  // Update POLY token price display (called by price oracle)
+  window.updatePolyPrice = function(newPrice) {
+    const priceElement = document.getElementById('poly-price');
+    if (priceElement) {
+      priceElement.textContent = `$${newPrice.toFixed(3)}`;
+    }
+  };
 
   // Start the application when DOM is ready
   if (document.readyState === 'loading') {

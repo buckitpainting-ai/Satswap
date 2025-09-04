@@ -1000,6 +1000,55 @@
       overflow: hidden;
     }
 
+    .marketplace-row.featured-collection {
+      background: rgba(0, 167, 212, 0.05);
+      border: 1px solid rgba(0, 167, 212, 0.2);
+      border-radius: 12px;
+      margin-bottom: 30px;
+      padding: 20px;
+    }
+
+    .featured-collection .row-title {
+      background: linear-gradient(135deg, #00a7d4, #0066ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 700;
+    }
+
+    .collection-stats {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .stat-badge {
+      background: rgba(0, 167, 212, 0.1);
+      border: 1px solid rgba(0, 167, 212, 0.3);
+      color: #00a7d4;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .stat-badge.for-sale {
+      background: rgba(255, 215, 0, 0.1);
+      border-color: rgba(255, 215, 0, 0.5);
+      color: #ffd700;
+      animation: pulseGold 2s ease-in-out infinite alternate;
+    }
+
+    .stat-badge.utility {
+      background: rgba(147, 51, 234, 0.1);
+      border-color: rgba(147, 51, 234, 0.5);
+      color: #9333ea;
+    }
+
+    @keyframes pulseGold {
+      from { box-shadow: 0 0 5px rgba(255, 215, 0, 0.5); }
+      to { box-shadow: 0 0 20px rgba(255, 215, 0, 0.8); }
+    }
+
     .nft-grid.horizontal {
       display: flex;
       gap: 20px;
@@ -1065,6 +1114,182 @@
     .marketplace-nft-card:hover::after {
       animation: neonBorderSpin 1.5s linear infinite;
       opacity: 0.6;
+    }
+
+    /* Domain Portfolio Card Styles */
+    .domain-card {
+      background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), rgba(255, 140, 0, 0.05));
+      border: 2px solid rgba(255, 215, 0, 0.3);
+    }
+
+    .domain-card:hover {
+      border-color: rgba(255, 215, 0, 0.6);
+      transform: translateY(-8px);
+      box-shadow: 
+        0 20px 40px rgba(255, 215, 0, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .for-sale-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: linear-gradient(135deg, #ffd700, #ffb347);
+      color: #1a1a1a;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      animation: pulseSale 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseSale {
+      from { box-shadow: 0 0 5px rgba(255, 215, 0, 0.5); }
+      to { box-shadow: 0 0 15px rgba(255, 215, 0, 1); }
+    }
+
+    /* Creature Card Styles */
+    .creature-card {
+      background: linear-gradient(135deg, rgba(147, 51, 234, 0.1), rgba(79, 70, 229, 0.05));
+      border: 2px solid rgba(147, 51, 234, 0.3);
+    }
+
+    .creature-card:hover {
+      border-color: rgba(147, 51, 234, 0.6);
+      transform: translateY(-8px);
+      box-shadow: 
+        0 20px 40px rgba(147, 51, 234, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .mint-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: linear-gradient(135deg, #9333ea, #7c3aed);
+      color: white;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      animation: pulseMint 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseMint {
+      from { box-shadow: 0 0 5px rgba(147, 51, 234, 0.5); }
+      to { box-shadow: 0 0 15px rgba(147, 51, 234, 1); }
+    }
+
+    .rarity-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .rarity-badge.epic {
+      background: linear-gradient(135deg, #8b5cf6, #a855f7);
+      color: white;
+    }
+
+    .rarity-badge.legendary {
+      background: linear-gradient(135deg, #f59e0b, #f97316);
+      color: white;
+    }
+
+    .rarity-badge.mythic {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: white;
+    }
+
+    .rarity-badge.rare {
+      background: linear-gradient(135deg, #06b6d4, #0891b2);
+      color: white;
+    }
+
+    /* Creature Stats */
+    .creature-stats {
+      margin: 10px 0;
+    }
+
+    .stat-bar {
+      display: flex;
+      align-items: center;
+      margin-bottom: 4px;
+      font-size: 0.8rem;
+    }
+
+    .stat-label {
+      min-width: 30px;
+      color: rgba(255, 255, 255, 0.7);
+      font-weight: 600;
+    }
+
+    .stat-progress {
+      flex: 1;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 3px;
+      margin: 0 8px;
+      overflow: hidden;
+    }
+
+    .stat-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #00d4aa, #14f195);
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+
+    .stat-number {
+      min-width: 25px;
+      text-align: right;
+      color: #00d4aa;
+      font-weight: 600;
+    }
+
+    /* Action Buttons */
+    .quick-buy-btn, .mint-btn {
+      background: linear-gradient(135deg, #00d4aa, #14f195);
+      color: #1a1a1a;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      flex: 1;
+    }
+
+    .quick-buy-btn:hover, .mint-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 212, 170, 0.3);
+    }
+
+    .favorite-btn {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: rgba(255, 255, 255, 0.7);
+      padding: 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-left: 8px;
+    }
+
+    .favorite-btn:hover {
+      border-color: #ff6b9d;
+      color: #ff6b9d;
+    }
+
+    .nft-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
     }
 
     .marketplace-nft-image {
@@ -2533,6 +2758,149 @@
       }
     }
   </style>
+
+  <!-- Missing Social Media Tags -->
+  <meta property="og:title" content="Buy .zen .btc .eth .sol Domains | Blockchain Domain Marketplace | Polyglot.fi" />
+  <meta property="og:description" content="Trade blockchain domains as NFTs! .zen .btc .eth .sol domains for sale. Plus CanisterCreatures NFTs and cross-chain collectibles." />
+  <meta property="og:url" content="https://houma-xiaaa-aaaan-qz5xq-cai.icp0.io/marketplace-new.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://houma-xiaaa-aaaan-qz5xq-cai.icp0.io/assets/images/marketplace-og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="NFT & Domain Marketplace | Polyglot.fi" />
+  <meta name="twitter:description" content="Buy and trade blockchain domains as NFTs! .zen .btc .eth .sol domains plus CanisterCreatures NFTs." />
+  <meta name="twitter:image" content="https://houma-xiaaa-aaaan-qz5xq-cai.icp0.io/assets/images/marketplace-twitter.png" />
+
+  <!-- JSON-LD Structured Data for NFT Marketplace SEO -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "@id": "https://houma-xiaaa-aaaan-qz5xq-cai.icp0.io/marketplace-new.html#webapp",
+        "name": "Polyglot.fi NFT Marketplace",
+        "url": "https://houma-xiaaa-aaaan-qz5xq-cai.icp0.io/marketplace-new.html",
+        "applicationCategory": "BusinessApplication",
+        "applicationSubCategory": "E-commerce",
+        "description": "Premier blockchain domain and NFT marketplace featuring .zen .btc .eth .sol domains, CanisterCreatures NFTs, and cross-chain collectibles.",
+        "operatingSystem": "Web Browser",
+        "offers": {
+          "@type": "Offer",
+          "name": "NFT Trading Platform",
+          "price": "0",
+          "priceCurrency": "USD",
+          "description": "Free marketplace for buying and selling NFTs and blockchain domains"
+        },
+        "featureList": [
+          "Blockchain Domain Trading",
+          "NFT Marketplace",
+          "Cross-Chain Support",
+          "CanisterCreatures Integration",
+          "Bitcoin Ordinals Support",
+          "Multi-Chain NFTs"
+        ]
+      },
+      {
+        "@type": "Store",
+        "@id": "https://houma-xiaaa-aaaan-qz5xq-cai.icp0.io/marketplace-new.html#store",
+        "name": "Polyglot.fi NFT & Domain Store",
+        "description": "Marketplace for blockchain domains and NFT collections",
+        "url": "https://houma-xiaaa-aaaan-qz5xq-cai.icp0.io/marketplace-new.html",
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "NFT & Domain Catalog",
+          "itemListElement": [
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Product",
+                "name": ".zen Blockchain Domains",
+                "description": "Premium .zen domains for Web3 identity and DeFi platforms",
+                "category": "Blockchain Domain"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Product", 
+                "name": ".btc Bitcoin Domains",
+                "description": "Bitcoin-based domain names for crypto projects",
+                "category": "Blockchain Domain"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Product",
+                "name": "CanisterCreatures NFTs",
+                "description": "Exclusive NFT collection with gaming and DeFi utility",
+                "category": "NFT Collection"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Product",
+                "name": "Cross-Chain NFTs",
+                "description": "Multi-blockchain NFT collections and digital art",
+                "category": "Digital Collectible"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "@type": "CollectionPage",
+        "@id": "https://houma-xiaaa-aaaan-qz5xq-cai.icp0.io/marketplace-new.html#collection",
+        "name": "NFT & Domain Collection",
+        "description": "Curated collection of blockchain domains and NFTs across multiple chains",
+        "mainEntity": {
+          "@type": "ItemList",
+          "name": "Featured Collections",
+          "itemListElement": [
+            {
+              "@type": "CreativeWork",
+              "name": "CanisterCreatures",
+              "description": "Utility NFTs with gaming and DeFi benefits"
+            },
+            {
+              "@type": "CreativeWork", 
+              "name": "Blockchain Domains",
+              "description": "Premium domains across .zen .btc .eth .sol extensions"
+            }
+          ]
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://houma-xiaaa-aaaan-qz5xq-cai.icp0.io/#organization",
+        "name": "Polyglot.fi",
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "Marketplace Services",
+          "itemListElement": [
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "NFT Trading",
+                "description": "Buy and sell NFTs across multiple blockchains"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Domain Registration",
+                "description": "Register and trade blockchain domains as NFTs"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+  </script>
 </head>
 <body class="cosmic-bg">
   <div id="site-header"></div>
@@ -2755,6 +3123,44 @@
     <div class="marketplace-sections" id="marketplace-sections">
       <h2 class="section-title">🌐 Multi-Chain Marketplace</h2>
       
+      <!-- Premium Domain Portfolio Section -->
+      <div class="marketplace-row featured-collection">
+        <div class="row-header">
+          <h3 class="row-title">🏛️ Premium Domain Portfolio</h3>
+          <div class="collection-stats">
+            <span class="stat-badge">104 Domains</span>
+            <span class="stat-badge">$52M+ Value</span>
+            <span class="stat-badge for-sale">FOR SALE</span>
+          </div>
+        </div>
+        <div class="row-scroll-container">
+          <div class="scroll-arrow-small left" data-row="domain-portfolio">←</div>
+          <div class="nft-grid horizontal" id="domain-portfolio-grid">
+            <div class="loading-spinner">Loading premium domains...</div>
+          </div>
+          <div class="scroll-arrow-small right" data-row="domain-portfolio">→</div>
+        </div>
+      </div>
+
+      <!-- Canister Creatures Section -->
+      <div class="marketplace-row featured-collection">
+        <div class="row-header">
+          <h3 class="row-title">🎮 Canister Creatures</h3>
+          <div class="collection-stats">
+            <span class="stat-badge">Gaming NFTs</span>
+            <span class="stat-badge">Mint Available</span>
+            <span class="stat-badge utility">UTILITY</span>
+          </div>
+        </div>
+        <div class="row-scroll-container">
+          <div class="scroll-arrow-small left" data-row="canister-creatures">←</div>
+          <div class="nft-grid horizontal" id="canister-creatures-grid">
+            <div class="loading-spinner">Loading Canister Creatures...</div>
+          </div>
+          <div class="scroll-arrow-small right" data-row="canister-creatures">→</div>
+        </div>
+      </div>
+      
       <!-- Digital Art Section -->
       <div class="marketplace-row">
         <div class="row-header">
@@ -2866,6 +3272,22 @@
           <div class="scroll-arrow-small left" data-row="domain-names">←</div>
           <div class="nft-grid horizontal" id="domain-names-grid"></div>
           <div class="scroll-arrow-small right" data-row="domain-names">→</div>
+        </div>
+      </div>
+
+      <!-- Canister Creatures Section -->
+      <div class="marketplace-row">
+        <div class="row-header">
+          <h3 class="row-title">🦄 Canister Creatures</h3>
+          <div class="chain-badges">
+            <span class="chain-badge ic">IC</span>
+            <span class="chain-badge bitcoin">BTC</span>
+          </div>
+        </div>
+        <div class="row-scroll-container">
+          <div class="scroll-arrow-small left" data-row="canister-creatures">←</div>
+          <div class="nft-grid horizontal" id="canister-creatures-grid"></div>
+          <div class="scroll-arrow-small right" data-row="canister-creatures">→</div>
         </div>
       </div>
 
@@ -3488,9 +3910,165 @@
       ]
     };
     
+    // Load domain portfolio data
+    async function loadDomainPortfolio() {
+      console.log('🏛️ Loading domain portfolio...');
+      
+      try {
+        // Domain portfolio data from your tracker
+        const domainPortfolioData = [
+          {
+            tokenId: 27,
+            domain: "polyglot.zen",
+            tld: "zen",
+            currentValue: 250000,
+            marketPrice: 400000,
+            category: "brandProtection",
+            rarity: "Epic",
+            forSale: true,
+            image: generateDomainArtwork("polyglot.zen", "zen")
+          },
+          {
+            tokenId: 28,
+            domain: "x.btc",
+            tld: "btc",
+            currentValue: 5000000,
+            marketPrice: 8000000,
+            category: "premium",
+            rarity: "Legendary",
+            forSale: true,
+            image: generateDomainArtwork("x.btc", "btc")
+          },
+          {
+            tokenId: 29,
+            domain: "ai.ai",
+            tld: "ai",
+            currentValue: 15000000,
+            marketPrice: 25000000,
+            category: "premium",
+            rarity: "Mythic",
+            forSale: true,
+            image: generateDomainArtwork("ai.ai", "ai")
+          },
+          // Add more domains from your portfolio
+          {
+            tokenId: 30,
+            domain: "crypto.btc",
+            tld: "btc",
+            currentValue: 800000,
+            marketPrice: 1200000,
+            category: "premium",
+            rarity: "Epic",
+            forSale: true,
+            image: generateDomainArtwork("crypto.btc", "btc")
+          },
+          {
+            tokenId: 31,
+            domain: "bitcoin.zen",
+            tld: "zen",
+            currentValue: 600000,
+            marketPrice: 900000,
+            category: "premium",
+            rarity: "Epic", 
+            forSale: true,
+            image: generateDomainArtwork("bitcoin.zen", "zen")
+          }
+        ];
+
+        const container = document.querySelector('#domain-portfolio-grid');
+        if (!container) return;
+
+        container.innerHTML = '';
+
+        domainPortfolioData.forEach(domain => {
+          const domainCard = createDomainPortfolioCard(domain);
+          container.appendChild(domainCard);
+        });
+
+        console.log('✅ Domain portfolio loaded');
+        
+      } catch (error) {
+        console.error('❌ Failed to load domain portfolio:', error);
+      }
+    }
+
+    // Load Canister Creatures collection
+    async function loadCanisterCreatures() {
+      console.log('🎮 Loading Canister Creatures...');
+      
+      try {
+        const creaturesData = [
+          {
+            id: 1,
+            name: "Alpha Bull",
+            type: "Bull",
+            rarity: "Legendary",
+            attributes: {
+              strength: 95,
+              agility: 80,
+              intelligence: 85,
+              special: "Market Surge"
+            },
+            mintPrice: 0.1,
+            available: true,
+            image: "data:image/svg+xml;base64," + btoa(generateCreatureArtwork("Alpha Bull", "Bull"))
+          },
+          {
+            id: 2,
+            name: "Cyber Bear",
+            type: "Bear",
+            rarity: "Epic",
+            attributes: {
+              strength: 88,
+              agility: 75,
+              intelligence: 90,
+              special: "Market Crash"
+            },
+            mintPrice: 0.08,
+            available: true,
+            image: "data:image/svg+xml;base64," + btoa(generateCreatureArtwork("Cyber Bear", "Bear"))
+          },
+          {
+            id: 3,
+            name: "Diamond Hands",
+            type: "Ape",
+            rarity: "Rare",
+            attributes: {
+              strength: 82,
+              agility: 88,
+              intelligence: 78,
+              special: "HODL Power"
+            },
+            mintPrice: 0.05,
+            available: true,
+            image: "data:image/svg+xml;base64," + btoa(generateCreatureArtwork("Diamond Hands", "Ape"))
+          }
+        ];
+
+        const container = document.querySelector('#canister-creatures-grid');
+        if (!container) return;
+
+        container.innerHTML = '';
+
+        creaturesData.forEach(creature => {
+          const creatureCard = createCanisterCreatureCard(creature);
+          container.appendChild(creatureCard);
+        });
+
+        console.log('✅ Canister Creatures loaded');
+        
+      } catch (error) {
+        console.error('❌ Failed to load Canister Creatures:', error);
+      }
+    }
+    
     // Load marketplace sections with mock data
     function loadMarketplaceSections() {
       console.log('🎨 Loading marketplace sections...');
+      
+      // Load featured collections first
+      loadDomainPortfolio();
+      loadCanisterCreatures();
       
       // Load each marketplace section
       Object.keys(mockMarketplaceData).forEach(category => {
@@ -3601,6 +4179,92 @@
       
       return div;
     }
+
+    // Create Domain Portfolio Card
+    function createDomainPortfolioCard(domain) {
+      const div = document.createElement('div');
+      div.className = 'marketplace-nft-card domain-card';
+      div.innerHTML = `
+        <div class="nft-image-container">
+          <img src="${domain.image}" alt="${domain.domain}" class="nft-image" loading="lazy">
+          <div class="for-sale-badge">FOR SALE</div>
+          <div class="rarity-badge ${domain.rarity.toLowerCase()}">${domain.rarity}</div>
+        </div>
+        <div class="nft-info">
+          <h3 class="nft-title">${domain.domain}</h3>
+          <p class="nft-description">.${domain.tld} Domain • ${domain.category}</p>
+          <div class="nft-stats">
+            <div class="stat">
+              <span class="stat-label">Value</span>
+              <span class="stat-value">$${(domain.currentValue / 1000000).toFixed(1)}M</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Price</span>
+              <span class="stat-value">$${(domain.marketPrice / 1000000).toFixed(1)}M</span>
+            </div>
+          </div>
+          <div class="nft-actions">
+            <button class="quick-buy-btn" onclick="handleDomainPurchase('${domain.domain}', ${domain.marketPrice})">
+              🛒 Buy Now
+            </button>
+            <button class="favorite-btn" onclick="toggleFavorite('domain-${domain.tokenId}')">
+              ♡
+            </button>
+          </div>
+        </div>
+      `;
+      return div;
+    }
+
+    // Create Canister Creature Card
+    function createCanisterCreatureCard(creature) {
+      const div = document.createElement('div');
+      div.className = 'marketplace-nft-card creature-card';
+      div.innerHTML = `
+        <div class="nft-image-container">
+          <img src="${creature.image}" alt="${creature.name}" class="nft-image" loading="lazy">
+          <div class="mint-badge">MINT</div>
+          <div class="rarity-badge ${creature.rarity.toLowerCase()}">${creature.rarity}</div>
+        </div>
+        <div class="nft-info">
+          <h3 class="nft-title">${creature.name}</h3>
+          <p class="nft-description">${creature.type} • ${creature.attributes.special}</p>
+          <div class="creature-stats">
+            <div class="stat-bar">
+              <span class="stat-label">STR</span>
+              <div class="stat-progress">
+                <div class="stat-fill" style="width: ${creature.attributes.strength}%"></div>
+              </div>
+              <span class="stat-number">${creature.attributes.strength}</span>
+            </div>
+            <div class="stat-bar">
+              <span class="stat-label">AGI</span>
+              <div class="stat-progress">
+                <div class="stat-fill" style="width: ${creature.attributes.agility}%"></div>
+              </div>
+              <span class="stat-number">${creature.attributes.agility}</span>
+            </div>
+            <div class="stat-bar">
+              <span class="stat-label">INT</span>
+              <div class="stat-progress">
+                <div class="stat-fill" style="width: ${creature.attributes.intelligence}%"></div>
+              </div>
+              <span class="stat-number">${creature.attributes.intelligence}</span>
+            </div>
+          </div>
+          <div class="nft-actions">
+            <button class="mint-btn" onclick="handleCreatureMint('${creature.name}', ${creature.mintPrice})">
+              ⚡ Mint ${creature.mintPrice} ckBTC
+            </button>
+            <button class="favorite-btn" onclick="toggleFavorite('creature-${creature.id}')">
+              ♡
+            </button>
+          </div>
+        </div>
+      `;
+      return div;
+    }
+    
     
     function setupMarketplaceScrollArrows() {
       // Add scroll arrows for each marketplace section
@@ -5508,6 +6172,20 @@
       });
     }
     
+    // Wait for services to load
+    function waitForServices() {
+      return new Promise((resolve) => {
+        const checkServices = () => {
+          if (window.WalletService && window.MarketplaceService) {
+            resolve();
+          } else {
+            setTimeout(checkServices, 100);
+          }
+        };
+        checkServices();
+      });
+    }
+    
     // Initialize marketplace
     window.addEventListener('poly:services-ready', async () => {
       console.log('🎨 Initializing NFT Marketplace...');
@@ -5966,6 +6644,117 @@
   <script src="./domains/assets/domain-config.js"></script>
   <script src="./assets/marketplace/domain-marketplace.js"></script>
   <script>
+    // Domain Artwork Generation
+    function generateDomainArtwork(domain, tld) {
+      const colors = {
+        'zen': ['#4A90E2', '#7B68EE'],
+        'btc': ['#F7931A', '#FF6B35'], 
+        'eth': ['#627EEA', '#8A2BE2'],
+        'sol': ['#9945FF', '#14F195'],
+        'ai': ['#00D4AA', '#FF6B9D']
+      };
+      
+      const gradientColors = colors[tld] || ['#667eea', '#764ba2'];
+      
+      return `data:image/svg+xml;base64,${btoa(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+          <defs>
+            <linearGradient id="domainGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:${gradientColors[0]};stop-opacity:1" />
+              <stop offset="100%" style="stop-color:${gradientColors[1]};stop-opacity:1" />
+            </linearGradient>
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+              <feMerge> 
+                <feMergeNode in="coloredBlur"/>
+                <feMergeNode in="SourceGraphic"/> 
+              </feMerge>
+            </filter>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#domainGrad)" rx="20"/>
+          <circle cx="350" cy="50" r="30" fill="rgba(255,255,255,0.1)"/>
+          <circle cx="50" cy="250" r="20" fill="rgba(255,255,255,0.1)"/>
+          <text x="200" y="130" text-anchor="middle" fill="white" font-size="32" font-weight="bold" filter="url(#glow)">${domain}</text>
+          <text x="200" y="170" text-anchor="middle" fill="rgba(255,255,255,0.8)" font-size="16">Premium .${tld} Domain</text>
+          <text x="200" y="220" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-size="12">FOR SALE • NFT</text>
+        </svg>
+      `)}`;
+    }
+
+    // Creature Artwork Generation
+    function generateCreatureArtwork(name, type) {
+      const typeColors = {
+        'Bull': ['#32CD32', '#228B22'],
+        'Bear': ['#DC143C', '#8B0000'],
+        'Ape': ['#DAA520', '#B8860B'],
+        'Wolf': ['#4B0082', '#663399']
+      };
+      
+      const colors = typeColors[type] || ['#667eea', '#764ba2'];
+      
+      return `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+          <defs>
+            <radialGradient id="creatureGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" style="stop-color:${colors[0]};stop-opacity:0.8" />
+              <stop offset="100%" style="stop-color:${colors[1]};stop-opacity:1" />
+            </radialGradient>
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+              <feMerge> 
+                <feMergeNode in="coloredBlur"/>
+                <feMergeNode in="SourceGraphic"/> 
+              </feMerge>
+            </filter>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#creatureGrad)" rx="20"/>
+          <circle cx="200" cy="180" r="80" fill="rgba(255,255,255,0.2)" filter="url(#glow)"/>
+          <text x="200" y="280" text-anchor="middle" fill="white" font-size="28" font-weight="bold">${name}</text>
+          <text x="200" y="310" text-anchor="middle" fill="rgba(255,255,255,0.8)" font-size="16">Canister ${type}</text>
+          <text x="200" y="340" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-size="12">Gaming NFT • Utility</text>
+        </svg>
+      `;
+    }
+
+    // Handler Functions
+    function handleDomainPurchase(domain, price) {
+      console.log(`🛒 Initiating purchase for ${domain} at $${price}`);
+      // Integrate with your domain marketplace system
+      if (window.domainMarketplace && window.domainMarketplace.purchaseDomain) {
+        window.domainMarketplace.purchaseDomain(domain, price);
+      } else {
+        alert(`Ready to purchase ${domain} for $${(price/1000000).toFixed(1)}M! Integration with payment system needed.`);
+      }
+    }
+
+    function handleCreatureMint(creatureName, price) {
+      console.log(`⚡ Minting ${creatureName} for ${price} ckBTC`);
+      // Integrate with PolyArt canister
+      if (window.polyArt && window.polyArt.mintCanisterCreature) {
+        window.polyArt.mintCanisterCreature(creatureName);
+      } else {
+        alert(`Ready to mint ${creatureName} for ${price} ckBTC! Integration with PolyArt canister needed.`);
+      }
+    }
+
+    function toggleFavorite(itemId) {
+      console.log(`❤️ Toggling favorite for ${itemId}`);
+      // Add to favorites system
+      const favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+      const index = favorites.indexOf(itemId);
+      if (index > -1) {
+        favorites.splice(index, 1);
+      } else {
+        favorites.push(itemId);
+      }
+      localStorage.setItem('favorites', JSON.stringify(favorites));
+      
+      // Update UI
+      const btn = event.target;
+      btn.textContent = favorites.includes(itemId) ? '♥' : '♡';
+      btn.style.color = favorites.includes(itemId) ? '#ff6b9d' : '';
+    }
+
     // Initialize real domain marketplace after config loads
     document.addEventListener('DOMContentLoaded', async () => {
       if (window.DOMAIN_CONFIG && window.domainMarketplace) {

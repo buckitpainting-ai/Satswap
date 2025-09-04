@@ -67,6 +67,55 @@
     
     isConnected() {
       return !!currentPrincipal;
+    },
+    
+    // Add wallet-specific functionality
+    async getTokenPrice(tokenPrincipal) {
+      if (!global.actors?.polyWallet) {
+        console.warn('polyWallet actor not initialized');
+        return 0;
+      }
+      
+      try {
+        const price = await global.actors.polyWallet.getPrice(global.ic.Principal.fromText(tokenPrincipal));
+        return Number(price) / 1e12; // Convert from e12s to USD
+      } catch (error) {
+        console.error('Failed to get token price:', error);
+        return 0;
+      }
+    },
+    
+    async cashOut(fromTokenPrincipal, amount, fiatCurrency, bankAccount) {
+      if (!global.actors?.polyWallet || !currentPrincipal) {
+        return { ok: false, error: 'Wallet not connected or actor not initialized' };
+      }
+      
+      try {
+        const result = await global.actors.polyWallet.cashOut(
+          global.ic.Principal.fromText(fromTokenPrincipal),
+          BigInt(amount * 1e8), // Convert to e8s
+          fiatCurrency,
+          bankAccount
+        );
+        
+        if (result.ok) {
+          return { ok: true, message: result.ok };
+        } else {
+          return { ok: false, error: result.err };
+        }
+      } catch (error) {
+        console.error('Cash out failed:', error);
+        return { ok: false, error: error.message };
+      }
+    },
+    
+    // Real-time balance updates
+    async refreshBalances() {
+      if (!currentPrincipal) {
+        return {};
+      }
+      
+      return await this.getBalances();
     }
   };
   
@@ -216,43 +265,60 @@
     const balances = {};
     
     try {
-      // Create agent for canister calls
-      const agent = authClient?.getIdentity() || global.ic?.plug?.agent;
-      if (!agent) throw new Error('No agent available');
+      // Use the global actors from app.js
+      if (!global.actors?.polyWallet) {
+        console.warn('polyWallet actor not initialized');
+        return balances;
+      }
       
-      // Get POLY balance
-      if (cfg.CANISTER_IDS.POLY_TOKEN) {
-        const polyActor = global.ic.Actor.createActor(
-          ({ IDL }) => IDL.Service({
-            icrc1_balance_of: IDL.Func([IDL.Record({ owner: IDL.Principal, subaccount: IDL.Opt(IDL.Vec(IDL.Nat8)) })], [IDL.Nat], ['query']),
-          }),
-          { agent, canisterId: cfg.CANISTER_IDS.POLY_TOKEN }
-        );
-        
-        const polyBalance = await polyActor.icrc1_balance_of({
-          owner: global.Principal.fromText(principal),
-          subaccount: []
-        });
-        balances.POLY = Number(polyBalance) / 100000000; // Convert from 8 decimals
+      const principalObj = global.ic.Principal.fromText(principal);
+      
+      // Get POLY balance from wallet canister
+      try {
+        const polyBalance = await global.actors.polyWallet.getBalance(principalObj, 'POLY');
+        balances.POLY = Number(polyBalance) / 1e8; // Convert from e8s
+      } catch (error) {
+        console.warn('Failed to get POLY balance:', error);
+        balances.POLY = 0;
       }
       
       // Get ckBTC balance
-      if (cfg.CANISTER_IDS.CKBTC_LEDGER) {
-        const ckbtcActor = global.ic.Actor.createActor(
-          ({ IDL }) => IDL.Service({
-            icrc1_balance_of: IDL.Func([IDL.Record({ owner: IDL.Principal, subaccount: IDL.Opt(IDL.Vec(IDL.Nat8)) })], [IDL.Nat], ['query']),
-          }),
-          { agent, canisterId: cfg.CANISTER_IDS.CKBTC_LEDGER }
-        );
-        
-        const ckbtcBalance = await ckbtcActor.icrc1_balance_of({
-          owner: global.Principal.fromText(principal),
+      try {
+        const ckbtcBalance = await global.actors.ckbtcLedger.icrc1_balance_of({
+          owner: principalObj,
           subaccount: []
         });
-        balances.ckBTC = Number(ckbtcBalance) / 100000000; // Convert from 8 decimals
+        balances.ckBTC = Number(ckbtcBalance) / 1e8; // Convert from satoshis
+      } catch (error) {
+        console.warn('Failed to get ckBTC balance:', error);
+        balances.ckBTC = 0;
       }
       
-      // TODO: Add other token balances (ckETH, ckUSDC, ckSOL, FunnAI)
+      // Get ckETH balance  
+      try {
+        const ckethBalance = await global.actors.ckethLedger.icrc1_balance_of({
+          owner: principalObj,
+          subaccount: []
+        });
+        balances.ckETH = Number(ckethBalance) / 1e18; // Convert from wei
+      } catch (error) {
+        console.warn('Failed to get ckETH balance:', error);
+        balances.ckETH = 0;
+      }
+      
+      // Get ckUSDC balance
+      try {
+        const ckusdcBalance = await global.actors.ckusdcLedger.icrc1_balance_of({
+          owner: principalObj,
+          subaccount: []
+        });
+        balances.ckUSDC = Number(ckusdcBalance) / 1e6; // Convert from micro USDC
+      } catch (error) {
+        console.warn('Failed to get ckUSDC balance:', error);
+        balances.ckUSDC = 0;
+      }
+      
+      console.log('✅ Real wallet balances loaded:', balances);
       
     } catch (error) {
       console.error('Error fetching real balances:', error);

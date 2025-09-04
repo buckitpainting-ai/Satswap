@@ -8,25 +8,18 @@ import Int "mo:base/Int";
 import Float "mo:base/Float";
 import Time "mo:base/Time";
 import Array "mo:base/Array";
-import Text "mo:base/Text";
 
-persistent actor PolyArt {
+actor PolyArt {
   // State for the NFT canister
   private stable var nfts_entries: [(Nat, NFT)] = [];
-  private transient var nfts = Map.fromIter<Nat, NFT>(nfts_entries.vals(), 10, func(a: Nat, b: Nat): Bool { a == b }, func(a: Nat): Nat32 { Nat32.fromNat(a) });
+  private var nfts = Map.fromIter<Nat, NFT>(nfts_entries.vals(), 10, func(a: Nat, b: Nat): Bool { a == b }, func(a: Nat): Nat32 { Nat32.fromNat(a) });
   private stable var nextTokenId: Nat = 0;
   
   // CanisterCreatures ecosystem revenue sharing
   private stable var canister_creatures_entries: [(Nat, CanisterCreature)] = [];
-  private transient var canister_creatures = Map.fromIter<Nat, CanisterCreature>(canister_creatures_entries.vals(), 10, func(a: Nat, b: Nat): Bool { a == b }, func(a: Nat): Nat32 { Nat32.fromNat(a) });
+  private var canister_creatures = Map.fromIter<Nat, CanisterCreature>(canister_creatures_entries.vals(), 10, func(a: Nat, b: Nat): Bool { a == b }, func(a: Nat): Nat32 { Nat32.fromNat(a) });
   private stable var total_ecosystem_revenue: Nat = 0;
   private stable var last_revenue_distribution: Int = 0;
-
-  // 🌐 DOMAIN STORAGE - Revolutionary Multi-TLD Registry
-  private stable var domain_nfts_entries: [(Nat, DomainNFT)] = [];
-  private transient var domain_nfts = Map.fromIter<Nat, DomainNFT>(domain_nfts_entries.vals(), 10, func(a: Nat, b: Nat): Bool { a == b }, func(a: Nat): Nat32 { Nat32.fromNat(a) });
-  private stable var domain_registry: [(Text, Principal)] = []; // domain -> owner mapping
-  private transient var domain_owners = Map.fromIter<Text, Principal>(domain_registry.vals(), 100, func(a: Text, b: Text): Bool { a == b }, Text.hash);
   
   // Define an NFT with artist, metadata, and royalty info
   public type NFT = {
@@ -70,27 +63,9 @@ persistent actor PolyArt {
     #Legendary; // 15 NFTs - 100% discount (FREE trading)
   };
 
-  // 🌐 DOMAIN NFT TYPE - Revolutionary Multi-TLD Blockchain Domains
-  public type DomainNFT = {
-    id: Nat;
-    owner: Principal;
-    domain: Text; // Full domain (e.g., "bitcoin.btc")
-    tld: Text; // TLD only (e.g., "btc")
-    registrar: Principal; // Who minted it
-    registration_timestamp: Int;
-    expiry_timestamp: ?Int; // null for lifetime domains
-    metadata: Text; // JSON metadata
-    image_url: Text; // Generated domain image
-    purchase_price: Nat; // Price paid in USD cents
-    is_lifetime: Bool; // true for lifetime, false for annual
-    transfer_count: Nat; // How many times transferred
-    last_resolution_check: Int; // Last time domain was resolved
-    dns_records: [(Text, Text)]; // DNS record storage
-  };
-
   // The royalty amount is hard-coded at 5% for CanisterCreatures
-  private transient let canisterCreaturesRoyalty: Nat = 500; // 5% in basis points (10000 = 100%)
-  private transient let ecosystemRevenueShare: Nat = 2000; // 20% of platform fees go to holders
+  let canisterCreaturesRoyalty: Nat = 500; // 5% in basis points (10000 = 100%)
+  let ecosystemRevenueShare: Nat = 2000; // 20% of platform fees go to holders
 
   // Function to mint a CanisterCreature Bitcoin Ordinal
   public shared(_msg) func mintCanisterCreature(
@@ -192,139 +167,6 @@ persistent actor PolyArt {
     nfts.put(tokenId, newNFT);
     
     #ok(tokenId)
-  };
-
-  // 🌐 REVOLUTIONARY DOMAIN MINTING - World's First Multi-TLD Blockchain Domains!
-  public shared(msg) func mintDomain(
-    owner: Principal,
-    domain: Text, // Full domain like "bitcoin.btc"
-    tld: Text,    // TLD like "btc"
-    purchase_price: Nat, // Price in USD cents
-    is_lifetime: Bool,
-    metadata: Text,
-    image_url: Text
-  ) : async Result.Result<Nat, Text> {
-    
-    let caller = msg.caller;
-    
-    // Validate domain format
-    if (not Text.contains(domain, #text ".")) {
-      return #err("Invalid domain format");
-    };
-    
-    // Check if domain already exists
-    switch (domain_owners.get(domain)) {
-      case (?existingOwner) { 
-        return #err("Domain already owned by " # Principal.toText(existingOwner));
-      };
-      case (null) { /* Available to mint */ };
-    };
-    
-    // Calculate expiry for annual domains
-    let now = Time.now();
-    let expiry = if (is_lifetime) { 
-      null 
-    } else { 
-      ?(now + (365 * 24 * 60 * 60 * 1000_000_000)) // 1 year in nanoseconds
-    };
-    
-    let tokenId = nextTokenId;
-    nextTokenId := nextTokenId + 1;
-    
-    // Create domain NFT
-    let domainNFT: DomainNFT = {
-      id = tokenId;
-      owner = owner;
-      domain = domain;
-      tld = tld;
-      registrar = caller;
-      registration_timestamp = now;
-      expiry_timestamp = expiry;
-      metadata = metadata;
-      image_url = image_url;
-      purchase_price = purchase_price;
-      is_lifetime = is_lifetime;
-      transfer_count = 0;
-      last_resolution_check = now;
-      dns_records = [];
-    };
-    
-    // Store domain NFT and ownership
-    domain_nfts.put(tokenId, domainNFT);
-    domain_owners.put(domain, owner);
-    
-    #ok(tokenId)
-  };
-
-  // 🔍 DOMAIN OWNERSHIP VERIFICATION
-  public query func verifyDomainOwnership(domain: Text, claimed_owner: Principal) : async Bool {
-    switch (domain_owners.get(domain)) {
-      case (?actual_owner) { actual_owner == claimed_owner };
-      case (null) { false }; // Domain not registered
-    };
-  };
-
-  // 📋 GET ALL DOMAIN NFTs
-  public query func getAllDomainNFTs() : async [(Nat, DomainNFT)] {
-    Iter.toArray(domain_nfts.entries())
-  };
-
-  // 🔍 CHECK DOMAIN AVAILABILITY
-  public query func isDomainAvailable(domain: Text) : async Bool {
-    switch (domain_owners.get(domain)) {
-      case (?_owner) { false }; // Already owned
-      case (null) { true };    // Available
-    };
-  };
-
-  // 👤 GET DOMAINS BY OWNER
-  public query func getDomainsByOwner(owner: Principal) : async [DomainNFT] {
-    let domains = Array.filter<(Nat, DomainNFT)>(
-      Iter.toArray(domain_nfts.entries()),
-      func((id, domain): (Nat, DomainNFT)): Bool { domain.owner == owner }
-    );
-    Array.map<(Nat, DomainNFT), DomainNFT>(domains, func((id, domain): (Nat, DomainNFT)): DomainNFT { domain })
-  };
-
-  // 🔄 TRANSFER DOMAIN OWNERSHIP
-  public shared(msg) func transferDomain(domain: Text, new_owner: Principal) : async Result.Result<(), Text> {
-    let caller = msg.caller;
-    
-    // Verify current ownership
-    switch (domain_owners.get(domain)) {
-      case (?current_owner) {
-        if (current_owner != caller) {
-          return #err("Only domain owner can transfer");
-        };
-        
-        // Find and update domain NFT
-        for ((tokenId, domainNFT) in domain_nfts.entries()) {
-          if (domainNFT.domain == domain) {
-            let updatedDomain: DomainNFT = {
-              id = domainNFT.id;
-              owner = new_owner;
-              domain = domainNFT.domain;
-              tld = domainNFT.tld;
-              registrar = domainNFT.registrar;
-              registration_timestamp = domainNFT.registration_timestamp;
-              expiry_timestamp = domainNFT.expiry_timestamp;
-              metadata = domainNFT.metadata;
-              image_url = domainNFT.image_url;
-              purchase_price = domainNFT.purchase_price;
-              is_lifetime = domainNFT.is_lifetime;
-              transfer_count = domainNFT.transfer_count + 1;
-              last_resolution_check = domainNFT.last_resolution_check;
-              dns_records = domainNFT.dns_records;
-            };
-            domain_nfts.put(tokenId, updatedDomain);
-            domain_owners.put(domain, new_owner);
-            return #ok(());
-          };
-        };
-        #err("Domain NFT not found")
-      };
-      case (null) { #err("Domain not registered") };
-    };
   };
   
   // ICRC-7 Functions (simplified for demonstration)
@@ -472,9 +314,9 @@ persistent actor PolyArt {
 
   // Get limited edition collection info
   public query func getLimitedEditionInfo() : async {total: Nat; minted: Nat; remaining: Nat} {
-    let totalLimit: Nat = 500;
+    let totalLimit = 500;
     let minted = nextTokenId;
-    let remaining: Nat = if (totalLimit >= minted) { totalLimit - minted } else { 0 };
+    let remaining = if (totalLimit > minted) { totalLimit - minted } else { 0 };
     
     {
       total = totalLimit;
@@ -642,14 +484,10 @@ persistent actor PolyArt {
   system func preupgrade() {
     nfts_entries := nfts.entries() |> Iter.toArray(_);
     canister_creatures_entries := canister_creatures.entries() |> Iter.toArray(_);
-    domain_nfts_entries := domain_nfts.entries() |> Iter.toArray(_);
-    domain_registry := domain_owners.entries() |> Iter.toArray(_);
   };
 
   system func postupgrade() {
     nfts_entries := [];
     canister_creatures_entries := [];
-    domain_nfts_entries := [];
-    domain_registry := [];
   };
 }
