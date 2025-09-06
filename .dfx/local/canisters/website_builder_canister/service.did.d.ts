@@ -15,10 +15,14 @@ export type Result_1 = { 'ok' : boolean } |
   { 'err' : string };
 export type Result_2 = { 'ok' : Website } |
   { 'err' : string };
+export type Result_3 = { 'ok' : SubscriptionInfo } |
+  { 'err' : string };
 export interface SubscriptionInfo {
   'status' : string,
+  'nextBillingDate' : bigint,
   'expiresAt' : bigint,
   'plan' : string,
+  'lastPaymentTx' : [] | [string],
   'autoRenew' : boolean,
 }
 export interface Template {
@@ -58,10 +62,12 @@ export interface WebsiteSettings {
 }
 export interface _SERVICE {
   'createWebsite' : ActorMethod<[string, string], Result>,
+  'getSubscriptionStatus' : ActorMethod<[], Result_3>,
   'getTemplates' : ActorMethod<[], Array<Template>>,
   'getUserWebsites' : ActorMethod<[], Array<Website>>,
   'getWebsite' : ActorMethod<[string], Result_2>,
   'publishWebsite' : ActorMethod<[string], Result>,
+  'purchaseSubscription' : ActorMethod<[string], Result>,
   'updateWebsite' : ActorMethod<[string, WebsiteContent], Result_1>,
   'uploadAsset' : ActorMethod<
     [string, string, string, Uint8Array | number[]],

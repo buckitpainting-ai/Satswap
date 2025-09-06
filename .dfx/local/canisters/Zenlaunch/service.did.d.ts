@@ -80,7 +80,15 @@ export type Result_2 = { 'ok' : LaunchedProject } |
   { 'err' : string };
 export type Result_3 = { 'ok' : Array<Principal> } |
   { 'err' : string };
-export type Result_4 = { 'ok' : bigint } |
+export type Result_4 = {
+    'ok' : { 'message' : string, 'expectedPoly' : bigint }
+  } |
+  { 'err' : string };
+export type Result_5 = { 'ok' : bigint } |
+  { 'err' : string };
+export type Result_6 = {
+    'ok' : { 'polyReceived' : bigint, 'message' : string }
+  } |
   { 'err' : string };
 export interface TokenLaunchParams {
   'presaleDuration' : [] | [bigint],
@@ -96,11 +104,13 @@ export interface TokenLaunchParams {
 }
 export interface _SERVICE {
   'addToWhitelist' : ActorMethod<[Principal, Array<Principal>], Result_1>,
+  'buyPolyForLaunches' : ActorMethod<[Principal, bigint], Result_6>,
+  'buyPolyForPremiumLaunches' : ActorMethod<[Principal, bigint], Result_6>,
   'calculateLaunchCost' : ActorMethod<
     [LaunchType, PaymentToken, Array<string>],
     { 'feeUSD' : bigint, 'feeInTokens' : bigint, 'savings' : bigint }
   >,
-  'distributeProfits' : ActorMethod<[], Result_4>,
+  'distributeProfits' : ActorMethod<[], Result_5>,
   'getAllProjects' : ActorMethod<[], Array<LaunchedProject>>,
   'getBullsBearsRevenueShare' : ActorMethod<
     [],
@@ -123,6 +133,7 @@ export interface _SERVICE {
     }
   >,
   'getLaunchedProjects' : ActorMethod<[], Array<LaunchedProject>>,
+  'getPolyQuoteForLaunch' : ActorMethod<[Principal, bigint], Result_4>,
   'getProjectById' : ActorMethod<[Principal], [] | [LaunchedProject]>,
   'getProjectByNumericId' : ActorMethod<[bigint], [] | [LaunchedProject]>,
   'getProjectsByOwner' : ActorMethod<[Principal], Array<LaunchedProject>>,

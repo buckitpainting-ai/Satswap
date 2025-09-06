@@ -20,6 +20,22 @@ type StakingPosition =
    totalRewards: nat;
    user: principal;
  };
+type Result_5 = 
+ variant {
+   err: text;
+   ok: record {
+         message: text;
+         polyReceived: nat;
+       };
+ };
+type Result_4 = 
+ variant {
+   err: text;
+   ok: record {
+         expectedPoly: nat;
+         message: text;
+       };
+ };
 type Result_3 = 
  variant {
    err: text;
@@ -44,6 +60,10 @@ type Result =
    ok;
  };
 service : {
+  buyPolyForPolyFlow: (paymentToken: principal, paymentAmount: nat) ->
+   (Result_5);
+  buyPolyForStaking: (paymentToken: principal, paymentAmount: nat) ->
+   (Result_5);
   deposit: (amount: nat) -> (Result_1);
   emergencyWithdraw: (amount: nat) -> (TransferResult);
   getBalance: () -> (nat);
@@ -54,6 +74,8 @@ service : {
       revenueShareRate: nat;
       totalDistributed: nat;
     });
+  getPolyQuoteForStaking: (paymentToken: principal, paymentAmount: nat) ->
+   (Result_4);
   getStats: () ->
    (record {
       currentBalance: nat;

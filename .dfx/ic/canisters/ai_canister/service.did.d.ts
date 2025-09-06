@@ -2,73 +2,80 @@ import type { Principal } from '@dfinity/principal';
 import type { ActorMethod } from '@dfinity/agent';
 import type { IDL } from '@dfinity/candid';
 
-export interface AIRequest {
-  'requester' : Principal,
-  'context' : [] | [string],
-  'data' : string,
-  'requestType' : AIRequestType,
+export interface DeploymentPlan {
+  'securityAnalysis' : SecurityAnalysis,
+  'voiceCommandId' : string,
+  'planId' : string,
+  'userId' : string,
+  'generatedAt' : bigint,
+  'contractCode' : string,
+  'estimatedGas' : bigint,
+  'deploymentSteps' : Array<DeploymentStep>,
+  'estimatedCost' : number,
+  'targetChain' : string,
+  'timeEstimate' : number,
 }
-export type AIRequestType = {
-    'WebsiteGeneration' : {
-      'domain' : string,
-      'style' : string,
-      'prompt' : string,
-    }
-  } |
-  { 'GeneralQuery' : { 'query' : string } } |
-  {
-    'ProjectEvaluation' : { 'projectData' : string, 'contractCode' : string }
-  } |
-  {
-    'NFTRecommendation' : {
-      'preferences' : Array<string>,
-      'userWallet' : Principal,
-    }
-  } |
-  {
-    'TradingAnalysis' : {
-      'query' : string,
-      'tokens' : Array<string>,
-      'amount' : bigint,
-    }
-  } |
-  { 'GameOptimization' : { 'playerData' : string, 'gameType' : string } };
-export interface AIResponse {
-  'data' : string,
-  'recommendations' : Array<string>,
-  'processingTime' : bigint,
-  'success' : boolean,
+export interface DeploymentStep {
+  'action' : string,
+  'description' : string,
+  'stepNumber' : bigint,
+  'automatable' : boolean,
+  'dependencies' : Array<bigint>,
+  'requiresApproval' : boolean,
+  'estimatedTime' : number,
+}
+export interface ParsedVoiceIntent {
+  'intentId' : string,
+  'requiresConfirmation' : boolean,
+  'parameters' : Array<[string, string]>,
+  'complexityScore' : number,
+  'contractType' : string,
+  'language' : string,
   'confidence' : number,
+  'primaryAction' : string,
 }
-export interface Embedding {
-  'id' : string,
-  'metadata' : string,
-  'vector' : Vector,
-  'timestamp' : bigint,
-  'category' : string,
+export type Result = { 'ok' : DeploymentPlan } |
+  { 'err' : string };
+export type Result_1 = { 'ok' : Array<ParsedVoiceIntent> } |
+  { 'err' : string };
+export type Result_2 = { 'ok' : string } |
+  { 'err' : string };
+export type Result_3 = { 'ok' : VoiceDeploymentResult } |
+  { 'err' : string };
+export interface SecurityAnalysis {
+  'overallScore' : number,
+  'recommendations' : Array<string>,
+  'vulnerabilities' : Array<string>,
+  'auditRequired' : boolean,
+  'riskLevel' : string,
 }
-export type Result = { 'ok' : string } |
-  { 'err' : string };
-export type Result_1 = { 'ok' : AIResponse } |
-  { 'err' : string };
-export type Vector = Array<number>;
+export interface VoiceDeploymentResult {
+  'transactionHash' : [] | [string],
+  'deploymentId' : string,
+  'deployedAt' : bigint,
+  'errorMessage' : [] | [string],
+  'deploymentPlan' : DeploymentPlan,
+  'success' : boolean,
+  'executionTime' : number,
+  'actualGasUsed' : [] | [bigint],
+  'contractAddress' : [] | [string],
+}
 export interface _SERVICE {
-  'findSimilarEmbeddings' : ActorMethod<
-    [Vector, string, bigint],
-    Array<Embedding>
+  'executeVoiceDeployment' : ActorMethod<[string, boolean], Result_3>,
+  'getSupportedVoiceCapabilities' : ActorMethod<[], Result_2>,
+  'getVoiceDeploymentAnalytics' : ActorMethod<[string], Result_2>,
+  'modifyContractViaVoice' : ActorMethod<
+    [string, string, string, string],
+    Result
   >,
-  'getStats' : ActorMethod<
-    [],
-    {
-      'modelCount' : bigint,
-      'vectorCount' : bigint,
-      'uptime' : bigint,
-      'requestCount' : bigint,
-    }
+  'processMultiLanguageVoiceCommand' : ActorMethod<
+    [string, string, Array<string>],
+    Result_1
   >,
-  'healthCheck' : ActorMethod<[], boolean>,
-  'processAIRequest' : ActorMethod<[AIRequest], Result_1>,
-  'storeEmbedding' : ActorMethod<[Embedding], Result>,
+  'processVoiceDeploymentCommand' : ActorMethod<
+    [string, string, string, [] | [string]],
+    Result
+  >,
 }
 export declare const idlFactory: IDL.InterfaceFactory;
 export declare const init: (args: { IDL: typeof IDL }) => IDL.Type[];

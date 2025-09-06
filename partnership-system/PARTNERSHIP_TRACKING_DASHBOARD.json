@@ -1,0 +1,339 @@
+{
+  "partnerships": {
+    "amazon.shop": {
+      "domain": "amazon.shop",
+      "company": "Amazon Inc.",
+      "potentialValue": 100000000,
+      "fiveYearValue": 380000000,
+      "priority": 10,
+      "status": "Ready for Outreach",
+      "contacts": [
+        {
+          "name": "Andy Jassy",
+          "title": "CEO",
+          "email": "andy.jassy@amazon.com",
+          "priority": 10,
+          "contacted": false
+        },
+        {
+          "name": "Adam Selipsky",
+          "title": "CEO AWS",
+          "email": "adam.selipsky@amazon.com",
+          "priority": 9,
+          "contacted": false
+        },
+        {
+          "name": "Doug Herrington",
+          "title": "CEO Worldwide Stores",
+          "email": "doug.herrington@amazon.com",
+          "priority": 9,
+          "contacted": false
+        },
+        {
+          "name": "Jeff Blackburn",
+          "title": "SVP Global Media",
+          "email": "jeff.blackburn@amazon.com",
+          "priority": 8,
+          "contacted": false
+        }
+      ],
+      "outreachPlan": {
+        "phase": "Preparation Complete",
+        "proposalReady": true,
+        "emailSequenceReady": true,
+        "contactIntelligence": true,
+        "nextAction": "Execute email campaign to Andy Jassy"
+      }
+    },
+    "tesla.musk": {
+      "domain": "tesla.musk",
+      "company": "Tesla Inc.",
+      "potentialValue": 50000000,
+      "fiveYearValue": 190000000,
+      "priority": 10,
+      "status": "Ready for Outreach",
+      "contacts": [
+        {
+          "name": "Elon Musk",
+          "title": "CEO",
+          "email": "elon@tesla.com",
+          "priority": 10,
+          "contacted": false
+        },
+        {
+          "name": "Drew Baglino",
+          "title": "SVP Powertrain",
+          "email": "drew.baglino@tesla.com",
+          "priority": 9,
+          "contacted": false
+        },
+        {
+          "name": "Tom Zhu",
+          "title": "SVP Automotive",
+          "email": "tom.zhu@tesla.com",
+          "priority": 8,
+          "contacted": false
+        },
+        {
+          "name": "Vaibhav Taneja",
+          "title": "CFO",
+          "email": "vaibhav.taneja@tesla.com",
+          "priority": 8,
+          "contacted": false
+        }
+      ],
+      "outreachPlan": {
+        "phase": "Preparation Complete",
+        "proposalReady": true,
+        "emailSequenceReady": true,
+        "contactIntelligence": true,
+        "nextAction": "Twitter engagement then email to Elon Musk"
+      }
+    },
+    "opensea.nft": {
+      "domain": "opensea.nft",
+      "company": "OpenSea",
+      "potentialValue": 25000000,
+      "fiveYearValue": 94000000,
+      "priority": 8,
+      "status": "Ready for Outreach",
+      "contacts": [
+        {
+          "name": "Devin Finzer",
+          "title": "CEO",
+          "email": "devin@opensea.io",
+          "priority": 10,
+          "contacted": false
+        },
+        {
+          "name": "Alex Atallah",
+          "title": "CTO",
+          "email": "alex@opensea.io",
+          "priority": 9,
+          "contacted": false
+        },
+        {
+          "name": "Shiva Rajaraman",
+          "title": "VP Product",
+          "email": "shiva@opensea.io",
+          "priority": 8,
+          "contacted": false
+        },
+        {
+          "name": "Ryan Foutty",
+          "title": "VP Business Development",
+          "email": "ryan@opensea.io",
+          "priority": 9,
+          "contacted": false
+        }
+      ],
+      "outreachPlan": {
+        "phase": "Preparation Complete",
+        "proposalReady": true,
+        "emailSequenceReady": true,
+        "contactIntelligence": true,
+        "nextAction": "Direct outreach to Devin Finzer"
+      }
+    },
+    "superbowl.nfl": {
+      "domain": "superbowl.nfl",
+      "company": "National Football League",
+      "potentialValue": 75000000,
+      "fiveYearValue": 275000000,
+      "priority": 9,
+      "status": "Ready for Outreach",
+      "contacts": [
+        {
+          "name": "Roger Goodell",
+          "title": "Commissioner",
+          "email": "commissioner@nfl.com",
+          "priority": 10,
+          "contacted": false
+        },
+        {
+          "name": "Dawn Aponte",
+          "title": "EVP Football Operations",
+          "email": "dawn.aponte@nfl.com",
+          "priority": 8,
+          "contacted": false
+        },
+        {
+          "name": "Joe Siclare",
+          "title": "EVP Media",
+          "email": "joe.siclare@nfl.com",
+          "priority": 8,
+          "contacted": false
+        },
+        {
+          "name": "Rachel Hoagland",
+          "title": "VP Digital Business",
+          "email": "rachel.hoagland@nfl.com",
+          "priority": 9,
+          "contacted": false
+        }
+      ],
+      "outreachPlan": {
+        "phase": "Preparation Complete",
+        "proposalReady": true,
+        "emailSequenceReady": true,
+        "contactIntelligence": true,
+        "nextAction": "LinkedIn approach to Roger Goodell"
+      }
+    },
+    "bitcoin.legend": {
+      "domain": "bitcoin.legend",
+      "company": "Bitcoin Industry Leaders",
+      "potentialValue": 30000000,
+      "fiveYearValue": 113000000,
+      "priority": 7,
+      "status": "Ready for Outreach",
+      "contacts": [
+        {
+          "name": "Michael Saylor",
+          "title": "MicroStrategy CEO",
+          "email": "msaylor@microstrategy.com",
+          "priority": 10,
+          "contacted": false
+        },
+        {
+          "name": "Brian Armstrong",
+          "title": "Coinbase CEO",
+          "email": "armstrong@coinbase.com",
+          "priority": 9,
+          "contacted": false
+        },
+        {
+          "name": "Jack Dorsey",
+          "title": "Block CEO",
+          "email": "jack@block.xyz",
+          "priority": 9,
+          "contacted": false
+        }
+      ],
+      "outreachPlan": {
+        "phase": "Preparation Complete",
+        "proposalReady": true,
+        "emailSequenceReady": true,
+        "contactIntelligence": true,
+        "nextAction": "Twitter engagement with Michael Saylor"
+      }
+    },
+    "uniswap.defi": {
+      "domain": "uniswap.defi",
+      "company": "Uniswap Labs",
+      "potentialValue": 20000000,
+      "fiveYearValue": 76000000,
+      "priority": 6,
+      "status": "Ready for Outreach",
+      "contacts": [
+        {
+          "name": "Hayden Adams",
+          "title": "Founder",
+          "email": "hayden@uniswap.org",
+          "priority": 10,
+          "contacted": false
+        },
+        {
+          "name": "Mary-Catherine Lader",
+          "title": "COO",
+          "email": "mc@uniswaplabs.com",
+          "priority": 9,
+          "contacted": false
+        },
+        {
+          "name": "Callil Capuozzo",
+          "title": "Head of Design",
+          "email": "callil@uniswaplabs.com",
+          "priority": 7,
+          "contacted": false
+        }
+      ],
+      "outreachPlan": {
+        "phase": "Preparation Complete",
+        "proposalReady": true,
+        "emailSequenceReady": true,
+        "contactIntelligence": true,
+        "nextAction": "Twitter/Discord engagement with Hayden Adams"
+      }
+    }
+  },
+  "metrics": {
+    "totalPartnerships": 6,
+    "totalPotentialValue": 300000000,
+    "totalFiveYearValue": 1128000000,
+    "totalContacts": 24,
+    "contactsReached": 0,
+    "responseRate": 0,
+    "meetingsScheduled": 0,
+    "proposalsSent": 0,
+    "negotiationsActive": 0,
+    "dealsCompleted": 0,
+    "totalRevenue": 0,
+    "averageDealSize": 50000000,
+    "conversionRate": 0,
+    "timeToClose": "90 days estimated"
+  },
+  "pipeline": {
+    "stages": {
+      "Preparation": {
+        "partnerships": [
+          "amazon.shop",
+          "tesla.musk",
+          "opensea.nft",
+          "superbowl.nfl",
+          "bitcoin.legend",
+          "uniswap.defi"
+        ],
+        "value": 300000000,
+        "probability": 100
+      },
+      "Initial Contact": {
+        "partnerships": [],
+        "value": 0,
+        "probability": 30
+      },
+      "Proposal Sent": {
+        "partnerships": [],
+        "value": 0,
+        "probability": 50
+      },
+      "Meeting Scheduled": {
+        "partnerships": [],
+        "value": 0,
+        "probability": 70
+      },
+      "Negotiation": {
+        "partnerships": [],
+        "value": 0,
+        "probability": 80
+      },
+      "Final Review": {
+        "partnerships": [],
+        "value": 0,
+        "probability": 90
+      },
+      "Deal Closed": {
+        "partnerships": [],
+        "value": 0,
+        "probability": 100
+      }
+    },
+    "totalWeightedValue": 90000000,
+    "estimatedClosures": "2-4 deals in next 90 days"
+  },
+  "responseTracking": {
+    "emailsSent": 0,
+    "emailsOpened": 0,
+    "emailsReplied": 0,
+    "linkedinConnections": 0,
+    "linkedinReplies": 0,
+    "twitterEngagements": 0,
+    "twitterReplies": 0,
+    "callsScheduled": 0,
+    "meetingsHeld": 0,
+    "proposalsRequested": 0,
+    "ndaSigned": 0,
+    "techDiscussions": 0
+  },
+  "exportDate": "2025-09-04T03:32:54.913Z"
+}

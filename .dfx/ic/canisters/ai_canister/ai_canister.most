@@ -1,40 +1,72 @@
 // Version: 1.0.0
-type AIRequestType__334288554 =
+type DeploymentPlan__975478981 =
   {
-    #GameOptimization : {gameType : Text; playerData : Text};
-    #GeneralQuery : {query_ : Text};
-    #NFTRecommendation : {preferences : [Text]; userWallet : Principal};
-    #ProjectEvaluation : {contractCode : Text; projectData : Text};
-    #TradingAnalysis : {amount : Nat; query_ : Text; tokens : [Text]};
-    #WebsiteGeneration : {domain : Text; prompt : Text; style : Text}
+    contractCode : Text;
+    deploymentSteps : [DeploymentStep__360180693];
+    estimatedCost : Float;
+    estimatedGas : Nat;
+    generatedAt : Int;
+    planId : Text;
+    securityAnalysis : SecurityAnalysis__100839378;
+    targetChain : Text;
+    timeEstimate : Float;
+    userId : Text;
+    voiceCommandId : Text
   };
-type AIRequest__860133881 =
+type DeploymentStep__360180693 =
   {
-    context : ?Text;
-    data : Text;
-    requestType : AIRequestType__334288554;
-    requester : Principal
+    action : Text;
+    automatable : Bool;
+    dependencies : [Nat];
+    description : Text;
+    estimatedTime : Float;
+    requiresApproval : Bool;
+    stepNumber : Nat
   };
-type Embedding__408817564 =
+type ParsedVoiceIntent__19426805 =
   {
-    category : Text;
-    id : Text;
-    metadata : Text;
+    complexityScore : Float;
+    confidence : Float;
+    contractType : Text;
+    intentId : Text;
+    language : Text;
+    parameters : [(Text, Text)];
+    primaryAction : Text;
+    requiresConfirmation : Bool
+  };
+type SecurityAnalysis__100839378 =
+  {
+    auditRequired : Bool;
+    overallScore : Float;
+    recommendations : [Text];
+    riskLevel : Text;
+    vulnerabilities : [Text]
+  };
+type VoiceCommand__943511031 =
+  {
+    audioData : Text;
+    commandId : Text;
+    duration : Float;
+    language : Text;
+    processed : Bool;
     timestamp : Int;
-    vector : Vector__1033623729
+    userId : Text
   };
-type MLModel__863863349 =
+type VoiceDeploymentResult__669673483 =
   {
-    accuracy : Float;
-    biases : [Float];
-    id : Text;
-    modelType : Text;
-    version : Nat;
-    weights : [Float]
+    actualGasUsed : ?Nat;
+    contractAddress : ?Text;
+    deployedAt : Int;
+    deploymentId : Text;
+    deploymentPlan : DeploymentPlan__975478981;
+    errorMessage : ?Text;
+    executionTime : Float;
+    success : Bool;
+    transactionHash : ?Text
   };
-type Vector__1033623729 = [Float];
 actor {
-  stable var aiModels : [(Text, MLModel__863863349)];
-  stable var requestHistory : [(Text, AIRequest__860133881)];
-  stable var vectorDatabase : [(Text, Embedding__408817564)]
+  stable var deploymentPlans : [(Text, DeploymentPlan__975478981)];
+  stable var deploymentResults : [(Text, VoiceDeploymentResult__669673483)];
+  stable var parsedIntents : [(Text, ParsedVoiceIntent__19426805)];
+  stable var voiceCommands : [(Text, VoiceCommand__943511031)]
 };

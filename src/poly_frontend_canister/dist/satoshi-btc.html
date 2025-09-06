@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Satoshi.btc • Bitcoin Archaeology Tribute to the Creator</title>
+  <meta name="description" content="Honoring Satoshi Nakamoto, Bitcoin's mysterious creator. Analyze dormant Bitcoin addresses and uncover lost treasures. AI-powered archaeological analysis of the Bitcoin blockchain.">
+  
+  <!-- Celebrity Tribute Domain Meta Tags -->
+  <meta property="btc:domain" content="satoshi.btc" />
+  <meta property="btc:owner" content="polyglot.btc" />
+  <meta property="btc:type" content="bitcoin-creator-tribute" />
+  <meta name="tribute-disclaimer" content="Tribute to Satoshi Nakamoto's creation of Bitcoin - Educational homage to Bitcoin's anonymous founder" />
+  <link rel="canonical" href="https://satoshi.btc" />
+  
+  <!-- Include existing ecosystem assets -->
+  <link rel="stylesheet" href="./assets/core.css?v=20250827-2" />
+  <link rel="stylesheet" href="./assets/styles.css?v=20250827-2" />
+  <link rel="stylesheet" href="./assets/universal-p2p-marketplace.css" />
+  
+  <!-- ICP & ZenSwap Integration -->
+  <script src="./assets/config.js"></script>
+  <script src="https://unpkg.com/@dfinity/agent@0.19.2/lib/index.js"></script>
+  <script src="https://unpkg.com/@dfinity/auth-client@0.19.2/lib/index.js"></script>
+  <script src="./assets/services/productionCanisterService.js" defer></script>
+  <script src="./assets/services/tradingService.js" defer></script>
+  <script src="./assets/services/walletService.js" defer></script>
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0A0A0F 0%, #1A1A2E 50%, #16213E 100%);
+      color: #FFFFFF;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Archaeological Background */
+    .archaeology-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      background: 
+        radial-gradient(circle at 25% 25%, #D4AF3722 0%, transparent 40%),
+        radial-gradient(circle at 75% 75%, #CD853F22 0%, transparent 40%),
+        radial-gradient(circle at 50% 50%, #DAA52022 0%, transparent 40%),
+        radial-gradient(circle at 10% 80%, #B8860B22 0%, transparent 40%);
+      animation: archaeologyPulse 15s ease-in-out infinite;
+    }
+
+    @keyframes archaeologyPulse {
+      0%, 100% { 
+        background-position: 25% 25%, 75% 75%, 50% 50%, 10% 80%; 
+        opacity: 0.3;
+      }
+      50% { 
+        background-position: 75% 75%, 25% 25%, 80% 20%, 90% 20%; 
+        opacity: 0.6;
+      }
+    }
+
+    /* Floating Dig Particles */
+    .dig-particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .dig-particle {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: #D4AF37;
+      border-radius: 50%;
+      opacity: 0.6;
+      animation: digFloat 12s linear infinite;
+    }
+
+    @keyframes digFloat {
+      0% {
+        transform: translateY(100vh) translateX(0) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.8;
+      }
+      90% {
+        opacity: 0.8;
+      }
+      100% {
+        transform: translateY(-20px) translateX(100px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* Navigation */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      padding: 1rem 2rem;
+      background: rgba(10, 10, 15, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #D4AF3733;
+      z-index: 1000;
+    }
+
+    .nav-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #D4AF37;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: #FFFFFF;
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      transition: all 0.3s;
+    }
+
+    .nav-links a:hover, .nav-links a.active {
+      color: #D4AF37;
+      background: rgba(212, 175, 55, 0.1);
+    }
+
+    /* Hero Section */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8rem 2rem 4rem 2rem;
+      text-align: center;
+    }
+
+    .hero-content h1 {
+      font-size: 3.5rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #D4AF37, #CD853F, #DAA520);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 1.3rem;
+      margin-bottom: 2rem;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .archaeology-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #D4AF37, #CD853F);
+      color: white;
+      padding: 0.5rem 1.5rem;
+      border-radius: 25px;
+      font-weight: 600;
+      margin-bottom: 3rem;
+      animation: pulse 2s infinite;
+    }
+
+    /* Discovery Dashboard */
+    .discovery-dashboard {
+      max-width: 1200px;
+      margin: 0 auto 4rem auto;
+      padding: 0 2rem;
+    }
+
+    .discovery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+
+    .discovery-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 20px;
+      padding: 2rem;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .discovery-card:hover {
+      border-color: #D4AF37;
+      background: rgba(212, 175, 55, 0.05);
+      transform: translateY(-5px);
+    }
+
+    .discovery-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      color: #D4AF37;
+    }
+
+    .discovery-title {
+      font-size: 1.2rem;
+      color: #D4AF37;
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+
+    .discovery-value {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #DAA520;
+      margin-bottom: 0.5rem;
+      font-family: 'Courier New', monospace;
+    }
+
+    .discovery-subtitle {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .live-indicator {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: #D4AF37;
+      border-radius: 50%;
+      animation: pulse 1s infinite;
+      margin-right: 0.5rem;
+    }
+
+    /* Address Analyzer */
+    .address-analyzer {
+      max-width: 1000px;
+      margin: 0 auto 4rem auto;
+      padding: 0 2rem;
+    }
+
+    .analyzer-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 20px;
+      padding: 3rem;
+    }
+
+    .analyzer-title {
+      text-align: center;
+      font-size: 2rem;
+      color: #D4AF37;
+      margin-bottom: 2rem;
+    }
+
+    .search-form {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 3rem;
+    }
+
+    .address-input {
+      flex: 1;
+      padding: 1rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 8px;
+      color: white;
+      font-size: 1rem;
+      font-family: 'Courier New', monospace;
+    }
+
+    .address-input:focus {
+      outline: none;
+      border-color: #D4AF37;
+      box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2);
+    }
+
+    .analyze-btn {
+      background: linear-gradient(135deg, #D4AF37, #CD853F);
+      color: white;
+      border: none;
+      padding: 1rem 2rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .analyze-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
+    }
+
+    .analyze-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Analysis Results */
+    .analysis-results {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid #D4AF37;
+      border-radius: 12px;
+      padding: 2rem;
+      margin: 2rem 0;
+      display: none;
+    }
+
+    .results-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .address-score {
+      font-size: 3rem;
+      font-weight: 700;
+      color: #DAA520;
+      margin-bottom: 0.5rem;
+    }
+
+    .score-label {
+      color: #D4AF37;
+      font-size: 1.2rem;
+    }
+
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .analysis-metric {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    .metric-title {
+      font-size: 1rem;
+      color: #D4AF37;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+
+    .metric-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #DAA520;
+      margin-bottom: 0.3rem;
+    }
+
+    .metric-subtitle {
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    /* Dormant Addresses Explorer */
+    .dormant-explorer {
+      max-width: 1200px;
+      margin: 0 auto 4rem auto;
+      padding: 0 2rem;
+    }
+
+    .explorer-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 20px;
+      padding: 3rem;
+    }
+
+    .explorer-title {
+      text-align: center;
+      font-size: 2rem;
+      color: #D4AF37;
+      margin-bottom: 2rem;
+    }
+
+    .filter-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .filter-group {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    .filter-label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: #D4AF37;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .filter-input {
+      width: 100%;
+      padding: 0.8rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 6px;
+      color: white;
+      font-size: 0.9rem;
+    }
+
+    .filter-input:focus {
+      outline: none;
+      border-color: #D4AF37;
+    }
+
+    /* Address List */
+    .address-list {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid #D4AF37;
+      border-radius: 12px;
+      padding: 1rem;
+      margin: 2rem 0;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .address-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 1rem;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .address-item:hover {
+      border-color: #D4AF37;
+      background: rgba(212, 175, 55, 0.1);
+    }
+
+    .address-hash {
+      font-family: 'Courier New', monospace;
+      color: #DAA520;
+      font-size: 0.9rem;
+      word-break: break-all;
+    }
+
+    .address-balance {
+      color: #D4AF37;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .address-dormant {
+      color: #CD853F;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    .address-score-mini {
+      color: #DAA520;
+      font-weight: 700;
+      text-align: center;
+      font-size: 1.1rem;
+    }
+
+    /* Analysis Service */
+    .analysis-service {
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px solid #D4AF37;
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+      margin-top: 3rem;
+    }
+
+    .service-title {
+      font-size: 1.5rem;
+      color: #D4AF37;
+      margin-bottom: 1.5rem;
+    }
+
+    .service-tiers {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+
+    .service-tier {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 12px;
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .service-tier:hover, .service-tier.selected {
+      border-color: #D4AF37;
+      background: rgba(212, 175, 55, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .tier-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #D4AF37;
+      margin-bottom: 0.5rem;
+    }
+
+    .tier-features {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 1rem;
+      line-height: 1.4;
+    }
+
+    .tier-price {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #DAA520;
+    }
+
+    .start-analysis-btn {
+      background: linear-gradient(135deg, #D4AF37, #CD853F, #DAA520);
+      color: white;
+      border: none;
+      padding: 1rem 3rem;
+      border-radius: 25px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin: 1rem;
+    }
+
+    .start-analysis-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
+    }
+
+    .start-analysis-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Wallet Connection */
+    .wallet-status {
+      margin: 1rem 0;
+      padding: 1rem;
+      border-radius: 8px;
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px solid #D4AF37;
+    }
+
+    @media (max-width: 768px) {
+      .hero-content h1 {
+        font-size: 2.5rem;
+      }
+      
+      .search-form {
+        flex-direction: column;
+      }
+      
+      .address-item {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      
+      .explorer-card {
+        padding: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="archaeology-bg"></div>
+  <div class="dig-particles" id="dig-particles"></div>
+  
+  <nav>
+    <div class="nav-container">
+      <div class="logo">🏺 Archaeology</div>
+      <ul class="nav-links">
+        <li><a href="#" class="active">Explorer</a></li>
+        <li><a href="./bitcoin-l2-architecture.html">Architecture</a></li>
+        <li><a href="./bitcoin-l2-landing.html">← Back to Bitcoin L2</a></li>
+        <li><a href="./index.html">Home</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-content">
+      <div class="archaeology-badge">🔍 AI POWERED</div>
+      <h1>Bitcoin Archaeology</h1>
+      <p class="hero-subtitle">
+        Analyze dormant Bitcoin addresses and uncover lost treasures.<br>
+        AI-powered archaeological analysis of the Bitcoin blockchain.
+      </p>
+    </div>
+  </section>
+
+  <!-- Discovery Dashboard -->
+  <section class="discovery-dashboard">
+    <h2 style="text-align: center; margin-bottom: 3rem; color: #D4AF37;">🏺 Archaeological Discoveries</h2>
+    
+    <div class="discovery-grid">
+      <div class="discovery-card">
+        <div class="discovery-icon">💰</div>
+        <div class="discovery-title">
+          <span class="live-indicator"></span>
+          Dormant Addresses
+        </div>
+        <div class="discovery-value" id="dormant-addresses">3,247,891</div>
+        <div class="discovery-subtitle">potentially lost Bitcoin</div>
+      </div>
+      
+      <div class="discovery-card">
+        <div class="discovery-icon">⏰</div>
+        <div class="discovery-title">
+          <span class="live-indicator"></span>
+          Years Dormant
+        </div>
+        <div class="discovery-value" id="avg-dormant-years">8.7</div>
+        <div class="discovery-subtitle">average inactivity period</div>
+      </div>
+      
+      <div class="discovery-card">
+        <div class="discovery-icon">🔍</div>
+        <div class="discovery-title">
+          <span class="live-indicator"></span>
+          Total Value
+        </div>
+        <div class="discovery-value" id="total-dormant-value">1,847,293</div>
+        <div class="discovery-subtitle">BTC potentially lost</div>
+      </div>
+      
+      <div class="discovery-card">
+        <div class="discovery-icon">🎯</div>
+        <div class="discovery-title">
+          <span class="live-indicator"></span>
+          Recovery Rate
+        </div>
+        <div class="discovery-value" id="recovery-rate">0.023%</div>
+        <div class="discovery-subtitle">annual address recovery</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Address Analyzer -->
+  <section class="address-analyzer">
+    <div class="analyzer-card">
+      <h2 class="analyzer-title">🔬 Bitcoin Address Analyzer</h2>
+      
+      <div class="search-form">
+        <input type="text" class="address-input" id="address-input" 
+               placeholder="Enter Bitcoin address (bc1... or 1... or 3...)">
+        <button class="analyze-btn" id="analyze-btn">🔍 Analyze</button>
+      </div>
+      
+      <div class="analysis-results" id="analysis-results">
+        <div class="results-header">
+          <div class="address-score" id="address-score">87</div>
+          <div class="score-label">Archaeological Score</div>
+          <div style="color: rgba(255,255,255,0.7); margin-top: 0.5rem;">
+            Higher scores indicate greater potential for lost or forgotten Bitcoin
+          </div>
+        </div>
+        
+        <div class="analysis-grid">
+          <div class="analysis-metric">
+            <div class="metric-title">Last Activity</div>
+            <div class="metric-value" id="last-activity">2,847</div>
+            <div class="metric-subtitle">days ago</div>
+          </div>
+          <div class="analysis-metric">
+            <div class="metric-title">Balance</div>
+            <div class="metric-value" id="balance">15.473</div>
+            <div class="metric-subtitle">BTC</div>
+          </div>
+          <div class="analysis-metric">
+            <div class="metric-title">Transaction Count</div>
+            <div class="metric-value" id="tx-count">7</div>
+            <div class="metric-subtitle">lifetime txs</div>
+          </div>
+          <div class="analysis-metric">
+            <div class="metric-title">Address Type</div>
+            <div class="metric-value" id="address-type">P2PKH</div>
+            <div class="metric-subtitle">legacy format</div>
+          </div>
+          <div class="analysis-metric">
+            <div class="metric-title">Received</div>
+            <div class="metric-value" id="total-received">15.473</div>
+            <div class="metric-subtitle">BTC total</div>
+          </div>
+          <div class="analysis-metric">
+            <div class="metric-title">Sent</div>
+            <div class="metric-value" id="total-sent">0.000</div>
+            <div class="metric-subtitle">BTC total</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dormant Addresses Explorer -->
+  <section class="dormant-explorer">
+    <div class="explorer-card">
+      <h2 class="explorer-title">🗺️ Dormant Address Explorer</h2>
+      
+      <div class="filter-controls">
+        <div class="filter-group">
+          <label class="filter-label">Minimum Balance (BTC)</label>
+          <input type="number" class="filter-input" id="min-balance" value="1" step="0.1">
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Dormant Period (Years)</label>
+          <input type="number" class="filter-input" id="min-dormant" value="5" step="1">
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Address Type</label>
+          <select class="filter-input" id="address-type-filter">
+            <option value="">All Types</option>
+            <option value="P2PKH">P2PKH (Legacy)</option>
+            <option value="P2SH">P2SH (Script)</option>
+            <option value="P2WPKH">P2WPKH (SegWit)</option>
+            <option value="P2WSH">P2WSH (SegWit Script)</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Sort By</label>
+          <select class="filter-input" id="sort-by">
+            <option value="balance">Balance (High to Low)</option>
+            <option value="dormant">Dormancy Period</option>
+            <option value="score">Archaeological Score</option>
+            <option value="recent">Recently Added</option>
+          </select>
+        </div>
+      </div>
+      
+      <div class="address-list" id="address-list">
+        <!-- Dormant addresses will be populated here -->
+      </div>
+      
+      <!-- Analysis Service -->
+      <div class="analysis-service">
+        <div class="service-title">🧭 Professional Archaeological Analysis</div>
+        
+        <div class="service-tiers">
+          <div class="service-tier" data-tier="basic" data-price="0.001">
+            <div class="tier-title">Basic Scan</div>
+            <div class="tier-features">
+              • Address history analysis<br>
+              • Dormancy assessment<br>
+              • Basic recovery probability
+            </div>
+            <div class="tier-price">0.001 ckBTC</div>
+          </div>
+          
+          <div class="service-tier" data-tier="advanced" data-price="0.005">
+            <div class="tier-title">Advanced Analysis</div>
+            <div class="tier-features">
+              • Deep pattern analysis<br>
+              • AI probability modeling<br>
+              • Recovery strategies<br>
+              • Historical context
+            </div>
+            <div class="tier-price">0.005 ckBTC</div>
+          </div>
+          
+          <div class="service-tier" data-tier="professional" data-price="0.02">
+            <div class="tier-title">Professional Report</div>
+            <div class="tier-features">
+              • Comprehensive analysis<br>
+              • Custom recovery plans<br>
+              • Legal consultation<br>
+              • Ongoing monitoring
+            </div>
+            <div class="tier-price">0.02 ckBTC</div>
+          </div>
+        </div>
+
+        <div class="wallet-status" id="wallet-status">
+          <span id="connection-status">🔌 Connect your wallet to start archaeological analysis</span>
+        </div>
+
+        <button class="start-analysis-btn" id="start-analysis" disabled>
+          🏺 Start Archaeological Analysis
+        </button>
+        
+        <div style="margin-top: 1rem; font-size: 0.9rem; color: rgba(255, 255, 255, 0.6);">
+          💡 POLY token holders get 25% discount on analysis services
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Bitcoin Archaeology Interface
+    class BitcoinArchaeologyInterface {
+      constructor() {
+        this.selectedTier = null;
+        this.selectedPrice = null;
+        this.walletConnected = false;
+        this.digParticleCount = 0;
+        this.dormantAddresses = [];
+        this.init();
+      }
+
+      async init() {
+        this.setupAddressAnalyzer();
+        this.setupDormantExplorer();
+        this.setupAnalysisService();
+        this.setupWalletConnection();
+        this.generateDormantAddresses();
+        this.startDigParticles();
+        this.startDashboardUpdates();
+      }
+
+      setupAddressAnalyzer() {
+        const addressInput = document.getElementById('address-input');
+        const analyzeBtn = document.getElementById('analyze-btn');
+
+        analyzeBtn.addEventListener('click', () => {
+          const address = addressInput.value.trim();
+          if (address) {
+            this.analyzeAddress(address);
+          }
+        });
+
+        addressInput.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') {
+            analyzeBtn.click();
+          }
+        });
+      }
+
+      async analyzeAddress(address) {
+        const resultsDiv = document.getElementById('analysis-results');
+        const analyzeBtn = document.getElementById('analyze-btn');
+        
+        // Validate address format
+        if (!this.isValidBitcoinAddress(address)) {
+          alert('Please enter a valid Bitcoin address');
+          return;
+        }
+
+        const originalText = analyzeBtn.textContent;
+        
+        try {
+          analyzeBtn.disabled = true;
+          analyzeBtn.textContent = '🔄 Analyzing...';
+          
+          // Simulate analysis
+          await new Promise(resolve => setTimeout(resolve, 2000));
+          
+          // Generate realistic analysis data
+          const analysisData = this.generateAnalysisData(address);
+          
+          // Update results
+          document.getElementById('address-score').textContent = analysisData.score;
+          document.getElementById('last-activity').textContent = analysisData.lastActivity.toLocaleString();
+          document.getElementById('balance').textContent = analysisData.balance.toFixed(6);
+          document.getElementById('tx-count').textContent = analysisData.txCount;
+          document.getElementById('address-type').textContent = analysisData.addressType;
+          document.getElementById('total-received').textContent = analysisData.totalReceived.toFixed(6);
+          document.getElementById('total-sent').textContent = analysisData.totalSent.toFixed(6);
+          
+          resultsDiv.style.display = 'block';
+          
+          analyzeBtn.textContent = '✅ Analysis Complete';
+          
+          setTimeout(() => {
+            analyzeBtn.textContent = originalText;
+            analyzeBtn.disabled = false;
+          }, 2000);
+          
+        } catch (error) {
+          console.error('Analysis failed:', error);
+          analyzeBtn.textContent = '❌ Analysis failed';
+          
+          setTimeout(() => {
+            analyzeBtn.textContent = originalText;
+            analyzeBtn.disabled = false;
+          }, 2000);
+        }
+      }
+
+      generateAnalysisData(address) {
+        const dormantYears = 1 + Math.random() * 12;
+        const balance = Math.random() * 50;
+        const txCount = Math.floor(Math.random() * 20) + 1;
+        
+        // Calculate archaeological score
+        let score = 0;
+        if (dormantYears > 10) score += 40;
+        else if (dormantYears > 5) score += 30;
+        else if (dormantYears > 2) score += 20;
+        else score += 10;
+        
+        if (balance > 10) score += 30;
+        else if (balance > 1) score += 20;
+        else if (balance > 0.1) score += 10;
+        
+        if (txCount < 5) score += 20;
+        else if (txCount < 10) score += 10;
+        
+        if (address.startsWith('1')) score += 10; // Legacy addresses
+        
+        const addressTypes = ['P2PKH', 'P2SH', 'P2WPKH', 'P2WSH'];
+        const addressType = address.startsWith('1') ? 'P2PKH' : 
+                           address.startsWith('3') ? 'P2SH' :
+                           addressTypes[Math.floor(Math.random() * addressTypes.length)];
+        
+        return {
+          score: Math.min(100, score + Math.floor(Math.random() * 10)),
+          lastActivity: Math.floor(dormantYears * 365),
+          balance: balance,
+          txCount: txCount,
+          addressType: addressType,
+          totalReceived: balance + Math.random() * 5,
+          totalSent: Math.random() * 5
+        };
+      }
+
+      isValidBitcoinAddress(address) {
+        // Basic Bitcoin address validation
+        const legacyRegex = /^[13][a-km-zA-HJ-NP-Z1-9]{25,34}$/;
+        const segwitRegex = /^bc1[a-z0-9]{39,59}$/;
+        
+        return legacyRegex.test(address) || segwitRegex.test(address);
+      }
+
+      setupDormantExplorer() {
+        const filters = document.querySelectorAll('.filter-input');
+        filters.forEach(filter => {
+          filter.addEventListener('change', () => this.updateDormantList());
+        });
+      }
+
+      generateDormantAddresses() {
+        this.dormantAddresses = [];
+        
+        for (let i = 0; i < 50; i++) {
+          const address = this.generateRandomAddress();
+          const balance = Math.random() * 20 + 0.1;
+          const dormantYears = Math.random() * 12 + 1;
+          const score = Math.floor(Math.random() * 100) + 1;
+          
+          this.dormantAddresses.push({
+            address: address,
+            balance: balance,
+            dormantYears: dormantYears,
+            score: score,
+            type: address.startsWith('1') ? 'P2PKH' : address.startsWith('3') ? 'P2SH' : 'P2WPKH'
+          });
+        }
+        
+        this.updateDormantList();
+      }
+
+      generateRandomAddress() {
+        const types = ['1', '3', 'bc1'];
+        const type = types[Math.floor(Math.random() * types.length)];
+        
+        if (type === 'bc1') {
+          return 'bc1q' + this.generateRandomString(35, 'abcdefghijklmnopqrstuvwxyz0123456789');
+        } else {
+          return type + this.generateRandomString(33, 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz123456789');
+        }
+      }
+
+      generateRandomString(length, charset) {
+        let result = '';
+        for (let i = 0; i < length; i++) {
+          result += charset.charAt(Math.floor(Math.random() * charset.length));
+        }
+        return result;
+      }
+
+      updateDormantList() {
+        const minBalance = parseFloat(document.getElementById('min-balance').value) || 0;
+        const minDormant = parseFloat(document.getElementById('min-dormant').value) || 0;
+        const typeFilter = document.getElementById('address-type-filter').value;
+        const sortBy = document.getElementById('sort-by').value;
+        
+        let filtered = this.dormantAddresses.filter(addr => {
+          return addr.balance >= minBalance && 
+                 addr.dormantYears >= minDormant &&
+                 (typeFilter === '' || addr.type === typeFilter);
+        });
+        
+        // Sort
+        filtered.sort((a, b) => {
+          switch (sortBy) {
+            case 'balance': return b.balance - a.balance;
+            case 'dormant': return b.dormantYears - a.dormantYears;
+            case 'score': return b.score - a.score;
+            default: return 0;
+          }
+        });
+        
+        // Limit to 20 results
+        filtered = filtered.slice(0, 20);
+        
+        const listContainer = document.getElementById('address-list');
+        listContainer.innerHTML = filtered.map(addr => `
+          <div class="address-item" onclick="document.getElementById('address-input').value='${addr.address}'; document.getElementById('analyze-btn').click();">
+            <div class="address-hash">${addr.address}</div>
+            <div class="address-balance">${addr.balance.toFixed(6)} BTC</div>
+            <div class="address-dormant">${addr.dormantYears.toFixed(1)} years</div>
+            <div class="address-score-mini">${addr.score}</div>
+          </div>
+        `).join('');
+      }
+
+      setupAnalysisService() {
+        const serviceTiers = document.querySelectorAll('.service-tier');
+        
+        serviceTiers.forEach(tier => {
+          tier.addEventListener('click', () => {
+            serviceTiers.forEach(t => t.classList.remove('selected'));
+            tier.classList.add('selected');
+            
+            this.selectedTier = tier.dataset.tier;
+            this.selectedPrice = parseFloat(tier.dataset.price);
+            
+            this.updateAnalysisButton();
+          });
+        });
+
+        const startBtn = document.getElementById('start-analysis');
+        startBtn.addEventListener('click', () => this.startAnalysis());
+      }
+
+      async setupWalletConnection() {
+        const statusElement = document.getElementById('connection-status');
+
+        try {
+          if (window.ic && window.ic.plug) {
+            const connected = await window.ic.plug.isConnected();
+            if (connected) {
+              this.walletConnected = true;
+              statusElement.innerHTML = '✅ Wallet connected - Ready for archaeological analysis';
+              statusElement.style.color = '#10ac84';
+              this.updateAnalysisButton();
+            }
+          }
+        } catch (error) {
+          console.error('Wallet connection check failed:', error);
+        }
+
+        statusElement.addEventListener('click', async () => {
+          if (!this.walletConnected) {
+            await this.connectWallet();
+          }
+        });
+      }
+
+      async connectWallet() {
+        try {
+          const statusElement = document.getElementById('connection-status');
+          statusElement.innerHTML = '🔄 Connecting wallet...';
+
+          if (window.ic && window.ic.plug) {
+            const connected = await window.ic.plug.requestConnect();
+            if (connected) {
+              this.walletConnected = true;
+              statusElement.innerHTML = '✅ Wallet connected - Ready for archaeological analysis';
+              statusElement.style.color = '#10ac84';
+              this.updateAnalysisButton();
+            }
+          } else {
+            statusElement.innerHTML = '📱 Please install Plug wallet or use Internet Identity';
+          }
+        } catch (error) {
+          console.error('Wallet connection failed:', error);
+          document.getElementById('connection-status').innerHTML = '❌ Wallet connection failed. Please try again.';
+        }
+      }
+
+      updateAnalysisButton() {
+        const startBtn = document.getElementById('start-analysis');
+        const canStart = this.walletConnected && this.selectedTier && this.selectedPrice;
+        
+        startBtn.disabled = !canStart;
+        
+        if (canStart) {
+          startBtn.textContent = `🏺 Start ${this.selectedTier.toUpperCase()} Analysis (${this.selectedPrice} ckBTC)`;
+        }
+      }
+
+      async startAnalysis() {
+        if (!this.walletConnected || !this.selectedTier) return;
+
+        const startBtn = document.getElementById('start-analysis');
+        const originalText = startBtn.textContent;
+
+        try {
+          startBtn.disabled = true;
+          startBtn.textContent = '🔄 Starting archaeological analysis...';
+
+          const analysisData = {
+            tier: this.selectedTier,
+            price: this.selectedPrice,
+            timestamp: Date.now()
+          };
+
+          // In production, call the actual canister
+          console.log('Starting archaeological analysis:', analysisData);
+          
+          // Simulate analysis process
+          await new Promise(resolve => setTimeout(resolve, 3000));
+          
+          // Success
+          startBtn.textContent = '✅ Analysis Started!';
+          startBtn.style.background = 'linear-gradient(135deg, #10ac84, #2ed573)';
+          
+          this.showAnalysisSuccess(analysisData);
+          
+        } catch (error) {
+          console.error('Analysis failed:', error);
+          startBtn.textContent = '❌ Analysis failed. Please try again.';
+          
+          setTimeout(() => {
+            startBtn.textContent = originalText;
+            startBtn.style.background = 'linear-gradient(135deg, #D4AF37, #CD853F, #DAA520)';
+            startBtn.disabled = false;
+          }, 3000);
+        }
+      }
+
+      showAnalysisSuccess(data) {
+        const successDiv = document.createElement('div');
+        const analysisId = this.generateAnalysisId();
+        
+        successDiv.innerHTML = `
+          <div style="background: linear-gradient(135deg, #D4AF37, #CD853F); 
+                      color: white; padding: 2rem; border-radius: 12px; margin-top: 2rem;">
+            🎉 Archaeological Analysis Started!<br><br>
+            <strong>Analysis ID:</strong> ${analysisId}<br>
+            <strong>Service Tier:</strong> ${data.tier.toUpperCase()}<br>
+            <strong>Estimated Completion:</strong> 24-48 hours<br>
+            <strong>Price:</strong> ${data.price} ckBTC<br><br>
+            <small>You will receive a detailed report identifying potential recovery opportunities!</small>
+          </div>
+        `;
+        document.querySelector('.analysis-service').appendChild(successDiv);
+      }
+
+      generateAnalysisId() {
+        return `ARCH_${Date.now()}_${Math.random().toString(36).substring(7)}`;
+      }
+
+      startDigParticles() {
+        const container = document.getElementById('dig-particles');
+        
+        setInterval(() => {
+          if (this.digParticleCount < 20) {
+            this.createDigParticle(container);
+          }
+        }, 600);
+      }
+
+      createDigParticle(container) {
+        const particle = document.createElement('div');
+        particle.className = 'dig-particle';
+        
+        const startX = Math.random() * window.innerWidth;
+        const delay = Math.random() * 4;
+        
+        particle.style.left = `${startX}px`;
+        particle.style.animationDelay = `${delay}s`;
+        
+        container.appendChild(particle);
+        this.digParticleCount++;
+        
+        setTimeout(() => {
+          if (particle.parentNode) {
+            particle.parentNode.removeChild(particle);
+            this.digParticleCount--;
+          }
+        }, 12000 + delay * 1000);
+      }
+
+      startDashboardUpdates() {
+        setInterval(() => {
+          this.updateDashboardValues();
+        }, 5000);
+      }
+
+      updateDashboardValues() {
+        // Simulate real-time data updates
+        const dormantAddresses = 3247891 + Math.floor(Math.random() * 1000) - 500;
+        const avgDormantYears = (8.7 + (Math.random() * 0.4 - 0.2)).toFixed(1);
+        const totalValue = 1847293 + Math.floor(Math.random() * 5000) - 2500;
+        const recoveryRate = (0.023 + (Math.random() * 0.004 - 0.002)).toFixed(3);
+
+        document.getElementById('dormant-addresses').textContent = dormantAddresses.toLocaleString();
+        document.getElementById('avg-dormant-years').textContent = avgDormantYears;
+        document.getElementById('total-dormant-value').textContent = totalValue.toLocaleString();
+        document.getElementById('recovery-rate').textContent = recoveryRate + '%';
+      }
+    }
+
+    // Initialize when page loads
+    document.addEventListener('DOMContentLoaded', () => {
+      new BitcoinArchaeologyInterface();
+    });
+  </script>
+</body>
+</html>

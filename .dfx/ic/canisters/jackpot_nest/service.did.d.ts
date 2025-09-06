@@ -10,6 +10,14 @@ export type Result_2 = { 'ok' : Array<string> } |
   { 'err' : string };
 export type Result_3 = { 'ok' : Array<[string, bigint]> } |
   { 'err' : string };
+export type Result_4 = {
+    'ok' : { 'message' : string, 'expectedPoly' : bigint }
+  } |
+  { 'err' : string };
+export type Result_5 = {
+    'ok' : { 'polyReceived' : bigint, 'message' : string }
+  } |
+  { 'err' : string };
 export interface StakingPosition {
   'originalAmount' : bigint,
   'stakingStartTime' : bigint,
@@ -26,6 +34,8 @@ export type StakingTier = { 'Aggressive' : null } |
 export type TransferResult = { 'ok' : bigint } |
   { 'err' : string };
 export interface _SERVICE {
+  'buyPolyForPolyFlow' : ActorMethod<[Principal, bigint], Result_5>,
+  'buyPolyForStaking' : ActorMethod<[Principal, bigint], Result_5>,
   'deposit' : ActorMethod<[bigint], Result_1>,
   'emergencyWithdraw' : ActorMethod<[bigint], TransferResult>,
   'getBalance' : ActorMethod<[], bigint>,
@@ -38,6 +48,7 @@ export interface _SERVICE {
       'accumulatedProfits' : bigint,
     }
   >,
+  'getPolyQuoteForStaking' : ActorMethod<[Principal, bigint], Result_4>,
   'getStats' : ActorMethod<
     [],
     {

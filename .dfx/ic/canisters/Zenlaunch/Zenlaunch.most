@@ -28,7 +28,7 @@ type LaunchedProject__1041324353 =
     zenswapPairId : ?Text
   };
 type PaymentToken__813578648 = {#POLY; #ckBTC; #ckETH; #ckSOL; #ckUSDC};
-type Result__929040560<Ok, Err> = {#err : Err; #ok : Ok};
+type Result__615207661<Ok, Err> = {#err : Err; #ok : Ok};
 type TransferArgs__631070733 =
   {
     amount : Nat;
@@ -38,7 +38,7 @@ type TransferArgs__631070733 =
     memo : ?Blob;
     to : Account__489132018
   };
-type TransferResult__750691526 = Result__929040560<Nat, Text>;
+type TransferResult__750691526 = Result__615207661<Nat, Text>;
 actor {
   stable CREATOR_FEE_RATE : Nat;
   stable REVENUE_SHARE_RATE : Nat;

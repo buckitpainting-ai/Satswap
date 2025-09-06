@@ -1,5 +1,9 @@
 export const idlFactory = ({ IDL }) => {
   const Result_1 = IDL.Variant({ 'ok' : IDL.Text, 'err' : IDL.Text });
+  const Result_6 = IDL.Variant({
+    'ok' : IDL.Record({ 'polyReceived' : IDL.Nat, 'message' : IDL.Text }),
+    'err' : IDL.Text,
+  });
   const LaunchType = IDL.Variant({
     'ICToken' : IDL.Null,
     'BitcoinRune' : IDL.Null,
@@ -13,7 +17,7 @@ export const idlFactory = ({ IDL }) => {
     'ckSOL' : IDL.Null,
     'ckUSDC' : IDL.Null,
   });
-  const Result_4 = IDL.Variant({ 'ok' : IDL.Nat, 'err' : IDL.Text });
+  const Result_5 = IDL.Variant({ 'ok' : IDL.Nat, 'err' : IDL.Text });
   const LaunchedProject = IDL.Record({
     'id' : IDL.Nat,
     'feeAmount' : IDL.Nat,
@@ -37,6 +41,10 @@ export const idlFactory = ({ IDL }) => {
     'symbol' : IDL.Text,
     'zenswapPairId' : IDL.Opt(IDL.Text),
     'launchTimestamp' : IDL.Int,
+  });
+  const Result_4 = IDL.Variant({
+    'ok' : IDL.Record({ 'message' : IDL.Text, 'expectedPoly' : IDL.Nat }),
+    'err' : IDL.Text,
   });
   const Result_3 = IDL.Variant({
     'ok' : IDL.Vec(IDL.Principal),
@@ -99,6 +107,12 @@ export const idlFactory = ({ IDL }) => {
         [Result_1],
         [],
       ),
+    'buyPolyForLaunches' : IDL.Func([IDL.Principal, IDL.Nat], [Result_6], []),
+    'buyPolyForPremiumLaunches' : IDL.Func(
+        [IDL.Principal, IDL.Nat],
+        [Result_6],
+        [],
+      ),
     'calculateLaunchCost' : IDL.Func(
         [LaunchType, PaymentToken, IDL.Vec(IDL.Text)],
         [
@@ -110,7 +124,7 @@ export const idlFactory = ({ IDL }) => {
         ],
         [],
       ),
-    'distributeProfits' : IDL.Func([], [Result_4], []),
+    'distributeProfits' : IDL.Func([], [Result_5], []),
     'getAllProjects' : IDL.Func([], [IDL.Vec(LaunchedProject)], ['query']),
     'getBullsBearsRevenueShare' : IDL.Func(
         [],
@@ -143,6 +157,11 @@ export const idlFactory = ({ IDL }) => {
         ['query'],
       ),
     'getLaunchedProjects' : IDL.Func([], [IDL.Vec(LaunchedProject)], ['query']),
+    'getPolyQuoteForLaunch' : IDL.Func(
+        [IDL.Principal, IDL.Nat],
+        [Result_4],
+        [],
+      ),
     'getProjectById' : IDL.Func(
         [IDL.Principal],
         [IDL.Opt(LaunchedProject)],

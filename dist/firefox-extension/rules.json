@@ -1,0 +1,142 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://vzfue-giaaa-aaaao-a4oya-cai.ic0.app"
+      }
+    },
+    "condition": {
+      "urlFilter": "*://*.btc/*",
+      "resourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 2,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://vzfue-giaaa-aaaao-a4oya-cai.ic0.app"
+      }
+    },
+    "condition": {
+      "urlFilter": "*://*.eth/*",
+      "resourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 3,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://vzfue-giaaa-aaaao-a4oya-cai.ic0.app"
+      }
+    },
+    "condition": {
+      "urlFilter": "*://*.sol/*",
+      "resourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 4,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://vzfue-giaaa-aaaao-a4oya-cai.ic0.app"
+      }
+    },
+    "condition": {
+      "urlFilter": "*://*.zen/*",
+      "resourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 5,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://vzfue-giaaa-aaaao-a4oya-cai.ic0.app"
+      }
+    },
+    "condition": {
+      "urlFilter": "*://*.dao/*",
+      "resourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 6,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://vzfue-giaaa-aaaao-a4oya-cai.ic0.app"
+      }
+    },
+    "condition": {
+      "urlFilter": "*://*.defi/*",
+      "resourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 7,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://vzfue-giaaa-aaaao-a4oya-cai.ic0.app"
+      }
+    },
+    "condition": {
+      "urlFilter": "*://*.nft/*",
+      "resourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 8,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://vzfue-giaaa-aaaao-a4oya-cai.ic0.app"
+      }
+    },
+    "condition": {
+      "urlFilter": "*://*.web3/*",
+      "resourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 9,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://vzfue-giaaa-aaaao-a4oya-cai.ic0.app"
+      }
+    },
+    "condition": {
+      "urlFilter": "*://*.crypto/*",
+      "resourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 10,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://vzfue-giaaa-aaaao-a4oya-cai.ic0.app"
+      }
+    },
+    "condition": {
+      "urlFilter": "*://*.dex/*",
+      "resourceTypes": ["main_frame"]
+    }
+  }
+]

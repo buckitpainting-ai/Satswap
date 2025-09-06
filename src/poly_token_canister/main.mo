@@ -3,13 +3,31 @@ import Map "mo:base/HashMap";
 import Nat32 "mo:base/Nat32";
 import Result "mo:base/Result";
 import Iter "mo:base/Iter";
-import _Float "mo:base/Float";
+import Float "mo:base/Float";
 import Time "mo:base/Time";
-import _Int "mo:base/Int";
+import Int "mo:base/Int";
 
-actor PolyToken {
+persistent actor PolyToken {
     // Define the profits principal directly
-    private stable let profits_principal: Principal = Principal.fromText("aezq6-rc6yr-dm3zc-6z7fy-hqhdr-4yifo-i7czi-keaf6-knnvp-4jefh-oae");
+    private stable let profits_principal: Principal = Principal.fromText("b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae");
+    
+    // DAO-related stable variables (for compatibility with live canister)
+    private stable var LAUNCH_TIME: Int = 1625097600000000000; // July 1, 2021
+    private stable var YEAR_1_ALLOCATION: Nat = 50000000000; // 50M POLY
+    private stable var YEAR_IN_NANOSECONDS: Int = 31536000000000000; // 1 year
+    private stable var daoApprovedReleases: [(Int, Nat)] = [];
+    private stable var totalReleased: Nat = 0;
+
+    public query func getProfitsPrincipal() : async Principal {
+        return profits_principal;
+    };
+
+    // DAO Release function (required for compatibility)
+    public shared(msg) func daoReleaseTokens(amount: Nat) : async Result.Result<Nat, Text> {
+        // Legacy function - kept for compatibility
+        // Returns error since DAO releases are no longer active
+        #err("DAO token releases have been discontinued")
+    };
     
     // Account type
     public type Account = {
@@ -47,10 +65,15 @@ actor PolyToken {
     private stable let DECIMALS : Nat8 = 8;
     private stable let FEE : Nat = 4000; // 0.04% fee
     private stable let TOTAL_SUPPLY : Nat = 535_000_000_00000000; // 535M POLY
+    
+    // Token metadata
+    private stable let _name: Text = "Polyglot.fi Token";
+    private stable let _symbol: Text = "POLY";
+    private stable let _decimals: Nat8 = 8;
 
     // Account balances
     private stable var balances_entries: [(Account, Nat)] = [];
-    private var balances = Map.fromIter<Account, Nat>(
+    private transient var balances = Map.fromIter<Account, Nat>(
         balances_entries.vals(), 
         10, 
         func(a: Account, b: Account): Bool { 
@@ -148,9 +171,5 @@ actor PolyToken {
     // Helper functions
     public query func getFee(amount : Nat) : async Nat {
         calculateFee(amount)
-    };
-
-    public query func getProfitsPrincipal() : async Principal {
-        profits_principal
     };
 };

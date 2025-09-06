@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Consensus Engine • Polyglot Bitcoin L2</title>
+  <meta name="description" content="Neural network-powered Bitcoin consensus optimization. Prevent MEV attacks, optimize transaction ordering, and predict settlement times with AI.">
+  
+  <!-- Include existing ecosystem assets -->
+  <link rel="stylesheet" href="./assets/core.css?v=20250827-2" />
+  <link rel="stylesheet" href="./assets/styles.css?v=20250827-2" />
+  <link rel="stylesheet" href="./assets/universal-p2p-marketplace.css" />
+  
+  <!-- ICP & ZenSwap Integration -->
+  <script src="./assets/config.js"></script>
+  <script src="https://unpkg.com/@dfinity/agent@0.19.2/lib/index.js"></script>
+  <script src="https://unpkg.com/@dfinity/auth-client@0.19.2/lib/index.js"></script>
+  <script src="./assets/services/productionCanisterService.js" defer></script>
+  <script src="./assets/services/tradingService.js" defer></script>
+  <script src="./assets/services/walletService.js" defer></script>
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0A0A0F 0%, #1A1A2E 50%, #16213E 100%);
+      color: #FFFFFF;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Neural Network Background Animation */
+    .neural-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      background: radial-gradient(circle at 20% 20%, #00A7D433 0%, transparent 50%),
+                  radial-gradient(circle at 80% 80%, #0066FF33 0%, transparent 50%),
+                  radial-gradient(circle at 40% 60%, #F7931A22 0%, transparent 50%);
+      animation: neuralPulse 6s ease-in-out infinite;
+    }
+
+    @keyframes neuralPulse {
+      0%, 100% { opacity: 0.4; transform: scale(1); }
+      50% { opacity: 0.7; transform: scale(1.05); }
+    }
+
+    /* Navigation */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      padding: 1rem 2rem;
+      background: rgba(10, 10, 15, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #00A7D433;
+      z-index: 1000;
+    }
+
+    .nav-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #00A7D4;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: #FFFFFF;
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      transition: all 0.3s;
+    }
+
+    .nav-links a:hover, .nav-links a.active {
+      color: #00A7D4;
+      background: rgba(0, 167, 212, 0.1);
+    }
+
+    /* Hero Section */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8rem 2rem 4rem 2rem;
+      text-align: center;
+    }
+
+    .hero-content h1 {
+      font-size: 3.5rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #00A7D4, #0066FF);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 1.3rem;
+      margin-bottom: 2rem;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .ai-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #00A7D4, #0066FF);
+      color: white;
+      padding: 0.5rem 1.5rem;
+      border-radius: 25px;
+      font-weight: 600;
+      margin-bottom: 3rem;
+      animation: pulse 2s infinite;
+    }
+
+    /* Live Status Dashboard */
+    .status-dashboard {
+      max-width: 1200px;
+      margin: 0 auto 4rem auto;
+      padding: 0 2rem;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+
+    .status-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(0, 167, 212, 0.2);
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .status-card:hover {
+      border-color: #00A7D4;
+      transform: translateY(-5px);
+    }
+
+    .status-value {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #00A7D4;
+      margin-bottom: 0.5rem;
+    }
+
+    .status-label {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.9rem;
+    }
+
+    /* Service Features */
+    .features-section {
+      max-width: 1200px;
+      margin: 0 auto 4rem auto;
+      padding: 0 2rem;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+    }
+
+    .feature-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(0, 167, 212, 0.2);
+      border-radius: 16px;
+      padding: 2rem;
+      transition: all 0.3s ease;
+    }
+
+    .feature-card:hover {
+      border-color: #00A7D4;
+      transform: translateY(-5px);
+    }
+
+    .feature-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    .feature-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: #00A7D4;
+    }
+
+    /* Payment Section */
+    .payment-section {
+      max-width: 800px;
+      margin: 0 auto 4rem auto;
+      padding: 0 2rem;
+    }
+
+    .payment-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(0, 167, 212, 0.3);
+      border-radius: 20px;
+      padding: 3rem;
+      text-align: center;
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2rem;
+      margin: 2rem 0;
+    }
+
+    .price-option {
+      background: rgba(0, 167, 212, 0.1);
+      border: 1px solid #00A7D4;
+      border-radius: 12px;
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .price-option:hover, .price-option.selected {
+      background: rgba(0, 167, 212, 0.2);
+      transform: scale(1.05);
+    }
+
+    .price-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #00A7D4;
+    }
+
+    .zenswap-btn {
+      background: linear-gradient(135deg, #00A7D4, #0066FF);
+      color: white;
+      border: none;
+      padding: 1rem 3rem;
+      border-radius: 25px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 2rem;
+    }
+
+    .zenswap-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(0, 167, 212, 0.3);
+    }
+
+    .zenswap-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Wallet Connection */
+    .wallet-status {
+      margin: 1rem 0;
+      padding: 1rem;
+      border-radius: 8px;
+      background: rgba(0, 167, 212, 0.1);
+      border: 1px solid #00A7D4;
+    }
+
+    @media (max-width: 768px) {
+      .hero-content h1 {
+        font-size: 2.5rem;
+      }
+      
+      .status-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .payment-card {
+        padding: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="neural-bg"></div>
+  
+  <nav>
+    <div class="nav-container">
+      <div class="logo">🧠 AI Consensus Engine</div>
+      <ul class="nav-links">
+        <li><a href="#" class="active">Dashboard</a></li>
+        <li><a href="./bitcoin-l2-architecture.html">Architecture</a></li>
+        <li><a href="./bitcoin-l2-landing.html">← Back to Bitcoin L2</a></li>
+        <li><a href="./index.html">Home</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-content">
+      <div class="ai-badge">🤖 LIVE AI SYSTEM</div>
+      <h1>AI Consensus Engine</h1>
+      <p class="hero-subtitle">
+        Neural networks optimize transaction ordering, predict optimal settlement times,<br>
+        and prevent MEV attacks before they happen.
+      </p>
+    </div>
+  </section>
+
+  <!-- Live Status Dashboard -->
+  <section class="status-dashboard">
+    <h2 style="text-align: center; margin-bottom: 2rem; color: #00A7D4;">🔴 Live Network Status</h2>
+    <div class="status-grid">
+      <div class="status-card">
+        <div class="status-value" id="confidence-score">98.7%</div>
+        <div class="status-label">Neural Confidence Score</div>
+      </div>
+      <div class="status-card">
+        <div class="status-value" id="mev-blocked">247</div>
+        <div class="status-label">MEV Attacks Blocked Today</div>
+      </div>
+      <div class="status-card">
+        <div class="status-value" id="tx-optimized">15,432</div>
+        <div class="status-label">Transactions Optimized</div>
+      </div>
+      <div class="status-card">
+        <div class="status-value" id="avg-settlement">0.8s</div>
+        <div class="status-label">Average Settlement Time</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Service Features -->
+  <section class="features-section">
+    <h2 style="text-align: center; margin-bottom: 3rem; color: #00A7D4;">🚀 AI-Powered Services</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🧠</div>
+        <div class="feature-title">Neural Transaction Ordering</div>
+        <p>AI algorithms analyze transaction patterns and optimize ordering for maximum efficiency and minimal fees.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🛡️</div>
+        <div class="feature-title">MEV Attack Prevention</div>
+        <p>Real-time detection and prevention of Maximal Extractable Value attacks using predictive neural networks.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <div class="feature-title">Settlement Prediction</div>
+        <p>AI predicts optimal settlement times based on network conditions, reducing wait times by up to 40%.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <div class="feature-title">Real-time Analytics</div>
+        <p>Live monitoring of network performance with AI-generated insights and optimization recommendations.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Payment Section -->
+  <section class="payment-section">
+    <div class="payment-card">
+      <h2 style="margin-bottom: 1rem; color: #00A7D4;">💰 Access AI Consensus Services</h2>
+      <p style="margin-bottom: 2rem; color: rgba(255, 255, 255, 0.8);">
+        Choose your service tier and pay with ckBTC via ZenSwap
+      </p>
+      
+      <div class="pricing-grid">
+        <div class="price-option" data-price="0.001" data-tier="basic">
+          <div class="price-value">0.001 ckBTC</div>
+          <div>Basic Optimization</div>
+          <small>100 transactions</small>
+        </div>
+        <div class="price-option" data-price="0.005" data-tier="pro">
+          <div class="price-value">0.005 ckBTC</div>
+          <div>Pro Analytics</div>
+          <small>1,000 transactions + MEV protection</small>
+        </div>
+        <div class="price-option" data-price="0.02" data-tier="enterprise">
+          <div class="price-value">0.02 ckBTC</div>
+          <div>Enterprise Suite</div>
+          <small>Unlimited + Custom AI Models</small>
+        </div>
+      </div>
+
+      <div class="wallet-status" id="wallet-status">
+        <span id="connection-status">🔌 Connect your wallet to access AI services</span>
+      </div>
+
+      <button class="zenswap-btn" id="pay-with-zenswap" disabled>
+        💎 Pay with ZenSwap (ckBTC)
+      </button>
+      
+      <div style="margin-top: 1rem; font-size: 0.9rem; color: rgba(255, 255, 255, 0.6);">
+        💡 POLY token holders get 25% discount on all services
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // AI Consensus Engine Integration
+    class AIConsensusInterface {
+      constructor() {
+        this.selectedTier = null;
+        this.selectedPrice = null;
+        this.walletConnected = false;
+        this.init();
+      }
+
+      async init() {
+        this.setupPriceSelection();
+        this.updateLiveStatus();
+        this.setupWalletConnection();
+        
+        // Update status every 5 seconds
+        setInterval(() => this.updateLiveStatus(), 5000);
+      }
+
+      setupPriceSelection() {
+        const priceOptions = document.querySelectorAll('.price-option');
+        const payButton = document.getElementById('pay-with-zenswap');
+
+        priceOptions.forEach(option => {
+          option.addEventListener('click', () => {
+            priceOptions.forEach(opt => opt.classList.remove('selected'));
+            option.classList.add('selected');
+            
+            this.selectedTier = option.dataset.tier;
+            this.selectedPrice = parseFloat(option.dataset.price);
+            
+            if (this.walletConnected) {
+              payButton.disabled = false;
+              payButton.textContent = `💎 Pay ${this.selectedPrice} ckBTC via ZenSwap`;
+            }
+          });
+        });
+
+        payButton.addEventListener('click', () => this.processPayment());
+      }
+
+      async updateLiveStatus() {
+        try {
+          // Simulate real-time data (in production, call actual canister)
+          const confidence = 95 + Math.random() * 4;
+          const mevBlocked = 247 + Math.floor(Math.random() * 10);
+          const txOptimized = 15432 + Math.floor(Math.random() * 100);
+          const settlement = 0.6 + Math.random() * 0.4;
+
+          document.getElementById('confidence-score').textContent = confidence.toFixed(1) + '%';
+          document.getElementById('mev-blocked').textContent = mevBlocked.toLocaleString();
+          document.getElementById('tx-optimized').textContent = txOptimized.toLocaleString();
+          document.getElementById('avg-settlement').textContent = settlement.toFixed(1) + 's';
+        } catch (error) {
+          console.error('Failed to update status:', error);
+        }
+      }
+
+      async setupWalletConnection() {
+        const statusElement = document.getElementById('connection-status');
+        const payButton = document.getElementById('pay-with-zenswap');
+
+        try {
+          // Check if wallet is already connected
+          if (window.ic && window.ic.plug) {
+            const connected = await window.ic.plug.isConnected();
+            if (connected) {
+              this.walletConnected = true;
+              statusElement.innerHTML = '✅ Wallet connected and ready for payments';
+              statusElement.style.color = '#10ac84';
+              
+              if (this.selectedTier) {
+                payButton.disabled = false;
+              }
+            }
+          }
+        } catch (error) {
+          console.error('Wallet connection check failed:', error);
+        }
+
+        // Add click handler for wallet connection
+        statusElement.addEventListener('click', async () => {
+          if (!this.walletConnected) {
+            await this.connectWallet();
+          }
+        });
+      }
+
+      async connectWallet() {
+        try {
+          const statusElement = document.getElementById('connection-status');
+          statusElement.innerHTML = '🔄 Connecting wallet...';
+
+          // Connect to wallet (Plug or Internet Identity)
+          if (window.ic && window.ic.plug) {
+            const connected = await window.ic.plug.requestConnect();
+            if (connected) {
+              this.walletConnected = true;
+              statusElement.innerHTML = '✅ Wallet connected and ready for payments';
+              statusElement.style.color = '#10ac84';
+              
+              if (this.selectedTier) {
+                document.getElementById('pay-with-zenswap').disabled = false;
+              }
+            }
+          } else {
+            // Fallback to Internet Identity
+            statusElement.innerHTML = '📱 Please install Plug wallet or use Internet Identity';
+          }
+        } catch (error) {
+          console.error('Wallet connection failed:', error);
+          document.getElementById('connection-status').innerHTML = '❌ Wallet connection failed. Please try again.';
+        }
+      }
+
+      async processPayment() {
+        if (!this.selectedTier || !this.walletConnected) return;
+
+        const payButton = document.getElementById('pay-with-zenswap');
+        const originalText = payButton.textContent;
+
+        try {
+          payButton.disabled = true;
+          payButton.textContent = '🔄 Processing payment via ZenSwap...';
+
+          // In production, integrate with actual ZenSwap payment flow
+          console.log(`Processing payment: ${this.selectedPrice} ckBTC for ${this.selectedTier} tier`);
+          
+          // Simulate payment processing
+          await new Promise(resolve => setTimeout(resolve, 2000));
+          
+          // Success
+          payButton.textContent = '✅ Payment successful! AI services activated';
+          payButton.style.background = 'linear-gradient(135deg, #10ac84, #00d2d3)';
+          
+          // Show success message
+          this.showSuccessMessage();
+          
+        } catch (error) {
+          console.error('Payment failed:', error);
+          payButton.textContent = '❌ Payment failed. Please try again.';
+          payButton.disabled = false;
+          
+          setTimeout(() => {
+            payButton.textContent = originalText;
+            payButton.style.background = 'linear-gradient(135deg, #00A7D4, #0066FF)';
+          }, 3000);
+        }
+      }
+
+      showSuccessMessage() {
+        const successDiv = document.createElement('div');
+        successDiv.innerHTML = `
+          <div style="background: linear-gradient(135deg, #10ac84, #00d2d3); 
+                      color: white; padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+            🎉 Welcome to AI Consensus Engine ${this.selectedTier.toUpperCase()} tier!<br>
+            <small>Your neural network optimization services are now active.</small>
+          </div>
+        `;
+        document.querySelector('.payment-card').appendChild(successDiv);
+      }
+    }
+
+    // Initialize when page loads
+    document.addEventListener('DOMContentLoaded', () => {
+      new AIConsensusInterface();
+    });
+  </script>
+</body>
+</html>

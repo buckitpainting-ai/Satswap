@@ -59,7 +59,9 @@
   "website_builder_canister": {
     "ic": "quypj-maaaa-aaaan-qz6ia-cai"
   },
-  "wisemangovern_canister": {},
+  "wisemangovern_canister": {
+    "ic": "rqva3-vaaaa-aaaan-qz6oa-cai"
+  },
   "zenslots": {
     "ic": "f5lpa-7qaaa-aaaan-qz5za-cai"
   }

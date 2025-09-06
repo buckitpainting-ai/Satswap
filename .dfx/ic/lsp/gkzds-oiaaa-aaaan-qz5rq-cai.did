@@ -1,0 +1,10 @@
+type Result = 
+ variant {
+   err: text;
+   ok: nat;
+ };
+service : {
+  getCyclesBalance: () -> (nat) query;
+  getGovernanceStatus: () -> (text) query;
+  withdrawCycles: (amount: nat) -> (Result);
+}

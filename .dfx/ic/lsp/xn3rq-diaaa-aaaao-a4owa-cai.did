@@ -26,12 +26,18 @@ type TransferArgs =
    memo: opt blob;
    to: Account;
  };
+type Result = 
+ variant {
+   err: text;
+   ok: nat;
+ };
 type Account = 
  record {
    owner: principal;
    subaccount: opt blob;
  };
 service : {
+  daoReleaseTokens: (amount: nat) -> (Result);
   getFee: (amount: nat) -> (nat) query;
   getProfitsPrincipal: () -> (principal) query;
   icrc1_balance_of: (account: Account) -> (nat) query;

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎨 Domain NFT Artwork Gallery</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin: 0;
+            padding: 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1 { text-align: center; font-size: 3em; margin-bottom: 40px; }
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        .artwork-card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        .artwork-card:hover { transform: scale(1.05); }
+        .artwork-card img {
+            width: 100%;
+            max-width: 250px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+        }
+        .domain-name {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 Domain NFT Artwork Gallery</h1>
+        <div class="gallery" id="gallery">
+            <!-- Gallery items will be populated by JavaScript -->
+        </div>
+    </div>
+    
+    <script>
+        const domains = [
+            { name: 'x.btc', price: '3,500,000' },
+            { name: '1.btc', price: '5,000,000' },
+            { name: '0.eth', price: '4,200,000' },
+            { name: 'ai.ai', price: '10,000,000' },
+            { name: 'openai.ai', price: '5,500,000' },
+            { name: 'god.zen', price: '3,500,000' },
+            { name: 'love.zen', price: '2,500,000' },
+            { name: 'ny.btc', price: '1,400,000' },
+            { name: 'mars.space', price: '1,000,000' }
+        ];
+        
+        const gallery = document.getElementById('gallery');
+        
+        domains.forEach(domain => {
+            const card = document.createElement('div');
+            card.className = 'artwork-card';
+            card.innerHTML = `
+                <img src="${domain.name}.svg" alt="${domain.name}" />
+                <div class="domain-name">${domain.name}</div>
+                <div style="color: #00ff88; font-size: 1.2em; font-weight: bold;">$${domain.price}</div>
+            `;
+            gallery.appendChild(card);
+        });
+    </script>
+</body>
+</html>

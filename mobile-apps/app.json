@@ -1,0 +1,65 @@
+{
+  "expo": {
+    "name": "Revolutionary Internet",
+    "slug": "revolutionary-internet-browser",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#000000"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.revolutionaryinternet.browser",
+      "buildNumber": "1",
+      "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsArbitraryLoads": true,
+          "NSExceptionDomains": {
+            "vzfue-giaaa-aaaao-a4oya-cai.icp0.io": {
+              "NSExceptionAllowsInsecureHTTPLoads": true,
+              "NSExceptionMinimumTLSVersion": "1.0"
+            }
+          }
+        },
+        "CFBundleDisplayName": "Revolutionary Internet",
+        "CFBundleShortVersionString": "1.0.0",
+        "CFBundleVersion": "1",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#000000"
+      },
+      "package": "com.revolutionaryinternet.browser",
+      "versionCode": 1,
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE"
+      ],
+      "usesCleartextTraffic": true
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "71965ea8-5fdd-42ef-83c9-becdc78b7590"
+      }
+    },
+    "plugins": [
+      "expo-splash-screen"
+    ],
+    "scheme": "revolutionary-internet",
+    "owner": "polyglot.btc"
+  }
+}

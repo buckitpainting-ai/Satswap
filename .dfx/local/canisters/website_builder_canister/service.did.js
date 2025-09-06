@@ -1,5 +1,14 @@
 export const idlFactory = ({ IDL }) => {
   const Result = IDL.Variant({ 'ok' : IDL.Text, 'err' : IDL.Text });
+  const SubscriptionInfo = IDL.Record({
+    'status' : IDL.Text,
+    'nextBillingDate' : IDL.Int,
+    'expiresAt' : IDL.Int,
+    'plan' : IDL.Text,
+    'lastPaymentTx' : IDL.Opt(IDL.Text),
+    'autoRenew' : IDL.Bool,
+  });
+  const Result_3 = IDL.Variant({ 'ok' : SubscriptionInfo, 'err' : IDL.Text });
   const Template = IDL.Record({
     'id' : IDL.Text,
     'js' : IDL.Text,
@@ -24,12 +33,6 @@ export const idlFactory = ({ IDL }) => {
     'html' : IDL.Text,
     'assets' : IDL.Vec(Asset),
   });
-  const SubscriptionInfo = IDL.Record({
-    'status' : IDL.Text,
-    'expiresAt' : IDL.Int,
-    'plan' : IDL.Text,
-    'autoRenew' : IDL.Bool,
-  });
   const WebsiteSettings = IDL.Record({
     'seoTitle' : IDL.Text,
     'favicon' : IDL.Text,
@@ -52,10 +55,12 @@ export const idlFactory = ({ IDL }) => {
   const Result_1 = IDL.Variant({ 'ok' : IDL.Bool, 'err' : IDL.Text });
   return IDL.Service({
     'createWebsite' : IDL.Func([IDL.Text, IDL.Text], [Result], []),
+    'getSubscriptionStatus' : IDL.Func([], [Result_3], []),
     'getTemplates' : IDL.Func([], [IDL.Vec(Template)], []),
     'getUserWebsites' : IDL.Func([], [IDL.Vec(Website)], []),
     'getWebsite' : IDL.Func([IDL.Text], [Result_2], []),
     'publishWebsite' : IDL.Func([IDL.Text], [Result], []),
+    'purchaseSubscription' : IDL.Func([IDL.Text], [Result], []),
     'updateWebsite' : IDL.Func([IDL.Text, WebsiteContent], [Result_1], []),
     'uploadAsset' : IDL.Func(
         [IDL.Text, IDL.Text, IDL.Text, IDL.Vec(IDL.Nat8)],

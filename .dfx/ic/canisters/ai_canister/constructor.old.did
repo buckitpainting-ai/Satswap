@@ -1,0 +1,84 @@
+type Vector = vec float64;
+type Result_1 = 
+ variant {
+   err: text;
+   ok: AIResponse;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok: text;
+ };
+type Embedding = 
+ record {
+   category: text;
+   id: text;
+   metadata: text;
+   timestamp: int;
+   vector: Vector;
+ };
+type AIResponse = 
+ record {
+   confidence: float64;
+   data: text;
+   processingTime: int;
+   recommendations: vec text;
+   success: bool;
+ };
+type AIRequestType = 
+ variant {
+   GameOptimization: record {
+                       gameType: text;
+                       playerData: text;
+                     };
+   GeneralQuery: record {"query": text;};
+   NFTRecommendation: record {
+                        preferences: vec text;
+                        userWallet: principal;
+                      };
+   ProjectEvaluation: record {
+                        contractCode: text;
+                        projectData: text;
+                      };
+   TradingAnalysis: record {
+                      amount: nat;
+                      "query": text;
+                      tokens: vec text;
+                    };
+   WebsiteGeneration: record {
+                        domain: text;
+                        prompt: text;
+                        style: text;
+                      };
+ };
+type AIRequest = 
+ record {
+   context: opt text;
+   data: text;
+   requestType: AIRequestType;
+   requester: principal;
+ };
+service : {
+  findSimilarEmbeddings: (queryVector: Vector, category: text, limit: 
+   nat) -> (vec Embedding);
+  getAISystemStatus: () ->
+   (record {
+      isActive: bool;
+      modulesOnline: nat;
+      systemHealth: text;
+      totalModules: nat;
+      uptime: int;
+    }) query;
+  getStats: () ->
+   (record {
+      modelCount: nat;
+      requestCount: nat;
+      uptime: int;
+      vectorCount: nat;
+    }) query;
+  healthCheck: () -> (bool) query;
+  initializeAISystem: () -> (Result);
+  isAISystemActive: () -> (bool) query;
+  processAIRequest: (request: AIRequest) -> (Result_1);
+  storeEmbedding: (embedding: Embedding) -> (Result);
+}

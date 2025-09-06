@@ -1,4 +1,5 @@
 export const idlFactory = ({ IDL }) => {
+  const Result = IDL.Variant({ 'ok' : IDL.Nat, 'err' : IDL.Text });
   const Account = IDL.Record({
     'owner' : IDL.Principal,
     'subaccount' : IDL.Opt(IDL.Vec(IDL.Nat8)),
@@ -26,6 +27,7 @@ export const idlFactory = ({ IDL }) => {
   });
   const TransferResult = IDL.Variant({ 'ok' : IDL.Nat, 'err' : TransferError });
   return IDL.Service({
+    'daoReleaseTokens' : IDL.Func([IDL.Nat], [Result], []),
     'getFee' : IDL.Func([IDL.Nat], [IDL.Nat], ['query']),
     'getProfitsPrincipal' : IDL.Func([], [IDL.Principal], ['query']),
     'icrc1_balance_of' : IDL.Func([Account], [IDL.Nat], ['query']),

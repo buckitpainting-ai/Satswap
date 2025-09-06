@@ -1,6 +1,14 @@
 export const idlFactory = ({ IDL }) => {
+  const Result_5 = IDL.Variant({
+    'ok' : IDL.Record({ 'polyReceived' : IDL.Nat, 'message' : IDL.Text }),
+    'err' : IDL.Text,
+  });
   const Result_1 = IDL.Variant({ 'ok' : IDL.Nat, 'err' : IDL.Text });
   const TransferResult = IDL.Variant({ 'ok' : IDL.Nat, 'err' : IDL.Text });
+  const Result_4 = IDL.Variant({
+    'ok' : IDL.Record({ 'message' : IDL.Text, 'expectedPoly' : IDL.Nat }),
+    'err' : IDL.Text,
+  });
   const Result = IDL.Variant({ 'ok' : IDL.Null, 'err' : IDL.Text });
   const Result_3 = IDL.Variant({
     'ok' : IDL.Vec(IDL.Tuple(IDL.Text, IDL.Nat)),
@@ -23,6 +31,8 @@ export const idlFactory = ({ IDL }) => {
     'lastRewardCalculation' : IDL.Int,
   });
   return IDL.Service({
+    'buyPolyForPolyFlow' : IDL.Func([IDL.Principal, IDL.Nat], [Result_5], []),
+    'buyPolyForStaking' : IDL.Func([IDL.Principal, IDL.Nat], [Result_5], []),
     'deposit' : IDL.Func([IDL.Nat], [Result_1], []),
     'emergencyWithdraw' : IDL.Func([IDL.Nat], [TransferResult], []),
     'getBalance' : IDL.Func([], [IDL.Nat], []),
@@ -36,6 +46,11 @@ export const idlFactory = ({ IDL }) => {
             'accumulatedProfits' : IDL.Nat,
           }),
         ],
+        [],
+      ),
+    'getPolyQuoteForStaking' : IDL.Func(
+        [IDL.Principal, IDL.Nat],
+        [Result_4],
         [],
       ),
     'getStats' : IDL.Func(

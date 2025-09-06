@@ -1,74 +1,90 @@
-type Vector = vec float64;
-type Result_1 = 
+type VoiceDeploymentResult = 
+ record {
+   actualGasUsed: opt nat;
+   contractAddress: opt text;
+   deployedAt: int;
+   deploymentId: text;
+   deploymentPlan: DeploymentPlan;
+   errorMessage: opt text;
+   executionTime: float64;
+   success: bool;
+   transactionHash: opt text;
+ };
+type SecurityAnalysis = 
+ record {
+   auditRequired: bool;
+   overallScore: float64;
+   recommendations: vec text;
+   riskLevel: text;
+   vulnerabilities: vec text;
+ };
+type Result_3 = 
  variant {
    err: text;
-   ok: AIResponse;
+   ok: VoiceDeploymentResult;
  };
-type Result = 
+type Result_2 = 
  variant {
    err: text;
    ok: text;
  };
-type Embedding = 
- record {
-   category: text;
-   id: text;
-   metadata: text;
-   timestamp: int;
-   vector: Vector;
- };
-type AIResponse = 
- record {
-   confidence: float64;
-   data: text;
-   processingTime: int;
-   recommendations: vec text;
-   success: bool;
- };
-type AIRequestType = 
+type Result_1 = 
  variant {
-   GameOptimization: record {
-                       gameType: text;
-                       playerData: text;
-                     };
-   GeneralQuery: record {"query": text;};
-   NFTRecommendation: record {
-                        preferences: vec text;
-                        userWallet: principal;
-                      };
-   ProjectEvaluation: record {
-                        contractCode: text;
-                        projectData: text;
-                      };
-   TradingAnalysis: record {
-                      amount: nat;
-                      "query": text;
-                      tokens: vec text;
-                    };
-   WebsiteGeneration: record {
-                        domain: text;
-                        prompt: text;
-                        style: text;
-                      };
+   err: text;
+   ok: vec ParsedVoiceIntent;
  };
-type AIRequest = 
+type Result = 
+ variant {
+   err: text;
+   ok: DeploymentPlan;
+ };
+type ParsedVoiceIntent = 
  record {
-   context: opt text;
-   data: text;
-   requestType: AIRequestType;
-   requester: principal;
+   complexityScore: float64;
+   confidence: float64;
+   contractType: text;
+   intentId: text;
+   language: text;
+   parameters: vec record {
+                     text;
+                     text;
+                   };
+   primaryAction: text;
+   requiresConfirmation: bool;
+ };
+type DeploymentStep = 
+ record {
+   action: text;
+   automatable: bool;
+   dependencies: vec nat;
+   description: text;
+   estimatedTime: float64;
+   requiresApproval: bool;
+   stepNumber: nat;
+ };
+type DeploymentPlan = 
+ record {
+   contractCode: text;
+   deploymentSteps: vec DeploymentStep;
+   estimatedCost: float64;
+   estimatedGas: nat;
+   generatedAt: int;
+   planId: text;
+   securityAnalysis: SecurityAnalysis;
+   targetChain: text;
+   timeEstimate: float64;
+   userId: text;
+   voiceCommandId: text;
  };
 service : {
-  findSimilarEmbeddings: (queryVector: Vector, category: text, limit: 
-   nat) -> (vec Embedding);
-  getStats: () ->
-   (record {
-      modelCount: nat;
-      requestCount: nat;
-      uptime: int;
-      vectorCount: nat;
-    }) query;
-  healthCheck: () -> (bool) query;
-  processAIRequest: (request: AIRequest) -> (Result_1);
-  storeEmbedding: (embedding: Embedding) -> (Result);
+  executeVoiceDeployment: (planId: text, userConfirmation: bool) ->
+   (Result_3);
+  getSupportedVoiceCapabilities: () -> (Result_2);
+  getVoiceDeploymentAnalytics: (userId: text) -> (Result_2);
+  modifyContractViaVoice: (contractAddress: text, userId: text, audioData:
+   text, language: text) -> (Result);
+  processMultiLanguageVoiceCommand: (userId: text, audioData: text,
+   detectedLanguages: vec text) -> (Result_1);
+  processVoiceDeploymentCommand: (userId: text, audioData: text, language:
+   text, targetChain: opt text) -> (Result);
 }

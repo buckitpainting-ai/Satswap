@@ -220,7 +220,7 @@
       if (global.NFID) {
         const identity = await global.NFID.connect({
           applicationName: "Bulls & Bears Marketplace",
-          applicationLogo: "https://polyglot.fi/logo.png",
+          applicationLogo: "https://polyglot.btc/logo.png",
         });
         
         if (identity) {

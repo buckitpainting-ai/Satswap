@@ -1,0 +1,32 @@
+🚀 Starting Polyglot DNS Server
+📍 Server IP: 208.74.42.60
+🌐 Supporting 32 TLDs: zen, btc, eth, sol, icp, matic, arb, op, avax, dot, atom, defi, nft, dao, web3, crypto, dex, swap, shop, store, app, game, ai, meme, fun, cool, space, pizza, coffee, music, art, photo
+
+🎉 POLYGLOT DNS SERVER READY!
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🌐 DNS Server: Port 53
+🌍 HTTP Proxy: Port 80  
+📡 Bridge Canister: vzfue-giaaa-aaaao-a4oya-cai.ic0.app
+🎯 Supported TLDs: 32 domains
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+node:events:495
+      throw er; // Unhandled 'error' event
+      ^
+
+Error: listen EADDRINUSE: address already in use 0.0.0.0:80
+    at Server.setupListenHandle [as _listen2] (node:net:1817:16)
+    at listenInCluster (node:net:1865:12)
+    at doListen (node:net:2014:7)
+    at process.processTicksAndRejections (node:internal/process/task_queues:83:21)
+Emitted 'error' event on Server instance at:
+    at emitErrorNT (node:net:1844:8)
+    at process.processTicksAndRejections (node:internal/process/task_queues:82:21) {
+  code: 'EADDRINUSE',
+  errno: -98,
+  syscall: 'listen',
+  address: '0.0.0.0',
+  port: 80
+}
+
+Node.js v18.20.8

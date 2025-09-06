@@ -2,56 +2,53 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta http        "@id": "https://houma-xiaaa-aaaan-qz5xq-cai.icp0.io/#webapp",
-        "name": "Polyglot.fi DeFi Ecosystem",
-        "url": "https://houma-xiaaa-aaaan-qz5xq-cai.icp0.io",uiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-hashes' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://icp0.io https://*.icp0.io;" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-hashes' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://icp0.io https://*.icp0.io;" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>polyglot.zen - Complete Interchain DeFi Ecosystem | Universal DEX Aggregator</title>
+  <title>polyglot.btc - Complete Interchain DeFi Ecosystem | Universal DEX Aggregator</title>
   <meta name="theme-color" content="#0A0A0F" />
-  <meta name="description" content="polyglot.zen - Premier interchain DeFi ecosystem with universal DEX aggregator, NFT marketplace, gaming platform, and multi-chain wallet. Trade across 100+ blockchains." />
+  <meta name="description" content="polyglot.btc - Premier interchain DeFi ecosystem with universal DEX aggregator, NFT marketplace, gaming platform, and multi-chain wallet. Trade across 100+ blockchains." />
   
-  <!-- .zen Domain Assignment -->
-  <meta property="zen:domain" content="polyglot.zen" />
-  <meta property="zen:owner" content="polyglotfi" />
-  <meta property="zen:type" content="defi-ecosystem" />
-  <link rel="canonical" href="https://polyglot.zen" />
+  <!-- .btc Domain Assignment -->
+  <meta property="btc:domain" content="polyglot.btc" />
+  <meta property="btc:owner" content="polyglotfi" />
+  <meta property="btc:type" content="defi-ecosystem" />
+  <link rel="canonical" href="https://polyglot.btc" />
   
   <!-- SEO Enhancement for Main Platform -->
-  <meta name="keywords" content="polyglot.zen, interchain DeFi, universal DEX, cross-chain trading, multi-chain wallet, NFT marketplace, crypto gaming, Bitcoin DeFi, Ethereum DeFi, ICP DeFi" />
-  <meta property="og:title" content="polyglot.zen - Complete Interchain DeFi Ecosystem" />
-  <meta property="og:description" content="Trade across 100+ blockchains on polyglot.zen - Your gateway to interchain DeFi" />
-  <meta property="og:url" content="https://polyglot.zen" />
+  <meta name="keywords" content="polyglot.btc, interchain DeFi, universal DEX, cross-chain trading, multi-chain wallet, NFT marketplace, crypto gaming, Bitcoin DeFi, Ethereum DeFi, ICP DeFi" />
+  <meta property="og:title" content="polyglot.btc - Complete Interchain DeFi Ecosystem" />
+  <meta property="og:description" content="Trade across 100+ blockchains on polyglot.btc - Your gateway to interchain DeFi" />
+  <meta property="og:url" content="https://polyglot.btc" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="polyglot.zen - Interchain DeFi" />
-  <meta name="twitter:description" content="Complete DeFi ecosystem supporting 100+ blockchains on polyglot.zen" />
+  <meta name="twitter:title" content="polyglot.btc - Interchain DeFi" />
+  <meta name="twitter:description" content="Complete DeFi ecosystem supporting 100+ blockchains on polyglot.btc" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2300A7D4'/%3E%3Cstop offset='100%25' stop-color='%230066FF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='45' fill='url(%23g)'/%3E%3Ctext x='50' y='65' font-family='Orbitron,Arial,sans-serif' font-size='35' font-weight='bold' text-anchor='middle' fill='white'%3EP%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./assets/core.css?v=20250827-2" />
   <link rel="stylesheet" href="./assets/styles.css?v=20250827-2" />
-  <link rel="stylesheet" href="./assets/styles/fiatRamp.css" />
   <link rel="stylesheet" href="./assets/styles/security.css" />
+  <link rel="stylesheet" href="./assets/universal-p2p-marketplace.css" />
   <!-- Config & ICP libs -->
   <script src="./assets/config.js"></script>
   <script src="https://unpkg.com/@dfinity/agent@0.19.2/lib/index.js"></script>
   <script src="https://unpkg.com/@dfinity/auth-client@0.19.2/lib/index.js"></script>
   <script src="https://unpkg.com/@dfinity/principal@0.19.2/lib/index.js"></script>
   <!-- Services & shared logic -->
+  <script src="./assets/services/productionCanisterService.js" defer></script>
   <script src="./assets/services/walletService.js" defer></script>
   <script src="./assets/services/marketplaceService.js" defer></script>
   <script src="./assets/services/launchpadService.js" defer></script>
   <script src="./assets/services/tradingService.js" defer></script>
   <script src="./assets/services/analyticsService.js" defer></script>
   <script src="./assets/services/aiService.js" defer></script>
-  <script src="./assets/services/fiatRampService.js" defer></script>
   <!-- Security Systems -->
   <script src="./assets/security/securityMonitor.js" defer></script>
   <script src="./assets/security/governanceController.js" defer></script>
-  <script src="./assets/fiatRampUI.js" defer></script>
-  <script src="./assets/fiatOnboardingFlow.js" defer></script>
-  <script src="./assets/fiatRampIntegration.js" defer></script>
+  <script src="./assets/p2p-payment-integration.js" defer></script>
+  <script src="./assets/universal-p2p-marketplace.js" defer></script>
   <script src="./assets/app.js" defer></script>
   <script src="./assets/common.js" defer></script>
   
@@ -64,7 +61,7 @@
         "@type": "Organization",
         "@id": "https://houma-xiaaa-aaaan-qz5xq-cai.icp0.io/#organization",
         "name": "Polyglot.fi",
-        "alternateName": "polyglot.zen", 
+        "alternateName": "polyglot.btc", 
         "url": "https://houma-xiaaa-aaaan-qz5xq-cai.icp0.io",
         "logo": {
           "@type": "ImageObject",
@@ -179,6 +176,95 @@
         </div>
       </div>
     </section>
+
+    <!-- Revolutionary Features Showcase -->
+    <section class="revolutionary-features">
+      <div class="features-content">
+        <h2 class="features-heading">🚀 Revolutionary Web3 Innovation</h2>
+        <div class="features-grid">
+          <div class="feature-card voice-deploy">
+            <div class="feature-header">
+              <div class="feature-icon">🎙️</div>
+              <h3>Voice Deploy</h3>
+            </div>
+            <div class="feature-content">
+              <p class="feature-description">Deploy smart contracts, create tokens, and launch NFT collections using only your voice. The world's first voice-controlled Web3 deployment system.</p>
+              <div class="feature-highlights">
+                <div class="highlight">✨ Natural language processing</div>
+                <div class="highlight">🤖 AI-powered contract generation</div>
+                <div class="highlight">⚡ Deploy in seconds, not hours</div>
+                <div class="highlight">🔒 Enterprise-grade security</div>
+              </div>
+              <div class="feature-cta">
+                <a href="./voice-deploy.html" class="feature-btn primary">🎙️ Try Voice Deploy</a>
+                <span class="feature-badge">BETA</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="feature-card wellness-platform">
+            <div class="feature-header">
+              <div class="feature-icon">🧘</div>
+              <h3>AI Wellness Platform</h3>
+            </div>
+            <div class="feature-content">
+              <p class="feature-description">Revolutionary mental health platform with AI therapists, .zen domain services, and comprehensive wellness tracking. Your digital sanctuary for mind and soul.</p>
+              <div class="feature-highlights">
+                <div class="highlight">🧠 DBT & CBT trained AI therapists</div>
+                <div class="highlight">🌿 .zen domain integration</div>
+                <div class="highlight">📊 Real-time wellness analytics</div>
+                <div class="highlight">🔐 Complete privacy protection</div>
+              </div>
+              <div class="feature-cta">
+                <a href="./wellness.html" class="feature-btn secondary">🧘 Enter Wellness</a>
+                <span class="feature-badge">LIVE</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="feature-card voice-builder">
+            <div class="feature-header">
+              <div class="feature-icon">🎙️</div>
+              <h3>AI Voice Builder</h3>
+            </div>
+            <div class="feature-content">
+              <p class="feature-description">World's first voice-activated website builder! Deploy smart contracts, tokens, and websites using just your voice. Revolutionary AI turns speech into code instantly.</p>
+              <div class="feature-highlights">
+                <div class="highlight">🎙️ Voice-to-blockchain deployment</div>
+                <div class="highlight">🌍 Multi-language AI processing</div>
+                <div class="highlight">⚡ ZenSwap any-token payments</div>
+                <div class="highlight">🏗️ IC-VPS hosting 90% cheaper</div>
+              </div>
+              <div class="feature-cta">
+                <a href="./voice-deploy.html" class="feature-btn voice">🎙️ Start Building</a>
+                <span class="feature-badge">NEW</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="feature-card bitcoin-l2">
+            <div class="feature-header">
+              <div class="feature-icon">₿</div>
+              <h3>Bitcoin Layer 2</h3>
+            </div>
+            <div class="feature-content">
+              <p class="feature-description">Revolutionary Bitcoin Layer 2 with AI consensus, quantum-resistant security, and instant settlement. The future of programmable Bitcoin is here.</p>
+              <div class="feature-highlights">
+                <div class="highlight">🧠 AI consensus engine</div>
+                <div class="highlight">🛡️ Quantum-resistant security</div>
+                <div class="highlight">⚡ Sub-second finality</div>
+                <div class="highlight">♻️ Carbon-negative mining</div>
+              </div>
+              <div class="feature-cta">
+                <a href="./saylor-btc.html" class="feature-btn bitcoin">₿ Explore Bitcoin L2</a>
+                <span class="feature-badge">REVOLUTIONARY</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="security-transparency">
       <div class="security-content">
         <h2 class="security-heading">🛡️ Security & Transparency</h2>
@@ -297,14 +383,12 @@
         <a class="teaser-card" href="./domains/domain-registry.html"><span class="icon">🌐</span><span class="title">Domain Registry</span><span class="desc">Register .zen, .btc, .eth & more blockchain domains</span></a>
         <a class="teaser-card" href="https://launchpad.btc"><span class="icon">🚀</span><span class="title">Web3 Launchpad</span><span class="desc">Deploy tokens & NFT collections</span></a>
         <a class="teaser-card" href="https://analytics.btc"><span class="icon">📈</span><span class="title">DeFi Analytics</span><span class="desc">Track performance across chains</span></a>
-        <a class="teaser-card" href="https://wellness.zen"><span class="icon">🧘</span><span class="title">Wellness Platform</span><span class="desc">AI-powered mental health & .zen domain services</span></a>
+                                                                                                         <a class="teaser-card" href="https://saylor.btc"><span class="icon">₿</span><span class="title">Bitcoin L2 Revolution</span><span class="desc">LIVE AI-powered Layer 2 with real ckBTC payments & ZenSwap integration</span></a>
+        <a class="teaser-card" href="./voice-deploy.html"><span class="icon">🎙️</span><span class="title">AI Voice Builder</span><span class="desc">Deploy smart contracts & websites with voice commands</span></a>
+        <a class="teaser-card" href="./wellness.html"><span class="icon">🧘</span><span class="title">Wellness Platform</span><span class="desc">AI-powered mental health & .zen domain services</span></a>
         <a class="teaser-card" href="https://wallet.btc"><span class="icon">�</span><span class="title">Multi-Chain Wallet</span><span class="desc">Manage assets across 100+ blockchains</span></a>
         <a class="teaser-card" href="https://gaming.btc"><span class="icon">🎮</span><span class="title">Gaming Platform</span><span class="desc">Play Zenslots & Jackpot Nest</span></a>
       </div>
-    </section>
-    <section class="architecture-note">
-      <h3>Architecture Overview</h3>
-      <p class="arch-desc">This landing is intentionally slim. Heavy marketplace & launch flows live on their own pages. Services + mocks under <code>assets/services</code> & <code>assets/mocks</code>. <code>app.js</code> provides shared auth/init.</p>
     </section>
     
     <!-- Social Links Footer -->
@@ -352,7 +436,7 @@
             <a href="./gaming.html">🎮 Gaming</a>
           </div>
           <div class="copyright">
-            <p>&copy; 2025 polyglot.zen - The Complete Interchain DeFi Ecosystem</p>
+            <p>&copy; 2025 polyglot.btc - The Complete Interchain DeFi Ecosystem</p>
             <p>Built on Internet Computer Protocol | Supporting 100+ Blockchains</p>
           </div>
         </div>
@@ -360,6 +444,233 @@
     </footer>
     
     <style>
+    /* Revolutionary Features Showcase */
+    .revolutionary-features {
+      padding: 4rem 2rem;
+      background: linear-gradient(135deg, 
+        rgba(0, 167, 212, 0.05) 0%, 
+        rgba(0, 102, 255, 0.05) 50%, 
+        rgba(26, 26, 46, 0.8) 100%
+      );
+      border-top: 1px solid rgba(0, 167, 212, 0.2);
+      border-bottom: 1px solid rgba(0, 167, 212, 0.2);
+    }
+    
+    .features-content {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    .features-heading {
+      text-align: center;
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #00a7d4, #0066ff);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 3rem;
+      font-family: 'Orbitron', monospace;
+    }
+    
+    .features-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      margin-top: 3rem;
+    }
+    
+    .feature-card {
+      background: rgba(255, 255, 255, 0.02);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(0, 167, 212, 0.2);
+      border-radius: 16px;
+      padding: 2rem;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, rgba(0, 167, 212, 0.6), transparent);
+      transition: opacity 0.3s ease;
+      opacity: 0;
+    }
+    
+    .feature-card:hover {
+      transform: translateY(-8px);
+      border-color: rgba(0, 167, 212, 0.4);
+      box-shadow: 0 20px 40px rgba(0, 167, 212, 0.1);
+    }
+    
+    .feature-card:hover::before {
+      opacity: 1;
+    }
+    
+    .feature-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .feature-icon {
+      font-size: 3rem;
+      filter: drop-shadow(0 0 20px rgba(0, 167, 212, 0.3));
+    }
+    
+    .feature-card h3 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #ffffff;
+      font-family: 'Orbitron', monospace;
+    }
+    
+    .feature-description {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 1.1rem;
+      line-height: 1.6;
+      margin-bottom: 2rem;
+    }
+    
+    .feature-highlights {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      margin-bottom: 2rem;
+    }
+    
+    .highlight {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.95rem;
+      padding-left: 0.5rem;
+      position: relative;
+    }
+    
+    .highlight::before {
+      content: '';
+      position: absolute;
+      left: -0.5rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 3px;
+      background: #00a7d4;
+      border-radius: 50%;
+      box-shadow: 0 0 10px #00a7d4;
+    }
+    
+    .feature-cta {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    
+    .feature-btn {
+      padding: 1rem 2rem;
+      border-radius: 25px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .feature-btn.primary {
+      background: linear-gradient(135deg, #00a7d4, #0066ff);
+      color: white;
+      border: 1px solid transparent;
+    }
+    
+    .feature-btn.primary:hover {
+      transform: scale(1.05);
+      box-shadow: 0 10px 30px rgba(0, 167, 212, 0.3);
+    }
+    
+    .feature-btn.secondary {
+      background: transparent;
+      color: #00a7d4;
+      border: 1px solid #00a7d4;
+    }
+    
+    .feature-btn.secondary:hover {
+      background: rgba(0, 167, 212, 0.1);
+      transform: scale(1.05);
+    }
+    
+    .feature-badge {
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      color: white;
+      padding: 0.3rem 0.8rem;
+      border-radius: 15px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      animation: pulse 2s infinite;
+    }
+    
+    .wellness-platform .feature-badge {
+      background: linear-gradient(135deg, #10ac84, #00d2d3);
+    }
+    
+    .bitcoin-l2 .feature-badge {
+      background: linear-gradient(135deg, #F7931A, #FF8445);
+    }
+    
+    .bitcoin-l2 .feature-btn.bitcoin {
+      background: linear-gradient(135deg, #F7931A, #FF8445);
+      color: #000;
+      font-weight: 600;
+    }
+    
+    .bitcoin-l2 .feature-btn.bitcoin:hover {
+      background: linear-gradient(135deg, #FF8445, #F7931A);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(247, 147, 26, 0.3);
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+    
+    @media (max-width: 768px) {
+      .features-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+      
+      .features-heading {
+        font-size: 2rem;
+      }
+      
+      .feature-card {
+        padding: 1.5rem;
+      }
+      
+      .feature-icon {
+        font-size: 2.5rem;
+      }
+      
+      .feature-card h3 {
+        font-size: 1.5rem;
+      }
+      
+      .feature-cta {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
     .social-footer {
       background: linear-gradient(135deg, #0a0f1c 0%, #1a1a2e 50%, #16213e 100%);
       border-top: 1px solid rgba(0, 167, 212, 0.2);
@@ -382,6 +693,7 @@
       font-size: 1.8rem;
       font-weight: 700;
       background: linear-gradient(135deg, #00a7d4, #0066ff);
+      background-clip: text;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       margin-bottom: 0.5rem;

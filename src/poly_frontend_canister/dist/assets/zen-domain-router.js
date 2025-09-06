@@ -19,7 +19,14 @@ class MultiDomainRouter {
       'play.btc': '/gaming.html',
       'analytics.btc': '/analytics.html',
       'voice.btc': '/voice-deploy.html',
-      'deploy.btc': '/voice-deploy.html'
+      'deploy.btc': '/voice-deploy.html',
+      // Revolutionary Bitcoin L2 System
+      'bitcoinl2.btc': '/bitcoin-l2-landing.html',
+      'layer2.btc': '/bitcoin-l2-demo.html',
+      'pbtc.btc': '/bitcoin-l2-architecture.html',
+      'quantumbtc.btc': '/bitcoin-l2-landing.html',
+      'aibitcoin.btc': '/bitcoin-l2-demo.html',
+      'timelock.btc': '/bitcoin-l2-architecture.html'
     };
     
     // Alternative .btc domains for flexibility

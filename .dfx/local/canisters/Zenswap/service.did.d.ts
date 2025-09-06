@@ -25,31 +25,52 @@ export interface CrossChainTokenInfo {
   'symbol' : string,
   'liquidityPools' : Array<string>,
 }
-export type Result = { 'ok' : string } |
+export type Result = { 'ok' : bigint } |
   { 'err' : string };
-export type Result_1 = { 'ok' : Array<TokenInfo> } |
+export type Result_1 = { 'ok' : string } |
   { 'err' : string };
-export type Result_10 = { 'ok' : TradeResult } |
+export type Result_10 = {
+    'ok' : {
+      'bestQuote' : SwapQuote,
+      'savingsPercent' : number,
+      'allQuotes' : Array<SwapQuote>,
+    }
+  } |
   { 'err' : string };
-export type Result_11 = { 'ok' : SwapResult } |
+export type Result_11 = { 'ok' : TradeResult } |
   { 'err' : string };
-export type Result_12 = { 'ok' : TokenInfo } |
+export type Result_12 = { 'ok' : SwapResult } |
   { 'err' : string };
-export type Result_13 = { 'ok' : CrossChainTokenInfo } |
+export type Result_13 = {
+    'ok' : {
+      'polyReceived' : bigint,
+      'txId' : bigint,
+      'message' : string,
+      'ckbtcToTreasury' : bigint,
+    }
+  } |
   { 'err' : string };
-export type Result_2 = { 'ok' : Array<CrossChainTokenInfo> } |
+export type Result_14 = { 'ok' : TokenInfo } |
   { 'err' : string };
-export type Result_3 = {
+export type Result_15 = { 'ok' : CrossChainTokenInfo } |
+  { 'err' : string };
+export type Result_2 = { 'ok' : Array<TokenInfo> } |
+  { 'err' : string };
+export type Result_3 = { 'ok' : Array<CrossChainTokenInfo> } |
+  { 'err' : string };
+export type Result_4 = {
     'ok' : Array<[CrossChainTokenInfo, CrossChainTokenInfo]>
   } |
   { 'err' : string };
-export type Result_4 = { 'ok' : SwapQuote } |
-  { 'err' : string };
-export type Result_5 = { 'ok' : bigint } |
+export type Result_5 = { 'ok' : SwapQuote } |
   { 'err' : string };
 export type Result_6 = { 'ok' : Array<[ChainType, ChainType]> } |
   { 'err' : string };
 export type Result_7 = {
+    'ok' : { 'ckbtcToTreasury' : bigint, 'expectedPoly' : bigint }
+  } |
+  { 'err' : string };
+export type Result_8 = {
     'ok' : {
       'estimatedOutput' : bigint,
       'swapFee' : bigint,
@@ -59,20 +80,12 @@ export type Result_7 = {
     }
   } |
   { 'err' : string };
-export type Result_8 = {
+export type Result_9 = {
     'ok' : {
       'estimatedOutput' : bigint,
       'swapFee' : bigint,
       'bridgeFee' : bigint,
       'route' : Array<string>,
-    }
-  } |
-  { 'err' : string };
-export type Result_9 = {
-    'ok' : {
-      'bestQuote' : SwapQuote,
-      'savingsPercent' : number,
-      'allQuotes' : Array<SwapQuote>,
     }
   } |
   { 'err' : string };
@@ -113,15 +126,16 @@ export interface TradeResult {
   'amount_in' : bigint,
 }
 export interface _SERVICE {
-  'addCustomCrossChainToken' : ActorMethod<[ChainType, string], Result_13>,
-  'addCustomTokenViaIndexer' : ActorMethod<[Principal], Result_12>,
+  'addCustomCrossChainToken' : ActorMethod<[ChainType, string], Result_15>,
+  'addCustomTokenViaIndexer' : ActorMethod<[Principal], Result_14>,
+  'buyPolyHere' : ActorMethod<[Principal, bigint, bigint], Result_13>,
   'enhancedCrossChainSwap' : ActorMethod<
     [ChainType, string, ChainType, string, bigint],
-    Result
+    Result_1
   >,
-  'executeSwap' : ActorMethod<[bigint, string, string, Principal], Result_11>,
-  'executeSwapOnDEX' : ActorMethod<[string, string, bigint, string], Result_10>,
-  'get1inchQuote' : ActorMethod<[string, string, bigint], Result_4>,
+  'executeSwap' : ActorMethod<[bigint, string, string, Principal], Result_12>,
+  'executeSwapOnDEX' : ActorMethod<[string, string, bigint, string], Result_11>,
+  'get1inchQuote' : ActorMethod<[string, string, bigint], Result_5>,
   'getAggregatedLiquidity' : ActorMethod<
     [string],
     {
@@ -132,31 +146,32 @@ export interface _SERVICE {
       >,
     }
   >,
-  'getAllCrossChainTokens' : ActorMethod<[], Result_2>,
-  'getAvailableTokensFromIndexer' : ActorMethod<[], Result_1>,
-  'getBestQuoteFromAllDEXs' : ActorMethod<[string, string, bigint], Result_9>,
-  'getBridgeableTokens' : ActorMethod<[], Result_2>,
-  'getCamelotQuote' : ActorMethod<[string, string, bigint], Result_4>,
-  'getCetusQuote' : ActorMethod<[string, string, bigint], Result_4>,
+  'getAllCrossChainTokens' : ActorMethod<[], Result_3>,
+  'getAvailableTokensFromIndexer' : ActorMethod<[], Result_2>,
+  'getBestQuoteFromAllDEXs' : ActorMethod<[string, string, bigint], Result_10>,
+  'getBridgeableTokens' : ActorMethod<[], Result_3>,
+  'getCamelotQuote' : ActorMethod<[string, string, bigint], Result_5>,
+  'getCetusQuote' : ActorMethod<[string, string, bigint], Result_5>,
   'getCrossChainSwapEstimate' : ActorMethod<
+    [ChainType, string, ChainType, string, bigint],
+    Result_9
+  >,
+  'getCrossChainSwapStatus' : ActorMethod<[string], Result_1>,
+  'getEnhancedCrossChainSwapEstimate' : ActorMethod<
     [ChainType, string, ChainType, string, bigint],
     Result_8
   >,
-  'getCrossChainSwapStatus' : ActorMethod<[string], Result>,
-  'getEnhancedCrossChainSwapEstimate' : ActorMethod<
-    [ChainType, string, ChainType, string, bigint],
-    Result_7
-  >,
   'getFeeBalance' : ActorMethod<[], bigint>,
-  'getICDexQuote' : ActorMethod<[string, string, bigint], Result_4>,
-  'getICPSwapQuote' : ActorMethod<[string, string, bigint], Result_4>,
-  'getInfinitySwapQuote' : ActorMethod<[string, string, bigint], Result_4>,
-  'getJupiterQuote' : ActorMethod<[string, string, bigint], Result_4>,
-  'getKongSwapQuote' : ActorMethod<[string, string, bigint], Result_4>,
-  'getPancakeSwapQuote' : ActorMethod<[string, string, bigint], Result_4>,
+  'getICDexQuote' : ActorMethod<[string, string, bigint], Result_5>,
+  'getICPSwapQuote' : ActorMethod<[string, string, bigint], Result_5>,
+  'getInfinitySwapQuote' : ActorMethod<[string, string, bigint], Result_5>,
+  'getJupiterQuote' : ActorMethod<[string, string, bigint], Result_5>,
+  'getKongSwapQuote' : ActorMethod<[string, string, bigint], Result_5>,
+  'getPancakeSwapQuote' : ActorMethod<[string, string, bigint], Result_5>,
+  'getPolyQuote' : ActorMethod<[Principal, bigint], Result_7>,
   'getPrice' : ActorMethod<[Principal], bigint>,
-  'getQuickSwapQuote' : ActorMethod<[string, string, bigint], Result_4>,
-  'getRaydiumQuote' : ActorMethod<[string, string, bigint], Result_4>,
+  'getQuickSwapQuote' : ActorMethod<[string, string, bigint], Result_5>,
+  'getRaydiumQuote' : ActorMethod<[string, string, bigint], Result_5>,
   'getRevenueStats' : ActorMethod<
     [],
     {
@@ -165,23 +180,25 @@ export interface _SERVICE {
       'totalProfitsDistributed' : bigint,
     }
   >,
-  'getSonicQuote' : ActorMethod<[string, string, bigint], Result_4>,
+  'getSonicQuote' : ActorMethod<[string, string, bigint], Result_5>,
   'getSupportedCrossChainRoutes' : ActorMethod<[], Result_6>,
   'getSupportedTokens' : ActorMethod<[], Array<Principal>>,
-  'getSushiSwapQuote' : ActorMethod<[string, string, bigint], Result_4>,
-  'getSwapEstimate' : ActorMethod<[Principal, Principal, bigint], Result_5>,
+  'getSushiSwapQuote' : ActorMethod<[string, string, bigint], Result_5>,
+  'getSwapEstimate' : ActorMethod<[Principal, Principal, bigint], Result>,
   'getSwapEstimateWithIndexer' : ActorMethod<
     [Principal, Principal, bigint],
-    Result_5
+    Result
   >,
-  'getTokenCountFromIndexer' : ActorMethod<[], Result_5>,
-  'getTokensByChain' : ActorMethod<[ChainType], Result_2>,
-  'getUniswapV3Quote' : ActorMethod<[string, string, bigint], Result_4>,
-  'getVerifiedTokensForSwap' : ActorMethod<[], Result_1>,
-  'getWrappedTokenPairs' : ActorMethod<[], Result_3>,
-  'searchCrossChainTokens' : ActorMethod<[string], Result_2>,
-  'searchTokensViaIndexer' : ActorMethod<[string], Result_1>,
-  'swap' : ActorMethod<[Principal, Principal, bigint], Result>,
+  'getTokenCountFromIndexer' : ActorMethod<[], Result>,
+  'getTokenPrice' : ActorMethod<[string, string], Result>,
+  'getTokensByChain' : ActorMethod<[ChainType], Result_3>,
+  'getUniswapV3Quote' : ActorMethod<[string, string, bigint], Result_5>,
+  'getVerifiedTokensForSwap' : ActorMethod<[], Result_2>,
+  'getWrappedTokenPairs' : ActorMethod<[], Result_4>,
+  'searchCrossChainTokens' : ActorMethod<[string], Result_3>,
+  'searchTokensViaIndexer' : ActorMethod<[string], Result_2>,
+  'swap' : ActorMethod<[Principal, Principal, bigint], Result_1>,
+  'swapTokens' : ActorMethod<[string, string, bigint], Result>,
 }
 export declare const idlFactory: IDL.InterfaceFactory;
 export declare const init: (args: { IDL: typeof IDL }) => IDL.Type[];

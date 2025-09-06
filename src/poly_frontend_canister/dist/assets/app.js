@@ -4700,6 +4700,55 @@
   });
 
   // =========================================================================
+  // UNIVERSAL P2P MARKETPLACE FUNCTIONS
+  // =========================================================================
+
+  // Function to open the Universal P2P Marketplace modal
+  window.openUniversalP2P = function() {
+    console.log('🚀 Opening Universal P2P Marketplace...');
+    
+    // Check if wallet is connected
+    if (!state.connected) {
+      showToast('⚠️ Please connect your wallet to access P2P marketplace', 'warning');
+      document.getElementById('connect-wallet').click();
+      return false;
+    }
+    
+    // Try to initialize P2P if not already done
+    if (typeof window.initializeUniversalP2P === 'function') {
+      window.initializeUniversalP2P();
+    }
+    
+    // Check if Universal P2P Marketplace is loaded
+    if (typeof window.universalP2P !== 'undefined' && window.universalP2P) {
+      try {
+        // Create and show the universal P2P modal
+        window.universalP2P.createUniversalBuyModal();
+        console.log('✅ Universal P2P modal opened successfully');
+        return false; // Prevent default link behavior
+      } catch (error) {
+        console.error('❌ Error opening Universal P2P modal:', error);
+        showToast('❌ Error opening P2P marketplace. Please try again or refresh the page.', 'error');
+        return false;
+      }
+    } else {
+      console.warn('⚠️ Universal P2P Marketplace not loaded, trying to reinitialize...');
+      showToast('🔄 Loading P2P marketplace...', 'info');
+      
+      // Try to reinitialize
+      setTimeout(() => {
+        if (typeof window.universalP2P !== 'undefined' && window.universalP2P) {
+          window.universalP2P.createUniversalBuyModal();
+          showToast('✅ P2P marketplace loaded!', 'success');
+        } else {
+          showToast('❌ P2P marketplace failed to load. Please refresh the page.', 'error');
+        }
+      }, 1000);
+      return false;
+    }
+  };
+
+  // =========================================================================
   // POLY TOKEN UTILITY FUNCTIONS
   // =========================================================================
 

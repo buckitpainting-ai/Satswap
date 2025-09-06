@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "ZenDomain Resolver",
+  "version": "1.0",
+  "description": "Resolve .zen domains for Polyglot.fi ecosystem",
+  "permissions": [
+    "webRequest",
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "*://*.zen/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [{
+    "matches": ["*://*.zen/*"],
+    "js": ["content.js"]
+  }],
+  "web_accessible_resources": [{
+    "resources": ["resolver.js"],
+    "matches": ["*://*.zen/*"]
+  }]
+}

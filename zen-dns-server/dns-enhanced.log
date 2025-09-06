@@ -1,0 +1,33 @@
+nohup: ignoring input
+🚀 Starting Polyglot DNS Server
+📍 Server IP: 1.2.3.4
+🌐 Supporting 71 TLDs: zen, btc, eth, sol, icp, matic, arb, op, avax, dot, atom, defi, nft, dao, web3, crypto, dex, swap, shop, store, app, game, ai, meme, fun, cool, space, pizza, coffee, music, art, photo, bnb, polygon, near, algo, ada, link, uni, cake, luna, terra, layer, bridge, stake, yield, farm, pool, node, validator, cross, chain, multi, omni, inter, quantum, zk, rollup, scaling, gas, fee, reward, metaverse, virtual, online, digital, tech, dev, code, build, mint
+
+🎉 POLYGLOT DNS SERVER READY!
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🌐 DNS Server: Port 53
+🌍 HTTP Proxy: Port 80  
+📡 Bridge Canister: vzfue-giaaa-aaaao-a4oya-cai.ic0.app
+🎯 Supported TLDs: 71 domains
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+node:events:495
+      throw er; // Unhandled 'error' event
+      ^
+
+Error: listen EADDRINUSE: address already in use 0.0.0.0:80
+    at Server.setupListenHandle [as _listen2] (node:net:1811:16)
+    at listenInCluster (node:net:1859:12)
+    at doListen (node:net:2008:7)
+    at process.processTicksAndRejections (node:internal/process/task_queues:83:21)
+Emitted 'error' event on Server instance at:
+    at emitErrorNT (node:net:1838:8)
+    at process.processTicksAndRejections (node:internal/process/task_queues:82:21) {
+  code: 'EADDRINUSE',
+  errno: -98,
+  syscall: 'listen',
+  address: '0.0.0.0',
+  port: 80
+}
+
+Node.js v18.19.1

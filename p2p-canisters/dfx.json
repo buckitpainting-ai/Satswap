@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "canisters": {
+    "payment_matcher": {
+      "type": "motoko",
+      "main": "src/payment_matcher.mo"
+    },
+    "escrow_manager": {
+      "type": "motoko", 
+      "main": "src/escrow_manager.mo"
+    },
+    "validator_staking": {
+      "type": "motoko",
+      "main": "src/validator_staking.mo"
+    }
+  },
+  "networks": {
+    "local": {
+      "bind": "127.0.0.1:4943",
+      "type": "ephemeral"
+    },
+    "ic": {
+      "providers": ["https://ic0.app"],
+      "type": "persistent"
+    }
+  }
+}

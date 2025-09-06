@@ -1,4 +1,5 @@
 // Version: 1.0.0
+type Result__929040560<Ok, Err> = {#err : Err; #ok : Ok};
 type StakingPosition__391190981 =
   {
     lastRewardCalculation : Int;
@@ -14,6 +15,19 @@ type StakingTier__459964443 = {#Aggressive; #Balanced; #Conservative};
 actor {
   stable var jackpotThreshold : Nat;
   stable var polyFlowUsers : Nat;
+  stable polyPurchaseSystem :
+    actor {
+      buyPolyWithToken :
+        shared (Principal, Nat, Nat) ->
+          async
+            Result__929040560<{
+                                ckbtcToTreasury : Nat;
+                                polyReceived : Nat;
+                                txId : Nat
+                              }, Text>;
+      getPolyQuote :
+        shared (Principal, Nat) -> async Result__929040560<Nat, Text>
+    };
   stable var polyflowEmergencyPause : Bool;
   stable var polyflowLaunchTime : Int;
   stable var polyflowTotalRewardsDistributed : Nat;

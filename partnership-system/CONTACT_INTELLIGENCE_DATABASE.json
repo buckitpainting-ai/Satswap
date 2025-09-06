@@ -1,0 +1,1224 @@
+{
+  "summary": {
+    "totalCompanies": 6,
+    "totalPrimaryContacts": 19,
+    "totalSecondaryContacts": 11,
+    "verifiedEmails": 0,
+    "socialProfiles": 5
+  },
+  "companies": {
+    "Amazon Inc.": {
+      "primary": [
+        {
+          "name": "Andy Jassy",
+          "title": "CEO",
+          "email": "andy.jassy@amazon.com",
+          "priority": 10
+        },
+        {
+          "name": "Adam Selipsky",
+          "title": "CEO AWS",
+          "email": "adam.selipsky@amazon.com",
+          "priority": 9
+        },
+        {
+          "name": "Doug Herrington",
+          "title": "CEO Worldwide Amazon Stores",
+          "email": "doug.herrington@amazon.com",
+          "priority": 9
+        },
+        {
+          "name": "Jeff Blackburn",
+          "title": "SVP Global Media",
+          "email": "jeff.blackburn@amazon.com",
+          "priority": 8
+        }
+      ],
+      "secondary": [
+        {
+          "name": "Dave Clark",
+          "role": "Former Worldwide Consumer CEO",
+          "linkedin": "linkedin.com/in/davehclark"
+        },
+        {
+          "name": "Jeff Wilke",
+          "role": "Former Worldwide Consumer CEO",
+          "linkedin": "linkedin.com/in/jeffwilke"
+        },
+        {
+          "name": "Peter DeSantis",
+          "role": "VP of Global Infrastructure",
+          "linkedin": "linkedin.com/in/peter-desantis"
+        },
+        {
+          "name": "Matt Garman",
+          "role": "VP AWS Sales & Marketing",
+          "linkedin": "linkedin.com/in/mattgarman"
+        }
+      ],
+      "departments": [
+        {
+          "department": "Business Development",
+          "genericEmail": "business-development@amazon.com",
+          "targetTitles": [
+            "Director",
+            "VP",
+            "Head of",
+            "Senior Manager"
+          ],
+          "searchStrategy": "LinkedIn search for \"Business Development\" at Amazon Inc."
+        },
+        {
+          "department": "AWS",
+          "genericEmail": "aws@amazon.com",
+          "targetTitles": [
+            "Director",
+            "VP",
+            "Head of",
+            "Senior Manager"
+          ],
+          "searchStrategy": "LinkedIn search for \"AWS\" at Amazon Inc."
+        },
+        {
+          "department": "Prime",
+          "genericEmail": "prime@amazon.com",
+          "targetTitles": [
+            "Director",
+            "VP",
+            "Head of",
+            "Senior Manager"
+          ],
+          "searchStrategy": "LinkedIn search for \"Prime\" at Amazon Inc."
+        },
+        {
+          "department": "Advertising",
+          "genericEmail": "advertising@amazon.com",
+          "targetTitles": [
+            "Director",
+            "VP",
+            "Head of",
+            "Senior Manager"
+          ],
+          "searchStrategy": "LinkedIn search for \"Advertising\" at Amazon Inc."
+        },
+        {
+          "department": "Web Services",
+          "genericEmail": "web-services@amazon.com",
+          "targetTitles": [
+            "Director",
+            "VP",
+            "Head of",
+            "Senior Manager"
+          ],
+          "searchStrategy": "LinkedIn search for \"Web Services\" at Amazon Inc."
+        }
+      ],
+      "socialMedia": [
+        {
+          "name": "Andy Jassy",
+          "twitter": "@ajassy",
+          "linkedin": "linkedin.com/in/andy-jassy",
+          "company": "Amazon Inc.",
+          "followers": "200K+",
+          "engagement": "Medium",
+          "bestApproach": "LinkedIn message or email",
+          "interests": [
+            "Cloud Computing",
+            "Innovation",
+            "Leadership"
+          ],
+          "outreachTips": {
+            "bestTime": "Off-peak hours",
+            "approach": "LinkedIn message or email",
+            "contentStrategy": "Reference Cloud Computing, Innovation, Leadership in outreach",
+            "followStrategy": "Engage with recent posts before direct outreach"
+          }
+        }
+      ],
+      "emailPatterns": {
+        "domain": "amazon.com",
+        "patterns": [
+          "{first}.{last}@amazon.com",
+          "{first}{last}@amazon.com",
+          "{first}@amazon.com",
+          "{f}{last}@amazon.com"
+        ],
+        "verificationMethods": [
+          "hunter.io email finder",
+          "clearbit.com contact discovery",
+          "apollo.io database search",
+          "zoominfo.com executive search",
+          "linkedin.com premium search"
+        ],
+        "discoveryMethods": [
+          "LinkedIn Sales Navigator search",
+          "Company website team pages",
+          "Conference speaker lists",
+          "Press release contacts",
+          "GitHub organization members",
+          "Crunchbase executive lists",
+          "SEC filing signatures",
+          "Patent application authors"
+        ]
+      },
+      "outreachStrategy": {
+        "primaryChannel": "Email + LinkedIn (corporate structure)",
+        "sequence": {
+          "phase1": "Research and warm-up (engage on social media)",
+          "phase2": "Initial contact (email or direct message)",
+          "phase3": "Value proposition (detailed proposal)",
+          "phase4": "Follow-up (social proof and urgency)",
+          "phase5": "Alternative channels (if no response)"
+        },
+        "timing": "Tuesday-Thursday, 9-11am PST (Seattle time)",
+        "warmIntroductions": {
+          "venture_capital": [
+            "Andreessen Horowitz portfolio connections",
+            "Sequoia Capital network",
+            "Greylock Partners introductions",
+            "Union Square Ventures network"
+          ],
+          "industry_connections": [
+            "Y Combinator alumni network",
+            "Stanford/MIT alumni connections",
+            "Previous company colleagues",
+            "Board member networks"
+          ],
+          "conference_networking": [
+            "Tech conference speaker networks",
+            "Industry panel participants",
+            "Startup accelerator mentors",
+            "Professional association members"
+          ]
+        },
+        "conferences": [
+          "re:Invent",
+          "Accelerate",
+          "Prime Video Presents"
+        ],
+        "socialEngagement": "LinkedIn thought leadership, AWS community engagement"
+      }
+    },
+    "Tesla Inc.": {
+      "primary": [
+        {
+          "name": "Elon Musk",
+          "title": "CEO",
+          "email": "elon@tesla.com",
+          "priority": 10
+        },
+        {
+          "name": "Drew Baglino",
+          "title": "SVP Powertrain",
+          "email": "drew.baglino@tesla.com",
+          "priority": 9
+        },
+        {
+          "name": "Tom Zhu",
+          "title": "SVP Automotive",
+          "email": "tom.zhu@tesla.com",
+          "priority": 8
+        },
+        {
+          "name": "Vaibhav Taneja",
+          "title": "CFO",
+          "email": "vaibhav.taneja@tesla.com",
+          "priority": 8
+        }
+      ],
+      "secondary": [
+        {
+          "name": "Drew Baglino",
+          "role": "SVP Powertrain & Energy",
+          "linkedin": "linkedin.com/in/drew-baglino"
+        },
+        {
+          "name": "Zachary Kirkhorn",
+          "role": "Former CFO",
+          "linkedin": "linkedin.com/in/zachkirkhorn"
+        },
+        {
+          "name": "Jerome Guillen",
+          "role": "Former VP Automotive",
+          "linkedin": "linkedin.com/in/jerome-guillen"
+        },
+        {
+          "name": "Andrej Karpathy",
+          "role": "Former AI Director",
+          "linkedin": "linkedin.com/in/andrej-karpathy"
+        }
+      ],
+      "departments": [
+        {
+          "department": "Engineering",
+          "genericEmail": "engineering@tesla.com",
+          "targetTitles": [
+            "Director",
+            "VP",
+            "Head of",
+            "Senior Manager"
+          ],
+          "searchStrategy": "LinkedIn search for \"Engineering\" at Tesla Inc."
+        },
+        {
+          "department": "Manufacturing",
+          "genericEmail": "manufacturing@tesla.com",
+          "targetTitles": [
+            "Director",
+            "VP",
+            "Head of",
+            "Senior Manager"
+          ],
+          "searchStrategy": "LinkedIn search for \"Manufacturing\" at Tesla Inc."
+        },
+        {
+          "department": "Energy",
+          "genericEmail": "energy@tesla.com",
+          "targetTitles": [
+            "Director",
+            "VP",
+            "Head of",
+            "Senior Manager"
+          ],
+          "searchStrategy": "LinkedIn search for \"Energy\" at Tesla Inc."
+        },
+        {
+          "department": "Autopilot",
+          "genericEmail": "autopilot@tesla.com",
+          "targetTitles": [
+            "Director",
+            "VP",
+            "Head of",
+            "Senior Manager"
+          ],
+          "searchStrategy": "LinkedIn search for \"Autopilot\" at Tesla Inc."
+        },
+        {
+          "department": "Business Development",
+          "genericEmail": "business-development@tesla.com",
+          "targetTitles": [
+            "Director",
+            "VP",
+            "Head of",
+            "Senior Manager"
+          ],
+          "searchStrategy": "LinkedIn search for \"Business Development\" at Tesla Inc."
+        }
+      ],
+      "socialMedia": [
+        {
+          "name": "Elon Musk",
+          "twitter": "@elonmusk",
+          "linkedin": "linkedin.com/in/elonmusk",
+          "company": "Tesla Inc.",
+          "followers": "150M+",
+          "engagement": "Very High",
+          "bestApproach": "Twitter reply or LinkedIn message",
+          "interests": [
+            "AI",
+            "Space",
+            "Crypto",
+            "Innovation"
+          ],
+          "outreachTips": {
+            "bestTime": "Peak hours (9-11am, 2-4pm EST)",
+            "approach": "Twitter reply or LinkedIn message",
+            "contentStrategy": "Reference AI, Space, Crypto, Innovation in outreach",
+            "followStrategy": "Engage with recent posts before direct outreach"
+          }
+        }
+      ],
+      "emailPatterns": {
+        "domain": "tesla.com",
+        "patterns": [
+          "{first}.{last}@tesla.com",
+          "{first}{last}@tesla.com",
+          "{first}@tesla.com",
+          "{f}.{last}@tesla.com"
+        ],
+        "verificationMethods": [
+          "hunter.io email finder",
+          "clearbit.com contact discovery",
+          "apollo.io database search",
+          "zoominfo.com executive search",
+          "linkedin.com premium search"
+        ],
+        "discoveryMethods": [
+          "LinkedIn Sales Navigator search",
+          "Company website team pages",
+          "Conference speaker lists",
+          "Press release contacts",
+          "GitHub organization members",
+          "Crunchbase executive lists",
+          "SEC filing signatures",
+          "Patent application authors"
+        ]
+      },
+      "outreachStrategy": {
+        "primaryChannel": "Twitter + Email (Elon active on Twitter)",
+        "sequence": {
+          "phase1": "Research and warm-up (engage on social media)",
+          "phase2": "Initial contact (email or direct message)",
+          "phase3": "Value proposition (detailed proposal)",
+          "phase4": "Follow-up (social proof and urgency)",
+          "phase5": "Alternative channels (if no response)"
+        },
+        "timing": "Monday-Wednesday, 8-10am CST (Austin time)",
+        "warmIntroductions": {
+          "venture_capital": [
+            "Andreessen Horowitz portfolio connections",
+            "Sequoia Capital network",
+            "Greylock Partners introductions",
+            "Union Square Ventures network"
+          ],
+          "industry_connections": [
+            "Y Combinator alumni network",
+            "Stanford/MIT alumni connections",
+            "Previous company colleagues",
+            "Board member networks"
+          ],
+          "conference_networking": [
+            "Tech conference speaker networks",
+            "Industry panel participants",
+            "Startup accelerator mentors",
+            "Professional association members"
+          ]
+        },
+        "conferences": [
+          "Battery Day",
+          "AI Day",
+          "Investor Day"
+        ],
+        "socialEngagement": "Twitter engagement with Elon and Tesla community"
+      }
+    },
+    "OpenSea": {
+      "primary": [
+        {
+          "name": "Devin Finzer",
+          "title": "CEO",
+          "email": "devin@opensea.io",
+          "priority": 10
+        },
+        {
+          "name": "Alex Atallah",
+          "title": "CTO",
+          "email": "alex@opensea.io",
+          "priority": 9
+        },
+        {
+          "name": "Shiva Rajaraman",
+          "title": "VP Product",
+          "email": "shiva@opensea.io",
+          "priority": 8
+        },
+        {
+          "name": "Ryan Foutty",
+          "title": "VP Business Development",
+          "email": "ryan@opensea.io",
+          "priority": 9
+        }
+      ],
+      "secondary": [
+        {
+          "name": "Alex Atallah",
+          "role": "Co-founder & CTO",
+          "linkedin": "linkedin.com/in/alexatallah"
+        },
+        {
+          "name": "Shiva Rajaraman",
+          "role": "VP Product",
+          "linkedin": "linkedin.com/in/shivarajaraman"
+        },
+        {
+          "name": "Brian Roberts",
+          "role": "VP Engineering",
+          "linkedin": "linkedin.com/in/brianroberts"
+        }
+      ],
+      "departments": [
+        {
+          "department": "Product",
+          "genericEmail": "product@opensea.io",
+          "targetTitles": [
+            "Director",
+            "VP",
+            "Head of",
+            "Senior Manager"
+          ],
+          "searchStrategy": "LinkedIn search for \"Product\" at OpenSea"
+        },
+        {
+          "department": "Engineering",
+          "genericEmail": "engineering@opensea.io",
+          "targetTitles": [
+            "Director",
+            "VP",
+            "Head of",
+            "Senior Manager"
+          ],
+          "searchStrategy": "LinkedIn search for \"Engineering\" at OpenSea"
+        },
+        {
+          "department": "Business Development",
+          "genericEmail": "business-development@opensea.io",
+          "targetTitles": [
+            "Director",
+            "VP",
+            "Head of",
+            "Senior Manager"
+          ],
+          "searchStrategy": "LinkedIn search for \"Business Development\" at OpenSea"
+        },
+        {
+          "department": "Growth",
+          "genericEmail": "growth@opensea.io",
+          "targetTitles": [
+            "Director",
+            "VP",
+            "Head of",
+            "Senior Manager"
+          ],
+          "searchStrategy": "LinkedIn search for \"Growth\" at OpenSea"
+        },
+        {
+          "department": "Partnerships",
+          "genericEmail": "partnerships@opensea.io",
+          "targetTitles": [
+            "Director",
+            "VP",
+            "Head of",
+            "Senior Manager"
+          ],
+          "searchStrategy": "LinkedIn search for \"Partnerships\" at OpenSea"
+        }
+      ],
+      "socialMedia": [
+        {
+          "name": "Devin Finzer",
+          "twitter": "@dfinzer",
+          "linkedin": "linkedin.com/in/devinfinzer",
+          "company": "OpenSea",
+          "followers": "100K+",
+          "engagement": "High",
+          "bestApproach": "Twitter DM or LinkedIn",
+          "interests": [
+            "NFTs",
+            "Web3",
+            "Digital Art",
+            "Blockchain"
+          ],
+          "outreachTips": {
+            "bestTime": "Off-peak hours",
+            "approach": "Twitter DM or LinkedIn",
+            "contentStrategy": "Reference NFTs, Web3, Digital Art, Blockchain in outreach",
+            "followStrategy": "Engage with recent posts before direct outreach"
+          }
+        }
+      ],
+      "emailPatterns": {
+        "domain": "opensea.io",
+        "patterns": [
+          "{first}@opensea.io",
+          "{first}.{last}@opensea.io",
+          "{first}{last}@opensea.io",
+          "{f}{last}@opensea.io"
+        ],
+        "verificationMethods": [
+          "hunter.io email finder",
+          "clearbit.com contact discovery",
+          "apollo.io database search",
+          "zoominfo.com executive search",
+          "linkedin.com premium search"
+        ],
+        "discoveryMethods": [
+          "LinkedIn Sales Navigator search",
+          "Company website team pages",
+          "Conference speaker lists",
+          "Press release contacts",
+          "GitHub organization members",
+          "Crunchbase executive lists",
+          "SEC filing signatures",
+          "Patent application authors"
+        ]
+      },
+      "outreachStrategy": {
+        "primaryChannel": "Twitter + Discord (Web3 culture)",
+        "sequence": {
+          "phase1": "Research and warm-up (engage on social media)",
+          "phase2": "Initial contact (email or direct message)",
+          "phase3": "Value proposition (detailed proposal)",
+          "phase4": "Follow-up (social proof and urgency)",
+          "phase5": "Alternative channels (if no response)"
+        },
+        "timing": "Tuesday-Thursday, 10am-12pm EST (NYC time)",
+        "warmIntroductions": {
+          "venture_capital": [
+            "Andreessen Horowitz portfolio connections",
+            "Sequoia Capital network",
+            "Greylock Partners introductions",
+            "Union Square Ventures network"
+          ],
+          "industry_connections": [
+            "Y Combinator alumni network",
+            "Stanford/MIT alumni connections",
+            "Previous company colleagues",
+            "Board member networks"
+          ],
+          "conference_networking": [
+            "Tech conference speaker networks",
+            "Industry panel participants",
+            "Startup accelerator mentors",
+            "Professional association members"
+          ]
+        },
+        "conferences": [
+          "NFT.NYC",
+          "EthCC",
+          "Consensus"
+        ],
+        "socialEngagement": "Twitter NFT community, Discord participation"
+      }
+    },
+    "National Football League": {
+      "primary": [
+        {
+          "name": "Roger Goodell",
+          "title": "Commissioner",
+          "email": "commissioner@nfl.com",
+          "priority": 10
+        },
+        {
+          "name": "Dawn Aponte",
+          "title": "EVP Football Operations",
+          "email": "dawn.aponte@nfl.com",
+          "priority": 8
+        },
+        {
+          "name": "Joe Siclare",
+          "title": "EVP Media",
+          "email": "joe.siclare@nfl.com",
+          "priority": 8
+        },
+        {
+          "name": "Rachel Hoagland",
+          "title": "VP Digital Business",
+          "email": "rachel.hoagland@nfl.com",
+          "priority": 9
+        }
+      ],
+      "secondary": [],
+      "departments": [
+        {
+          "department": "Digital Media",
+          "genericEmail": "digital-media@nfl.com",
+          "targetTitles": [
+            "Director",
+            "VP",
+            "Head of",
+            "Senior Manager"
+          ],
+          "searchStrategy": "LinkedIn search for \"Digital Media\" at National Football League"
+        },
+        {
+          "department": "Business Development",
+          "genericEmail": "business-development@nfl.com",
+          "targetTitles": [
+            "Director",
+            "VP",
+            "Head of",
+            "Senior Manager"
+          ],
+          "searchStrategy": "LinkedIn search for \"Business Development\" at National Football League"
+        },
+        {
+          "department": "Innovation",
+          "genericEmail": "innovation@nfl.com",
+          "targetTitles": [
+            "Director",
+            "VP",
+            "Head of",
+            "Senior Manager"
+          ],
+          "searchStrategy": "LinkedIn search for \"Innovation\" at National Football League"
+        },
+        {
+          "department": "Marketing",
+          "genericEmail": "marketing@nfl.com",
+          "targetTitles": [
+            "Director",
+            "VP",
+            "Head of",
+            "Senior Manager"
+          ],
+          "searchStrategy": "LinkedIn search for \"Marketing\" at National Football League"
+        },
+        {
+          "department": "Operations",
+          "genericEmail": "operations@nfl.com",
+          "targetTitles": [
+            "Director",
+            "VP",
+            "Head of",
+            "Senior Manager"
+          ],
+          "searchStrategy": "LinkedIn search for \"Operations\" at National Football League"
+        }
+      ],
+      "socialMedia": [
+        {
+          "name": "Roger Goodell",
+          "twitter": "@nflcommish",
+          "linkedin": "linkedin.com/in/roger-goodell",
+          "company": "National Football League",
+          "followers": "500K+",
+          "engagement": "Medium",
+          "bestApproach": "LinkedIn or official channels",
+          "interests": [
+            "Sports",
+            "Leadership",
+            "Innovation",
+            "Fan Experience"
+          ],
+          "outreachTips": {
+            "bestTime": "Off-peak hours",
+            "approach": "LinkedIn or official channels",
+            "contentStrategy": "Reference Sports, Leadership, Innovation, Fan Experience in outreach",
+            "followStrategy": "Engage with recent posts before direct outreach"
+          }
+        }
+      ],
+      "emailPatterns": {
+        "domain": "nfl.com",
+        "patterns": [
+          "{first}.{last}@nfl.com",
+          "{first}{last}@nfl.com",
+          "{f}{last}@nfl.com",
+          "{first}@nfl.com"
+        ],
+        "verificationMethods": [
+          "hunter.io email finder",
+          "clearbit.com contact discovery",
+          "apollo.io database search",
+          "zoominfo.com executive search",
+          "linkedin.com premium search"
+        ],
+        "discoveryMethods": [
+          "LinkedIn Sales Navigator search",
+          "Company website team pages",
+          "Conference speaker lists",
+          "Press release contacts",
+          "GitHub organization members",
+          "Crunchbase executive lists",
+          "SEC filing signatures",
+          "Patent application authors"
+        ]
+      },
+      "outreachStrategy": {
+        "primaryChannel": "LinkedIn + Email (traditional corporate)",
+        "sequence": {
+          "phase1": "Research and warm-up (engage on social media)",
+          "phase2": "Initial contact (email or direct message)",
+          "phase3": "Value proposition (detailed proposal)",
+          "phase4": "Follow-up (social proof and urgency)",
+          "phase5": "Alternative channels (if no response)"
+        },
+        "timing": "Tuesday-Thursday, 9-11am EST (NYC time)",
+        "warmIntroductions": {
+          "venture_capital": [
+            "Andreessen Horowitz portfolio connections",
+            "Sequoia Capital network",
+            "Greylock Partners introductions",
+            "Union Square Ventures network"
+          ],
+          "industry_connections": [
+            "Y Combinator alumni network",
+            "Stanford/MIT alumni connections",
+            "Previous company colleagues",
+            "Board member networks"
+          ],
+          "conference_networking": [
+            "Tech conference speaker networks",
+            "Industry panel participants",
+            "Startup accelerator mentors",
+            "Professional association members"
+          ]
+        },
+        "conferences": [
+          "Super Bowl",
+          "NFL Draft",
+          "NFL Combine"
+        ],
+        "socialEngagement": "LinkedIn sports industry discussions"
+      }
+    },
+    "Bitcoin Industry": {
+      "primary": [],
+      "secondary": [],
+      "departments": [
+        {
+          "department": "Product",
+          "genericEmail": "product@various",
+          "targetTitles": [
+            "Director",
+            "VP",
+            "Head of",
+            "Senior Manager"
+          ],
+          "searchStrategy": "LinkedIn search for \"Product\" at Bitcoin Industry"
+        },
+        {
+          "department": "Engineering",
+          "genericEmail": "engineering@various",
+          "targetTitles": [
+            "Director",
+            "VP",
+            "Head of",
+            "Senior Manager"
+          ],
+          "searchStrategy": "LinkedIn search for \"Engineering\" at Bitcoin Industry"
+        },
+        {
+          "department": "Business Development",
+          "genericEmail": "business-development@various",
+          "targetTitles": [
+            "Director",
+            "VP",
+            "Head of",
+            "Senior Manager"
+          ],
+          "searchStrategy": "LinkedIn search for \"Business Development\" at Bitcoin Industry"
+        },
+        {
+          "department": "Institutional",
+          "genericEmail": "institutional@various",
+          "targetTitles": [
+            "Director",
+            "VP",
+            "Head of",
+            "Senior Manager"
+          ],
+          "searchStrategy": "LinkedIn search for \"Institutional\" at Bitcoin Industry"
+        },
+        {
+          "department": "Research",
+          "genericEmail": "research@various",
+          "targetTitles": [
+            "Director",
+            "VP",
+            "Head of",
+            "Senior Manager"
+          ],
+          "searchStrategy": "LinkedIn search for \"Research\" at Bitcoin Industry"
+        }
+      ],
+      "socialMedia": [],
+      "emailPatterns": {
+        "domain": "various",
+        "patterns": [],
+        "verificationMethods": [
+          "hunter.io email finder",
+          "clearbit.com contact discovery",
+          "apollo.io database search",
+          "zoominfo.com executive search",
+          "linkedin.com premium search"
+        ],
+        "discoveryMethods": [
+          "LinkedIn Sales Navigator search",
+          "Company website team pages",
+          "Conference speaker lists",
+          "Press release contacts",
+          "GitHub organization members",
+          "Crunchbase executive lists",
+          "SEC filing signatures",
+          "Patent application authors"
+        ]
+      },
+      "outreachStrategy": {
+        "primaryChannel": "Email + LinkedIn",
+        "sequence": {
+          "phase1": "Research and warm-up (engage on social media)",
+          "phase2": "Initial contact (email or direct message)",
+          "phase3": "Value proposition (detailed proposal)",
+          "phase4": "Follow-up (social proof and urgency)",
+          "phase5": "Alternative channels (if no response)"
+        },
+        "timing": "Tuesday-Thursday, 9-11am local time",
+        "warmIntroductions": {
+          "venture_capital": [
+            "Andreessen Horowitz portfolio connections",
+            "Sequoia Capital network",
+            "Greylock Partners introductions",
+            "Union Square Ventures network"
+          ],
+          "industry_connections": [
+            "Y Combinator alumni network",
+            "Stanford/MIT alumni connections",
+            "Previous company colleagues",
+            "Board member networks"
+          ],
+          "conference_networking": [
+            "Tech conference speaker networks",
+            "Industry panel participants",
+            "Startup accelerator mentors",
+            "Professional association members"
+          ]
+        },
+        "conferences": [
+          "Bitcoin Conference",
+          "Consensus",
+          "Blockchain Week"
+        ],
+        "socialEngagement": "LinkedIn professional engagement"
+      }
+    },
+    "Uniswap Labs": {
+      "primary": [
+        {
+          "name": "Hayden Adams",
+          "title": "Founder",
+          "email": "hayden@uniswap.org",
+          "priority": 10
+        },
+        {
+          "name": "Mary-Catherine Lader",
+          "title": "COO",
+          "email": "mc@uniswaplabs.com",
+          "priority": 9
+        },
+        {
+          "name": "Callil Capuozzo",
+          "title": "Head of Design",
+          "email": "callil@uniswaplabs.com",
+          "priority": 7
+        }
+      ],
+      "secondary": [],
+      "departments": [
+        {
+          "department": "Product",
+          "genericEmail": "product@uniswap.org",
+          "targetTitles": [
+            "Director",
+            "VP",
+            "Head of",
+            "Senior Manager"
+          ],
+          "searchStrategy": "LinkedIn search for \"Product\" at Uniswap Labs"
+        },
+        {
+          "department": "Engineering",
+          "genericEmail": "engineering@uniswap.org",
+          "targetTitles": [
+            "Director",
+            "VP",
+            "Head of",
+            "Senior Manager"
+          ],
+          "searchStrategy": "LinkedIn search for \"Engineering\" at Uniswap Labs"
+        },
+        {
+          "department": "Business Development",
+          "genericEmail": "business-development@uniswap.org",
+          "targetTitles": [
+            "Director",
+            "VP",
+            "Head of",
+            "Senior Manager"
+          ],
+          "searchStrategy": "LinkedIn search for \"Business Development\" at Uniswap Labs"
+        },
+        {
+          "department": "Research",
+          "genericEmail": "research@uniswap.org",
+          "targetTitles": [
+            "Director",
+            "VP",
+            "Head of",
+            "Senior Manager"
+          ],
+          "searchStrategy": "LinkedIn search for \"Research\" at Uniswap Labs"
+        },
+        {
+          "department": "Grants",
+          "genericEmail": "grants@uniswap.org",
+          "targetTitles": [
+            "Director",
+            "VP",
+            "Head of",
+            "Senior Manager"
+          ],
+          "searchStrategy": "LinkedIn search for \"Grants\" at Uniswap Labs"
+        }
+      ],
+      "socialMedia": [
+        {
+          "name": "Hayden Adams",
+          "twitter": "@haydenzadams",
+          "linkedin": "linkedin.com/in/hayden-adams",
+          "company": "Uniswap Labs",
+          "followers": "300K+",
+          "engagement": "Very High",
+          "bestApproach": "Twitter or Discord",
+          "interests": [
+            "DeFi",
+            "AMMs",
+            "Ethereum",
+            "Protocol Design"
+          ],
+          "outreachTips": {
+            "bestTime": "Peak hours (9-11am, 2-4pm EST)",
+            "approach": "Twitter or Discord",
+            "contentStrategy": "Reference DeFi, AMMs, Ethereum, Protocol Design in outreach",
+            "followStrategy": "Engage with recent posts before direct outreach"
+          }
+        }
+      ],
+      "emailPatterns": {
+        "domain": "uniswap.org",
+        "patterns": [
+          "{first}@uniswap.org",
+          "{first}.{last}@uniswap.org",
+          "{first}{last}@uniswap.org"
+        ],
+        "verificationMethods": [
+          "hunter.io email finder",
+          "clearbit.com contact discovery",
+          "apollo.io database search",
+          "zoominfo.com executive search",
+          "linkedin.com premium search"
+        ],
+        "discoveryMethods": [
+          "LinkedIn Sales Navigator search",
+          "Company website team pages",
+          "Conference speaker lists",
+          "Press release contacts",
+          "GitHub organization members",
+          "Crunchbase executive lists",
+          "SEC filing signatures",
+          "Patent application authors"
+        ]
+      },
+      "outreachStrategy": {
+        "primaryChannel": "Twitter + Discord (DeFi community)",
+        "sequence": {
+          "phase1": "Research and warm-up (engage on social media)",
+          "phase2": "Initial contact (email or direct message)",
+          "phase3": "Value proposition (detailed proposal)",
+          "phase4": "Follow-up (social proof and urgency)",
+          "phase5": "Alternative channels (if no response)"
+        },
+        "timing": "Monday-Thursday, 10am-2pm EST (Brooklyn time)",
+        "warmIntroductions": {
+          "venture_capital": [
+            "Andreessen Horowitz portfolio connections",
+            "Sequoia Capital network",
+            "Greylock Partners introductions",
+            "Union Square Ventures network"
+          ],
+          "industry_connections": [
+            "Y Combinator alumni network",
+            "Stanford/MIT alumni connections",
+            "Previous company colleagues",
+            "Board member networks"
+          ],
+          "conference_networking": [
+            "Tech conference speaker networks",
+            "Industry panel participants",
+            "Startup accelerator mentors",
+            "Professional association members"
+          ]
+        },
+        "conferences": [
+          "DeFi Summit",
+          "EthCC",
+          "Devcon"
+        ],
+        "socialEngagement": "Twitter DeFi discussions, governance participation"
+      }
+    }
+  },
+  "outreachPriority": [
+    {
+      "name": "Andy Jassy",
+      "title": "CEO",
+      "email": "andy.jassy@amazon.com",
+      "priority": 10,
+      "company": "Amazon Inc.",
+      "domain": "amazon.shop",
+      "expectedRevenue": 100
+    },
+    {
+      "name": "Adam Selipsky",
+      "title": "CEO AWS",
+      "email": "adam.selipsky@amazon.com",
+      "priority": 9,
+      "company": "Amazon Inc.",
+      "domain": "amazon.shop",
+      "expectedRevenue": 100
+    },
+    {
+      "name": "Doug Herrington",
+      "title": "CEO Worldwide Amazon Stores",
+      "email": "doug.herrington@amazon.com",
+      "priority": 9,
+      "company": "Amazon Inc.",
+      "domain": "amazon.shop",
+      "expectedRevenue": 100
+    },
+    {
+      "name": "Jeff Blackburn",
+      "title": "SVP Global Media",
+      "email": "jeff.blackburn@amazon.com",
+      "priority": 8,
+      "company": "Amazon Inc.",
+      "domain": "amazon.shop",
+      "expectedRevenue": 100
+    },
+    {
+      "name": "Roger Goodell",
+      "title": "Commissioner",
+      "email": "commissioner@nfl.com",
+      "priority": 10,
+      "company": "National Football League",
+      "domain": "superbowl.nfl",
+      "expectedRevenue": 75
+    },
+    {
+      "name": "Rachel Hoagland",
+      "title": "VP Digital Business",
+      "email": "rachel.hoagland@nfl.com",
+      "priority": 9,
+      "company": "National Football League",
+      "domain": "superbowl.nfl",
+      "expectedRevenue": 75
+    },
+    {
+      "name": "Dawn Aponte",
+      "title": "EVP Football Operations",
+      "email": "dawn.aponte@nfl.com",
+      "priority": 8,
+      "company": "National Football League",
+      "domain": "superbowl.nfl",
+      "expectedRevenue": 75
+    },
+    {
+      "name": "Joe Siclare",
+      "title": "EVP Media",
+      "email": "joe.siclare@nfl.com",
+      "priority": 8,
+      "company": "National Football League",
+      "domain": "superbowl.nfl",
+      "expectedRevenue": 75
+    },
+    {
+      "name": "Elon Musk",
+      "title": "CEO",
+      "email": "elon@tesla.com",
+      "priority": 10,
+      "company": "Tesla Inc.",
+      "domain": "tesla.musk",
+      "expectedRevenue": 50
+    },
+    {
+      "name": "Drew Baglino",
+      "title": "SVP Powertrain",
+      "email": "drew.baglino@tesla.com",
+      "priority": 9,
+      "company": "Tesla Inc.",
+      "domain": "tesla.musk",
+      "expectedRevenue": 50
+    },
+    {
+      "name": "Tom Zhu",
+      "title": "SVP Automotive",
+      "email": "tom.zhu@tesla.com",
+      "priority": 8,
+      "company": "Tesla Inc.",
+      "domain": "tesla.musk",
+      "expectedRevenue": 50
+    },
+    {
+      "name": "Vaibhav Taneja",
+      "title": "CFO",
+      "email": "vaibhav.taneja@tesla.com",
+      "priority": 8,
+      "company": "Tesla Inc.",
+      "domain": "tesla.musk",
+      "expectedRevenue": 50
+    },
+    {
+      "name": "Devin Finzer",
+      "title": "CEO",
+      "email": "devin@opensea.io",
+      "priority": 10,
+      "company": "OpenSea",
+      "domain": "opensea.nft",
+      "expectedRevenue": 25
+    },
+    {
+      "name": "Alex Atallah",
+      "title": "CTO",
+      "email": "alex@opensea.io",
+      "priority": 9,
+      "company": "OpenSea",
+      "domain": "opensea.nft",
+      "expectedRevenue": 25
+    },
+    {
+      "name": "Ryan Foutty",
+      "title": "VP Business Development",
+      "email": "ryan@opensea.io",
+      "priority": 9,
+      "company": "OpenSea",
+      "domain": "opensea.nft",
+      "expectedRevenue": 25
+    },
+    {
+      "name": "Shiva Rajaraman",
+      "title": "VP Product",
+      "email": "shiva@opensea.io",
+      "priority": 8,
+      "company": "OpenSea",
+      "domain": "opensea.nft",
+      "expectedRevenue": 25
+    },
+    {
+      "name": "Hayden Adams",
+      "title": "Founder",
+      "email": "hayden@uniswap.org",
+      "priority": 10,
+      "company": "Uniswap Labs",
+      "domain": "uniswap.defi",
+      "expectedRevenue": 20
+    },
+    {
+      "name": "Mary-Catherine Lader",
+      "title": "COO",
+      "email": "mc@uniswaplabs.com",
+      "priority": 9,
+      "company": "Uniswap Labs",
+      "domain": "uniswap.defi",
+      "expectedRevenue": 20
+    },
+    {
+      "name": "Callil Capuozzo",
+      "title": "Head of Design",
+      "email": "callil@uniswaplabs.com",
+      "priority": 7,
+      "company": "Uniswap Labs",
+      "domain": "uniswap.defi",
+      "expectedRevenue": 20
+    }
+  ],
+  "nextSteps": [
+    "Set up LinkedIn Sales Navigator for advanced searches",
+    "Use email verification tools (hunter.io, clearbit) to validate addresses",
+    "Create social media monitoring for target executives",
+    "Identify mutual connections for warm introductions",
+    "Plan conference networking at upcoming industry events",
+    "Engage with target executives on social media before outreach",
+    "Prepare personalized outreach messages for each contact",
+    "Set up CRM system to track all outreach activities"
+  ]
+}

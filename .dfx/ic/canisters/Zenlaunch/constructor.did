@@ -174,13 +174,13 @@ service : {
   launchCrossChainToken: (params: CrossChainLaunchParams) -> (Result_2);
   launchICToken: (params: TokenLaunchParams) -> (Result_2);
   launchNFTCollection: (params: NFTLaunchParams) -> (Result_2);
-  registerZenSwapIntegration: (projectId: nat, tradingPairId: text) ->
+  registerZenSwapIntegration: (projectId: nat, _tradingPairId: text) ->
    (Result);
   removeFromWhitelist: (canisterId: principal, addresses: vec principal) ->
    (Result_1);
   searchProjects: (searchTerm: text, maxResults: nat) ->
    (vec LaunchedProject) query;
-  setCustomPricing: (launchType: LaunchType, basePrice: nat) -> (Result);
+  setCustomPricing: (_launchType: LaunchType, _basePrice: nat) -> (Result);
   togglePresale: (canisterId: principal, isActive: bool) -> (Result_1);
   updateDemandMetrics: () -> (float64);
   updateProjectStatus: (projectId: nat, isActive: bool, raisedAmount:

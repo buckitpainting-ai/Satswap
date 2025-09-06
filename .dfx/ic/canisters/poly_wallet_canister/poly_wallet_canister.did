@@ -1,11 +1,79 @@
+type SwapQuote = 
+ record {
+   inputAmount: nat;
+   inputToken: principal;
+   outputAmount: nat;
+   outputToken: principal;
+   priceImpact: float64;
+   route: vec principal;
+ };
 type Result = 
  variant {
    err: text;
    ok: text;
  };
+type RequestStatus = 
+ variant {
+   Accepted;
+   Cancelled;
+   Completed;
+   Disputed;
+   Open;
+ };
+type PaymentRequest = 
+ record {
+   acceptedBy: opt principal;
+   amount: nat;
+   buyer: principal;
+   completedAt: opt int;
+   createdAt: int;
+   currency: text;
+   fiatAmount: nat;
+   id: text;
+   location: Location;
+   maxFeePercent: nat;
+   metadata: vec record {
+                   text;
+                   text;
+                 };
+   paymentMethods: vec text;
+   status: RequestStatus;
+   timeoutMinutes: nat;
+   tokenPrincipal: principal;
+ };
+type Location = 
+ record {
+   city: text;
+   country: text;
+   latitude: opt float64;
+   longitude: opt float64;
+   region: text;
+ };
 service : {
-  cashOut: (fromToken: principal, amount: nat, fiatCurrency: text,
-   bankAccount: text) -> (Result);
+  acceptRequest: (requestId: text) -> (Result);
+  acceptRequestWithSwap: (requestId: text, validatorTokenHolding:
+   principal) -> (Result);
+  confirmPaymentReceived: (requestId: text) -> (Result);
   getBalance: (user: principal, token: text) -> (nat) query;
+  getOpenRequests: () -> (vec PaymentRequest) query;
+  getPlatformStats: () ->
+   (record {
+      activeRequests: nat;
+      completedRequests: nat;
+      totalFees: nat;
+      totalVolume: nat;
+      validatorCount: nat;
+    }) query;
   getPrice: (token: principal) -> (nat) query;
+  getSupportedTokens: () -> (vec principal) query;
+  getSwapQuote: (fromToken: principal, toToken: principal, amount: nat) ->
+   (SwapQuote);
+  getUserRequests: (user: principal) -> (vec PaymentRequest) query;
+  postBuyRequest: (tokenPrincipal: principal, amount: nat, fiatAmount: 
+   nat, currency: text, paymentMethods: vec text, location: Location,
+   maxFeePercent: nat, timeoutMinutes: nat, metadata:
+   vec record {
+         text;
+         text;
+       }) -> (Result);
 }

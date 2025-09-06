@@ -23,8 +23,18 @@ import Text "mo:base/Text";
 import Map "mo:base/HashMap";
 import Array "mo:base/Array";
 import Iter "mo:base/Iter";
+import Error "mo:base/Error";
 
 persistent actor JackpotNest {
+  
+  // =======================================================================
+  // EXTERNAL CANISTER INTEGRATIONS
+  // =======================================================================
+  
+  private let polyPurchaseSystem = actor("POLY_PURCHASE_CANISTER_ID") : actor {
+    buyPolyWithToken: (Principal, Nat, Nat) -> async Result.Result<{polyReceived: Nat; ckbtcToTreasury: Nat; txId: Nat}, Text>;
+    getPolyQuote: (Principal, Nat) -> async Result.Result<Nat, Text>;
+  };
   
   // =======================================================================
   // SHARED TYPE DEFINITIONS (Original + PolyFlow)
@@ -73,14 +83,14 @@ persistent actor JackpotNest {
   // =======================================================================
   
   // Original ckBTC ledger for jackpot functionality
-  private transient let ckbtcLedger = actor("xhc3x-m7777-77774-qaaiq-cai") : actor {
+  private transient let ckbtcLedger = actor("gw5zd-ziaaa-aaaan-qz5tq-cai") : actor {
     icrc1_transfer: (TransferArgs) -> async TransferResult;
     icrc1_balance_of: (Account) -> async Nat;
   };
   
   // POLYFLOW INTEGRATION - Actor references for staking
   // POLY token ledger (our unified staking token)  
-  private transient let polyLedger = actor("bkyz2-fmaaa-aaaah-qaaaq-cai") : actor {
+  private transient let polyLedger = actor("xn3rq-diaaa-aaaao-a4owa-cai") : actor {
     icrc1_transfer: (TransferArgs) -> async TransferResult;
     icrc1_balance_of: (Account) -> async Nat;
   };
@@ -91,42 +101,40 @@ persistent actor JackpotNest {
   // =======================================================================
   // CONFIGURATION & STATE VARIABLES
   // =======================================================================
-  private transient let ownerPrincipal: Principal = Principal.fromText("u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae");
-  private transient let profitsPrincipal: Principal = Principal.fromText("aezq6-rc6yr-dm3zc-6z7fy-hqhdr-4yifo-i7czi-keaf6-knnvp-4jefh-oae");
-  private transient let creatorPrincipal: Principal = Principal.fromText("oqmwk-joxtl-7k7is-oitsz-f7vh3-gl5hj-tytcy-5lztc-sg6vl-adb5x-fqe");
+  private transient let profitsPrincipal: Principal = Principal.fromText("b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae");
   
   // Game canister principals (authorized to request jackpot status)
   // Will be set after deployment with actual canister IDs
 
   // State variables
-  private stable var totalDeposits: Nat = 0;
-  private stable var totalPayouts: Nat = 0;
-  private stable var jackpotThreshold: Nat = 100_000_000; // 1 ckBTC (8 decimals)
+  private var totalDeposits: Nat = 0;
+  private var totalPayouts: Nat = 0;
+  private var jackpotThreshold: Nat = 100_000_000; // 1 ckBTC (8 decimals)
 
   // Revenue sharing for Bulls & Bears holders (management fees)
-  private stable var totalManagementFees: Nat = 0;
-  private stable var totalProfitsDistributed: Nat = 0;
+  private var totalManagementFees: Nat = 0;
+  private var totalProfitsDistributed: Nat = 0;
   private transient let REVENUE_SHARE_RATE: Nat = 20; // 20% to Bulls & Bears holders
   private transient let CREATOR_FEE_RATE: Nat = 5; // 5% of remaining 80% (4% of total) to creator
   private transient let MANAGEMENT_FEE_RATE: Nat = 1; // 1% management fee on deposits
-  private stable var profitsReserve: Nat = 0;
+  private var profitsReserve: Nat = 0;
 
   // =======================================================================
   // POLYFLOW STAKING STATE VARIABLES
   // =======================================================================
   
   // Staking positions storage
-  private stable var stakingPositionsEntries: [(Principal, [StakingPosition])] = [];
+  private var stakingPositionsEntries: [(Principal, [StakingPosition])] = [];
   private transient var stakingPositions = Map.HashMap<Principal, [StakingPosition]>(10, Principal.equal, Principal.hash);
   
   // PolyFlow platform statistics
-  private stable var polyflowTotalValueLocked: Nat = 0;              // Total POLY locked
-  private stable var polyflowTotalUsersServed: Nat = 0;              // Unique staking users
-  private stable var polyflowTotalRewardsDistributed: Nat = 0;       // Total staking rewards paid
-  private stable var polyflowLaunchTime: Int = Time.now();           // PolyFlow start time
-  private stable var totalPolyStaked: Nat = 0;                       // Total POLY staked across all positions
-  private stable var totalPolyRewards: Nat = 0;                      // Total rewards accumulated
-  private stable var polyFlowUsers: Nat = 0;                         // Number of unique PolyFlow users
+  private var polyflowTotalValueLocked: Nat = 0;              // Total POLY locked
+  private var polyflowTotalUsersServed: Nat = 0;              // Unique staking users
+  private var polyflowTotalRewardsDistributed: Nat = 0;       // Total staking rewards paid
+  private var polyflowLaunchTime: Int = Time.now();           // PolyFlow start time
+  private var totalPolyStaked: Nat = 0;                       // Total POLY staked across all positions
+  private var totalPolyRewards: Nat = 0;                      // Total rewards accumulated
+  private var polyFlowUsers: Nat = 0;                         // Number of unique PolyFlow users
   
   // PolyFlow revenue sharing configuration
   private transient let POLYFLOW_STAKER_SHARE: Nat = 70;                      // 70% to stakers
@@ -136,7 +144,7 @@ persistent actor JackpotNest {
   // PolyFlow risk management parameters
   private transient let MAX_POSITION_SIZE: Nat = 10_000_000_000_000;          // Max 100,000 POLY per position
   private transient let MIN_STAKE_DURATION: Int = 24 * 60 * 60 * 1000;       // 24 hours minimum
-  private stable var polyflowEmergencyPause: Bool = false;          // Emergency pause switch
+  private var polyflowEmergencyPause: Bool = false;          // Emergency pause switch
 
   // =======================================================================
   // POLYFLOW UPGRADE HOOKS
@@ -315,7 +323,7 @@ persistent actor JackpotNest {
 
   // Owner functions
   public shared(msg) func setJackpotThreshold(newThreshold: Nat): async Result.Result<(), Text> {
-    if (msg.caller != ownerPrincipal) {
+    if (msg.caller != profitsPrincipal) {
       return #err("Only owner can set jackpot threshold");
     };
     jackpotThreshold := newThreshold;
@@ -323,13 +331,13 @@ persistent actor JackpotNest {
   };
 
   public shared(msg) func emergencyWithdraw(amount: Nat): async TransferResult {
-    if (msg.caller != ownerPrincipal) {
+    if (msg.caller != profitsPrincipal) {
       return #err("Only owner can perform emergency withdrawal");
     };
     
     return await ckbtcLedger.icrc1_transfer({
       from_subaccount = null;
-      to = { owner = ownerPrincipal; subaccount = null };
+      to = { owner = profitsPrincipal; subaccount = null };
       amount = amount;
       fee = null;
       memo = ?("Emergency withdrawal");
@@ -339,7 +347,7 @@ persistent actor JackpotNest {
 
   // Initialize the canister
   public shared(msg) func initialize(): async Result.Result<(), Text> {
-    if (msg.caller != ownerPrincipal) {
+    if (msg.caller != profitsPrincipal) {
       return #err("Only owner can initialize");
     };
     // Initialization logic here if needed
@@ -351,7 +359,7 @@ persistent actor JackpotNest {
   // =======================================================================
   
   // PolyFlow external actor references
-  private transient let polyToken = actor("vu5yx-eh777-77774-qaaga-cai") : actor {
+  private transient let polyToken = actor("xn3rq-diaaa-aaaao-a4owa-cai") : actor {
     icrc1_transfer: (TransferArgs) -> async TransferResult;
     icrc1_balance_of: (Account) -> async Nat;
   };
@@ -590,6 +598,86 @@ persistent actor JackpotNest {
       "SUI", "AVAX", "DOGE", "SOL", "MATIC", "ADA", "DOT",
       "BNB", "LINK", "UNI", "AAVE", "MKR", "CRV", "COMP"
     ]);
+  };
+
+  // =======================================================================
+  // BUY POLY INTEGRATION - Secure Vault & Staking Platform
+  // =======================================================================
+  
+  // Buy POLY for vault deposits and staking - accepts any token
+  public shared(msg) func buyPolyForStaking(
+    paymentToken: Principal,
+    paymentAmount: Nat
+  ): async Result.Result<{polyReceived: Nat; message: Text}, Text> {
+    
+    try {
+      // Staking requires reasonable minimum (200 POLY)
+      let minPolyForStaking = 200_000_000; // 200 POLY (8 decimals)
+      
+      let result = await polyPurchaseSystem.buyPolyWithToken(paymentToken, paymentAmount, minPolyForStaking);
+      
+      switch (result) {
+        case (#ok(purchase)) {
+          #ok({
+            polyReceived = purchase.polyReceived;
+            message = "🏦 POLY purchased for staking! Ready to earn yields in the Jackpot Nest! Purchased: " # Nat.toText(purchase.polyReceived) # " POLY";
+          })
+        };
+        case (#err(error)) {
+          #err("POLY purchase failed: " # error)
+        };
+      }
+    } catch (error) {
+      #err("Staking POLY purchase error: " # Error.message(error))
+    }
+  };
+  
+  // Buy POLY for multi-token staking (PolyFlow integration)
+  public shared(msg) func buyPolyForPolyFlow(
+    paymentToken: Principal,
+    paymentAmount: Nat
+  ): async Result.Result<{polyReceived: Nat; message: Text}, Text> {
+    
+    try {
+      // PolyFlow multi-token staking requires higher minimum (300 POLY)
+      let minPolyForPolyFlow = 300_000_000; // 300 POLY (8 decimals)
+      
+      let result = await polyPurchaseSystem.buyPolyWithToken(paymentToken, paymentAmount, minPolyForPolyFlow);
+      
+      switch (result) {
+        case (#ok(purchase)) {
+          #ok({
+            polyReceived = purchase.polyReceived;
+            message = "🤖 POLY purchased for PolyFlow! AI-powered multi-token staking unlocked! Purchased: " # Nat.toText(purchase.polyReceived) # " POLY";
+          })
+        };
+        case (#err(error)) {
+          #err("POLY purchase failed: " # error)
+        };
+      }
+    } catch (error) {
+      #err("PolyFlow POLY purchase error: " # Error.message(error))
+    }
+  };
+  
+  // Get POLY quote for staking
+  public func getPolyQuoteForStaking(paymentToken: Principal, paymentAmount: Nat): async Result.Result<{expectedPoly: Nat; message: Text}, Text> {
+    try {
+      let quoteResult = await polyPurchaseSystem.getPolyQuote(paymentToken, paymentAmount);
+      switch (quoteResult) {
+        case (#ok(expectedPoly)) {
+          #ok({
+            expectedPoly = expectedPoly;
+            message = "You'll receive ~" # Nat.toText(expectedPoly) # " POLY for staking and yields!";
+          })
+        };
+        case (#err(error)) {
+          #err("Quote failed: " # error)
+        };
+      }
+    } catch (error) {
+      #err("Quote error: " # Error.message(error))
+    }
   };
 
 }

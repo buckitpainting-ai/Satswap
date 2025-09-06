@@ -1,0 +1,57 @@
+{
+  "manifest_version": 2,
+  "name": "Revolutionary Internet Browser - Polyglot.fi",
+  "version": "1.0.0",
+  "description": "Access 956+ decentralized domains across 32 custom TLDs (.btc, .eth, .sol, .zen) - Bypass Big Tech DNS!",
+  
+  "permissions": [
+    "webRequest",
+    "webRequestBlocking", 
+    "storage",
+    "activeTab",
+    "tabs",
+    "*://*.btc/*", "*://*.eth/*", "*://*.sol/*", "*://*.zen/*",
+    "*://*.dao/*", "*://*.defi/*", "*://*.nft/*", "*://*.web3/*",
+    "*://*.crypto/*", "*://*.dex/*", "*://*.swap/*", "*://*.icp/*",
+    "*://*.matic/*", "*://*.arb/*", "*://*.op/*", "*://*.avax/*",
+    "*://*.dot/*", "*://*.atom/*", "*://*.shop/*", "*://*.store/*",
+    "*://*.app/*", "*://*.game/*", "*://*.ai/*", "*://*.meme/*",
+    "*://*.fun/*", "*://*.cool/*", "*://*.space/*", "*://*.pizza/*",
+    "*://*.coffee/*", "*://*.music/*", "*://*.art/*", "*://*.photo/*"
+  ],
+  
+  "background": {
+    "scripts": ["background.js"],
+    "persistent": false
+  },
+  
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.btc/*", "*://*.eth/*", "*://*.sol/*", "*://*.zen/*", 
+        "*://*.dao/*", "*://*.defi/*", "*://*.nft/*", "*://*.web3/*",
+        "*://*.crypto/*", "*://*.dex/*", "*://*.swap/*", "*://*.icp/*"
+      ],
+      "js": ["content-script.js"],
+      "run_at": "document_start"
+    }
+  ],
+  
+  "web_accessible_resources": ["inject.js"],
+  
+  "browser_action": {
+    "default_popup": "popup.html",
+    "default_title": "Revolutionary Internet",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png", 
+    "128": "icons/icon-128.png"
+  }
+}

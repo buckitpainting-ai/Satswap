@@ -2,7 +2,14 @@
 type Asset__943028738 =
   {contentType : Text; data : Blob; filename : Text; id : Text; size : Nat};
 type SubscriptionInfo__645747150 =
-  {autoRenew : Bool; expiresAt : Int; plan : Text; status : Text};
+  {
+    autoRenew : Bool;
+    expiresAt : Int;
+    lastPaymentTx : ?Text;
+    nextBillingDate : Int;
+    plan : Text;
+    status : Text
+  };
 type Template__374111112 =
   {
     category : Text;
@@ -33,8 +40,19 @@ type Website__91905030 =
     updatedAt : Int
   };
 actor {
+  stable ENTERPRISE_PLAN_PRICE : Nat;
+  stable PRO_PLAN_PRICE : Nat;
+  stable STARTER_PLAN_PRICE : Nat;
   stable var nextAssetId : Nat;
   stable var nextWebsiteId : Nat;
   stable var templatesEntries : [(Text, Template__374111112)];
-  stable var websitesEntries : [(Text, Website__91905030)]
+  stable var userSubscriptionsEntries :
+    [(Principal, SubscriptionInfo__645747150)];
+  stable var websitesEntries : [(Text, Website__91905030)];
+  stable zenswapCanister :
+    actor {
+      executeSwap :
+        shared (Nat, Text, Text, Principal) ->
+          async {error : ?Text; success : Bool; transactionId : ?Text}
+    }
 };

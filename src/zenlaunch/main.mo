@@ -11,8 +11,14 @@ import Int "mo:base/Int";
 import Float "mo:base/Float";
 import Error "mo:base/Error";
 import Char "mo:base/Char";
+import Debug "mo:base/Debug";
 
 persistent actor Zenlaunch {
+
+  // =======================================================================
+  // EXTERNAL CANISTER INTEGRATIONS
+  // =======================================================================
+
   // Type definitions for transfers
   public type Account = {
     owner: Principal;
@@ -30,7 +36,7 @@ persistent actor Zenlaunch {
 
   public type TransferResult = Result.Result<Nat, Text>;
 
-  // Canister IDs for main project components
+    // Canister IDs for main project components
   transient let _owner: Principal = Principal.fromText("b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae");
   
   // Connected ecosystem canisters
@@ -53,7 +59,7 @@ persistent actor Zenlaunch {
     icrc1_balance_of: (Account) -> async Nat;
   };
 
-  // Profits principal for Bulls & Bears revenue sharing
+    // Profits principal for Bulls & Bears revenue sharing
   private let profitsPrincipal: Principal = Principal.fromText("b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae");
   private let creatorPrincipal: Principal = Principal.fromText("b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae");
 
@@ -68,7 +74,7 @@ persistent actor Zenlaunch {
   private var totalProfitsDistributed: Nat = 0;
   private let REVENUE_SHARE_RATE: Nat = 20; // 20% to Bulls & Bears holders
   private let CREATOR_FEE_RATE: Nat = 5; // 5% of remaining 80% (4% of total) to creator
-  private stable var profitsReserve: Nat = 0; // Accumulates 20% of revenues
+  private var profitsReserve: Nat = 0; // Accumulates 20% of revenues
   
   // Enhanced project types
   public type LaunchType = {
@@ -181,6 +187,65 @@ persistent actor Zenlaunch {
   
   // NOTE: ALL DEPLOYMENTS ARE INSTANT! No waiting period.
   
+  // 💰 COLLECT LAUNCH PAYMENT FROM USER - CRITICAL MISSING FUNCTION
+  private func collectLaunchPayment(
+    caller: Principal, 
+    feeAmount: Nat, 
+    paymentToken: PaymentToken
+  ) : async Result.Result<Text, Text> {
+    try {
+      // Convert USD fee to appropriate token amounts based on current prices
+      let tokenAmount = switch(paymentToken) {
+        case(#POLY) { feeAmount * 20 * 1_000_000_000 }; // Assuming $0.05 per POLY, 9 decimals
+        case(#ckBTC) { (feeAmount * 100_000_000) / 60000 }; // ~$60,000 per ckBTC, 8 decimals  
+        case(#ckETH) { (feeAmount * 1_000_000_000_000_000_000) / 2500 }; // ~$2,500 per ckETH, 18 decimals
+        case(#ckSOL) { (feeAmount * 1_000_000_000) / 140 }; // ~$140 per ckSOL, 9 decimals
+        case(#ckUSDC) { feeAmount * 1_000_000 }; // 1:1 with USD, 6 decimals
+      };
+      
+      // Use ZenSwap to convert user tokens to ckUSDC for payment
+      let zenswapActor = actor(Principal.toText(_zenswapCanister)) : actor {
+        executeSwap: (Nat, Text, Text, Principal) -> async Result.Result<{
+          txId: Nat;
+          amountIn: Nat;
+          amountOut: Nat;
+          fee: Nat;
+          route: [Text];
+        }, Text>;
+      };
+      
+      let paymentTokenText = switch(paymentToken) {
+        case(#POLY) { "POLY" };
+        case(#ckBTC) { "ckBTC" };
+        case(#ckETH) { "ckETH" };
+        case(#ckSOL) { "ckSOL" };
+        case(#ckUSDC) { "ckUSDC" };
+      };
+      
+      // Execute payment collection via ZenSwap
+      let swapResult = await zenswapActor.executeSwap(
+        tokenAmount,
+        paymentTokenText,
+        "ckUSDC",        // Convert everything to ckUSDC
+        caller
+      );
+      
+      switch (swapResult) {
+        case (#ok(result)) {
+          let transactionId = "zenlaunch_payment_" # Nat.toText(result.txId);
+          Debug.print("✅ Launch payment collected: " # transactionId);
+          #ok(transactionId)
+        };
+        case (#err(error)) {
+          #err("Payment collection failed: " # error)
+        };
+      }
+      
+    } catch (error) {
+      #err("Payment processing error: " # Error.message(error))
+    }
+  };
+  
   // Handle revenue sharing with Bulls & Bears holders - REAL TRANSFERS
   private func distributeRevenue(feeAmount: Nat, paymentToken: PaymentToken) : async Result.Result<(), Text> {
     let profitShare = (feeAmount * REVENUE_SHARE_RATE) / 100; // 20% to Bulls & Bears
@@ -252,9 +317,9 @@ persistent actor Zenlaunch {
   };
   
   // Dynamic pricing based on market conditions
-  private func getDynamicLaunchFee(launchType: LaunchType, demandMultiplier: Float) : Nat {
+  private func getDynamicLaunchFee(launchType: LaunchType, _demandMultiplier: Float) : Nat {
     let baseFee = getLaunchFee(launchType);
-    let adjustedFee = Float.fromInt(baseFee) * demandMultiplier;
+    let adjustedFee = Float.fromInt(baseFee) * _demandMultiplier;
     Int.abs(Float.toInt(adjustedFee))
   };
   
@@ -294,7 +359,7 @@ persistent actor Zenlaunch {
     };
     
     // Dynamic pricing based on demand
-    let demandMultiplier = if (recentLaunches24h <= 5) {
+    let _demandMultiplier = if (recentLaunches24h <= 5) {
       1.0; // Normal pricing
     } else if (recentLaunches24h <= 15) {
       1.25; // 25% increase during medium demand
@@ -304,7 +369,7 @@ persistent actor Zenlaunch {
       2.0; // 100% increase during peak demand
     };
     
-    demandMultiplier
+    _demandMultiplier
   };
   
   // Real-time cost calculator with current token prices
@@ -314,8 +379,8 @@ persistent actor Zenlaunch {
     includeAddOns: [Text] // ["priorityListing", "marketingBoost", etc.]
   ) : async {feeUSD: Nat; feeInTokens: Nat; savings: Nat} {
     
-    let demandMultiplier = await updateDemandMetrics();
-    let baseFeeUSD = getDynamicLaunchFee(launchType, demandMultiplier);
+    let _demandMultiplier = await updateDemandMetrics();
+    let baseFeeUSD = getDynamicLaunchFee(launchType, _demandMultiplier);
     
     // Add-on fees
     let addOnFees = getAddOnFees();
@@ -370,8 +435,24 @@ persistent actor Zenlaunch {
   };
   
   // PHASE 1: IC Token Launch (ICRC-1/2) with Whitelist Support
-  public shared(_msg) func launchICToken(params: TokenLaunchParams) : async Result.Result<LaunchedProject, Text> {
+  public shared(msg) func launchICToken(params: TokenLaunchParams) : async Result.Result<LaunchedProject, Text> {
     
+    let caller = msg.caller;
+    
+    // 💰 STEP 1: COLLECT PAYMENT BEFORE TOKEN DEPLOYMENT
+    let launchFee = getLaunchFee(#ICToken); // $75 USD
+    let paymentResult = await collectLaunchPayment(caller, launchFee, params.paymentToken);
+    
+    switch (paymentResult) {
+      case (#err(error)) {
+        return #err("Payment required before token launch: " # error);
+      };
+      case (#ok(paymentTxId)) {
+        Debug.print("✅ Payment collected for IC token launch: " # paymentTxId);
+      };
+    };
+    
+    // 🚀 STEP 2: PROCEED WITH TOKEN DEPLOYMENT AFTER PAYMENT
     launchCounter += 1;
     let projectId = launchCounter;
     
@@ -419,14 +500,30 @@ persistent actor Zenlaunch {
     launchedTokens.put(tokenCanisterId, project);
     
     // Distribute revenue with actual transfers
-    let distributionResult = await distributeRevenue(getLaunchFee(#ICToken), params.paymentToken);
+    let _  = await distributeRevenue(getLaunchFee(#ICToken), params.paymentToken);
     
     #ok(project)
   };
 
   // PHASE 1: Cross-Chain Token Launch
-  public shared(_msg) func launchCrossChainToken(params: CrossChainLaunchParams) : async Result.Result<LaunchedProject, Text> {
+  public shared(msg) func launchCrossChainToken(params: CrossChainLaunchParams) : async Result.Result<LaunchedProject, Text> {
     
+    let caller = msg.caller;
+    
+    // 💰 STEP 1: COLLECT PAYMENT BEFORE CROSS-CHAIN TOKEN DEPLOYMENT  
+    let launchFee = getLaunchFee(#CrossChainToken); // $150 USD
+    let paymentResult = await collectLaunchPayment(caller, launchFee, params.paymentToken);
+    
+    switch (paymentResult) {
+      case (#err(error)) {
+        return #err("Payment required before cross-chain token launch: " # error);
+      };
+      case (#ok(paymentTxId)) {
+        Debug.print("✅ Payment collected for cross-chain token launch: " # paymentTxId);
+      };
+    };
+    
+    // 🚀 STEP 2: PROCEED WITH CROSS-CHAIN DEPLOYMENT AFTER PAYMENT
     launchCounter += 1;
     let projectId = launchCounter;
     
@@ -463,14 +560,30 @@ persistent actor Zenlaunch {
     launchedTokens.put(icCanisterId, project);
     
     // Distribute revenue with actual transfers
-    let distributionResult = await distributeRevenue(getLaunchFee(#CrossChainToken), params.paymentToken);
+    let _  = await distributeRevenue(getLaunchFee(#CrossChainToken), params.paymentToken);
     
     #ok(project)
   };
 
   // PHASE 1: NFT Collection Launch  
-  public shared(_msg) func launchNFTCollection(params: NFTLaunchParams) : async Result.Result<LaunchedProject, Text> {
+  public shared(msg) func launchNFTCollection(params: NFTLaunchParams) : async Result.Result<LaunchedProject, Text> {
     
+    let caller = msg.caller;
+    
+    // 💰 STEP 1: COLLECT PAYMENT BEFORE NFT COLLECTION DEPLOYMENT
+    let launchFee = getLaunchFee(#NFTCollection); // $89 USD  
+    let paymentResult = await collectLaunchPayment(caller, launchFee, params.paymentToken);
+    
+    switch (paymentResult) {
+      case (#err(error)) {
+        return #err("Payment required before NFT collection launch: " # error);
+      };
+      case (#ok(paymentTxId)) {
+        Debug.print("✅ Payment collected for NFT collection launch: " # paymentTxId);
+      };
+    };
+    
+    // 🚀 STEP 2: PROCEED WITH NFT COLLECTION DEPLOYMENT AFTER PAYMENT
     launchCounter += 1;
     let projectId = launchCounter;
     
@@ -509,13 +622,29 @@ persistent actor Zenlaunch {
     launchedTokens.put(nftCanisterId, project);
     
     // Distribute revenue with actual transfers
-    let distributionResult = await distributeRevenue(getLaunchFee(#NFTCollection), params.paymentToken);
+    let _  = await distributeRevenue(getLaunchFee(#NFTCollection), params.paymentToken);
     
     #ok(project)
   };
 
-  public shared(_msg) func launchBitcoinRune(params: BitcoinRuneParams) : async Result.Result<LaunchedProject, Text> {
+  public shared(msg) func launchBitcoinRune(params: BitcoinRuneParams) : async Result.Result<LaunchedProject, Text> {
     
+    let caller = msg.caller;
+    
+    // 💰 STEP 1: COLLECT PAYMENT BEFORE BITCOIN RUNE DEPLOYMENT
+    let launchFee = getLaunchFee(#BitcoinRune); // $199 USD
+    let paymentResult = await collectLaunchPayment(caller, launchFee, params.paymentToken);
+    
+    switch (paymentResult) {
+      case (#err(error)) {
+        return #err("Payment required before Bitcoin Rune launch: " # error);
+      };
+      case (#ok(paymentTxId)) {
+        Debug.print("✅ Payment collected for Bitcoin Rune launch: " # paymentTxId);
+      };
+    };
+    
+    // 🚀 STEP 2: PROCEED WITH BITCOIN RUNE DEPLOYMENT AFTER PAYMENT
     launchCounter += 1;
     let projectId = launchCounter;
     
@@ -569,7 +698,7 @@ persistent actor Zenlaunch {
     launchedTokens.put(runeCanisterId, project);
     
     // Distribute revenue with actual transfers
-    let distributionResult = await distributeRevenue(getLaunchFee(#BitcoinRune), params.paymentToken);
+    let _  = await distributeRevenue(getLaunchFee(#BitcoinRune), params.paymentToken);
     
     // TODO: Integration with Chain-Key Bitcoin for actual Rune etching
     // This would involve:
@@ -834,7 +963,7 @@ persistent actor Zenlaunch {
   };
   
   // Register ZenSwap integration for a project
-  public shared(msg) func registerZenSwapIntegration(projectId: Nat, tradingPairId: Text) : async Result.Result<(), Text> {
+  public shared(msg) func registerZenSwapIntegration(projectId: Nat, _tradingPairId: Text) : async Result.Result<(), Text> {
     let projects = launchedTokens.entries() |> Iter.toArray(_);
     
     for ((canisterId, project) in projects.vals()) {
@@ -947,13 +1076,13 @@ persistent actor Zenlaunch {
   
   // Get launch cost estimation with current demand
   public func getEstimatedLaunchCost(launchType: LaunchType, paymentToken: PaymentToken) : async Nat {
-    let demandMultiplier = await updateDemandMetrics();
+    let _demandMultiplier = await updateDemandMetrics();
     let costEstimate = await calculateLaunchCost(launchType, paymentToken, []);
     costEstimate.feeInTokens
   };
   
   // Admin function to set custom pricing
-  public shared(msg) func setCustomPricing(launchType: LaunchType, basePrice: Nat) : async Result.Result<(), Text> {
+  public shared(msg) func setCustomPricing(_launchType: LaunchType, _basePrice: Nat) : async Result.Result<(), Text> {
     if (not Principal.equal(msg.caller, _owner)) {
       return #err("Unauthorized: Only admin can set custom pricing");
     };

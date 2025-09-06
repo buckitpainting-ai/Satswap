@@ -11,10 +11,26 @@ type TokenLaunchParams =
    totalSupply: nat;
    whitelistAddresses: vec principal;
  };
-type Result_4 = 
+type Result_6 = 
+ variant {
+   err: text;
+   ok: record {
+         message: text;
+         polyReceived: nat;
+       };
+ };
+type Result_5 = 
  variant {
    err: text;
    ok: nat;
+ };
+type Result_4 = 
+ variant {
+   err: text;
+   ok: record {
+         expectedPoly: nat;
+         message: text;
+       };
  };
 type Result_3 = 
  variant {
@@ -119,6 +135,10 @@ type BitcoinRuneParams =
 service : {
   addToWhitelist: (canisterId: principal, addresses: vec principal) ->
    (Result_1);
+  buyPolyForLaunches: (paymentToken: principal, paymentAmount: nat) ->
+   (Result_6);
+  buyPolyForPremiumLaunches: (paymentToken: principal, paymentAmount: 
+   nat) -> (Result_6);
   calculateLaunchCost: (launchType: LaunchType, paymentToken: PaymentToken,
    includeAddOns: vec text) ->
    (record {
@@ -126,7 +146,7 @@ service : {
       feeUSD: nat;
       savings: nat;
     });
-  distributeProfits: () -> (Result_4);
+  distributeProfits: () -> (Result_5);
   getAllProjects: () -> (vec LaunchedProject) query;
   getBullsBearsRevenueShare: () ->
    (record {
@@ -146,6 +166,8 @@ service : {
       totalRevenue: nat;
     }) query;
   getLaunchedProjects: () -> (vec LaunchedProject) query;
+  getPolyQuoteForLaunch: (paymentToken: principal, paymentAmount: nat) ->
+   (Result_4);
   getProjectById: (canisterId: principal) -> (opt LaunchedProject) query;
   getProjectByNumericId: (projectId: nat) -> (opt LaunchedProject) query;
   getProjectsByOwner: (owner: principal) -> (vec LaunchedProject) query;
@@ -174,13 +196,13 @@ service : {
   launchCrossChainToken: (params: CrossChainLaunchParams) -> (Result_2);
   launchICToken: (params: TokenLaunchParams) -> (Result_2);
   launchNFTCollection: (params: NFTLaunchParams) -> (Result_2);
-  registerZenSwapIntegration: (projectId: nat, tradingPairId: text) ->
+  registerZenSwapIntegration: (projectId: nat, _tradingPairId: text) ->
    (Result);
   removeFromWhitelist: (canisterId: principal, addresses: vec principal) ->
    (Result_1);
   searchProjects: (searchTerm: text, maxResults: nat) ->
    (vec LaunchedProject) query;
-  setCustomPricing: (launchType: LaunchType, basePrice: nat) -> (Result);
+  setCustomPricing: (_launchType: LaunchType, _basePrice: nat) -> (Result);
   togglePresale: (canisterId: principal, isActive: bool) -> (Result_1);
   updateDemandMetrics: () -> (float64);
   updateProjectStatus: (projectId: nat, isActive: bool, raisedAmount:

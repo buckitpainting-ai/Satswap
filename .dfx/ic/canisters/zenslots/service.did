@@ -1,3 +1,19 @@
+type Result_3 = 
+ variant {
+   err: text;
+   ok: record {
+         message: text;
+         polyReceived: nat;
+       };
+ };
+type Result_2 = 
+ variant {
+   err: text;
+   ok: record {
+         expectedPoly: nat;
+         message: text;
+       };
+ };
 type Result_1 = 
  variant {
    err: text;
@@ -9,6 +25,8 @@ type Result =
    ok;
  };
 service : {
+  buyPolyForGaming: (paymentToken: principal, paymentAmount: nat) ->
+   (Result_3);
   getBullsBearsRevenueShare: () ->
    (record {
       accumulatedProfits: nat;
@@ -25,6 +43,8 @@ service : {
       totalProfitsDistributed: nat;
     }) query;
   getOutcome: () -> (nat, nat, nat);
+  getPolyQuoteForGaming: (paymentToken: principal, paymentAmount: nat) ->
+   (Result_2);
   placeBet: (tokenType: text, amount: nat) -> (Result_1);
   updatePayoutPercentage: (newPercentage: nat) -> (Result);
 }

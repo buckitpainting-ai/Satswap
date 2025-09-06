@@ -6,6 +6,8 @@ export interface Account {
   'owner' : Principal,
   'subaccount' : [] | [Uint8Array | number[]],
 }
+export type Result = { 'ok' : bigint } |
+  { 'err' : string };
 export interface TransferArgs {
   'to' : Account,
   'fee' : [] | [bigint],
@@ -27,6 +29,7 @@ export type TransferError = {
 export type TransferResult = { 'ok' : bigint } |
   { 'err' : TransferError };
 export interface _SERVICE {
+  'daoReleaseTokens' : ActorMethod<[bigint], Result>,
   'getFee' : ActorMethod<[bigint], bigint>,
   'getProfitsPrincipal' : ActorMethod<[], Principal>,
   'icrc1_balance_of' : ActorMethod<[Account], bigint>,

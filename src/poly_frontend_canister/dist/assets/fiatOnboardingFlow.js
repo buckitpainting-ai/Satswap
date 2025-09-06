@@ -490,7 +490,7 @@ class ZenFiatOnboarding {
           </div>
           
           <div class="contact-support">
-            <p>Questions? <a href="mailto:support@polyglot.fi">Contact our support team</a></p>
+            <p>Questions? <a href="mailto:support@polyglot.btc">Contact our support team</a></p>
           </div>
         `}
       </div>
