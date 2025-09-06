@@ -50,15 +50,16 @@
   "polyflow": {
     "ic": "qtzj5-byaaa-aaaan-qz6iq-cai"
   },
+  "polyglot_bitcoin_canister": {
+    "ic": "qb76e-niaaa-aaaan-qz6lq-cai"
+  },
   "token_indexer_canister": {
     "ic": "fuie4-jyaaa-aaaan-qz5yq-cai"
   },
   "website_builder_canister": {
     "ic": "quypj-maaaa-aaaan-qz6ia-cai"
   },
-  "wisemangovern_canister": {
-    "ic": "xk2xe-oqaaa-aaaao-a4owq-cai"
-  },
+  "wisemangovern_canister": {},
   "zenslots": {
     "ic": "f5lpa-7qaaa-aaaan-qz5za-cai"
   }

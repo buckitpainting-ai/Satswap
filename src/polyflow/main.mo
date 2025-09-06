@@ -24,7 +24,7 @@ import Map "mo:base/HashMap";
 import Array "mo:base/Array";
 import Iter "mo:base/Iter";
 
-actor PolyFlow {
+persistent actor PolyFlow {
   
   // =======================================================================
   // TYPE DEFINITIONS
@@ -75,25 +75,25 @@ actor PolyFlow {
   // =======================================================================
   
   // POLY token ledger (our unified staking token)
-  private transient let polyLedger = actor("YOUR_POLY_LEDGER_ID") : actor {
+  private transient let polyLedger = actor("xn3rq-diaaa-aaaao-a4owa-cai") : actor {
     icrc1_transfer: (TransferArgs) -> async TransferResult;
     icrc1_balance_of: (Account) -> async Nat;
   };
   
   // ZenSwap integration for token conversions
-  private transient let zenSwap = actor("YOUR_ZENSWAP_CANISTER_ID") : actor {
-    swap: (fromToken: Text, toToken: Text, amount: Nat) -> async Result.Result<Nat, Text>;
-    getPrice: (fromToken: Text, toToken: Text) -> async Result.Result<Nat, Text>;
+  private transient let zenSwap = actor("gy7ul-cyaaa-aaaan-qz5sq-cai") : actor {
+    swapTokens: (fromToken: Text, toToken: Text, amount: Nat) -> async Result.Result<Nat, Text>;
+    getTokenPrice: (fromToken: Text, toToken: Text) -> async Result.Result<Nat, Text>;
   };
   
   // AI Canister for trading strategies
-  private transient let aiCanister = actor("YOUR_AI_CANISTER_ID") : actor {
+  private transient let aiCanister = actor("sjfbb-7iaaa-aaaan-qz6hq-cai") : actor {
     generateTradingSignal: (amount: Nat, tier: StakingTier) -> async Result.Result<Nat, Text>;
     calculateOptimalYield: (polyAmount: Nat, duration: Int) -> async Nat;
   };
   
   // Original JackpotNest for revenue sharing integration
-  private transient let jackpotNest = actor("wdpuf-v7777-77774-qaaoq-cai") : actor {
+  private transient let jackpotNest = actor("hawbi-myaaa-aaaan-qz5wq-cai") : actor {
     distributeRevenue: (amount: Nat) -> async Result.Result<(), Text>;
   };
 
@@ -101,7 +101,7 @@ actor PolyFlow {
   // STATE VARIABLES  
   // =======================================================================
   
-  private transient let ownerPrincipal: Principal = Principal.fromText("u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae");
+  private transient let profitsPrincipal: Principal = Principal.fromText("b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae");
   
   // Staking positions storage
   private stable var stakingPositionsEntries: [(Principal, [StakingPosition])] = [];
@@ -166,7 +166,7 @@ actor PolyFlow {
     
     try {
       // Step 1: Convert deposited token to POLY via ZenSwap
-      let conversionResult = await zenSwap.swap(tokenSymbol, "POLY", amount);
+      let conversionResult = await zenSwap.swapTokens(tokenSymbol, "POLY", amount);
       
       switch (conversionResult) {
         case (#err(error)) {
@@ -294,7 +294,7 @@ actor PolyFlow {
           let totalPoly = position.polyEquivalent + finalRewards;
           
           // Convert POLY back to original token
-          let conversionResult = await zenSwap.swap("POLY", tokenSymbol, totalPoly);
+          let conversionResult = await zenSwap.swapTokens("POLY", tokenSymbol, totalPoly);
           
           switch (conversionResult) {
             case (#err(error)) {
@@ -373,7 +373,7 @@ actor PolyFlow {
   
   // Emergency pause (owner only)
   public shared(msg) func emergencyPause(): async Result.Result<(), Text> {
-    if (msg.caller != ownerPrincipal) {
+    if (msg.caller != profitsPrincipal) {
       return #err("Unauthorized: Owner access required");
     };
     
@@ -383,7 +383,7 @@ actor PolyFlow {
   
   // Get total platform revenue
   public shared(msg) func getPlatformRevenue(): async Result.Result<Nat, Text> {
-    if (msg.caller != ownerPrincipal) {
+    if (msg.caller != profitsPrincipal) {
       return #err("Unauthorized: Owner access required");
     };
     
