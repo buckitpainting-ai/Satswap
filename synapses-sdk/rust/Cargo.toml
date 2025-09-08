@@ -1,0 +1,22 @@
+[package]
+name = "synapses-sdk"
+version = "1.0.0"
+edition = "2021"
+description = "Rust SDK for Synapses - World's First AI-Optimized Bitcoin Token Standard"
+license = "MIT"
+repository = "https://github.com/polyglot-fi/synapses-sdk"
+keywords = ["bitcoin", "ai", "tokens", "blockchain", "synapses"]
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokio = { version = "1.0", features = ["full"] }
+reqwest = { version = "0.11", features = ["json"] }
+ic-agent = "0.33"
+ic-utils = "0.33"
+candid = "0.10"
+sha2 = "0.10"
+hex = "0.4"
+
+[dev-dependencies]
+tokio-test = "0.4"

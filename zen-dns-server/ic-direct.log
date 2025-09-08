@@ -1,0 +1,51 @@
+nohup: ignoring input
+
+🚀 IC-DIRECT DNS SERVER - ZERO EXTERNAL DEPENDENCIES! 
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🌐 Revolutionary DNS Server v3.0 - Direct to Internet Computer
+📡 Primary IC Gateway: 147.75.83.83
+🎯 PolyArt Canister: vzfue-giaaa-aaaao-a4oya-cai
+🌐 Supporting 32 TLDs: zen, btc, eth, sol, icp, matic, arb, op, avax, dot, atom, defi, nft, dao, web3, crypto, dex, swap, shop, store, app, game, ai, meme, fun, cool, space, pizza, coffee, music, art, photo
+💾 DNS Cache: 10000 entries, 300s TTL
+🛡️ Rate Limit: 100 queries/sec per IP
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🌟 REVOLUTIONARY FEATURES:
+✅ Direct IC Integration - No external servers
+✅ Zero-dependency operation
+✅ Global IC boundary node routing  
+✅ Automatic failover to IC nodes
+✅ True decentralized domain resolution
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+
+🎉 REVOLUTIONARY IC-DIRECT DNS SERVER READY!
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🚀 HOW IT WORKS (ZERO DEPENDENCIES):
+1️⃣  User types: polyglot.btc
+2️⃣  DNS Query → Your Server (Port 53)  
+3️⃣  Response: polyglot.btc = 147.75.83.83
+4️⃣  Browser → IC Boundary Node
+5️⃣  IC routes → vzfue-giaaa-aaaao-a4oya-cai  
+6️⃣  Your canister serves the website! ✨
+
+🌟 REVOLUTIONARY ACHIEVEMENT:
+✅ TRUE zero-dependency domain system
+✅ NO external servers needed
+✅ Direct Internet Computer integration
+✅ Global scale via IC infrastructure
+✅ 956 domains instantly accessible worldwide!
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+❌ DNS Server Error: Error: bind EADDRINUSE 0.0.0.0:53
+    at node:dgram:364:20
+    at process.processTicksAndRejections (node:internal/process/task_queues:83:21) {
+  errno: -98,
+  code: 'EADDRINUSE',
+  syscall: 'bind',
+  address: '0.0.0.0',
+  port: 53
+}
+🚨 Port 53 is already in use! Try: sudo systemctl stop systemd-resolved

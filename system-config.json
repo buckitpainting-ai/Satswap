@@ -1,0 +1,35 @@
+{
+  "system_name": "Polyglot Domain Empire",
+  "total_domains": 2033,
+  "canister_id": "vzfue-giaaa-aaaao-a4oya-cai",
+  "owner_principal": "u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae",
+  
+  "routing": {
+    "ic_native": {
+      "enabled": true,
+      "boundary_nodes": [
+        "boundary-node.icp0.io",
+        "ic0.app"
+      ],
+      "canister_url": "vzfue-giaaa-aaaao-a4oya-cai.icp0.io"
+    },
+    "dns_bridge": {
+      "enabled": true,
+      "dns_server_port": 53,
+      "gateway_port": 8080,
+      "server_ip": "208.74.42.60"
+    }
+  },
+  
+  "domains": {
+    "revolutionary_brands": {
+      "automotive": ["ferrari", "lamborghini", "porsche", "bmw", "mercedes", "audi"],
+      "fashion": ["chanel", "gucci", "prada", "dior", "hermes", "versace"],
+      "entertainment": ["disney", "netflix", "youtube", "facebook", "instagram"],
+      "financial": ["visa", "mastercard", "jpmorgan", "goldman"],
+      "education": ["harvard", "mit", "stanford", "oxford", "cambridge"]
+    },
+    "traditional_tlds": ["btc", "eth", "ai", "zen", "defi"],
+    "premium_com": ["polyglot.fi"]
+  }
+}
