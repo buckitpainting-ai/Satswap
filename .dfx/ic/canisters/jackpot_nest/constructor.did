@@ -3,6 +3,52 @@ type TransferResult =
    err: text;
    ok: nat;
  };
+type StakingTier = 
+ variant {
+   Aggressive;
+   Balanced;
+   Conservative;
+ };
+type StakingPosition = 
+ record {
+   lastRewardCalculation: int;
+   originalAmount: nat;
+   originalToken: text;
+   polyEquivalent: nat;
+   stakingStartTime: int;
+   stakingTier: StakingTier;
+   totalRewards: nat;
+   user: principal;
+ };
+type Result_5 = 
+ variant {
+   err: text;
+   ok: record {
+         message: text;
+         polyReceived: nat;
+       };
+ };
+type Result_4 = 
+ variant {
+   err: text;
+   ok: record {
+         expectedPoly: nat;
+         message: text;
+       };
+ };
+type Result_3 = 
+ variant {
+   err: text;
+   ok: vec record {
+             text;
+             nat;
+           };
+ };
+type Result_2 = 
+ variant {
+   err: text;
+   ok: vec text;
+ };
 type Result_1 = 
  variant {
    err: text;
@@ -14,18 +60,47 @@ type Result =
    ok;
  };
 service : {
+  buyPolyForPolyFlow: (paymentToken: principal, paymentAmount: nat) ->
+   (Result_5);
+  buyPolyForStaking: (paymentToken: principal, paymentAmount: nat) ->
+   (Result_5);
   deposit: (amount: nat) -> (Result_1);
   emergencyWithdraw: (amount: nat) -> (TransferResult);
   getBalance: () -> (nat);
+  getBullsBearsRevenueShare: () ->
+   (record {
+      accumulatedProfits: nat;
+      managementFeeRate: nat;
+      revenueShareRate: nat;
+      totalDistributed: nat;
+    });
+  getPolyQuoteForStaking: (paymentToken: principal, paymentAmount: nat) ->
+   (Result_4);
   getStats: () ->
    (record {
       currentBalance: nat;
       jackpotThreshold: nat;
+      profitsReserve: nat;
       totalDeposits: nat;
+      totalManagementFees: nat;
       totalPayouts: nat;
+      totalProfitsDistributed: nat;
     });
   initialize: () -> (Result);
   isFunded: (requestedAmount: nat) -> (bool);
   payout: (winner: principal, amount: nat) -> (TransferResult);
+  polyFlowCalculateRewards: () -> (Result_3);
+  polyFlowGetStats: () ->
+   (record {
+      averageAPY: nat;
+      totalPolyStaked: nat;
+      totalRewardsDistributed: nat;
+      totalUsers: nat;
+    }) query;
+  polyFlowGetSupportedTokens: () -> (Result_2);
+  polyFlowGetUserPositions: () -> (vec StakingPosition) query;
+  polyFlowStake: (tokenSymbol: text, amount: nat, tier: StakingTier) ->
+   (Result_1);
+  polyFlowUnstake: (tokenSymbol: text, positionIndex: nat) -> (Result_1);
   setJackpotThreshold: (newThreshold: nat) -> (Result);
 }

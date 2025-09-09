@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎙️ AI Voice Deploy - World's First Voice-to-Blockchain Platform | Voice.Polyglot.btc</title>
+  <meta name="description" content="Deploy smart contracts, tokens, and NFTs using just your voice! Revolutionary AI-powered blockchain deployment with natural language processing." />
+  
+  <!-- .btc Domain Assignment -->
+  <meta property="btc:domain" content="voice.btc" />
+  <meta property="btc:owner" content="polyglot.btc" />
+  <meta property="btc:type" content="voice-deployment-platform" />
+  <link rel="canonical" href="https://voice.btc" />
+  
+  <!-- SEO Meta Tags -->
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="author" content="Polyglot.btc" />
+  <meta name="keywords" content="voice blockchain deployment, AI smart contracts, voice-controlled crypto, natural language Web3, AI voice deploy, blockchain automation, smart contract generator, Web3 voice assistant, crypto voice commands, AI blockchain platform" />
+  
+  <!-- Social Media Meta Tags -->
+  <meta property="og:title" content="🎙️ AI Voice Deploy - Deploy Smart Contracts by Voice | Voice.Polyglot.btc" />
+  <meta property="og:description" content="Revolutionary! Deploy tokens, NFTs, and smart contracts using just your voice. The world's first AI-powered voice-to-blockchain platform." />
+  <meta property="og:url" content="https://houma-xiaaa-aaaan-qz5xq-cai.icp0.io/voice-deploy.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://houma-xiaaa-aaaan-qz5xq-cai.icp0.io/assets/images/voice-deploy-preview.png" />
+  
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="🎙️ AI Voice Deploy - World's First Voice Blockchain Platform" />
+  <meta name="twitter:description" content="Just speak and deploy! Revolutionary AI turns your voice into smart contracts instantly." />
+  <meta name="twitter:image" content="https://houma-xiaaa-aaaan-qz5xq-cai.icp0.io/assets/images/voice-deploy-twitter.png" />
+  
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Icons -->
+  <link rel="icon" type="image/x-icon" href="assets/images/favicon.ico">
+  <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+  
+  <!-- Core Styles -->
+  <link rel="stylesheet" href="assets/core.css">
+  <link rel="stylesheet" href="assets/styles.css">
+  
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "AI Voice Deploy",
+    "description": "Revolutionary voice-to-blockchain deployment platform. Deploy smart contracts, tokens, and NFTs using natural language voice commands.",
+    "url": "https://houma-xiaaa-aaaan-qz5xq-cai.icp0.io/voice-deploy.html",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web Browser",
+    "offers": [
+      {
+        "@type": "Offer",
+        "name": "Voice Token Deploy",
+        "description": "Deploy ICRC-1/ERC-20 tokens using voice commands",
+        "price": "99",
+        "priceCurrency": "USD"
+      },
+      {
+        "@type": "Offer", 
+        "name": "Voice NFT Deploy",
+        "description": "Create NFT collections with voice instructions",
+        "price": "149", 
+        "priceCurrency": "USD"
+      },
+      {
+        "@type": "Offer",
+        "name": "Voice DeFi Deploy", 
+        "description": "Deploy DeFi protocols using natural language",
+        "price": "249",
+        "priceCurrency": "USD"
+      },
+      {
+        "@type": "Offer",
+        "name": "Premium Voice AI",
+        "description": "Advanced multi-chain voice deployment with AI optimization",
+        "price": "399",
+        "priceCurrency": "USD"
+      }
+    ],
+    "creator": {
+      "@type": "Organization",
+      "name": "Polyglot.btc",
+      "url": "https://voice.btc"
+    }
+  }
+  </script>
+  
+  <style>
+    /* Voice Deploy Specific Styles */
+    .voice-deploy-container {
+      min-height: 100vh;
+      background: linear-gradient(135deg, 
+        #0a0a23 0%, 
+        #1a1a3a 25%, 
+        #2d1b69 50%, 
+        #5b2c87 75%, 
+        #8b2aaa 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .voice-background-animation {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.1;
+      background: radial-gradient(circle at 30% 50%, rgba(0, 167, 212, 0.3) 0%, transparent 50%),
+                  radial-gradient(circle at 70% 80%, rgba(139, 42, 170, 0.3) 0%, transparent 50%),
+                  radial-gradient(circle at 40% 20%, rgba(91, 44, 135, 0.3) 0%, transparent 50%);
+      animation: voiceBackgroundFloat 8s ease-in-out infinite;
+    }
+    
+    @keyframes voiceBackgroundFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-20px) scale(1.05); }
+    }
+    
+    .voice-header {
+      text-align: center;
+      padding: 2rem 0;
+      position: relative;
+      z-index: 10;
+    }
+    
+    .voice-hero-title {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 900;
+      background: linear-gradient(135deg, #00a7d4, #8b2aaa, #5b2c87);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1rem;
+      text-shadow: 0 0 30px rgba(0, 167, 212, 0.5);
+    }
+    
+    .voice-hero-subtitle {
+      font-size: 1.4rem;
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 0.5rem;
+      font-weight: 300;
+    }
+    
+    .voice-hero-tagline {
+      font-size: 1.1rem;
+      color: rgba(255, 255, 255, 0.7);
+      font-weight: 300;
+      margin-bottom: 3rem;
+    }
+    
+    .voice-main-interface {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 2rem;
+      position: relative;
+      z-index: 10;
+    }
+    
+    .voice-control-panel {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      padding: 3rem;
+      max-width: 800px;
+      width: 100%;
+      margin-bottom: 3rem;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+    
+    .voice-visualizer {
+      width: 100%;
+      height: 150px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 16px;
+      margin-bottom: 2rem;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(0, 167, 212, 0.3);
+    }
+    
+    .voice-waveform {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+    
+    .voice-bar {
+      width: 4px;
+      background: linear-gradient(to top, #00a7d4, #8b2aaa);
+      border-radius: 2px;
+      transition: height 0.1s ease;
+      min-height: 8px;
+      height: 20px;
+      animation: voicePulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes voicePulse {
+      0%, 100% { height: 20px; opacity: 0.6; }
+      50% { height: 40px; opacity: 1; }
+    }
+    
+    .voice-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2rem;
+    }
+    
+    .voice-record-button {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #00a7d4, #8b2aaa);
+      border: none;
+      color: white;
+      font-size: 3rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 30px rgba(0, 167, 212, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .voice-record-button:hover {
+      transform: scale(1.1);
+      box-shadow: 0 15px 40px rgba(0, 167, 212, 0.6);
+    }
+    
+    .voice-record-button.recording {
+      animation: recordingPulse 1s ease-in-out infinite;
+      background: linear-gradient(135deg, #ff4757, #ff6b7d);
+    }
+    
+    @keyframes recordingPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    .voice-status {
+      font-size: 1.1rem;
+      color: rgba(255, 255, 255, 0.8);
+      text-align: center;
+      margin-top: 1rem;
+    }
+    
+    .voice-transcript {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(0, 167, 212, 0.3);
+      border-radius: 12px;
+      padding: 1.5rem;
+      width: 100%;
+      min-height: 100px;
+      margin-top: 2rem;
+      font-family: 'Inter', sans-serif;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 1rem;
+    }
+    
+    .voice-pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 4rem auto;
+      padding: 0 2rem;
+    }
+    
+    .voice-pricing-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .voice-pricing-card:hover {
+      transform: translateY(-8px);
+      border-color: rgba(0, 167, 212, 0.5);
+      box-shadow: 0 20px 40px rgba(0, 167, 212, 0.2);
+    }
+    
+    .voice-pricing-card.featured {
+      border-color: rgba(139, 42, 170, 0.5);
+      background: rgba(139, 42, 170, 0.1);
+    }
+    
+    .pricing-badge {
+      position: absolute;
+      top: -12px;
+      right: 20px;
+      background: linear-gradient(135deg, #8b2aaa, #5b2c87);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    
+    .pricing-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+    
+    .pricing-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 0.5rem;
+    }
+    
+    .pricing-price {
+      font-size: 2.5rem;
+      font-weight: 900;
+      color: #00a7d4;
+      margin-bottom: 1rem;
+    }
+    
+    .pricing-description {
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 2rem;
+      line-height: 1.6;
+    }
+    
+    .pricing-features {
+      list-style: none;
+      padding: 0;
+      margin-bottom: 2rem;
+    }
+    
+    .pricing-features li {
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 0.5rem;
+      font-size: 0.95rem;
+    }
+    
+    .pricing-features li:before {
+      content: "✨ ";
+      color: #00a7d4;
+      font-weight: bold;
+    }
+    
+    .voice-deploy-button {
+      background: linear-gradient(135deg, #00a7d4, #8b2aaa);
+      border: none;
+      color: white;
+      padding: 14px 28px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 100%;
+      font-size: 1rem;
+    }
+    
+    .voice-deploy-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 167, 212, 0.4);
+    }
+    
+    .voice-examples {
+      max-width: 1000px;
+      margin: 4rem auto;
+      padding: 0 2rem;
+    }
+    
+    .examples-title {
+      text-align: center;
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 3rem;
+    }
+    
+    .examples-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+    }
+    
+    .example-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+    
+    .example-quote {
+      font-style: italic;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+      line-height: 1.6;
+    }
+    
+    .example-result {
+      color: #00a7d4;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    
+    @media (max-width: 768px) {
+      .voice-control-panel {
+        padding: 2rem 1.5rem;
+        margin: 0 1rem 2rem 1rem;
+      }
+      
+      .voice-record-button {
+        width: 100px;
+        height: 100px;
+        font-size: 2.5rem;
+      }
+      
+      .voice-pricing-grid {
+        grid-template-columns: 1fr;
+        padding: 0 1rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Voice Deploy Container -->
+  <div class="voice-deploy-container">
+    <!-- Background Animation -->
+    <div class="voice-background-animation"></div>
+    
+    <!-- Header -->
+    <header class="voice-header">
+      <h1 class="voice-hero-title">🎙️ AI Voice Deploy</h1>
+      <p class="voice-hero-subtitle">World's First Voice-to-Blockchain Platform</p>
+      <p class="voice-hero-tagline">Just speak your smart contract into existence!</p>
+    </header>
+
+    <!-- Main Interface -->
+    <main class="voice-main-interface">
+      <!-- Voice Control Panel -->
+      <div class="voice-control-panel">
+        <!-- Voice Visualizer -->
+        <div class="voice-visualizer">
+          <div class="voice-waveform" id="voiceWaveform">
+            <!-- Dynamic voice bars will be generated here -->
+          </div>
+        </div>
+
+        <!-- Voice Controls -->
+        <div class="voice-controls">
+          <button class="voice-record-button" id="recordButton">
+            🎤
+          </button>
+          <div class="voice-status" id="voiceStatus">
+            Click the microphone to start voice deployment
+          </div>
+        </div>
+
+        <!-- Voice Transcript -->
+        <div class="voice-transcript" id="voiceTranscript">
+          Your voice commands will appear here...
+          
+          <p><strong>Try saying:</strong></p>
+          <p>• "Deploy a token called SuperCoin with 1 million supply on Ethereum"</p>
+          <p>• "Create an NFT collection with 10,000 items called CoolApes"</p>
+          <p>• "Launch a DeFi protocol with liquidity pools on Polygon"</p>
+        </div>
+      </div>
+
+      <!-- Pricing Grid -->
+      <div class="voice-pricing-grid">
+        <!-- Voice Token Deploy -->
+        <div class="voice-pricing-card" data-service="voice-token">
+          <div class="pricing-icon">🪙</div>
+          <h3 class="pricing-title">Voice Token Deploy</h3>
+          <div class="pricing-price">$99</div>
+          <p class="pricing-description">Deploy ICRC-1/ERC-20 tokens with natural language voice commands</p>
+          <ul class="pricing-features">
+            <li>Voice-controlled token creation</li>
+            <li>Multi-chain deployment (IC, ETH, Polygon, Arbitrum, Optimism, Base, Solana, Sui, Aptos, Starknet, Hedera, Bitcoin, Sei, Celestia + 20 more)</li>
+            <li>AI-optimized smart contracts</li>
+            <li>Instant ZenSwap integration</li>
+            <li>Security analysis included</li>
+            <li>24/7 AI support</li>
+          </ul>
+          <button class="voice-deploy-button" onclick="selectVoiceService('voice-token', 99)">
+            Deploy with Voice
+          </button>
+        </div>
+
+        <!-- Voice NFT Deploy -->
+        <div class="voice-pricing-card featured" data-service="voice-nft">
+          <div class="pricing-badge">Popular</div>
+          <div class="pricing-icon">🖼️</div>
+          <h3 class="pricing-title">Voice NFT Deploy</h3>
+          <div class="pricing-price">$149</div>
+          <p class="pricing-description">Create NFT collections using voice descriptions and AI generation</p>
+          <ul class="pricing-features">
+            <li>Voice-to-NFT collection creation</li>
+            <li>AI-generated metadata</li>
+            <li>Rarity distribution control</li>
+            <li>Marketplace integration</li>
+            <li>Reveal mechanics setup</li>
+            <li>Royalty configuration</li>
+          </ul>
+          <button class="voice-deploy-button" onclick="selectVoiceService('voice-nft', 149)">
+            Create NFTs by Voice
+          </button>
+        </div>
+
+        <!-- Voice DeFi Deploy -->
+        <div class="voice-pricing-card" data-service="voice-defi">
+          <div class="pricing-icon">⚡</div>
+          <h3 class="pricing-title">Voice DeFi Deploy</h3>
+          <div class="pricing-price">$249</div>
+          <p class="pricing-description">Deploy complex DeFi protocols using natural language instructions</p>
+          <ul class="pricing-features">
+            <li>Voice-controlled DeFi creation</li>
+            <li>Liquidity pool setup</li>
+            <li>Yield farming protocols</li>
+            <li>Governance token integration</li>
+            <li>Security audit included</li>
+            <li>Cross-chain compatibility (34+ blockchains)</li>
+          </ul>
+          <button class="voice-deploy-button" onclick="selectVoiceService('voice-defi', 249)">
+            Launch DeFi by Voice
+          </button>
+        </div>
+
+        <!-- Premium Voice AI -->
+        <div class="voice-pricing-card" data-service="premium-voice">
+          <div class="pricing-badge">Premium</div>
+          <div class="pricing-icon">🤖</div>
+          <h3 class="pricing-title">Premium Voice AI</h3>
+          <div class="pricing-price">$399</div>
+          <p class="pricing-description">Advanced multi-chain deployment with AI optimization and custom logic (34+ blockchains)</p>
+          <ul class="pricing-features">
+            <li>Advanced AI voice processing</li>
+            <li>Custom smart contract logic</li>
+            <li>Multi-language support (15+ languages)</li>
+            <li>Priority deployment queue</li>
+            <li>Dedicated AI assistant</li>
+            <li>Unlimited revisions</li>
+          </ul>
+          <button class="voice-deploy-button" onclick="selectVoiceService('premium-voice', 399)">
+            Get Premium Voice AI
+          </button>
+        </div>
+      </div>
+
+      <!-- Voice Examples -->
+      <div class="voice-examples">
+        <h2 class="examples-title">See Voice Deploy in Action</h2>
+        <div class="examples-grid">
+          <div class="example-card">
+            <div class="example-quote">
+              "Deploy a meme token called DogeCoin2024 with 100 billion supply and 2% transaction tax on Ethereum mainnet"
+            </div>
+            <div class="example-result">
+              ✅ ERC-20 contract generated and deployed in 30 seconds
+            </div>
+          </div>
+          
+          <div class="example-card">
+            <div class="example-quote">
+              "Create a 10,000 item NFT collection called Space Warriors with rare legendary traits"
+            </div>
+            <div class="example-result">
+              ✅ ERC-721 contract with metadata and rarity system deployed
+            </div>
+          </div>
+          
+          <div class="example-card">
+            <div class="example-quote">
+              "Launch a DeFi yield farm for USDC with 15% APY and governance token rewards"
+            </div>
+            <div class="example-result">
+              ✅ Multi-contract DeFi protocol deployed with liquidity pools
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Payment Modal -->
+  <div id="paymentModal" class="modal-overlay hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="paymentModalTitle">Complete Voice Deploy Purchase</h3>
+        <button class="close-modal" onclick="closePaymentModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="payment-summary">
+          <div class="service-details">
+            <div class="service-icon" id="paymentServiceIcon">🎤</div>
+            <div class="service-info">
+              <h4 id="paymentServiceName">Voice Deploy Service</h4>
+              <p id="paymentServiceDescription">AI-powered voice deployment</p>
+            </div>
+          </div>
+          <div class="price-display">
+            <span class="price-label">Total:</span>
+            <span class="price-amount" id="paymentAmount">$99 USD</span>
+          </div>
+        </div>
+        
+        <div class="payment-methods">
+          <h4>Payment Method</h4>
+          <div class="payment-options">
+            <label class="payment-option">
+              <input type="radio" name="paymentMethod" value="POLY" checked>
+              <span class="payment-icon">🔷</span>
+              <span class="payment-name">POLY Token</span>
+              <span class="payment-amount" id="polyAmount">Loading...</span>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="paymentMethod" value="ckBTC">
+              <span class="payment-icon">₿</span>
+              <span class="payment-name">ckBTC</span>
+              <span class="payment-amount" id="ckbtcAmount">Loading...</span>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="paymentMethod" value="ckETH">
+              <span class="payment-icon">Ξ</span>
+              <span class="payment-name">ckETH</span>
+              <span class="payment-amount" id="ckethAmount">Loading...</span>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="paymentMethod" value="ckUSDC">
+              <span class="payment-icon">💵</span>
+              <span class="payment-name">ckUSDC</span>
+              <span class="payment-amount" id="ckusdcAmount">Loading...</span>
+            </label>
+          </div>
+        </div>
+        
+        <div class="voice-deploy-instructions">
+          <h4>🎙️ After Purchase:</h4>
+          <ol>
+            <li>Payment will be processed instantly</li>
+            <li>Voice AI system will be activated</li>
+            <li>Start speaking your deployment commands</li>
+            <li>AI will generate and deploy your contracts</li>
+            <li>Receive deployment confirmation & links</li>
+          </ol>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn secondary" onclick="closePaymentModal()">Cancel</button>
+        <button class="btn primary" onclick="processVoicePayment()" id="confirmPaymentBtn">
+          Activate Voice Deploy
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="assets/config.js"></script>
+  <script src="assets/common.js"></script>
+  
+  <!-- Social Links Footer -->
+  <footer class="social-footer">
+    <div class="footer-content">
+      <div class="footer-brand">
+        <h3>🎙️ Voice Deploy by polyglot.btc</h3>
+        <p>World's First Voice-to-Blockchain Deployment Platform</p>
+      </div>
+      <div class="social-links">
+        <h4>Connect With Us</h4>
+        <div class="social-icons">
+          <a href="https://twitter.com/polyglotfi" target="_blank" rel="noopener noreferrer" class="social-link twitter">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+            </svg>
+            <span>Twitter/X</span>
+          </a>
+          <a href="https://github.com/polyglotfi" target="_blank" rel="noopener noreferrer" class="social-link github">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+            </svg>
+            <span>GitHub</span>
+          </a>
+          <a href="https://discord.gg/polyglot" target="_blank" rel="noopener noreferrer" class="social-link discord">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+            </svg>
+            <span>Discord</span>
+          </a>
+          <a href="https://t.me/polyglot-ordinals" target="_blank" rel="noopener noreferrer" class="social-link telegram">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.244-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+            </svg>
+            <span>Telegram</span>
+          </a>
+        </div>
+      </div>
+      <div class="footer-info">
+        <div class="ecosystem-links">
+          <a href="./index.html">🌐 polyglot.btc</a>
+          <a href="./trading.html">💱 ZenSwap</a>
+          <a href="./launchpad.html">🚀 Launchpad</a>
+          <a href="./marketplace.html">🎨 Marketplace</a>
+          <a href="./gaming.html">🎮 Gaming</a>
+        </div>
+        <div class="copyright">
+          <p>&copy; 2025 Voice Deploy by polyglot.btc - World's First Voice Blockchain Platform</p>
+          <p>Supporting 34+ Blockchains | Built on Internet Computer Protocol</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+  
+  <script src="assets/services/walletService.js"></script>
+  <script src="assets/services/aiService.js"></script>
+  <script src="assets/services/tradingService.js"></script>
+  <script src="assets/services/voiceDeployService.js"></script>
+  <script src="assets/voice-deploy.js"></script>
+</body>
+</html>

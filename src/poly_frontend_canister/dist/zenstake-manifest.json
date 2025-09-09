@@ -1,0 +1,141 @@
+{
+  "name": "ZenStake - Universal Bitcoin L2 Staking",
+  "short_name": "ZenStake",
+  "description": "Revolutionary universal staking protocol - stake ANY token from ANY blockchain, retrieve in ANY format. Built on Bitcoin L2 with AI optimization.",
+  "start_url": "/stake-btc-app.html",
+  "display": "standalone",
+  "background_color": "#0A0A0F",
+  "theme_color": "#F7931A",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "lang": "en-US",
+  "categories": ["finance", "productivity", "utilities", "business"],
+  "keywords": ["bitcoin", "staking", "defi", "universal", "cryptocurrency", "blockchain", "yield", "apy", "syn", "nexus"],
+  "shortcuts": [
+    {
+      "name": "Quick Stake",
+      "short_name": "Stake",
+      "description": "Stake any token instantly",
+      "url": "/stake-btc-app.html#stake",
+      "icons": [{ "src": "/assets/icons/stake-shortcut-96x96.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "My Stakes",
+      "short_name": "Portfolio",
+      "description": "View your staking positions",
+      "url": "/stake-btc-app.html#portfolio", 
+      "icons": [{ "src": "/assets/icons/portfolio-shortcut-96x96.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Withdraw",
+      "short_name": "Withdraw",
+      "description": "Withdraw staked tokens",
+      "url": "/stake-btc-app.html#withdraw",
+      "icons": [{ "src": "/assets/icons/withdraw-shortcut-96x96.png", "sizes": "96x96" }]
+    }
+  ],
+  "icons": [
+    {
+      "src": "/assets/icons/zenstake-72x72.png",
+      "sizes": "72x72",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/assets/icons/zenstake-96x96.png",
+      "sizes": "96x96", 
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/assets/icons/zenstake-128x128.png",
+      "sizes": "128x128",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/assets/icons/zenstake-144x144.png",
+      "sizes": "144x144",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/assets/icons/zenstake-152x152.png",
+      "sizes": "152x152",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/assets/icons/zenstake-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/assets/icons/zenstake-256x256.png", 
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/assets/icons/zenstake-384x384.png",
+      "sizes": "384x384",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/assets/icons/zenstake-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable any"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/assets/screenshots/zenstake-mobile-1.png",
+      "sizes": "640x1136",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "ZenStake Universal Staking Interface"
+    },
+    {
+      "src": "/assets/screenshots/zenstake-mobile-2.png", 
+      "sizes": "640x1136",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Stake Any Token from Any Blockchain"
+    },
+    {
+      "src": "/assets/screenshots/zenstake-desktop-1.png",
+      "sizes": "1280x720",
+      "type": "image/png", 
+      "form_factor": "wide",
+      "label": "ZenStake Desktop Experience"
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false,
+  "protocol_handlers": [
+    {
+      "protocol": "web+stake",
+      "url": "/stake-btc-app.html?action=stake&token=%s"
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "/stake-btc-app.html",
+      "accept": {
+        "application/x-stake-config": [".stake"]
+      }
+    }
+  ],
+  "share_target": {
+    "action": "/stake-btc-app.html",
+    "method": "GET", 
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
+}

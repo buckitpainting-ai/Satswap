@@ -4,8 +4,8 @@
 class ProductionCanisterCreaturesPricing {
     constructor() {
         this.collectionSize = 500;
-        this.baseFloorPrice = 0.005; // 0.005 ckBTC minimum
-        this.legendaryPrice = 15.0;  // 15 ckBTC legendary ceiling
+        this.baseFloorPrice = 0.003; // 0.003 ckBTC minimum (Phase 1 Conservative Launch)
+        this.legendaryPrice = 2.0;   // 2.0 ckBTC legendary ceiling (Phase 1 Conservative Launch)
         
         // 🎯 REAL TRAIT DISTRIBUTION (analyzed from all 500 metadata files)
         this.realTraitData = {
@@ -87,12 +87,12 @@ class ProductionCanisterCreaturesPricing {
                 'BlockchainGrid': { count: 66, rarity: 0.132, baseMultiplier: 2.0 }   // Technical foundation
             },
             
-            // OVERALL RARITY TIERS (exact distribution from collection)
+            // OVERALL RARITY TIERS (exact distribution from collection) - PHASE 1 LAUNCH
             Rarity: {
-                'Legendary': { count: 15, rarity: 0.030, baseMultiplier: 12.0 },  // 3% = Ultra exclusive
-                'Epic': { count: 60, rarity: 0.120, baseMultiplier: 6.0 },        // 12% = Very rare
-                'Rare': { count: 125, rarity: 0.250, baseMultiplier: 3.0 },       // 25% = Uncommon
-                'Common': { count: 300, rarity: 0.600, baseMultiplier: 1.0 }      // 60% = Base tier
+                'Legendary': { count: 15, rarity: 0.030, baseMultiplier: 24.0 },  // 3% = Ultra exclusive (Phase 1: 0.50-2.0 ckBTC)
+                'Epic': { count: 60, rarity: 0.120, baseMultiplier: 12.0 },        // 12% = Very rare (Phase 1: 0.20-0.50 ckBTC)
+                'Rare': { count: 125, rarity: 0.250, baseMultiplier: 6.0 },       // 25% = Uncommon (Phase 1: 0.08-0.20 ckBTC)
+                'Common': { count: 300, rarity: 0.600, baseMultiplier: 1.0 }      // 60% = Base tier (Phase 1: 0.003-0.08 ckBTC)
             }
         };
         
@@ -100,9 +100,9 @@ class ProductionCanisterCreaturesPricing {
     }
     
     initializeProductionPricing() {
-        console.log('🎯 PRODUCTION CanisterCreatures Pricing Engine Loaded');
+        console.log('🎯 PRODUCTION CanisterCreatures Pricing Engine Loaded - PHASE 1 LAUNCH');
         console.log('📈 Real Collection Analysis: 500 NFTs analyzed');
-        console.log('💎 Price Range: 0.005 - 15 ckBTC ($217 - $650,000)');
+        console.log('💎 Phase 1 Price Range: 0.003 - 2.0 ckBTC ($326 - $217,374)');
         
         // Calculate collection value statistics
         this.calculateCollectionMetrics();
@@ -162,8 +162,8 @@ class ProductionCanisterCreaturesPricing {
         pricing.finalPrice = Math.min(pricing.finalPrice, this.legendaryPrice);
         pricing.finalPrice = Math.max(pricing.finalPrice, this.baseFloorPrice);
         
-        // USD conversion (1 ckBTC ≈ $43,500)
-        pricing.priceUSD = pricing.finalPrice * 43500;
+        // USD conversion (1 ckBTC ≈ $108,687 - Updated Aug 31, 2025)
+        pricing.priceUSD = pricing.finalPrice * 108687;
         
         // Round to reasonable precision
         pricing.finalPrice = Math.round(pricing.finalPrice * 10000) / 10000;
@@ -262,12 +262,12 @@ class ProductionCanisterCreaturesPricing {
         const estimatedAverage = 0.15; // Conservative estimate
         
         console.log('\n💰 ESTIMATED VALUE RANGES:');
-        console.log(`Floor: ${estimatedFloor} ckBTC ($${(estimatedFloor * 43500).toLocaleString()})`);
-        console.log(`Average: ${estimatedAverage} ckBTC ($${(estimatedAverage * 43500).toLocaleString()})`);
-        console.log(`Ceiling: ${estimatedCeiling} ckBTC ($${(estimatedCeiling * 43500).toLocaleString()})`);
+        console.log(`Floor: ${estimatedFloor} ckBTC ($${(estimatedFloor * 108687).toLocaleString()})`);
+        console.log(`Average: ${estimatedAverage} ckBTC ($${(estimatedAverage * 108687).toLocaleString()})`);
+        console.log(`Ceiling: ${estimatedCeiling} ckBTC ($${(estimatedCeiling * 108687).toLocaleString()})`);
         
         const totalValue = estimatedAverage * this.collectionSize;
-        console.log(`Total Collection Value: ${totalValue} ckBTC ($${(totalValue * 43500).toLocaleString()})`);
+        console.log(`Total Collection Value: ${totalValue} ckBTC ($${(totalValue * 108687).toLocaleString()})`);
     }
     
     // 🎯 BATCH PRICING FOR COLLECTION

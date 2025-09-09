@@ -1,0 +1,9 @@
+
+> zen-domain-gateway@1.0.0 start
+> node server.js
+
+🌐 Polyglot Domain Gateway running on port 8080
+📍 Supported domains: All 32 TLDs (.zen, .btc, .eth, .sol, .icp, .nft, .web3, etc.)
+🎯 Total supported TLDs: 32
+🌐 Resolving supported domain: polyglot.btc
+🌐 Resolving supported domain: polyglot.eth

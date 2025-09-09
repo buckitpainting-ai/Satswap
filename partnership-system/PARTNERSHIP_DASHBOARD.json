@@ -1,0 +1,446 @@
+{
+  "dashboard": {
+    "timestamp": "2025-09-04T03:13:37.483Z",
+    "summary": {
+      "totalOpportunities": 6,
+      "totalPotentialValue": "$300M annually",
+      "expectedRevenue": "$35.0M annually",
+      "activeCampaigns": 3,
+      "responseRate": "0%",
+      "meetingsScheduled": 0,
+      "dealsInProgress": 0,
+      "successRate": "TBD",
+      "topOpportunity": {
+        "domain": "amazon.shop",
+        "company": "Amazon Inc.",
+        "value": "$100M"
+      }
+    },
+    "partnerships": [
+      {
+        "domain": "amazon.shop",
+        "company": "Amazon Inc.",
+        "status": "outreach_active",
+        "priority": "highest",
+        "annualValue": "$100M",
+        "probability": "15%",
+        "expectedValue": "$15.0M",
+        "contactsMade": 1,
+        "responseRate": "0.0%",
+        "lastActivity": "Wed Sep 03 2025",
+        "nextAction": "initial_outreach",
+        "timeline": "90 days to agreement"
+      },
+      {
+        "domain": "tesla.musk",
+        "company": "Tesla Inc.",
+        "status": "outreach_active",
+        "priority": "highest",
+        "annualValue": "$50M",
+        "probability": "25%",
+        "expectedValue": "$12.5M",
+        "contactsMade": 1,
+        "responseRate": "0.0%",
+        "lastActivity": "Wed Sep 03 2025",
+        "nextAction": "twitter_engagement",
+        "timeline": "60 days to agreement"
+      },
+      {
+        "domain": "opensea.nft",
+        "company": "OpenSea",
+        "status": "outreach_active",
+        "priority": "high",
+        "annualValue": "$25M",
+        "probability": "30%",
+        "expectedValue": "$7.5M",
+        "contactsMade": 1,
+        "responseRate": "0.0%",
+        "lastActivity": "Wed Sep 03 2025",
+        "nextAction": "linkedin_connection",
+        "timeline": "45 days to agreement"
+      },
+      {
+        "domain": "superbowl.nfl",
+        "company": "National Football League",
+        "status": "outreach_ready",
+        "priority": "high",
+        "annualValue": "$75M",
+        "probability": "20%",
+        "expectedValue": "$15.0M",
+        "contactsMade": 0,
+        "responseRate": "0.0%",
+        "lastActivity": "None",
+        "nextAction": "conference_networking",
+        "timeline": "120 days to agreement"
+      },
+      {
+        "domain": "bitcoin.legend",
+        "company": "Bitcoin Industry",
+        "status": "outreach_ready",
+        "priority": "medium",
+        "annualValue": "$30M",
+        "probability": "35%",
+        "expectedValue": "$10.5M",
+        "contactsMade": 0,
+        "responseRate": "0.0%",
+        "lastActivity": "None",
+        "nextAction": "crypto_community_engagement",
+        "timeline": "75 days to agreement"
+      },
+      {
+        "domain": "uniswap.defi",
+        "company": "Uniswap Labs",
+        "status": "outreach_ready",
+        "priority": "medium",
+        "annualValue": "$20M",
+        "probability": "40%",
+        "expectedValue": "$8.0M",
+        "contactsMade": 0,
+        "responseRate": "0.0%",
+        "lastActivity": "None",
+        "nextAction": "defi_community_engagement",
+        "timeline": "30 days to agreement"
+      }
+    ],
+    "pipeline": {
+      "stages": {
+        "outreach_ready": 3,
+        "outreach_active": 3,
+        "engaged": 0,
+        "meeting_scheduled": 0,
+        "proposal_sent": 0,
+        "negotiation": 0,
+        "signed": 0,
+        "declined": 0
+      },
+      "stageValues": {
+        "outreach_ready": "$125M",
+        "outreach_active": "$175M",
+        "engaged": "$0M",
+        "meeting_scheduled": "$0M",
+        "proposal_sent": "$0M",
+        "negotiation": "$0M",
+        "signed": "$0M",
+        "declined": "$0M"
+      },
+      "conversionFunnel": {
+        "totalOpportunities": 6,
+        "activeOutreach": 5,
+        "receivedResponses": 2,
+        "scheduledMeetings": 1,
+        "sentProposals": 1,
+        "inNegotiation": 1,
+        "signedDeals": 0
+      },
+      "projectedClosures": [
+        {
+          "domain": "uniswap.defi",
+          "company": "Uniswap Labs",
+          "projectedCloseDate": "Fri Oct 03 2025",
+          "probability": 40,
+          "value": 20000000,
+          "expectedValue": 8000000
+        },
+        {
+          "domain": "opensea.nft",
+          "company": "OpenSea",
+          "projectedCloseDate": "Sat Oct 18 2025",
+          "probability": 30,
+          "value": 25000000,
+          "expectedValue": 7500000
+        },
+        {
+          "domain": "tesla.musk",
+          "company": "Tesla Inc.",
+          "projectedCloseDate": "Sun Nov 02 2025",
+          "probability": 25,
+          "value": 50000000,
+          "expectedValue": 12500000
+        },
+        {
+          "domain": "bitcoin.legend",
+          "company": "Bitcoin Industry",
+          "projectedCloseDate": "Mon Nov 17 2025",
+          "probability": 35,
+          "value": 30000000,
+          "expectedValue": 10500000
+        },
+        {
+          "domain": "amazon.shop",
+          "company": "Amazon Inc.",
+          "projectedCloseDate": "Tue Dec 02 2025",
+          "probability": 15,
+          "value": 100000000,
+          "expectedValue": 15000000
+        },
+        {
+          "domain": "superbowl.nfl",
+          "company": "National Football League",
+          "projectedCloseDate": "Thu Jan 01 2026",
+          "probability": 20,
+          "value": 75000000,
+          "expectedValue": 15000000
+        }
+      ]
+    },
+    "activities": {
+      "totalActivities": 3,
+      "last30Days": 3,
+      "activityBreakdown": {
+        "email_sent": 3
+      },
+      "mostActivePartnership": {
+        "domain": "tesla.musk",
+        "activities": 1
+      },
+      "upcomingActivities": [
+        {
+          "domain": "amazon.shop",
+          "company": "Amazon Inc.",
+          "action": "initial_outreach",
+          "priority": "highest",
+          "value": 100000000
+        },
+        {
+          "domain": "superbowl.nfl",
+          "company": "National Football League",
+          "action": "conference_networking",
+          "priority": "high",
+          "value": 75000000
+        },
+        {
+          "domain": "tesla.musk",
+          "company": "Tesla Inc.",
+          "action": "twitter_engagement",
+          "priority": "highest",
+          "value": 50000000
+        },
+        {
+          "domain": "bitcoin.legend",
+          "company": "Bitcoin Industry",
+          "action": "crypto_community_engagement",
+          "priority": "medium",
+          "value": 30000000
+        },
+        {
+          "domain": "opensea.nft",
+          "company": "OpenSea",
+          "action": "linkedin_connection",
+          "priority": "high",
+          "value": 25000000
+        },
+        {
+          "domain": "uniswap.defi",
+          "company": "Uniswap Labs",
+          "action": "defi_community_engagement",
+          "priority": "medium",
+          "value": 20000000
+        }
+      ]
+    },
+    "recommendations": [
+      {
+        "type": "improve_messaging",
+        "action": "Consider revising email templates - response rate below 10%",
+        "priority": "medium"
+      }
+    ],
+    "nextActions": [
+      {
+        "domain": "amazon.shop",
+        "company": "Amazon Inc.",
+        "currentStatus": "outreach_active",
+        "recommendedAction": "initial_outreach",
+        "priority": "highest",
+        "urgency": "normal"
+      },
+      {
+        "domain": "tesla.musk",
+        "company": "Tesla Inc.",
+        "currentStatus": "outreach_active",
+        "recommendedAction": "twitter_engagement",
+        "priority": "highest",
+        "urgency": "normal"
+      },
+      {
+        "domain": "opensea.nft",
+        "company": "OpenSea",
+        "currentStatus": "outreach_active",
+        "recommendedAction": "linkedin_connection",
+        "priority": "high",
+        "urgency": "normal"
+      },
+      {
+        "domain": "superbowl.nfl",
+        "company": "National Football League",
+        "currentStatus": "outreach_ready",
+        "recommendedAction": "conference_networking",
+        "priority": "high",
+        "urgency": "normal"
+      },
+      {
+        "domain": "bitcoin.legend",
+        "company": "Bitcoin Industry",
+        "currentStatus": "outreach_ready",
+        "recommendedAction": "crypto_community_engagement",
+        "priority": "medium",
+        "urgency": "normal"
+      },
+      {
+        "domain": "uniswap.defi",
+        "company": "Uniswap Labs",
+        "currentStatus": "outreach_ready",
+        "recommendedAction": "defi_community_engagement",
+        "priority": "medium",
+        "urgency": "normal"
+      }
+    ]
+  },
+  "rawData": {
+    "partnerships": {
+      "amazon.shop": {
+        "company": "Amazon Inc.",
+        "domain": "amazon.shop",
+        "annualValue": 100000000,
+        "fiveYearValue": 380000000,
+        "priority": "highest",
+        "status": "outreach_active",
+        "contacts": 4,
+        "emailsSent": 1,
+        "responseRate": 0,
+        "lastActivity": "2025-09-04T03:13:37.316Z",
+        "nextAction": "initial_outreach",
+        "probability": 15,
+        "timeline": "90 days to agreement"
+      },
+      "tesla.musk": {
+        "company": "Tesla Inc.",
+        "domain": "tesla.musk",
+        "annualValue": 50000000,
+        "fiveYearValue": 190000000,
+        "priority": "highest",
+        "status": "outreach_active",
+        "contacts": 4,
+        "emailsSent": 1,
+        "responseRate": 0,
+        "lastActivity": "2025-09-04T03:13:37.291Z",
+        "nextAction": "twitter_engagement",
+        "probability": 25,
+        "timeline": "60 days to agreement"
+      },
+      "opensea.nft": {
+        "company": "OpenSea",
+        "domain": "opensea.nft",
+        "annualValue": 25000000,
+        "fiveYearValue": 94000000,
+        "priority": "high",
+        "status": "outreach_active",
+        "contacts": 4,
+        "emailsSent": 1,
+        "responseRate": 0,
+        "lastActivity": "2025-09-04T03:13:37.316Z",
+        "nextAction": "linkedin_connection",
+        "probability": 30,
+        "timeline": "45 days to agreement"
+      },
+      "superbowl.nfl": {
+        "company": "National Football League",
+        "domain": "superbowl.nfl",
+        "annualValue": 75000000,
+        "fiveYearValue": 275000000,
+        "priority": "high",
+        "status": "outreach_ready",
+        "contacts": 4,
+        "emailsSent": 0,
+        "responseRate": 0,
+        "lastActivity": null,
+        "nextAction": "conference_networking",
+        "probability": 20,
+        "timeline": "120 days to agreement"
+      },
+      "bitcoin.legend": {
+        "company": "Bitcoin Industry",
+        "domain": "bitcoin.legend",
+        "annualValue": 30000000,
+        "fiveYearValue": 113000000,
+        "priority": "medium",
+        "status": "outreach_ready",
+        "contacts": 4,
+        "emailsSent": 0,
+        "responseRate": 0,
+        "lastActivity": null,
+        "nextAction": "crypto_community_engagement",
+        "probability": 35,
+        "timeline": "75 days to agreement"
+      },
+      "uniswap.defi": {
+        "company": "Uniswap Labs",
+        "domain": "uniswap.defi",
+        "annualValue": 20000000,
+        "fiveYearValue": 76000000,
+        "priority": "medium",
+        "status": "outreach_ready",
+        "contacts": 4,
+        "emailsSent": 0,
+        "responseRate": 0,
+        "lastActivity": null,
+        "nextAction": "defi_community_engagement",
+        "probability": 40,
+        "timeline": "30 days to agreement"
+      }
+    },
+    "activities": [
+      {
+        "timestamp": "2025-09-04T03:13:37.291Z",
+        "domain": "tesla.musk",
+        "company": "Tesla Inc.",
+        "activity": "email_sent",
+        "details": "Initial partnership proposal sent via Twitter DM",
+        "contact": "Elon Musk",
+        "outcome": "pending",
+        "nextAction": "await_response",
+        "priority": "medium"
+      },
+      {
+        "timestamp": "2025-09-04T03:13:37.316Z",
+        "domain": "amazon.shop",
+        "company": "Amazon Inc.",
+        "activity": "email_sent",
+        "details": "Executive summary email sent to CEO",
+        "contact": "Andy Jassy",
+        "outcome": "pending",
+        "nextAction": "follow_up_in_3_days",
+        "priority": "medium"
+      },
+      {
+        "timestamp": "2025-09-04T03:13:37.316Z",
+        "domain": "opensea.nft",
+        "company": "OpenSea",
+        "activity": "email_sent",
+        "details": "LinkedIn connection request with partnership mention",
+        "contact": "Devin Finzer",
+        "outcome": "pending",
+        "nextAction": "await_connection_acceptance",
+        "priority": "medium"
+      }
+    ],
+    "metrics": {
+      "totalPartnerships": 6,
+      "totalAnnualValue": 300000000,
+      "totalFiveYearValue": 1128000000,
+      "averageDealSize": 50000000,
+      "totalContacts": 24,
+      "totalEmailsScheduled": 96,
+      "overallResponseRate": 0,
+      "pipelineValue": 175000000,
+      "expectedRevenue": 35000000,
+      "activeCampaigns": 3,
+      "completedOutreach": 0,
+      "meetingsScheduled": 0,
+      "proposalsSent": 6,
+      "dealsInNegotiation": 0,
+      "signedDeals": 0
+    }
+  },
+  "exportTimestamp": "2025-09-04T03:13:37.485Z"
+}

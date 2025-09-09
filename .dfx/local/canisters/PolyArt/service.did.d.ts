@@ -20,6 +20,22 @@ export interface CanisterCreature {
 }
 export type CreatureType = { 'Bear' : null } |
   { 'Bull' : null };
+export interface DomainNFT {
+  'id' : bigint,
+  'tld' : string,
+  'purchase_price' : bigint,
+  'dns_records' : Array<[string, string]>,
+  'domain' : string,
+  'image_url' : string,
+  'owner' : Principal,
+  'metadata' : string,
+  'last_resolution_check' : bigint,
+  'transfer_count' : bigint,
+  'expiry_timestamp' : [] | [bigint],
+  'registrar' : Principal,
+  'registration_timestamp' : bigint,
+  'is_lifetime' : boolean,
+}
 export interface NFT {
   'id' : bigint,
   'image_url' : string,
@@ -36,17 +52,43 @@ export type RarityTier = { 'Epic' : null } |
   { 'Common' : null };
 export type Result = { 'ok' : null } |
   { 'err' : string };
-export type Result_1 = { 'ok' : bigint } |
+export type Result_1 = {
+    'ok' : { 'records' : Array<[string, string]>, 'owner' : Principal }
+  } |
   { 'err' : string };
-export type Result_2 = { 'ok' : { 'tokenId' : bigint } } |
+export type Result_10 = { 'ok' : Array<[string, string]> } |
   { 'err' : string };
-export type Result_3 = { 'ok' : Principal } |
+export type Result_11 = {
+    'ok' : { 'skipped' : bigint, 'errors' : bigint, 'registered' : bigint }
+  } |
   { 'err' : string };
-export type Result_4 = { 'ok' : NFT } |
+export type Result_12 = { 'ok' : { 'successCount' : bigint } } |
   { 'err' : string };
-export type Result_5 = { 'ok' : { 'creatures' : Array<CanisterCreature> } } |
+export type Result_2 = { 'ok' : { 'recovered' : bigint, 'skipped' : bigint } } |
+  { 'err' : string };
+export type Result_3 = {
+    'ok' : { 'tokenId' : bigint, 'price' : bigint, 'transactionId' : string }
+  } |
+  { 'err' : string };
+export type Result_4 = { 'ok' : { 'tokenId' : bigint } } |
+  { 'err' : string };
+export type Result_5 = {
+    'ok' : { 'tokenIds' : Array<bigint>, 'count' : bigint }
+  } |
+  { 'err' : string };
+export type Result_7 = { 'ok' : bigint } |
+  { 'err' : string };
+export type Result_8 = { 'ok' : Principal } |
+  { 'err' : string };
+export type Result_9 = { 'ok' : NFT } |
   { 'err' : string };
 export interface _SERVICE {
+  'batchSetDNSRecords' : ActorMethod<
+    [Array<[string, string, string]>],
+    Result_12
+  >,
+  'batchUpdateDomainImages' : ActorMethod<[Array<[bigint, string]>], Result_7>,
+  'bulkRegisterDomainsGlobally' : ActorMethod<[], Result_11>,
   'calculateRevenueShare' : ActorMethod<[bigint], bigint>,
   'distributeListingRevenue' : ActorMethod<[string, bigint, string], Result>,
   'distributeRevenue' : ActorMethod<[bigint, string], Result>,
@@ -54,7 +96,18 @@ export interface _SERVICE {
     [],
     Array<[bigint, CanisterCreature]>
   >,
+  'getAllDomainNFTs' : ActorMethod<[], Array<[bigint, DomainNFT]>>,
+  'getAllDomainsIncludingOld' : ActorMethod<
+    [],
+    {
+      'current_storage' : Array<[bigint, DomainNFT]>,
+      'total_count' : bigint,
+      'old_storage' : Array<[bigint, DomainNFT]>,
+    }
+  >,
   'getAllNFTs' : ActorMethod<[], Array<[bigint, NFT]>>,
+  'getDNSRecords' : ActorMethod<[string], Result_10>,
+  'getDomainsByOwner' : ActorMethod<[Principal], Array<[bigint, DomainNFT]>>,
   'getEcosystemStats' : ActorMethod<
     [],
     {
@@ -68,21 +121,59 @@ export interface _SERVICE {
     [],
     { 'total' : bigint, 'minted' : bigint, 'remaining' : bigint }
   >,
+  'getOldStorageDomains' : ActorMethod<[], Array<[bigint, DomainNFT]>>,
   'getTradingDiscount' : ActorMethod<[Principal], bigint>,
-  'getUserCanisterCreatures' : ActorMethod<[string], Result_5>,
-  'icrc7_metadata' : ActorMethod<[bigint], Result_4>,
-  'icrc7_owner_of' : ActorMethod<[bigint], Result_3>,
+  'http_request' : ActorMethod<
+    [
+      {
+        'url' : string,
+        'method' : string,
+        'body' : Uint8Array | number[],
+        'headers' : Array<[string, string]>,
+      },
+    ],
+    {
+      'body' : Uint8Array | number[],
+      'headers' : Array<[string, string]>,
+      'streaming_strategy' : [] | [{ 'callback' : [Principal, string] }],
+      'status_code' : number,
+    }
+  >,
+  'icrc7_metadata' : ActorMethod<[bigint], Result_9>,
+  'icrc7_owner_of' : ActorMethod<[bigint], Result_8>,
+  'isDomainAvailable' : ActorMethod<[string], boolean>,
   'mint' : ActorMethod<
     [Principal, Principal, string, string, bigint],
-    Result_1
+    Result_7
   >,
   'mintBitcoinOrdinal' : ActorMethod<
     [Principal, Principal, string, string, string, bigint],
-    Result_1
+    Result_7
   >,
   'mintCanisterCreature' : ActorMethod<
     [Principal, CreatureType, RarityTier, string, string, string],
-    Result_1
+    Result_7
+  >,
+  'mintDomain' : ActorMethod<
+    [Principal, string, string, bigint, boolean, string, string],
+    Result_4
+  >,
+  'mintDomainsBulk' : ActorMethod<
+    [
+      Principal,
+      Array<
+        {
+          'tld' : string,
+          'purchase_price' : bigint,
+          'domain' : string,
+          'image_url' : string,
+          'metadata' : string,
+          'is_lifetime' : boolean,
+        }
+      >,
+      string,
+    ],
+    Result_5
   >,
   'mintLaunchCanisterCreature' : ActorMethod<
     [
@@ -95,15 +186,19 @@ export interface _SERVICE {
         'ordinal_id' : string,
       },
     ],
-    Result_2
+    Result_4
   >,
-  'purchaseCanisterCreature' : ActorMethod<
-    [bigint, string, CreatureType, RarityTier, number],
-    Result_1
-  >,
+  'purchaseDomain' : ActorMethod<[string, string, string, boolean], Result_3>,
   'recordEcosystemRevenue' : ActorMethod<[bigint], Result>,
+  'recoverDomainsFromOldStorage' : ActorMethod<[], Result_2>,
+  'resolveDomain' : ActorMethod<[string], Result_1>,
+  'setDNSRecord' : ActorMethod<[string, string, string], Result>,
+  'setEcosystemDomainRouting' : ActorMethod<[string, string], Result>,
   'stakeCanisterCreature' : ActorMethod<[bigint, bigint], Result>,
   'transferCanisterCreature' : ActorMethod<[bigint, Principal], Result>,
+  'transferDomain' : ActorMethod<[bigint, Principal], Result>,
+  'updateDomainImage' : ActorMethod<[bigint, string], Result>,
+  'verifyDomainOwnership' : ActorMethod<[string, Principal], boolean>,
 }
 export declare const idlFactory: IDL.InterfaceFactory;
 export declare const init: (args: { IDL: typeof IDL }) => IDL.Type[];

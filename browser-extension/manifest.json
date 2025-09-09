@@ -1,0 +1,97 @@
+{
+  "manifest_version": 3,
+  "name": "Revolutionary Internet Browser - Polyglot.fi",
+  "version": "1.0.0",
+  "description": "Access 956+ decentralized domains across 32 custom TLDs (.btc, .eth, .sol, .zen) - Bypass Big Tech DNS!",
+  
+  "permissions": [
+    "webRequest",
+    "webRequestBlocking", 
+    "declarativeNetRequest",
+    "storage",
+    "activeTab",
+    "tabs"
+  ],
+  
+  "host_permissions": [
+    "*://*.btc/*",
+    "*://*.eth/*", 
+    "*://*.sol/*",
+    "*://*.zen/*",
+    "*://*.dao/*",
+    "*://*.defi/*",
+    "*://*.nft/*",
+    "*://*.web3/*",
+    "*://*.crypto/*",
+    "*://*.dex/*",
+    "*://*.swap/*",
+    "*://*.icp/*",
+    "*://*.matic/*",
+    "*://*.arb/*",
+    "*://*.op/*",
+    "*://*.avax/*",
+    "*://*.dot/*",
+    "*://*.atom/*",
+    "*://*.shop/*",
+    "*://*.store/*",
+    "*://*.app/*",
+    "*://*.game/*",
+    "*://*.ai/*",
+    "*://*.meme/*",
+    "*://*.fun/*",
+    "*://*.cool/*",
+    "*://*.space/*",
+    "*://*.pizza/*",
+    "*://*.coffee/*",
+    "*://*.music/*",
+    "*://*.art/*",
+    "*://*.photo/*",
+    "https://vzfue-giaaa-aaaao-a4oya-cai.ic0.app/*",
+    "https://*.ic0.app/*"
+  ],
+
+  "background": {
+    "service_worker": "background.js"
+  },
+  
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content-script.js"],
+      "run_at": "document_start"
+    }
+  ],
+  
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Revolutionary Internet Access",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png", 
+      "128": "icons/icon-128.png"
+    }
+  },
+  
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "revolutionary_domains",
+        "enabled": true,
+        "path": "rules.json"
+      }
+    ]
+  },
+  
+  "web_accessible_resources": [
+    {
+      "resources": ["inject.js"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

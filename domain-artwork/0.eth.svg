@@ -1,0 +1,43 @@
+<svg width="512" height="512" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#ff6b35;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#f7931e;stop-opacity:1" />
+        </linearGradient>
+        <linearGradient id="forSaleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" style="stop-color:#ff6b35;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#f7931e;stop-opacity:1" />
+        </linearGradient>
+    </defs>
+    
+    <!-- Background -->
+    <rect width="512" height="512" fill="url(#bg)"/>
+    
+    <!-- Domain Name -->
+    <text x="256" y="200" font-family="Arial, sans-serif" font-size="48" font-weight="bold" text-anchor="middle" fill="white">
+        0
+    </text>
+    
+    <!-- TLD -->
+    <text x="256" y="250" font-family="Arial, sans-serif" font-size="32" text-anchor="middle" fill="white" opacity="0.9">
+        .ETH
+    </text>
+    
+    <!-- FOR SALE Sign -->
+    <rect x="50" y="300" width="412" height="60" fill="url(#forSaleGrad)" rx="10"/>
+    <text x="256" y="340" font-family="Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="white">
+        🏷️ FOR SALE - 4,200,000 POLY
+    </text>
+    
+    <!-- Category Badge -->
+    <rect x="150" y="380" width="212" height="40" fill="rgba(255,255,255,0.2)" rx="20"/>
+    <text x="256" y="405" font-family="Arial, sans-serif" font-size="16" text-anchor="middle" fill="white">
+        SINGLECHAR
+    </text>
+    
+    <!-- NFT Badge -->
+    <circle cx="450" cy="62" r="30" fill="rgba(0,0,0,0.3)"/>
+    <text x="450" y="70" font-family="Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="white">
+        NFT
+    </text>
+</svg>

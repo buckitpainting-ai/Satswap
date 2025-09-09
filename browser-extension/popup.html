@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Revolutionary Internet Browser</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            width: 380px;
+            min-height: 500px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .logo {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .subtitle {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            padding: 15px;
+            background: rgba(255,255,255,0.1);
+            margin: 10px 0;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .stat-label {
+            font-size: 10px;
+            opacity: 0.8;
+        }
+        
+        .search-container {
+            padding: 20px;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 25px;
+            background: rgba(255,255,255,0.9);
+            color: #333;
+            font-size: 14px;
+            outline: none;
+        }
+        
+        .search-input::placeholder {
+            color: #666;
+        }
+        
+        .domains-list {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+        
+        .domain-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            background: rgba(255,255,255,0.1);
+            margin: 5px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .domain-item:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateX(5px);
+        }
+        
+        .domain-icon {
+            font-size: 16px;
+            margin-right: 10px;
+        }
+        
+        .domain-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .quick-access {
+            padding: 20px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .quick-access h3 {
+            font-size: 14px;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+        
+        .quick-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .quick-btn {
+            padding: 8px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .quick-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.05);
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 15px;
+            font-size: 10px;
+            opacity: 0.7;
+            background: rgba(0,0,0,0.2);
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">🚀 Revolutionary Internet</div>
+        <div class="subtitle">Access 956+ Decentralized Domains</div>
+    </div>
+    
+    <div class="stats">
+        <div class="stat">
+            <div class="stat-number" id="totalDomains">956+</div>
+            <div class="stat-label">Domains</div>
+        </div>
+        <div class="stat">
+            <div class="stat-number" id="totalTLDs">32</div>
+            <div class="stat-label">TLDs</div>
+        </div>
+        <div class="stat">
+            <div class="stat-number" id="todayVisits">--</div>
+            <div class="stat-label">Today</div>
+        </div>
+    </div>
+    
+    <div class="search-container">
+        <input 
+            type="text" 
+            class="search-input" 
+            id="domainSearch" 
+            placeholder="🔍 Search revolutionary domains..."
+            autocomplete="off"
+        >
+        
+        <div class="domains-list" id="domainsList">
+            <!-- Populated by JavaScript -->
+        </div>
+    </div>
+    
+    <div class="quick-access">
+        <h3>🎯 Featured Domains</h3>
+        <div class="quick-buttons">
+            <button class="quick-btn" onclick="visitDomain('polyglot', 'btc')">
+                🌐 polyglot.btc
+            </button>
+            <button class="quick-btn" onclick="visitDomain('defi', 'eth')">
+                💰 defi.eth
+            </button>
+            <button class="quick-btn" onclick="visitDomain('gaming', 'zen')">
+                🎮 gaming.zen
+            </button>
+            <button class="quick-btn" onclick="visitDomain('nft', 'sol')">
+                🎨 nft.sol
+            </button>
+            <button class="quick-btn" onclick="visitDomain('swap', 'dex')">
+                🔄 swap.dex
+            </button>
+            <button class="quick-btn" onclick="visitDomain('wallet', 'crypto')">
+                💎 wallet.crypto
+            </button>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <div>Powered by Internet Computer</div>
+        <div>Zero dependencies • True decentralization</div>
+    </div>
+    
+    <script src="popup.js"></script>
+</body>
+</html>

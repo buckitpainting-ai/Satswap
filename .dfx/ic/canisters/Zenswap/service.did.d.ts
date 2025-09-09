@@ -25,21 +25,62 @@ export interface CrossChainTokenInfo {
   'symbol' : string,
   'liquidityPools' : Array<string>,
 }
-export type Result = { 'ok' : string } |
+export type Result = { 'ok' : bigint } |
   { 'err' : string };
-export type Result_1 = { 'ok' : Array<TokenInfo> } |
+export type Result_1 = { 'ok' : string } |
   { 'err' : string };
-export type Result_2 = { 'ok' : Array<CrossChainTokenInfo> } |
+export type Result_10 = {
+    'ok' : {
+      'bestQuote' : SwapQuote,
+      'savingsPercent' : number,
+      'allQuotes' : Array<SwapQuote>,
+    }
+  } |
   { 'err' : string };
-export type Result_3 = {
+export type Result_11 = { 'ok' : TradeResult } |
+  { 'err' : string };
+export type Result_12 = { 'ok' : SwapResult } |
+  { 'err' : string };
+export type Result_13 = {
+    'ok' : {
+      'fee' : bigint,
+      'txId' : bigint,
+      'amountOut' : bigint,
+      'aiSavings' : number,
+      'mevPrevented' : boolean,
+    }
+  } |
+  { 'err' : string };
+export type Result_14 = {
+    'ok' : {
+      'polyReceived' : bigint,
+      'txId' : bigint,
+      'message' : string,
+      'ckbtcToTreasury' : bigint,
+    }
+  } |
+  { 'err' : string };
+export type Result_15 = { 'ok' : TokenInfo } |
+  { 'err' : string };
+export type Result_16 = { 'ok' : CrossChainTokenInfo } |
+  { 'err' : string };
+export type Result_2 = { 'ok' : Array<TokenInfo> } |
+  { 'err' : string };
+export type Result_3 = { 'ok' : Array<CrossChainTokenInfo> } |
+  { 'err' : string };
+export type Result_4 = {
     'ok' : Array<[CrossChainTokenInfo, CrossChainTokenInfo]>
   } |
   { 'err' : string };
-export type Result_4 = { 'ok' : bigint } |
+export type Result_5 = { 'ok' : SwapQuote } |
   { 'err' : string };
-export type Result_5 = { 'ok' : Array<[ChainType, ChainType]> } |
+export type Result_6 = { 'ok' : Array<[ChainType, ChainType]> } |
   { 'err' : string };
-export type Result_6 = {
+export type Result_7 = {
+    'ok' : { 'ckbtcToTreasury' : bigint, 'expectedPoly' : bigint }
+  } |
+  { 'err' : string };
+export type Result_8 = {
     'ok' : {
       'estimatedOutput' : bigint,
       'swapFee' : bigint,
@@ -49,7 +90,7 @@ export type Result_6 = {
     }
   } |
   { 'err' : string };
-export type Result_7 = {
+export type Result_9 = {
     'ok' : {
       'estimatedOutput' : bigint,
       'swapFee' : bigint,
@@ -58,10 +99,20 @@ export type Result_7 = {
     }
   } |
   { 'err' : string };
-export type Result_8 = { 'ok' : TokenInfo } |
-  { 'err' : string };
-export type Result_9 = { 'ok' : CrossChainTokenInfo } |
-  { 'err' : string };
+export interface SwapQuote {
+  'dex' : string,
+  'priceImpact' : number,
+  'estimatedGas' : bigint,
+  'amountOut' : bigint,
+  'route' : Array<string>,
+}
+export interface SwapResult {
+  'fee' : bigint,
+  'txId' : bigint,
+  'amountIn' : bigint,
+  'amountOut' : bigint,
+  'route' : Array<string>,
+}
 export interface TokenInfo {
   'fee' : bigint,
   'principal' : Principal,
@@ -76,40 +127,101 @@ export interface TokenInfo {
   'standard' : string,
   'symbol' : string,
 }
+export interface TradeResult {
+  'dex' : string,
+  'transaction_hash' : string,
+  'amount_out' : bigint,
+  'fee_paid' : bigint,
+  'price_impact' : number,
+  'amount_in' : bigint,
+}
 export interface _SERVICE {
-  'addCustomCrossChainToken' : ActorMethod<[ChainType, string], Result_9>,
-  'addCustomTokenViaIndexer' : ActorMethod<[Principal], Result_8>,
+  'addCustomCrossChainToken' : ActorMethod<[ChainType, string], Result_16>,
+  'addCustomTokenViaIndexer' : ActorMethod<[Principal], Result_15>,
+  'buyPolyHere' : ActorMethod<[Principal, bigint, bigint], Result_14>,
   'enhancedCrossChainSwap' : ActorMethod<
     [ChainType, string, ChainType, string, bigint],
-    Result
+    Result_1
   >,
-  'getAllCrossChainTokens' : ActorMethod<[], Result_2>,
-  'getAvailableTokensFromIndexer' : ActorMethod<[], Result_1>,
-  'getBridgeableTokens' : ActorMethod<[], Result_2>,
+  'executeAIOptimizedBitcoinSwap' : ActorMethod<
+    [bigint, string, string, Principal, string],
+    Result_13
+  >,
+  'executeSwap' : ActorMethod<[bigint, string, string, Principal], Result_12>,
+  'executeSwapOnDEX' : ActorMethod<[string, string, bigint, string], Result_11>,
+  'get1inchQuote' : ActorMethod<[string, string, bigint], Result_5>,
+  'getAggregatedLiquidity' : ActorMethod<
+    [string],
+    {
+      'totalLiquidity' : bigint,
+      'bestRate' : number,
+      'sources' : Array<
+        { 'apy' : number, 'dex' : string, 'liquidity' : bigint }
+      >,
+    }
+  >,
+  'getAllCrossChainTokens' : ActorMethod<[], Result_3>,
+  'getAllSupportedDexs' : ActorMethod<[], Array<string>>,
+  'getAvailableTokensFromIndexer' : ActorMethod<[], Result_2>,
+  'getBestQuoteFromAllDEXs' : ActorMethod<[string, string, bigint], Result_10>,
+  'getBitcoinL2Status' : ActorMethod<
+    [],
+    {
+      'aiOptimization' : boolean,
+      'active' : boolean,
+      'quantumResistant' : boolean,
+    }
+  >,
+  'getBridgeableTokens' : ActorMethod<[], Result_3>,
+  'getCamelotQuote' : ActorMethod<[string, string, bigint], Result_5>,
+  'getCetusQuote' : ActorMethod<[string, string, bigint], Result_5>,
   'getCrossChainSwapEstimate' : ActorMethod<
     [ChainType, string, ChainType, string, bigint],
-    Result_7
+    Result_9
   >,
-  'getCrossChainSwapStatus' : ActorMethod<[string], Result>,
+  'getCrossChainSwapStatus' : ActorMethod<[string], Result_1>,
   'getEnhancedCrossChainSwapEstimate' : ActorMethod<
     [ChainType, string, ChainType, string, bigint],
-    Result_6
+    Result_8
   >,
+  'getFeeBalance' : ActorMethod<[], bigint>,
+  'getICDexQuote' : ActorMethod<[string, string, bigint], Result_5>,
+  'getICPSwapQuote' : ActorMethod<[string, string, bigint], Result_5>,
+  'getInfinitySwapQuote' : ActorMethod<[string, string, bigint], Result_5>,
+  'getJupiterQuote' : ActorMethod<[string, string, bigint], Result_5>,
+  'getKongSwapQuote' : ActorMethod<[string, string, bigint], Result_5>,
+  'getPancakeSwapQuote' : ActorMethod<[string, string, bigint], Result_5>,
+  'getPolyQuote' : ActorMethod<[Principal, bigint], Result_7>,
   'getPrice' : ActorMethod<[Principal], bigint>,
-  'getSupportedCrossChainRoutes' : ActorMethod<[], Result_5>,
+  'getQuickSwapQuote' : ActorMethod<[string, string, bigint], Result_5>,
+  'getRaydiumQuote' : ActorMethod<[string, string, bigint], Result_5>,
+  'getRevenueStats' : ActorMethod<
+    [],
+    {
+      'totalFeesCollected' : bigint,
+      'profitsReserve' : bigint,
+      'totalProfitsDistributed' : bigint,
+    }
+  >,
+  'getSonicQuote' : ActorMethod<[string, string, bigint], Result_5>,
+  'getSupportedCrossChainRoutes' : ActorMethod<[], Result_6>,
   'getSupportedTokens' : ActorMethod<[], Array<Principal>>,
-  'getSwapEstimate' : ActorMethod<[Principal, Principal, bigint], Result_4>,
+  'getSushiSwapQuote' : ActorMethod<[string, string, bigint], Result_5>,
+  'getSwapEstimate' : ActorMethod<[Principal, Principal, bigint], Result>,
   'getSwapEstimateWithIndexer' : ActorMethod<
     [Principal, Principal, bigint],
-    Result_4
+    Result
   >,
-  'getTokenCountFromIndexer' : ActorMethod<[], Result_4>,
-  'getTokensByChain' : ActorMethod<[ChainType], Result_2>,
-  'getVerifiedTokensForSwap' : ActorMethod<[], Result_1>,
-  'getWrappedTokenPairs' : ActorMethod<[], Result_3>,
-  'searchCrossChainTokens' : ActorMethod<[string], Result_2>,
-  'searchTokensViaIndexer' : ActorMethod<[string], Result_1>,
-  'swap' : ActorMethod<[Principal, Principal, bigint], Result>,
+  'getTokenCountFromIndexer' : ActorMethod<[], Result>,
+  'getTokenPrice' : ActorMethod<[string, string], Result>,
+  'getTokensByChain' : ActorMethod<[ChainType], Result_3>,
+  'getUniswapV3Quote' : ActorMethod<[string, string, bigint], Result_5>,
+  'getVerifiedTokensForSwap' : ActorMethod<[], Result_2>,
+  'getWrappedTokenPairs' : ActorMethod<[], Result_4>,
+  'searchCrossChainTokens' : ActorMethod<[string], Result_3>,
+  'searchTokensViaIndexer' : ActorMethod<[string], Result_2>,
+  'swap' : ActorMethod<[Principal, Principal, bigint], Result_1>,
+  'swapTokens' : ActorMethod<[string, string, bigint], Result>,
 }
 export declare const idlFactory: IDL.InterfaceFactory;
 export declare const init: (args: { IDL: typeof IDL }) => IDL.Type[];

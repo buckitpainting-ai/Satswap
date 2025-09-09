@@ -3,7 +3,7 @@
     "poly_token_canister": {
       "type": "motoko",
       "main": "src/poly_token_canister/main.mo",
-      "init_arg": "(record {token_name = \"Polyglot.fi Token\"; token_symbol = \"POLY\"; owner = principal \"u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae\"; profits_principal = principal \"aezq6-rc6yr-dm3zc-6z7fy-hqhdr-4yifo-i7czi-keaf6-knnvp-4jefh-oae\"; first_mint_amount = 100000000000000000; profits_allocation = 1000000000000000; total_supply_cap = 535000000000000000; transaction_fee_percent = 0.04; archive_options = opt record {trigger_threshold = 2000; num_blocks_to_archive = 1000; controller_id = principal \"u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae\"; }; feature_flags = opt record {icrc2 = true; };})",
+      "init_arg": "(record {token_name = \"Polyglot.fi Token\"; token_symbol = \"POLY\"; owner = principal \"b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae\"; profits_principal = principal \"b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae\"; first_mint_amount = 100000000000000000; profits_allocation = 1000000000000000; total_supply_cap = 535000000000000000; transaction_fee_percent = 0.04; archive_options = opt record {trigger_threshold = 2000; num_blocks_to_archive = 1000; controller_id = principal \"b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae\"; }; feature_flags = opt record {icrc2 = true; };})",
       "candid": "src/poly_token_canister/main.did"
     },
     "wisemangovern_canister": {
@@ -14,8 +14,7 @@
         "PolyArt",
         "Zenlaunch",
         "Zenswap",
-        "poly_wallet_canister",
-        "zenslots"
+        "poly_wallet_canister"
       ]
     },
     "PolyArt": {
@@ -26,8 +25,7 @@
         "ckbtc_ledger",
         "cketh_ledger",
         "ckusdc_ledger",
-        "cksol_ledger",
-        "funnai_token_canister"
+        "cksol_ledger"
       ]
     },
     "Zenlaunch": {
@@ -38,8 +36,7 @@
         "ckbtc_ledger",
         "cketh_ledger",
         "ckusdc_ledger",
-        "cksol_ledger",
-        "funnai_token_canister"
+        "cksol_ledger"
       ]
     },
     "nft_marketplace_canister": {
@@ -50,19 +47,7 @@
         "ckbtc_ledger",
         "cketh_ledger",
         "ckusdc_ledger",
-        "cksol_ledger",
-        "funnai_token_canister"
-      ]
-    },
-    "website_builder_canister": {
-      "type": "motoko",
-      "main": "src/website_builder_canister/main.mo",
-      "candid": "src/website_builder_canister/main.did",
-      "dependencies": [
-        "poly_token_canister",
-        "nft_marketplace_canister",
-        "poly_wallet_canister",
-        "poly_frontend_canister"
+        "cksol_ledger"
       ]
     },
     "ckbtc_ledger": {
@@ -89,31 +74,6 @@
         "ckbtc_ledger",
         "cketh_ledger",
         "ckusdc_ledger",
-        "cksol_ledger",
-        "funnai_token_canister",
-        "token_indexer_canister",
-        "crosschain_indexer_canister"
-      ]
-    },
-    "token_indexer_canister": {
-      "type": "motoko",
-      "main": "src/token_indexer_canister/main.mo"
-    },
-    "crosschain_indexer_canister": {
-      "type": "motoko",
-      "main": "src/crosschain_indexer_canister/main.mo",
-      "candid": "src/crosschain_indexer_canister/main.did"
-    },
-    "analytics_canister": {
-      "type": "motoko",
-      "main": "src/analytics_canister/main.mo",
-      "dependencies": [
-        "crosschain_indexer_canister",
-        "Zenswap",
-        "poly_token_canister",
-        "ckbtc_ledger",
-        "cketh_ledger",
-        "ckusdc_ledger",
         "cksol_ledger"
       ]
     },
@@ -125,9 +85,82 @@
         "cketh_ledger",
         "ckusdc_ledger",
         "cksol_ledger",
-        "poly_token_canister",
-        "funnai_token_canister"
+        "poly_token_canister"
       ]
+    },
+    "polyglot_bitcoin_canister": {
+      "type": "motoko",
+      "main": "src/polyglot_bitcoin_canister/main.mo",
+      "dependencies": [
+        "ckbtc_ledger",
+        "poly_token_canister"
+      ]
+    },
+    "ai_canister": {
+      "type": "motoko",
+      "main": "src/ai_canister/voice_to_blockchain_deployer.mo",
+      "dependencies": [
+        "poly_token_canister",
+        "Zenswap"
+      ]
+    },
+    "website_builder_canister": {
+      "type": "motoko", 
+      "main": "src/website_builder_canister/main.mo",
+      "dependencies": [
+        "ai_canister",
+        "Zenswap"
+      ]
+    },
+    "zenslots": {
+      "type": "motoko",
+      "main": "src/zenslots/main.mo",
+      "dependencies": [
+        "poly_token_canister",
+        "ckbtc_ledger",
+        "Zenswap"
+      ]
+    },
+    "jackpot_nest": {
+      "type": "motoko",
+      "main": "src/jackpot_nest/main.mo",
+      "dependencies": [
+        "poly_token_canister",
+        "ckbtc_ledger"
+      ]
+    },
+    "analytics_canister": {
+      "type": "motoko",
+      "main": "src/analytics_canister/main.mo",
+      "dependencies": [
+        "poly_token_canister"
+      ]
+    },
+    "crosschain_indexer_canister": {
+      "type": "motoko",
+      "main": "src/crosschain_indexer_canister/main.mo",
+      "dependencies": [
+        "poly_token_canister"
+      ]
+    },
+    "token_indexer_canister": {
+      "type": "motoko",
+      "main": "src/token_indexer_canister/main.mo",
+      "dependencies": [
+        "poly_token_canister"
+      ]
+    },
+    "polyflow": {
+      "type": "motoko",
+      "main": "src/polyflow/main.mo",
+      "dependencies": [
+        "poly_token_canister",
+        "Zenswap"
+      ]
+    },
+    "funnai_token_canister": {
+      "type": "motoko",
+      "main": "src/funnai_token_canister/main.mo"
     },
     "poly_frontend_canister": {
       "type": "assets",
@@ -142,44 +175,11 @@
         "nft_marketplace_canister",
         "Zenswap"
       ]
-    },
-    "funnai_token_canister": {
-      "type": "motoko",
-      "main": "src/funnai_token_canister/main.mo"
-    },
-    "zenslots": {
-      "type": "motoko",
-      "main": "src/zenslots/main.mo",
-      "dependencies": [
-        "poly_token_canister",
-        "ckbtc_ledger",
-        "jackpot_nest",
-        "funnai_token_canister"
-      ]
-    },
-    "jackpot_nest": {
-      "type": "motoko",
-      "main": "src/jackpot_nest/main.mo",
-      "dependencies": [
-        "ckbtc_ledger"
-      ]
-    },
-    "ai_canister": {
-      "type": "motoko",
-      "main": "src/ai_canister/main.mo",
-      "candid": "src/ai_canister/main.did",
-      "dependencies": [
-        "website_builder_canister",
-        "Zenswap",
-        "nft_marketplace_canister",
-        "zenslots",
-        "analytics_canister"
-      ]
     }
   },
   "defaults": {
     "build": {
-      "args": ""
+      "args": "--enhanced-orthogonal-persistence"
     }
   },
   "version": 1

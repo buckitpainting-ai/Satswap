@@ -40,6 +40,8 @@ export interface LaunchedProject {
   'totalSupply' : [] | [bigint],
   'isActive' : boolean,
   'presaleEndTime' : [] | [bigint],
+  'targetAmount' : bigint,
+  'raisedAmount' : bigint,
   'isInstantLaunch' : boolean,
   'marketplaceListingId' : [] | [string],
   'liquidityAmount' : bigint,
@@ -70,11 +72,15 @@ export type PaymentToken = { 'POLY' : null } |
   { 'ckETH' : null } |
   { 'ckSOL' : null } |
   { 'ckUSDC' : null };
-export type Result = { 'ok' : string } |
+export type Result = { 'ok' : null } |
   { 'err' : string };
-export type Result_1 = { 'ok' : LaunchedProject } |
+export type Result_1 = { 'ok' : string } |
   { 'err' : string };
-export type Result_2 = { 'ok' : Array<Principal> } |
+export type Result_2 = { 'ok' : LaunchedProject } |
+  { 'err' : string };
+export type Result_3 = { 'ok' : Array<Principal> } |
+  { 'err' : string };
+export type Result_4 = { 'ok' : bigint } |
   { 'err' : string };
 export interface TokenLaunchParams {
   'presaleDuration' : [] | [bigint],
@@ -89,31 +95,73 @@ export interface TokenLaunchParams {
   'symbol' : string,
 }
 export interface _SERVICE {
-  'addToWhitelist' : ActorMethod<[Principal, Array<Principal>], Result>,
+  'addToWhitelist' : ActorMethod<[Principal, Array<Principal>], Result_1>,
   'calculateLaunchCost' : ActorMethod<
     [LaunchType, PaymentToken, Array<string>],
     { 'feeUSD' : bigint, 'feeInTokens' : bigint, 'savings' : bigint }
   >,
+  'distributeProfits' : ActorMethod<[], Result_4>,
+  'getAllProjects' : ActorMethod<[], Array<LaunchedProject>>,
+  'getBullsBearsRevenueShare' : ActorMethod<
+    [],
+    {
+      'revenueShareRate' : bigint,
+      'totalDistributed' : bigint,
+      'estimatedPerNFT' : number,
+      'accumulatedProfits' : bigint,
+    }
+  >,
+  'getEstimatedLaunchCost' : ActorMethod<[LaunchType, PaymentToken], bigint>,
   'getLaunchStats' : ActorMethod<
     [],
     {
       'activeProjects' : bigint,
+      'profitsReserve' : bigint,
       'totalProjects' : bigint,
       'totalRevenue' : bigint,
+      'totalProfitsDistributed' : bigint,
     }
   >,
   'getLaunchedProjects' : ActorMethod<[], Array<LaunchedProject>>,
   'getProjectById' : ActorMethod<[Principal], [] | [LaunchedProject]>,
+  'getProjectByNumericId' : ActorMethod<[bigint], [] | [LaunchedProject]>,
   'getProjectsByOwner' : ActorMethod<[Principal], Array<LaunchedProject>>,
-  'getWhitelist' : ActorMethod<[Principal], Result_2>,
+  'getProjectsByType' : ActorMethod<[LaunchType], Array<LaunchedProject>>,
+  'getRevenueStats' : ActorMethod<
+    [],
+    {
+      'revenueShareRate' : bigint,
+      'profitsReserve' : bigint,
+      'totalRevenue' : bigint,
+      'totalProfitsDistributed' : bigint,
+    }
+  >,
+  'getStats' : ActorMethod<
+    [],
+    {
+      'activeProjects' : bigint,
+      'averageRaise' : bigint,
+      'totalProjects' : bigint,
+      'totalRaised' : bigint,
+      'monthlyGrowth' : number,
+      'successfulProjects' : bigint,
+      'zenswapIntegrations' : bigint,
+    }
+  >,
+  'getTrendingProjects' : ActorMethod<[bigint], Array<LaunchedProject>>,
+  'getWhitelist' : ActorMethod<[Principal], Result_3>,
   'isWhitelisted' : ActorMethod<[Principal, Principal], boolean>,
-  'launchBitcoinRune' : ActorMethod<[BitcoinRuneParams], Result_1>,
-  'launchCrossChainToken' : ActorMethod<[CrossChainLaunchParams], Result_1>,
-  'launchICToken' : ActorMethod<[TokenLaunchParams], Result_1>,
-  'launchNFTCollection' : ActorMethod<[NFTLaunchParams], Result_1>,
-  'removeFromWhitelist' : ActorMethod<[Principal, Array<Principal>], Result>,
-  'togglePresale' : ActorMethod<[Principal, boolean], Result>,
+  'launchBitcoinRune' : ActorMethod<[BitcoinRuneParams], Result_2>,
+  'launchCrossChainToken' : ActorMethod<[CrossChainLaunchParams], Result_2>,
+  'launchICToken' : ActorMethod<[TokenLaunchParams], Result_2>,
+  'launchNFTCollection' : ActorMethod<[NFTLaunchParams], Result_2>,
+  'registerZenSwapIntegration' : ActorMethod<[bigint, string], Result>,
+  'removeFromWhitelist' : ActorMethod<[Principal, Array<Principal>], Result_1>,
+  'searchProjects' : ActorMethod<[string, bigint], Array<LaunchedProject>>,
+  'setCustomPricing' : ActorMethod<[LaunchType, bigint], Result>,
+  'togglePresale' : ActorMethod<[Principal, boolean], Result_1>,
   'updateDemandMetrics' : ActorMethod<[], number>,
+  'updateProjectStatus' : ActorMethod<[bigint, boolean, [] | [bigint]], Result>,
 }
 export declare const idlFactory: IDL.InterfaceFactory;
 export declare const init: (args: { IDL: typeof IDL }) => IDL.Type[];

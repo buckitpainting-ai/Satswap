@@ -4,14 +4,14 @@ import Principal "mo:base/Principal";
 import Iter "mo:base/Iter";
 import Nat32 "mo:base/Nat32";
 
-actor NFTMarketplace {
+persistent actor NFTMarketplace {
   // Canister IDs for main project components
-  let profitsPrincipal: Principal = Principal.fromText("aezq6-rc6yr-dm3zc-6z7fy-hqhdr-4yifo-i7czi-keaf6-knnvp-4jefh-oae");
-  let ownerPrincipal: Principal = Principal.fromText("u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae");
+  transient let profitsPrincipal: Principal = Principal.fromText("b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae");
+  transient let ownerPrincipal: Principal = Principal.fromText("b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae");
   
   // State for the marketplace
   private stable var listings_entries: [(Nat, Listing)] = [];
-  private var listings = Map.fromIter<Nat, Listing>(listings_entries.vals(), 10, func(a: Nat, b: Nat): Bool { a == b }, func(a: Nat): Nat32 { Nat32.fromNat(a) });
+  private transient var listings = Map.fromIter<Nat, Listing>(listings_entries.vals(), 10, func(a: Nat, b: Nat): Bool { a == b }, func(a: Nat): Nat32 { Nat32.fromNat(a) });
   private stable var nextListingId: Nat = 0;
   
   public type Listing = {
@@ -23,8 +23,8 @@ actor NFTMarketplace {
   };
   
   // Marketplace fees in ckBTC (represented as Nat for simplicity)
-  let listingFeeCKBTC = 1000000; // 0.01 ckBTC in satoshis
-  let mintingFeeCKBTC = 4000000; // 0.04 ckBTC in satoshis
+  transient let listingFeeCKBTC = 1000000; // 0.01 ckBTC in satoshis
+  transient let mintingFeeCKBTC = 4000000; // 0.04 ckBTC in satoshis
   
   // Function for an artist to list an NFT for sale
   public shared(msg) func listNFT(nftId: Nat, price: Nat) : async Result.Result<Text, Text> {

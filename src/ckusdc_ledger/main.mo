@@ -5,7 +5,7 @@ import Nat32 "mo:base/Nat32";
 import _Time "mo:base/Time";
 import Iter "mo:base/Iter";
 
-actor CkUSDC_Ledger {
+persistent actor CkUSDC_Ledger {
   
   // ICRC-1 Account type
   public type Account = {
@@ -46,7 +46,7 @@ actor CkUSDC_Ledger {
 
   // Account balances
   private stable var balances_entries: [(Account, Nat)] = [];
-  private var balances = Map.fromIter<Account, Nat>(
+  private transient var balances = Map.fromIter<Account, Nat>(
     balances_entries.vals(), 
     10, 
     func(a: Account, b: Account): Bool { 

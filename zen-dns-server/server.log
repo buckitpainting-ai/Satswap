@@ -1,0 +1,30 @@
+🚀 Starting Polyglot DNS Server
+📍 Server IP: 208.74.42.60
+🌐 Supporting 32 TLDs: zen, btc, eth, sol, icp, matic, arb, op, avax, dot, atom, defi, nft, dao, web3, crypto, dex, swap, shop, store, app, game, ai, meme, fun, cool, space, pizza, coffee, music, art, photo
+
+🎉 POLYGLOT DNS SERVER READY!
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🌐 DNS Server: Port 53
+🌍 HTTP Proxy: Port 80  
+📡 Bridge Canister: vzfue-giaaa-aaaao-a4oya-cai.ic0.app
+🎯 Supported TLDs: 32 domains
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🌍 HTTP Proxy Server running on port 80
+🔄 Proxying all supported domains to vzfue-giaaa-aaaao-a4oya-cai.ic0.app
+🌍 HTTP Request: polyglot.btc/
+🎯 Redirecting polyglot.btc to PolyArt canister
+🔄 Redirecting to: https://vzfue-giaaa-aaaao-a4oya-cai.ic0.app/
+🌍 HTTP Request: polyglot.btc/
+🎯 Redirecting polyglot.btc to PolyArt canister
+🔄 Redirecting to: https://vzfue-giaaa-aaaao-a4oya-cai.ic0.app/
+🌍 HTTP Request: polyglot.btc/
+🎯 Redirecting polyglot.btc to PolyArt canister
+🔄 Redirecting to: https://vzfue-giaaa-aaaao-a4oya-cai.ic0.app/
+🌍 HTTP Request: polyglot.btc/
+🎯 Redirecting polyglot.btc to PolyArt canister
+🔄 Redirecting to: https://vzfue-giaaa-aaaao-a4oya-cai.ic0.app/
+🌍 HTTP Request: localhost/
+❌ Unsupported domain: localhost
+🌍 HTTP Request: localhost/favicon.ico
+❌ Unsupported domain: localhost

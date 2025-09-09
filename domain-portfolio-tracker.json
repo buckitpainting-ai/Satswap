@@ -1,0 +1,471 @@
+{
+  "portfolioInfo": {
+    "owner": "b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae",
+    "totalDomains": 24,
+    "totalValue": 180000000,
+    "lastUpdated": "2025-09-02T12:00:00Z",
+    "canisterLocation": "houma-xiaaa-aaaan-qz5xq-cai.icp0.io",
+    "marketplaceCanister": "domain_marketplace_canister"
+  },
+  "domains": [
+    {
+      "tokenId": 27,
+      "domain": "polyglot.zen",
+      "tld": "zen",
+      "purchasePrice": 10000,
+      "currentValue": 250000,
+      "marketPrice": 400000,
+      "category": "brandProtection",
+      "rarity": "Epic",
+      "forSale": false,
+      "dnsRecords": ["CNAME: houma-xiaaa-aaaan-qz5xq-cai.icp0.io"],
+      "status": "Live",
+      "description": "Main DeFi platform domain - flagship of the empire"
+    },
+    {
+      "tokenId": 54,
+      "domain": "x.btc",
+      "tld": "btc", 
+      "purchasePrice": 100000,
+      "currentValue": 2000000,
+      "marketPrice": 5000000,
+      "salePrice": 3500000,
+      "category": "singleChar",
+      "rarity": "Legendary",
+      "forSale": true,
+      "status": "For Sale",
+      "description": "Ultimate single-character Bitcoin domain"
+    },
+    {
+      "tokenId": 59,
+      "domain": "ai.ai",
+      "tld": "ai",
+      "purchasePrice": 200000,
+      "currentValue": 5000000,
+      "marketPrice": 15000000,
+      "salePrice": 10000000,
+      "category": "aiRevolution",
+      "rarity": "Legendary",
+      "forSale": true,
+      "status": "For Sale",
+      "description": "The ultimate AI domain - crown jewel of tech domains"
+    },
+    {
+      "tokenId": 126,
+      "domain": "god.zen",
+      "tld": "zen",
+      "purchasePrice": 100000,
+      "currentValue": 2000000,
+      "marketPrice": 5000000,
+      "salePrice": 3500000,
+      "category": "philosophy",
+      "rarity": "Legendary", 
+      "forSale": true,
+      "status": "For Sale",
+      "description": "Divine zen domain - spiritual enlightenment meets crypto"
+    },
+    {
+      "tokenId": 131,
+      "domain": "pizza.btc",
+      "tld": "btc",
+      "purchasePrice": 500,
+      "currentValue": 2500000,
+      "marketPrice": 4000000,
+      "category": "realWorld",
+      "rarity": "Epic",
+      "forSale": true,
+      "status": "For Sale",
+      "description": "Premium food brand domain - universal appeal"
+    },
+    {
+      "tokenId": 132,
+      "domain": "nfl.btc",
+      "tld": "btc",
+      "purchasePrice": 500,
+      "currentValue": 8000000,
+      "marketPrice": 15000000,
+      "category": "sports",
+      "rarity": "Legendary",
+      "forSale": true,
+      "status": "For Sale",
+      "description": "Premier sports league domain - massive brand value"
+    },
+    {
+      "tokenId": 133,
+      "domain": "cbs.btc",
+      "tld": "btc",
+      "purchasePrice": 500,
+      "currentValue": 5000000,
+      "marketPrice": 10000000,
+      "category": "media",
+      "rarity": "Legendary",
+      "forSale": true,
+      "status": "For Sale",
+      "description": "Major media network domain - broadcasting empire"
+    },
+    {
+      "tokenId": 134,
+      "domain": "defi.btc",
+      "tld": "btc",
+      "purchasePrice": 500,
+      "currentValue": 3000000,
+      "marketPrice": 6000000,
+      "category": "finance",
+      "rarity": "Epic",
+      "forSale": true,
+      "status": "For Sale",
+      "description": "DeFi revolution meets Bitcoin - perfect combination"
+    },
+    {
+      "tokenId": 135,
+      "domain": "web3.btc",
+      "tld": "btc",
+      "purchasePrice": 500,
+      "currentValue": 4000000,
+      "marketPrice": 8000000,
+      "category": "tech",
+      "rarity": "Epic",
+      "forSale": true,
+      "status": "For Sale",
+      "description": "Web3 infrastructure on Bitcoin - future of internet"
+    },
+    {
+      "tokenId": 136,
+      "domain": "netflix.zen",
+      "tld": "zen",
+      "purchasePrice": 500,
+      "currentValue": 6000000,
+      "marketPrice": 12000000,
+      "category": "media",
+      "rarity": "Legendary",
+      "forSale": true,
+      "status": "For Sale",
+      "description": "Streaming giant meets zen philosophy - entertainment revolution"
+    },
+    {
+      "tokenId": 137,
+      "domain": "nike.btc",
+      "tld": "btc",
+      "purchasePrice": 500,
+      "currentValue": 7000000,
+      "marketPrice": 14000000,
+      "category": "lifestyle",
+      "rarity": "Legendary",
+      "forSale": true,
+      "status": "For Sale",
+      "description": "Global sportswear brand - Just Do It meets Bitcoin"
+    },
+    {
+      "tokenId": 138,
+      "domain": "starbucks.zen",
+      "tld": "zen",
+      "purchasePrice": 500,
+      "currentValue": 5500000,
+      "marketPrice": 11000000,
+      "category": "lifestyle",
+      "rarity": "Legendary",
+      "forSale": true,
+      "status": "For Sale",
+      "description": "Coffee culture meets zen mindfulness - perfect brand synergy"
+    },
+    {
+      "tokenId": 139,
+      "domain": "rolex.btc",
+      "tld": "btc",
+      "purchasePrice": 500,
+      "currentValue": 8000000,
+      "marketPrice": 16000000,
+      "category": "luxury",
+      "rarity": "Mythic",
+      "forSale": true,
+      "status": "For Sale",
+      "description": "Ultimate luxury timepiece brand - prestige meets Bitcoin"
+    },
+    {
+      "tokenId": 140,
+      "domain": "ferrari.zen",
+      "tld": "zen",
+      "purchasePrice": 500,
+      "currentValue": 9000000,
+      "marketPrice": 18000000,
+      "category": "luxury",
+      "rarity": "Mythic",
+      "forSale": true,
+      "status": "For Sale",
+      "description": "Legendary supercar brand - Italian excellence meets zen philosophy"
+    },
+    {
+      "tokenId": 141,
+      "domain": "mcdonalds.btc",
+      "tld": "btc",
+      "purchasePrice": 500,
+      "currentValue": 6000000,
+      "marketPrice": 12000000,
+      "category": "food",
+      "rarity": "Legendary",
+      "forSale": true,
+      "status": "For Sale",
+      "description": "Global fast food empire - billions served with Bitcoin"
+    },
+    {
+      "tokenId": 142,
+      "domain": "cocacola.zen",
+      "tld": "zen",
+      "purchasePrice": 500,
+      "currentValue": 7000000,
+      "marketPrice": 14000000,
+      "category": "beverages",
+      "rarity": "Legendary",
+      "forSale": true,
+      "status": "For Sale",
+      "description": "Iconic global beverage brand meets zen philosophy"
+    },
+    {
+      "tokenId": 143,
+      "domain": "disney.btc",
+      "tld": "btc",
+      "purchasePrice": 500,
+      "currentValue": 8000000,
+      "marketPrice": 16000000,
+      "category": "entertainment",
+      "rarity": "Mythic",
+      "forSale": true,
+      "status": "For Sale",
+      "description": "Magic kingdom meets digital gold - ultimate entertainment value"
+    },
+    {
+      "tokenId": 144,
+      "domain": "amazon.zen",
+      "tld": "zen",
+      "purchasePrice": 500,
+      "currentValue": 10000000,
+      "marketPrice": 20000000,
+      "category": "ecommerce",
+      "rarity": "Mythic",
+      "forSale": true,
+      "status": "For Sale",
+      "description": "E-commerce giant meets zen minimalism - mindful shopping revolution"
+    },
+    {
+      "tokenId": 145,
+      "domain": "google.btc",
+      "tld": "btc",
+      "purchasePrice": 500,
+      "currentValue": 15000000,
+      "marketPrice": 30000000,
+      "category": "tech",
+      "rarity": "Mythic",
+      "forSale": true,
+      "status": "For Sale",
+      "description": "Search giant on Bitcoin - information meets digital gold"
+    },
+    {
+      "tokenId": 146,
+      "domain": "apple.zen",
+      "tld": "zen",
+      "purchasePrice": 500,
+      "currentValue": 12000000,
+      "marketPrice": 24000000,
+      "category": "tech",
+      "rarity": "Mythic",
+      "forSale": true,
+      "status": "For Sale",
+      "description": "Innovation meets zen design philosophy - perfect synergy"
+    },
+    {
+      "tokenId": 147,
+      "domain": "microsoft.btc",
+      "tld": "btc",
+      "purchasePrice": 500,
+      "currentValue": 11000000,
+      "marketPrice": 22000000,
+      "category": "tech",
+      "rarity": "Mythic",
+      "forSale": true,
+      "status": "For Sale",
+      "description": "Software empire embraces Bitcoin - enterprise blockchain future"
+    },
+    {
+      "tokenId": 148,
+      "domain": "tesla.zen",
+      "tld": "zen",
+      "purchasePrice": 500,
+      "currentValue": 9000000,
+      "marketPrice": 18000000,
+      "category": "automotive",
+      "rarity": "Legendary",
+      "forSale": true,
+      "status": "For Sale",
+      "description": "Electric vehicle revolution meets zen sustainability"
+    },
+    {
+      "tokenId": 149,
+      "domain": "spacex.btc",
+      "tld": "btc",
+      "purchasePrice": 500,
+      "currentValue": 8000000,
+      "marketPrice": 16000000,
+      "category": "aerospace",
+      "rarity": "Legendary",
+      "forSale": true,
+      "status": "For Sale",
+      "description": "Space exploration funded by Bitcoin - to Mars and beyond"
+    },
+    {
+      "tokenId": 150,
+      "domain": "youtube.zen",
+      "tld": "zen",
+      "purchasePrice": 500,
+      "currentValue": 7000000,
+      "marketPrice": 14000000,
+      "category": "media",
+      "rarity": "Legendary",
+      "forSale": true,
+      "status": "For Sale",
+      "description": "Video platform meets zen mindfulness - conscious content creation"
+    }
+  ],
+  "categories": {
+    "singleChar": {
+      "count": 5,
+      "totalValue": 12000000,
+      "description": "Ultra-rare single character domains",
+      "domains": ["x.btc", "x.eth", "x.sol", "1.btc", "0.eth"]
+    },
+    "aiRevolution": {
+      "count": 6,
+      "totalValue": 8500000,
+      "description": "AI and technology domains",
+      "domains": ["ai.ai", "gpt.ai", "chatgpt.ai", "claude.ai", "openai.ai", "machine.ai"]
+    },
+    "ultimate": {
+      "count": 3,
+      "totalValue": 1200000,
+      "description": "Ultimate blockchain domains",
+      "domains": ["bitcoin.btc", "ethereum.eth", "solana.sol"]
+    },
+    "philosophy": {
+      "count": 8,
+      "totalValue": 2500000,
+      "description": "Zen and philosophical domains", 
+      "domains": ["god.zen", "love.zen", "peace.zen", "wisdom.zen", "truth.zen"]
+    },
+    "geographic": {
+      "count": 6,
+      "totalValue": 2800000,
+      "description": "Premium city and location domains",
+      "domains": ["ny.btc", "la.eth", "sf.sol", "miami.btc", "london.eth", "tokyo.zen"]
+    },
+    "defiProtocols": {
+      "count": 15,
+      "totalValue": 7500000,
+      "description": "DeFi protocol and finance domains",
+      "domains": ["uniswap.dex", "compound.defi", "aave.defi", "curve.defi", "swap.defi", "yield.defi"]
+    },
+    "lifestyle": {
+      "count": 6,
+      "totalValue": 2000000,
+      "description": "Commerce and lifestyle domains",
+      "domains": ["pizza.shop", "coffee.shop", "food.shop", "fashion.shop", "beer.shop", "wine.shop"]
+    },
+    "gaming": {
+      "count": 5,
+      "totalValue": 1500000,
+      "description": "Gaming and entertainment domains",
+      "domains": ["play.game", "win.game", "level.game", "boss.game", "quest.game"]
+    },
+    "memeCoins": {
+      "count": 6,
+      "totalValue": 2500000,
+      "description": "Meme and culture domains",
+      "domains": ["hodl.meme", "moon.meme", "diamond.meme", "ape.meme", "doge.meme", "pepe.meme"]
+    },
+    "creativeArts": {
+      "count": 5,
+      "totalValue": 1500000,
+      "description": "Art and creative domains",
+      "domains": ["music.art", "digital.art", "pixel.art", "abstract.art", "photo.art"]
+    },
+    "spaceExploration": {
+      "count": 5,
+      "totalValue": 2000000,
+      "description": "Space and exploration domains",
+      "domains": ["mars.space", "moon.space", "galaxy.space", "star.space", "rocket.space"]
+    },
+    "appDomains": {
+      "count": 5,
+      "totalValue": 2000000,
+      "description": "Application and app domains",
+      "domains": ["blockchain.app", "metaverse.app", "wallet.app", "exchange.app", "trading.app"]
+    }
+  },
+  "marketplaceListings": {
+    "forSale": 25,
+    "totalSaleValue": 28500000,
+    "featuredListings": [
+      {
+        "domain": "ai.ai",
+        "salePrice": 10000000,
+        "category": "aiRevolution",
+        "featured": true,
+        "forSaleSign": "🏷️ FOR SALE - 10,000,000 POLY"
+      },
+      {
+        "domain": "1.btc", 
+        "salePrice": 5000000,
+        "category": "singleChar",
+        "featured": true,
+        "forSaleSign": "🏷️ FOR SALE - 5,000,000 POLY"
+      },
+      {
+        "domain": "openai.ai",
+        "salePrice": 5500000,
+        "category": "aiRevolution", 
+        "featured": true,
+        "forSaleSign": "🏷️ FOR SALE - 5,500,000 POLY"
+      }
+    ]
+  },
+  "technicalDetails": {
+    "blockchain": "Internet Computer",
+    "canisterId": "houma-xiaaa-aaaan-qz5xq-cai",
+    "nftStandard": "ICRC-37",
+    "domainStandard": "DNS Bridge Compatible",
+    "ownership": "Lifetime",
+    "transferable": true,
+    "marketplaceIntegrated": true
+  },
+  "investmentAnalysis": {
+    "totalInvested": 4500000,
+    "currentValue": 52000000,
+    "roi": 1055,
+    "roiPercentage": "1055%",
+    "topPerformers": [
+      {
+        "domain": "ai.ai",
+        "invested": 200000,
+        "currentValue": 5000000,
+        "roi": 2400
+      },
+      {
+        "domain": "1.btc",
+        "invested": 150000, 
+        "currentValue": 3000000,
+        "roi": 1900
+      }
+    ]
+  },
+  "locations": {
+    "mainCanister": "houma-xiaaa-aaaan-qz5xq-cai.icp0.io",
+    "marketplaceCanister": "domain_marketplace_canister.icp0.io",
+    "dnsGateway": "zen-domain-gateway.icp0.io",
+    "portfolioTracker": "domain-portfolio-manager.js",
+    "backupStorage": "IC Network Distributed Storage"
+  },
+  "automation": {
+    "priceUpdates": "Daily via oracle feeds",
+    "marketAnalysis": "AI-powered valuation",
+    "saleNotifications": "Real-time alerts",
+    "portfolioRebalancing": "Automated suggestions"
+  }
+}

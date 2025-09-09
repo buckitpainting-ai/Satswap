@@ -7,6 +7,7 @@
 // =========================================================================
 
 import Principal "mo:base/Principal";
+import Error "mo:base/Error";
 import _Random "mo:base/Random";
 import Nat "mo:base/Nat";
 import Int "mo:base/Int";
@@ -15,14 +16,14 @@ import Result "mo:base/Result";
 import Time "mo:base/Time";
 import Text "mo:base/Text";
 
-actor ZenSlots {
+persistent actor ZenSlots {
   // Type definitions
-  public type Account = {
+  type Account = {
     owner: Principal;
     subaccount: ?Blob;
   };
 
-  public type TransferArgs = {
+  type TransferArgs = {
     from_subaccount: ?Blob;
     to: Account;
     amount: Nat;
@@ -31,45 +32,67 @@ actor ZenSlots {
     created_at_time: ?Nat64;
   };
 
-  public type TransferResult = Result.Result<Nat, Text>;
+  type TransferResult = Result.Result<Nat, Text>;
 
-    // Actor references to other canisters
-  let polyTokenCanister = actor("wykia-ph777-77774-qaama-cai") : actor {
+  // ICRC2 transfer type for payment collection
+  type TransferFromArgs = {
+    spender_subaccount: ?Blob;
+    from: Account;
+    to: Account;
+    amount: Nat;
+    fee: ?Nat;
+    memo: ?Blob;
+    created_at_time: ?Nat64;
+  };
+
+  type TransferFromResult = Result.Result<Nat, Text>;
+
+  // Actor references to other canisters (move outside type block)
+  let polyTokenCanister = actor("xn3rq-diaaa-aaaao-a4owa-cai") : actor {
+    icrc1_balance_of: (Account) -> async Nat;
+    icrc1_transfer: (TransferArgs) -> async TransferResult;
+  };
+
+  let polyPurchaseSystem = actor("gy7ul-cyaaa-aaaan-qz5sq-cai") : actor {
+    buyPolyHere: (Principal, Nat, Nat) -> async Result.Result<{polyReceived: Nat; ckbtcToTreasury: Nat; txId: Nat; message: Text}, Text>;
+    getPolyQuote: (Principal, Nat) -> async Result.Result<{expectedPoly: Nat; ckbtcToTreasury: Nat}, Text>;
+  };
+
+  let ckbtcLedger = actor("gw5zd-ziaaa-aaaan-qz5tq-cai") : actor {
     icrc1_transfer: (TransferArgs) -> async TransferResult;
     icrc1_balance_of: (Account) -> async Nat;
+    icrc2_transfer_from: (TransferFromArgs) -> async TransferFromResult;
   };
 
-  let ckbtcLedger = actor("xhc3x-m7777-77774-qaaiq-cai") : actor {
+  let funnaiTokenLedger = actor("hhxh4-baaaa-aaaan-qz5wa-cai") : actor {
     icrc1_transfer: (TransferArgs) -> async TransferResult;
     icrc1_balance_of: (Account) -> async Nat;
+    icrc2_transfer_from: (TransferFromArgs) -> async TransferFromResult;
   };
 
-  let funnaiTokenLedger = actor("x3gbg-37777-77774-qaakq-cai") : actor {
-    icrc1_transfer: (TransferArgs) -> async TransferResult;
-    icrc1_balance_of: (Account) -> async Nat;
-  };
-
-  let jackpotNest = actor("wdpuf-v7777-77774-qaaoq-cai") : actor {
-    isFunded: (Nat) -> async Bool;
-    payout: (Principal, Nat) -> async TransferResult;
-  };
+  // TEMPORARY: Comment out jackpot_nest during deployment
+  // let jackpotNest = actor("hawbi-myaaa-aaaan-qz5wq-cai") : actor {
+  //   isFunded: (Nat) -> async Bool;
+  //   payout: (Principal, Nat) -> async TransferResult;
+  // };
 
   // Configuration
-  private let profitsPrincipal: Principal = Principal.fromText("aezq6-rc6yr-dm3zc-6z7fy-hqhdr-4yifo-i7czi-keaf6-knnvp-4jefh-oae");
-  private let ownerPrincipal: Principal = Principal.fromText("u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae");
+  private let profitsPrincipal: Principal = Principal.fromText("b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae");
+  private let ownerPrincipal: Principal = Principal.fromText("b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae");
   
   // Game configuration
   private let payoutPercentage: Nat = 85; // Represents 85% payout rate
   private let jackpotPayout: Nat = 100_000_000; // 1 ckBTC (8 decimals)
 
   // Revenue sharing for Bulls & Bears holders
-  private stable var totalHouseWinnings: Nat = 0;
-  private stable var totalProfitsDistributed: Nat = 0;
+  private var totalHouseWinnings: Nat = 0;
+  private var totalProfitsDistributed: Nat = 0;
   private let REVENUE_SHARE_RATE: Nat = 20; // 20% to Bulls & Bears holders
-  private stable var profitsReserve: Nat = 0;
+  private let CREATOR_FEE_RATE: Nat = 5; // 5% of remaining 80% (4% of total) to creator
+  private var profitsReserve: Nat = 0;
 
   // Random seed for outcomes
-  private stable var randomSeed: Nat = 0;
+  private var randomSeed: Nat = 0;
 
   // Handle revenue sharing with Bulls & Bears holders - REAL TRANSFERS
   private func distributeHouseWinnings(houseProfit: Nat, tokenType: Text) : async Result.Result<(), Text> {
@@ -179,14 +202,7 @@ actor ZenSlots {
     let feePercentage = 4; // 0.04% = 4/10000
     
     try {
-      // Get the game outcome
-      let outcome = await getOutcome();
-      let (reel1, reel2, reel3) = outcome;
-      
-      // Calculate potential payout
-      let potentialPayout = calculatePayout(outcome, amount);
-      
-      // Handle different token types
+      // 💰 STEP 1: COLLECT BET AMOUNT FROM USER FIRST (CRITICAL FIX!)
       let ledger = switch(tokenType) {
         case ("POLY") { polyTokenCanister };
         case ("FUNNAI") { funnaiTokenLedger };  
@@ -194,30 +210,85 @@ actor ZenSlots {
         case (_) { return #err("Unsupported token type"); };
       };
       
-      // Check if this is a jackpot win and verify funding
-      if (potentialPayout == jackpotPayout) {
-        let jackpotFunded = await jackpotNest.isFunded(jackpotPayout);
-        if (not jackpotFunded) {
-          // Convert to a regular win instead
-          let regularPayout = amount * 10; // 10x regular win instead of jackpot
-          
-          if (regularPayout > 0) {
-            let transferResult = await ledger.icrc1_transfer({
-              from_subaccount = null;
-              to = { owner = caller; subaccount = null };
-              amount = regularPayout;
-              fee = null;
-              memo = null;
-              created_at_time = null;
-            });
-            return #ok("Big win! You won " # Nat.toText(regularPayout) # " tokens! (Outcome: " # Nat.toText(reel1) # "-" # Nat.toText(reel2) # "-" # Nat.toText(reel3) # ")");
-          };
-        } else {
-          // Pay out jackpot through JackpotNest
-          let jackpotResult = await jackpotNest.payout(caller, jackpotPayout);
-          return #ok("JACKPOT! You won " # Nat.toText(jackpotPayout) # " tokens! (Outcome: " # Nat.toText(reel1) # "-" # Nat.toText(reel2) # "-" # Nat.toText(reel3) # ")");
+      // Collect the bet amount from user via ICRC-2 transfer_from
+      // User must first approve this canister to spend their tokens
+      let betCollectionResult = switch(tokenType) {
+        case ("POLY") {
+          await polyTokenCanister.icrc1_transfer({
+            from_subaccount = null;
+            to = { owner = Principal.fromActor(ZenSlots); subaccount = null };
+            amount = amount;
+            fee = null;
+            memo = ?Text.encodeUtf8("ZenSlots bet: POLY");
+            created_at_time = null;
+          })
+        };
+        case ("FUNNAI") {
+          await funnaiTokenLedger.icrc2_transfer_from({
+            spender_subaccount = null;
+            from = { owner = caller; subaccount = null };
+            to = { owner = Principal.fromActor(ZenSlots); subaccount = null };
+            amount = amount;
+            fee = null;
+            memo = ?Text.encodeUtf8("ZenSlots bet: FUNNAI");
+            created_at_time = null;
+          })
+        };
+        case ("CKBTC") {
+          await ckbtcLedger.icrc2_transfer_from({
+            spender_subaccount = null;
+            from = { owner = caller; subaccount = null };
+            to = { owner = Principal.fromActor(ZenSlots); subaccount = null };
+            amount = amount;
+            fee = null;
+            memo = ?Text.encodeUtf8("ZenSlots bet: CKBTC");
+            created_at_time = null;
+          })
+        };
+        case (_) { return #err("Unsupported token type"); };
+      };
+      
+      switch (betCollectionResult) {
+        case (#err(error)) {
+          return #err("Bet collection failed: " # error # ". Please ensure you have sufficient balance and have approved this canister.");
+        };
+        case (#ok(betTxId)) {
+          // Bet successfully collected, proceed with game
         };
       };
+      
+      // 🎰 STEP 2: EXECUTE GAME AFTER BET COLLECTION
+      // Get the game outcome
+      let outcome = await getOutcome();
+      let (reel1, reel2, reel3) = outcome;
+      
+      // Calculate potential payout
+      let potentialPayout = calculatePayout(outcome, amount);
+      
+      // Check if this is a jackpot win and verify funding
+  // if (potentialPayout == jackpotPayout) {
+  //   let jackpotFunded = await jackpotNest.isFunded(jackpotPayout);
+  //   if (not jackpotFunded) {
+  //     // Convert to a regular win instead
+  //     let regularPayout = amount * 10; // 10x regular win instead of jackpot
+  //     
+  //     if (regularPayout > 0) {
+  //       let transferResult = await ledger.icrc1_transfer({
+  //         from_subaccount = null;
+  //         to = { owner = caller; subaccount = null };
+  //         amount = regularPayout;
+  //         fee = null;
+  //         memo = null;
+  //         created_at_time = null;
+  //       });
+  //       return #ok("Big win! You won " # Nat.toText(regularPayout) # " tokens! (Outcome: " # Nat.toText(reel1) # "-" # Nat.toText(reel2) # "-" # Nat.toText(reel3) # ")");
+  //     };
+  //   } else {
+  //     // Pay out jackpot through JackpotNest
+  //     let jackpotResult = await jackpotNest.payout(caller, jackpotPayout);
+  //     return #ok("JACKPOT! You won " # Nat.toText(jackpotPayout) # " tokens! (Outcome: " # Nat.toText(reel1) # "-" # Nat.toText(reel2) # "-" # Nat.toText(reel3) # ")");
+  //   };
+  // };
       
       // Handle regular payouts
       if (potentialPayout > 0) {
@@ -232,7 +303,7 @@ actor ZenSlots {
         
         switch (transferResult) {
           case (#ok(txId)) {
-            return #ok("You won " # Nat.toText(potentialPayout) # " tokens! (Outcome: " # Nat.toText(reel1) # "-" # Nat.toText(reel2) # "-" # Nat.toText(reel3) # ")");
+            return #ok("You won " # Nat.toText(potentialPayout) # " tokens! Bet collected, winnings paid. (Outcome: " # Nat.toText(reel1) # "-" # Nat.toText(reel2) # "-" # Nat.toText(reel3) # ")");
           };
           case (#err(error)) {
             return #err("Payout failed: " # error);
@@ -240,9 +311,10 @@ actor ZenSlots {
         };
       };
       
-      // No win - house keeps the bet
-      let distributionResult = await distributeHouseWinnings(amount, tokenType); // Real transfer to Bulls & Bears
-      return #ok("Better luck next time! (Outcome: " # Nat.toText(reel1) # "-" # Nat.toText(reel2) # "-" # Nat.toText(reel3) # ")");
+      // No win - house keeps the bet (already collected)
+      // Distribute a portion of house winnings to Bulls & Bears holders  
+      let distributionResult = await distributeHouseWinnings(amount, tokenType);
+      return #ok("Better luck next time! House collected your bet. (Outcome: " # Nat.toText(reel1) # "-" # Nat.toText(reel2) # "-" # Nat.toText(reel3) # ")");
       
     } catch (error) {
       return #err("Game error occurred");
@@ -294,6 +366,59 @@ actor ZenSlots {
       return #err("Payout percentage cannot exceed 100%");
     };
     // Note: This would require making payoutPercentage mutable
-    return #ok(());
+    #ok(())
+  };
+
+  // =======================================================================
+  // BUY POLY INTEGRATION - Universal Payment System
+  // =======================================================================
+  
+  // Quick buy POLY for gaming - accepts any token
+  public shared(msg) func buyPolyForGaming(
+    paymentToken: Principal,
+    paymentAmount: Nat
+  ): async Result.Result<{polyReceived: Nat; message: Text}, Text> {
+    
+    try {
+      // Get minimum POLY needed for gaming (100 POLY minimum)
+      let minPolyForGaming = 100_000_000; // 100 POLY (8 decimals)
+      
+      let result = await polyPurchaseSystem.buyPolyHere(paymentToken, paymentAmount, minPolyForGaming);
+      
+      switch (result) {
+        case (#ok(purchase)) {
+          #ok({
+            polyReceived = purchase.polyReceived;
+            message = "🎰 " # purchase.message;
+          })
+        };
+        case (#err(error)) {
+          #err("POLY purchase failed: " # error)
+        };
+      }
+    } catch (error) {
+    #err("Gaming POLY purchase error: " # Error.message(error))
+    }
+  };
+  
+  // Get POLY quote for gaming purchase
+  public func getPolyQuoteForGaming(paymentToken: Principal, paymentAmount: Nat): async Result.Result<{expectedPoly: Nat; message: Text}, Text> {
+    try {
+      let quoteResult = await polyPurchaseSystem.getPolyQuote(paymentToken, paymentAmount);
+      switch (quoteResult) {
+        case (#ok(quote)) {
+          #ok({
+            expectedPoly = quote.expectedPoly;
+            message = "You'll receive ~" # Nat.toText(quote.expectedPoly) # " POLY for gaming!";
+          })
+        };
+        case (#err(error)) {
+          #err("Quote failed: " # error)
+        };
+      }
+    } catch (error) {
+    #err("Quote error: " # Error.message(error))
+    }
   };
 }
+

@@ -17,6 +17,25 @@ type CanisterCreature__22183555 =
     trading_fee_discount : Nat
   };
 type CreatureType__793507598 = {#Bear; #Bull};
+type DomainNFT__528756014 =
+  {
+    dns_records : [(Text, Text)];
+    domain : Text;
+    expiry_timestamp : ?Int;
+    id : Nat;
+    image_url : Text;
+    is_lifetime : Bool;
+    last_resolution_check : Int;
+    metadata : Text;
+    owner : Principal;
+    purchase_price : Nat;
+    registrar : Principal;
+    registration_timestamp : Int;
+    tld : Text;
+    transfer_count : Nat
+  };
+type DomainPayment__1064456831 =
+  {domain_id : Nat; payment_token : Text; transaction_id : ?Text};
 type NFT__1072039469 =
   {
     artist : Principal;
@@ -29,10 +48,30 @@ type NFT__1072039469 =
     royalty : Nat
   };
 type RarityTier__510330758 = {#Common; #Epic; #Legendary; #Rare};
+type Result__615207661<Ok, Err> = {#err : Err; #ok : Ok};
 actor {
+  stable SUPPORTED_TLDS : [Text];
   stable var canister_creatures_entries : [(Nat, CanisterCreature__22183555)];
+  stable var domain_nfts_entries : [(Nat, DomainNFT__528756014)];
+  stable var domain_nfts_entries_v2 : [(Nat, DomainNFT__528756014)];
+  stable var domain_owners_entries : [(Text, Principal)];
+  stable var domain_payments_entries : [(Nat, DomainPayment__1064456831)];
   stable var last_revenue_distribution : Int;
   stable var nextTokenId : Nat;
   stable var nfts_entries : [(Nat, NFT__1072039469)];
-  stable var total_ecosystem_revenue : Nat
+  stable var total_ecosystem_revenue : Nat;
+  stable zenswapCanister :
+    actor {
+      executeSwap :
+        shared (Nat, Text, Text, Principal) ->
+          async
+            Result__615207661<{amountOut : Nat; fee : Nat; txId : Nat}, Text>;
+      getBestQuoteFromAllDEXs :
+        shared (Text, Text, Nat) ->
+          async
+            Result__615207661<{
+                                bestQuote : {amountOut : Nat; dex : Text};
+                                priceImpact : Float
+                              }, Text>
+    }
 };

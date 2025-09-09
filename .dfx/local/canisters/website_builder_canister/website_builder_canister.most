@@ -1,0 +1,58 @@
+// Version: 1.0.0
+type Asset__943028738 =
+  {contentType : Text; data : Blob; filename : Text; id : Text; size : Nat};
+type SubscriptionInfo__645747150 =
+  {
+    autoRenew : Bool;
+    expiresAt : Int;
+    lastPaymentTx : ?Text;
+    nextBillingDate : Int;
+    plan : Text;
+    status : Text
+  };
+type Template__374111112 =
+  {
+    category : Text;
+    css : Text;
+    html : Text;
+    id : Text;
+    isPremium : Bool;
+    js : Text;
+    name : Text;
+    thumbnail : Text;
+    web3Features : [Text]
+  };
+type WebsiteContent__689342687 =
+  {assets : [Asset__943028738]; css : Text; html : Text; js : Text};
+type WebsiteSettings__548256339 =
+  {customCode : Text; favicon : Text; seoDescription : Text; seoTitle : Text};
+type Website__91905030 =
+  {
+    content : WebsiteContent__689342687;
+    createdAt : Int;
+    domain : Text;
+    id : Text;
+    isPublished : Bool;
+    owner : Principal;
+    settings : WebsiteSettings__548256339;
+    subscription : SubscriptionInfo__645747150;
+    template : Text;
+    updatedAt : Int
+  };
+actor {
+  stable ENTERPRISE_PLAN_PRICE : Nat;
+  stable PRO_PLAN_PRICE : Nat;
+  stable STARTER_PLAN_PRICE : Nat;
+  stable var nextAssetId : Nat;
+  stable var nextWebsiteId : Nat;
+  stable var templatesEntries : [(Text, Template__374111112)];
+  stable var userSubscriptionsEntries :
+    [(Principal, SubscriptionInfo__645747150)];
+  stable var websitesEntries : [(Text, Website__91905030)];
+  stable zenswapCanister :
+    actor {
+      executeSwap :
+        shared (Nat, Text, Text, Principal) ->
+          async {error : ?Text; success : Bool; transactionId : ?Text}
+    }
+};
