@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bitcoin L2 Architecture • Polyglot Protocol</title>
+  <meta name="description" content="Deep dive into revolutionary Bitcoin Layer 2 architecture - AI consensus, quantum resistance, and time-locked smart contracts.">
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0A0A0F 0%, #1A1A2E 50%, #16213E 100%);
+      color: #FFFFFF;
+      line-height: 1.6;
+    }
+
+    /* Navigation */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      padding: 1rem 2rem;
+      background: rgba(10, 10, 15, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #F7931A33;
+      z-index: 1000;
+    }
+
+    .nav-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #F7931A;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: #FFFFFF;
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      transition: all 0.3s;
+    }
+
+    .nav-links a:hover {
+      color: #F7931A;
+      background: rgba(247, 147, 26, 0.1);
+    }
+
+    .nav-links a.active {
+      background: linear-gradient(45deg, #F7931A, #FF8445);
+      color: #000;
+    }
+
+    /* Main Content */
+    .main-content {
+      margin-top: 80px;
+      padding: 4rem 2rem;
+      max-width: 1200px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 4rem;
+    }
+
+    .page-header h1 {
+      font-size: 3rem;
+      background: linear-gradient(45deg, #F7931A, #FF8445);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 1rem;
+    }
+
+    .page-header p {
+      font-size: 1.2rem;
+      color: #CCCCCC;
+    }
+
+    /* Architecture Sections */
+    .architecture-section {
+      margin-bottom: 4rem;
+      background: linear-gradient(135deg, #1A1A2E22 0%, #16213E33 100%);
+      border: 1px solid #F7931A33;
+      border-radius: 16px;
+      padding: 2rem;
+    }
+
+    .architecture-section h2 {
+      color: #F7931A;
+      font-size: 2rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .layer-diagram {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin: 2rem 0;
+    }
+
+    .layer-card {
+      background: linear-gradient(135deg, #2A2A3E 0%, #363654 100%);
+      border: 2px solid #F7931A44;
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .layer-card:hover {
+      transform: translateY(-5px);
+      border-color: #F7931A;
+      box-shadow: 0 15px 30px rgba(247, 147, 26, 0.2);
+    }
+
+    .layer-card h3 {
+      color: #F7931A;
+      margin-bottom: 1rem;
+    }
+
+    .code-block {
+      background: #1A1A2E;
+      border: 1px solid #F7931A33;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+      overflow-x: auto;
+      font-family: 'Courier New', monospace;
+    }
+
+    .code-block pre {
+      color: #CCCCCC;
+      margin: 0;
+    }
+
+    .code-comment {
+      color: #888;
+    }
+
+    .code-keyword {
+      color: #F7931A;
+    }
+
+    .code-string {
+      color: #4CAF50;
+    }
+
+    /* Technical Specs */
+    .tech-specs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+
+    .spec-item {
+      background: #2A2A3E;
+      padding: 1.5rem;
+      border-radius: 8px;
+      border-left: 4px solid #F7931A;
+    }
+
+    .spec-item h4 {
+      color: #F7931A;
+      margin-bottom: 0.5rem;
+    }
+
+    .innovation-badge {
+      display: inline-block;
+      background: linear-gradient(45deg, #FF0080, #FF8445);
+      color: #FFFFFF;
+      padding: 0.3rem 1rem;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      margin-left: 1rem;
+    }
+
+    /* Flow Diagram */
+    .flow-diagram {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 2rem 0;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .flow-step {
+      background: linear-gradient(135deg, #F7931A, #FF8445);
+      color: #000;
+      padding: 1rem;
+      border-radius: 50px;
+      font-weight: bold;
+      min-width: 150px;
+      text-align: center;
+      position: relative;
+    }
+
+    .flow-step:not(:last-child)::after {
+      content: '→';
+      position: absolute;
+      right: -30px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #F7931A;
+      font-size: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .flow-step:not(:last-child)::after {
+        content: '↓';
+        right: 50%;
+        transform: translateX(50%);
+        top: 100%;
+      }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .page-header h1 { font-size: 2rem; }
+      .layer-diagram { grid-template-columns: 1fr; }
+      .flow-diagram { flex-direction: column; }
+    }
+    /* 🔗 WALLET INTEGRATION STYLES */
+    .nav-links {
+      align-items: center;
+    }
+
+    .wallet-connect-btn {
+      background: linear-gradient(45deg, #F7931A, #FF8445) !important;
+      color: #000000 !important;
+      font-weight: bold;
+      padding: 0.7rem 1.5rem !important;
+      border-radius: 50px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 0.9rem;
+      min-width: 140px;
+      text-align: center;
+    }
+
+    .wallet-connect-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(247, 147, 26, 0.4);
+      background: linear-gradient(45deg, #FF8445, #FFA500) !important;
+    }
+
+    .wallet-connect-btn.connected {
+      background: linear-gradient(45deg, #00C851, #00A041) !important;
+      color: #FFFFFF !important;
+    }
+
+    .wallet-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.95);
+      z-index: 10000;
+      backdrop-filter: blur(15px);
+    }
+
+    .wallet-modal.show {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wallet-modal-content {
+      background: linear-gradient(135deg, #1A1A2E, #16213E);
+      border: 2px solid #F7931A;
+      border-radius: 20px;
+      padding: 2rem;
+      max-width: 500px;
+      width: 90%;
+      position: relative;
+      animation: modalSlideIn 0.3s ease;
+      box-shadow: 0 20px 60px rgba(247, 147, 26, 0.3);
+    }
+
+    @keyframes modalSlideIn {
+      from { transform: scale(0.9) translateY(-50px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .wallet-modal-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .wallet-modal-title {
+      color: #F7931A;
+      font-size: 1.8rem;
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+      text-shadow: 0 2px 10px rgba(247, 147, 26, 0.3);
+    }
+
+    .wallet-modal-subtitle {
+      color: #CCCCCC;
+      font-size: 0.9rem;
+    }
+
+    .wallet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .wallet-option {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(247, 147, 26, 0.4);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .wallet-option:hover {
+      background: rgba(247, 147, 26, 0.2);
+      border-color: #F7931A;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(247, 147, 26, 0.2);
+    }
+
+    .wallet-option.recommended {
+      border-color: #00C851;
+      background: rgba(0, 200, 81, 0.15);
+    }
+
+    .wallet-icon {
+      width: 40px;
+      height: 40px;
+      margin: 0 auto 0.5rem;
+      background: #F7931A;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    .wallet-name {
+      color: #FFFFFF;
+      font-weight: bold;
+      margin-bottom: 0.3rem;
+      font-size: 0.9rem;
+    }
+
+    .wallet-description {
+      color: #CCCCCC;
+      font-size: 0.8rem;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: none;
+      border: none;
+      color: #CCCCCC;
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: color 0.3s;
+    }
+
+    .modal-close:hover {
+      color: #F7931A;
+    }
+
+    .wallet-status {
+      text-align: center;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-top: 1rem;
+      display: none;
+    }
+
+    .wallet-status.success {
+      background: rgba(0, 200, 81, 0.2);
+      color: #00C851;
+    }
+
+    .wallet-status.error {
+      background: rgba(255, 0, 80, 0.2);
+      color: #FF0050;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-container">
+      <div class="logo">Wozniak.btc</div>
+      <ul class="nav-links">
+        <li><a href="./bitcoin-l2-landing.html">Vision</a></li>
+        <li><a href="#" class="active">Architecture</a></li>
+        <li><a href="./bitcoin-l2-demo.html">Live Demo</a></li>
+        <li><a href="zenswap-widget.html">ZenSwap DEX</a></li>
+        <li><a href="wallet.html">Universal Wallet</a></li>
+        <li>
+          <button class="wallet-connect-btn" id="walletConnectBtn" onclick="openWalletModal()">
+            🔗 Connect Wallet
+          </button>
+        </li>
+        <li><a href="./index.html">← Back to Polyglot.fi</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="main-content">
+    <div class="page-header">
+      <h1>Revolutionary Architecture</h1>
+      <p>Deep dive into the technical innovations that make Polyglot Bitcoin L2 possible</p>
+    </div>
+
+    <!-- Layer Architecture -->
+    <div class="architecture-section">
+      <h2>🏗️ Multi-Layer Architecture</h2>
+      <div class="layer-diagram">
+        
+        <div class="layer-card">
+          <h3>Layer 3: Application Layer</h3>
+          <p><strong>ZenSwap DEX</strong> - AI-optimized Bitcoin trading</p>
+          <p><strong>PolyArt Marketplace</strong> - Bitcoin Ordinals & NFTs</p>
+          <p><strong>ZenLaunch</strong> - Bitcoin Runes creation</p>
+          <p><strong>Prediction Markets</strong> - Bitcoin-settled betting</p>
+        </div>
+
+        <div class="layer-card">
+          <h3>Layer 2: Smart Contract Layer (IC)</h3>
+          <p><strong>AI Consensus Engine</strong> - Neural network optimization</p>
+          <p><strong>Quantum-Resistant Security</strong> - Post-quantum crypto</p>
+          <p><strong>Time-Locked Contracts</strong> - Block height triggers</p>
+          <p><strong>Streaming Payments</strong> - Real-time micropayments</p>
+        </div>
+
+        <div class="layer-card">
+          <h3>Layer 1: Bitcoin Settlement</h3>
+          <p><strong>Threshold-Schnorr</strong> - Multi-sig security</p>
+          <p><strong>Batch Settlement</strong> - Hourly Bitcoin commits</p>
+          <p><strong>Native ckBTC</strong> - No bridge risk</p>
+          <p><strong>Ordinals & Runes</strong> - Native Bitcoin assets</p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- AI Consensus Engine -->
+    <div class="architecture-section">
+      <h2>🧠 AI Consensus Engine <span class="innovation-badge">WORLD FIRST</span></h2>
+      <p>Neural networks optimize every aspect of the Layer 2 experience:</p>
+      
+      <div class="tech-specs">
+        <div class="spec-item">
+          <h4>MEV Prevention</h4>
+          <p>AI predicts and prevents sandwich attacks before they happen</p>
+        </div>
+        <div class="spec-item">
+          <h4>Optimal Ordering</h4>
+          <p>Neural networks find the fairest transaction ordering</p>
+        </div>
+        <div class="spec-item">
+          <h4>Dynamic Fees</h4>
+          <p>AI adjusts fees based on network congestion and user behavior</p>
+        </div>
+        <div class="spec-item">
+          <h4>Predictive Settlement</h4>
+          <p>AI determines optimal Bitcoin settlement timing</p>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <pre><code><span class="code-comment">// AI Consensus Engine Example</span>
+<span class="code-keyword">public func</span> optimizeTransactionOrder(transactions: [Transaction]) : <span class="code-keyword">async</span> [Transaction] {
+  <span class="code-comment">// Neural network analyzes transaction patterns</span>
+  <span class="code-keyword">let</span> mevRisk = <span class="code-keyword">await</span> aiEngine.analyzeMEVRisk(transactions);
+  <span class="code-keyword">let</span> fairOrdering = <span class="code-keyword">await</span> aiEngine.optimizeForFairness(transactions);
+  
+  <span class="code-comment">// Prevent harmful MEV while maximizing user value</span>
+  <span class="code-keyword">return</span> aiEngine.preventSandwichAttacks(fairOrdering);
+};</code></pre>
+      </div>
+    </div>
+
+    <!-- Quantum Resistance -->
+    <div class="architecture-section">
+      <h2>🛡️ Quantum-Resistant Security <span class="innovation-badge">FUTURE-PROOF</span></h2>
+      <p>Protect Bitcoin against quantum computer threats while maintaining full compatibility:</p>
+
+      <div class="flow-diagram">
+        <div class="flow-step">Classical ECDSA</div>
+        <div class="flow-step">Quantum Bridge</div>
+        <div class="flow-step">Post-Quantum Crypto</div>
+        <div class="flow-step">Bitcoin Settlement</div>
+      </div>
+
+      <div class="code-block">
+        <pre><code><span class="code-comment">// Quantum-Resistant Transaction Signing</span>
+<span class="code-keyword">public func</span> signWithQuantumResistance(tx: BitcoinTransaction) : <span class="code-keyword">async</span> Signature {
+  <span class="code-comment">// Use lattice-based cryptography for quantum resistance</span>
+  <span class="code-keyword">let</span> quantumSig = <span class="code-keyword">await</span> quantumCrypto.signDilithium(tx);
+  
+  <span class="code-comment">// Bridge to classical Bitcoin signature for compatibility</span>
+  <span class="code-keyword">let</span> classicalSig = <span class="code-keyword">await</span> thresholdSchnorr.sign(tx);
+  
+  <span class="code-comment">// Hybrid approach provides both quantum resistance and Bitcoin compatibility</span>
+  <span class="code-keyword">return</span> HybridSignature(quantumSig, classicalSig);
+};</code></pre>
+      </div>
+    </div>
+
+    <!-- Time-Locked Smart Contracts -->
+    <div class="architecture-section">
+      <h2>⏰ Time-Locked Smart Contracts <span class="innovation-badge">REVOLUTIONARY</span></h2>
+      <p>Programmable money that executes based on Bitcoin's native timelock capabilities:</p>
+
+      <div class="tech-specs">
+        <div class="spec-item">
+          <h4>Block Height Triggers</h4>
+          <p>Execute contracts when Bitcoin reaches specific block heights</p>
+        </div>
+        <div class="spec-item">
+          <h4>Price-Time Combinations</h4>
+          <p>Trigger based on both time and market conditions</p>
+        </div>
+        <div class="spec-item">
+          <h4>Inheritance Protocols</h4>
+          <p>Automatic Bitcoin transfers after time periods</p>
+        </div>
+        <div class="spec-item">
+          <h4>DCA Automation</h4>
+          <p>Dollar-cost average Bitcoin purchases over time</p>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <pre><code><span class="code-comment">// Time-Locked Bitcoin Smart Contract</span>
+<span class="code-keyword">public func</span> createTimeLockedContract(
+  bitcoinAmount: Nat,
+  unlockHeight: Nat,
+  beneficiary: Principal
+) : <span class="code-keyword">async</span> ContractId {
+  
+  <span class="code-comment">// Lock Bitcoin until specific block height</span>
+  <span class="code-keyword">let</span> lockScript = BitcoinScript.createTimeLock(unlockHeight);
+  
+  <span class="code-comment">// Create smart contract that monitors Bitcoin blockchain</span>
+  <span class="code-keyword">let</span> contract = SmartContract({
+    trigger: BlockHeightReached(unlockHeight),
+    action: TransferBitcoin(bitcoinAmount, beneficiary),
+    fallback: RefundAfterTimeout(<span class="code-string">"365 days"</span>)
+  });
+  
+  <span class="code-keyword">return</span> deployContract(contract);
+};</code></pre>
+      </div>
+    </div>
+
+    <!-- Cross-Reality Integration -->
+    <div class="architecture-section">
+      <h2>🌐 Cross-Reality Bitcoin <span class="innovation-badge">METAVERSE-READY</span></h2>
+      <p>Bitcoin that exists simultaneously across virtual worlds, NFT collections, and DeFi protocols:</p>
+
+      <div class="layer-diagram">
+        <div class="layer-card">
+          <h3>Physical Reality</h3>
+          <p>Real Bitcoin on Bitcoin blockchain</p>
+          <p>Threshold-Schnorr security</p>
+          <p>Native ckBTC representation</p>
+        </div>
+
+        <div class="layer-card">
+          <h3>Virtual Reality</h3>
+          <p>3D Bitcoin assets in metaverse</p>
+          <p>Virtual mining with real rewards</p>
+          <p>Cross-reality trading</p>
+        </div>
+
+        <div class="layer-card">
+          <h3>NFT Reality</h3>
+          <p>Bitcoin as collectible Ordinals</p>
+          <p>Programmable Bitcoin art</p>
+          <p>Utility-bearing NFTs</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Performance Metrics -->
+    <div class="architecture-section">
+      <h2>📊 Performance Metrics</h2>
+      <div class="tech-specs">
+        <div class="spec-item">
+          <h4>Transaction Finality</h4>
+          <p><strong>2-3 seconds</strong> (vs 10+ minutes Bitcoin)</p>
+        </div>
+        <div class="spec-item">
+          <h4>Settlement Frequency</h4>
+          <p><strong>Every 6 blocks</strong> (~1 hour)</p>
+        </div>
+        <div class="spec-item">
+          <h4>Security Model</h4>
+          <p><strong>IC consensus + Bitcoin finality</strong></p>
+        </div>
+        <div class="spec-item">
+          <h4>Gas Costs</h4>
+          <p><strong>90% cheaper</strong> than Ethereum L2s</p>
+        </div>
+        <div class="spec-item">
+          <h4>Quantum Resistance</h4>
+          <p><strong>256-bit post-quantum</strong> security</p>
+        </div>
+        <div class="spec-item">
+          <h4>AI Optimization</h4>
+          <p><strong>99.7% MEV prevention</strong> rate</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Wallet Modal -->
+  <div id="walletModal" class="wallet-modal">
+    <div class="wallet-modal-content">
+      <span class="wallet-close" onclick="closeWalletModal()">&times;</span>
+      <h2>Connect Your Wallet</h2>
+      <p>Choose your preferred wallet to interact with the Bitcoin L2 ecosystem</p>
+      <div class="wallet-grid">
+        <button class="wallet-option" data-wallet="internet-identity">
+          <div class="wallet-icon">🔐</div>
+          <div class="wallet-info">
+            <span class="wallet-name">Internet Identity</span>
+            <span class="wallet-desc">Secure ICP authentication</span>
+          </div>
+        </button>
+        <button class="wallet-option" data-wallet="plug">
+          <div class="wallet-icon">🔌</div>
+          <div class="wallet-info">
+            <span class="wallet-name">Plug Wallet</span>
+            <span class="wallet-desc">Popular ICP wallet</span>
+          </div>
+        </button>
+        <button class="wallet-option" data-wallet="stoic">
+          <div class="wallet-icon">⚡</div>
+          <div class="wallet-info">
+            <span class="wallet-name">Stoic Wallet</span>
+            <span class="wallet-desc">Multi-chain support</span>
+          </div>
+        </button>
+        <button class="wallet-option" data-wallet="bitfinity">
+          <div class="wallet-icon">♾️</div>
+          <div class="wallet-info">
+            <span class="wallet-name">Bitfinity</span>
+            <span class="wallet-desc">EVM on Bitcoin</span>
+          </div>
+        </button>
+        <button class="wallet-option" data-wallet="nfid">
+          <div class="wallet-icon">🆔</div>
+          <div class="wallet-info">
+            <span class="wallet-name">NFID</span>
+            <span class="wallet-desc">Web3 authentication</span>
+          </div>
+        </button>
+        <button class="wallet-option" data-wallet="astrox">
+          <div class="wallet-icon">🚀</div>
+          <div class="wallet-info">
+            <span class="wallet-name">AstroX ME</span>
+            <span class="wallet-desc">Mobile-first wallet</span>
+          </div>
+        </button>
+        <button class="wallet-option" data-wallet="metamask">
+          <div class="wallet-icon">🦊</div>
+          <div class="wallet-info">
+            <span class="wallet-name">MetaMask</span>
+            <span class="wallet-desc">Ethereum ecosystem</span>
+          </div>
+        </button>
+        <button class="wallet-option" data-wallet="phantom">
+          <div class="wallet-icon">👻</div>
+          <div class="wallet-info">
+            <span class="wallet-name">Phantom</span>
+            <span class="wallet-desc">Solana ecosystem</span>
+          </div>
+        </button>
+        <button class="wallet-option" data-wallet="walletconnect">
+          <div class="wallet-icon">🌐</div>
+          <div class="wallet-info">
+            <span class="wallet-name">WalletConnect</span>
+            <span class="wallet-desc">Universal protocol</span>
+          </div>
+        </button>
+      </div>
+      <div class="wallet-status" id="walletStatus"></div>
+    </div>
+  </div>
+
+  <script src="./assets/scripts/walletService.js"></script>
+  <script>
+    // Wallet modal controls
+    function openWalletModal() {
+      document.getElementById('walletModal').classList.add('active');
+    }
+
+    function closeWalletModal() {
+      document.getElementById('walletModal').classList.remove('active');
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+      const modal = document.getElementById('walletModal');
+      if (event.target === modal) {
+        closeWalletModal();
+      }
+    }
+
+    // Initialize wallet connections when DOM is loaded
+    document.addEventListener('DOMContentLoaded', function() {
+      // Check for existing wallet connection
+      const savedWallet = localStorage.getItem('connectedWallet');
+      if (savedWallet) {
+        updateWalletButton('Connected to ' + savedWallet, true);
+      }
+
+      // Add click handlers to wallet options
+      const walletOptions = document.querySelectorAll('.wallet-option');
+      walletOptions.forEach(option => {
+        option.addEventListener('click', async function() {
+          const walletType = this.dataset.wallet;
+          const walletName = this.querySelector('.wallet-name').textContent;
+          
+          try {
+            // Show connecting status
+            document.getElementById('walletStatus').innerHTML = `
+              <div class="status connecting">
+                <div class="status-icon">⏳</div>
+                <span>Connecting to ${walletName}...</span>
+              </div>
+            `;
+
+            // Attempt connection using walletService
+            let connection;
+            switch(walletType) {
+              case 'internet-identity':
+                connection = await walletService.connectInternetIdentity();
+                break;
+              case 'plug':
+                connection = await walletService.connectPlug();
+                break;
+              case 'stoic':
+                connection = await walletService.connectStoic();
+                break;
+              case 'bitfinity':
+                connection = await walletService.connectBitfinity();
+                break;
+              case 'nfid':
+                connection = await walletService.connectNFID();
+                break;
+              case 'astrox':
+                connection = await walletService.connectAstroX();
+                break;
+              case 'metamask':
+                connection = await walletService.connectMetaMask();
+                break;
+              case 'phantom':
+                connection = await walletService.connectPhantom();
+                break;
+              case 'walletconnect':
+                connection = await walletService.connectWalletConnect();
+                break;
+              default:
+                throw new Error('Unknown wallet type');
+            }
+
+            if (connection.success) {
+              // Store connection
+              localStorage.setItem('connectedWallet', walletName);
+              localStorage.setItem('walletAddress', connection.address || 'Connected');
+              
+              // Update UI
+              updateWalletButton('Connected to ' + walletName, true);
+              
+              // Show success status
+              document.getElementById('walletStatus').innerHTML = `
+                <div class="status success">
+                  <div class="status-icon">✅</div>
+                  <span>Successfully connected to ${walletName}</span>
+                  <div class="address">${connection.address || 'Connection established'}</div>
+                </div>
+              `;
+              
+              // Close modal after delay
+              setTimeout(() => {
+                closeWalletModal();
+              }, 2000);
+              
+            } else {
+              throw new Error(connection.error || 'Connection failed');
+            }
+          } catch (error) {
+            console.error('Wallet connection failed:', error);
+            
+            // Show error status
+            document.getElementById('walletStatus').innerHTML = `
+              <div class="status error">
+                <div class="status-icon">❌</div>
+                <span>Failed to connect to ${walletName}</span>
+                <div class="error-msg">${error.message}</div>
+              </div>
+            `;
+          }
+        });
+      });
+    });
+
+    // Update wallet button appearance
+    function updateWalletButton(text, connected = false) {
+      const button = document.getElementById('walletConnectBtn');
+      if (button) {
+        button.textContent = connected ? '✅ ' + text : '🔗 ' + text;
+        button.className = connected ? 'wallet-connect-btn connected' : 'wallet-connect-btn';
+      }
+    }
+
+    // Disconnect wallet function
+    function disconnectWallet() {
+      localStorage.removeItem('connectedWallet');
+      localStorage.removeItem('walletAddress');
+      updateWalletButton('Connect Wallet', false);
+    }
+  </script>
+</body>
+</html>

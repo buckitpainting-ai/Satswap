@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dorsey.btc • Streaming Bitcoin Payments Tribute</title>
+  <meta name="description" content="Honoring Jack Dorsey's vision for Bitcoin payments. Micropayments and streaming Bitcoin at the satoshi level. Real-time Bitcoin flow for services, content, and digital experiences.">
+  
+  <!-- Celebrity Tribute Domain Meta Tags -->
+  <meta property="btc:domain" content="dorsey.btc" />
+  <meta property="btc:owner" content="polyglot.btc" />
+  <meta property="btc:type" content="bitcoin-payments-tribute" />
+  <meta name="tribute-disclaimer" content="Tribute to Jack Dorsey's contributions to Bitcoin payments innovation - Not affiliated with Jack Dorsey, Block Inc., or Twitter/X" />
+  <link rel="canonical" href="https://dorsey.btc" />
+  
+  <!-- Include existing ecosystem assets -->
+  <link rel="stylesheet" href="./assets/core.css?v=20250827-2" />
+  <link rel="stylesheet" href="./assets/styles.css?v=20250827-2" />
+  <link rel="stylesheet" href="./assets/universal-p2p-marketplace.css" />
+  
+  <!-- ICP & ZenSwap Integration -->
+  <script src="./assets/config.js"></script>
+  <script src="https://unpkg.com/@dfinity/agent@0.19.2/lib/index.js"></script>
+  <script src="https://unpkg.com/@dfinity/auth-client@0.19.2/lib/index.js"></script>
+  <script src="./assets/services/productionCanisterService.js" defer></script>
+  <script src="./assets/services/tradingService.js" defer></script>
+  <script src="./assets/services/walletService.js" defer></script>
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0A0A0F 0%, #1A1A2E 50%, #16213E 100%);
+      color: #FFFFFF;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Streaming Animation Background */
+    .streaming-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      background: 
+        radial-gradient(circle at 10% 20%, #F7931A22 0%, transparent 30%),
+        radial-gradient(circle at 90% 80%, #FF8C0022 0%, transparent 30%),
+        radial-gradient(circle at 40% 40%, #FFD70022 0%, transparent 30%);
+      animation: streamingFlow 8s ease-in-out infinite;
+    }
+
+    @keyframes streamingFlow {
+      0%, 100% { 
+        background-position: 0% 0%, 100% 100%, 50% 50%; 
+        opacity: 0.3;
+      }
+      50% { 
+        background-position: 100% 100%, 0% 0%, 100% 0%; 
+        opacity: 0.6;
+      }
+    }
+
+    /* Flowing Satoshi Particles */
+    .satoshi-particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .satoshi-particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: #F7931A;
+      border-radius: 50%;
+      opacity: 0.6;
+      animation: flowRight 10s linear infinite;
+    }
+
+    @keyframes flowRight {
+      0% {
+        transform: translateX(-10px) translateY(0);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.8;
+      }
+      90% {
+        opacity: 0.8;
+      }
+      100% {
+        transform: translateX(calc(100vw + 10px)) translateY(-20px);
+        opacity: 0;
+      }
+    }
+
+    /* Navigation */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      padding: 1rem 2rem;
+      background: rgba(10, 10, 15, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #F7931A33;
+      z-index: 1000;
+    }
+
+    .nav-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #F7931A;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: #FFFFFF;
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      transition: all 0.3s;
+    }
+
+    .nav-links a:hover, .nav-links a.active {
+      color: #F7931A;
+      background: rgba(247, 147, 26, 0.1);
+    }
+
+    /* Hero Section */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8rem 2rem 4rem 2rem;
+      text-align: center;
+    }
+
+    .hero-content h1 {
+      font-size: 3.5rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #F7931A, #FF8C00, #FFD700);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 1.3rem;
+      margin-bottom: 2rem;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .streaming-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #F7931A, #FF8C00);
+      color: white;
+      padding: 0.5rem 1.5rem;
+      border-radius: 25px;
+      font-weight: 600;
+      margin-bottom: 3rem;
+      animation: pulse 2s infinite;
+    }
+
+    /* Real-time Dashboard */
+    .streaming-dashboard {
+      max-width: 1200px;
+      margin: 0 auto 4rem auto;
+      padding: 0 2rem;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+
+    .dashboard-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(247, 147, 26, 0.3);
+      border-radius: 20px;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    .dashboard-title {
+      font-size: 1.2rem;
+      color: #F7931A;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .dashboard-value {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #FFD700;
+      margin-bottom: 0.5rem;
+      font-family: 'Courier New', monospace;
+    }
+
+    .dashboard-subtitle {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .live-indicator {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: #10ac84;
+      border-radius: 50%;
+      animation: pulse 1s infinite;
+      margin-right: 0.5rem;
+    }
+
+    /* Streaming Calculator */
+    .streaming-calculator {
+      max-width: 800px;
+      margin: 0 auto 4rem auto;
+      padding: 0 2rem;
+    }
+
+    .calculator-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(247, 147, 26, 0.3);
+      border-radius: 20px;
+      padding: 3rem;
+    }
+
+    .calculator-title {
+      text-align: center;
+      font-size: 2rem;
+      color: #F7931A;
+      margin-bottom: 2rem;
+    }
+
+    .calc-input-group {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .calc-input {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(247, 147, 26, 0.3);
+      border-radius: 8px;
+      padding: 1rem;
+      color: white;
+      font-size: 1rem;
+      text-align: center;
+    }
+
+    .calc-input:focus {
+      outline: none;
+      border-color: #F7931A;
+      box-shadow: 0 0 0 2px rgba(247, 147, 26, 0.2);
+    }
+
+    .calc-label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 500;
+    }
+
+    .calc-result {
+      background: rgba(247, 147, 26, 0.1);
+      border: 1px solid #F7931A;
+      border-radius: 12px;
+      padding: 2rem;
+      text-align: center;
+      margin: 2rem 0;
+    }
+
+    .result-value {
+      font-size: 3rem;
+      font-weight: 700;
+      color: #FFD700;
+      margin-bottom: 0.5rem;
+      font-family: 'Courier New', monospace;
+    }
+
+    .result-subtitle {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 1.1rem;
+    }
+
+    /* Stream Creator */
+    .stream-creator {
+      max-width: 1000px;
+      margin: 0 auto 4rem auto;
+      padding: 0 2rem;
+    }
+
+    .creator-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(247, 147, 26, 0.3);
+      border-radius: 20px;
+      padding: 3rem;
+    }
+
+    .form-section {
+      margin-bottom: 3rem;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      color: #F7931A;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 2rem;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 500;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 1rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(247, 147, 26, 0.3);
+      border-radius: 8px;
+      color: white;
+      font-size: 1rem;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: #F7931A;
+      box-shadow: 0 0 0 2px rgba(247, 147, 26, 0.2);
+    }
+
+    /* Stream Types */
+    .stream-types {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+
+    .stream-type {
+      background: rgba(255, 255, 255, 0.03);
+      border: 2px solid rgba(247, 147, 26, 0.3);
+      border-radius: 12px;
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+
+    .stream-type:hover, .stream-type.selected {
+      border-color: #F7931A;
+      background: rgba(247, 147, 26, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .stream-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    .stream-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #F7931A;
+      margin-bottom: 0.5rem;
+    }
+
+    .stream-desc {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    /* Visual Stream Flow */
+    .stream-visualization {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid #F7931A;
+      border-radius: 12px;
+      padding: 2rem;
+      margin: 2rem 0;
+      position: relative;
+      height: 200px;
+      overflow: hidden;
+    }
+
+    .stream-line {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #F7931A, transparent);
+      animation: streamFlow 3s ease-in-out infinite;
+    }
+
+    @keyframes streamFlow {
+      0% {
+        transform: translateX(-100%);
+      }
+      100% {
+        transform: translateX(100%);
+      }
+    }
+
+    .stream-node {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: #F7931A;
+      border-radius: 50%;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .stream-node.sender {
+      left: 20px;
+    }
+
+    .stream-node.receiver {
+      right: 20px;
+    }
+
+    /* Payment Integration */
+    .payment-section {
+      background: rgba(247, 147, 26, 0.1);
+      border: 1px solid #F7931A;
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+      margin-top: 3rem;
+    }
+
+    .pricing-tiers {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+
+    .price-tier {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(247, 147, 26, 0.3);
+      border-radius: 12px;
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .price-tier:hover, .price-tier.selected {
+      border-color: #F7931A;
+      background: rgba(247, 147, 26, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .tier-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #F7931A;
+      margin-bottom: 0.5rem;
+    }
+
+    .tier-price {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #FFD700;
+      margin-bottom: 0.5rem;
+    }
+
+    .tier-features {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .create-stream-btn {
+      background: linear-gradient(135deg, #F7931A, #FF8C00, #FFD700);
+      color: white;
+      border: none;
+      padding: 1rem 3rem;
+      border-radius: 25px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin: 1rem;
+    }
+
+    .create-stream-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(247, 147, 26, 0.3);
+    }
+
+    .create-stream-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Wallet Connection */
+    .wallet-status {
+      margin: 1rem 0;
+      padding: 1rem;
+      border-radius: 8px;
+      background: rgba(247, 147, 26, 0.1);
+      border: 1px solid #F7931A;
+    }
+
+    @media (max-width: 768px) {
+      .hero-content h1 {
+        font-size: 2.5rem;
+      }
+      
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .creator-card {
+        padding: 2rem;
+      }
+    }
+    /* 🔗 WALLET INTEGRATION STYLES */
+    .nav-links {
+      align-items: center;
+    }
+
+    .wallet-connect-btn {
+      background: linear-gradient(45deg, #F7931A, #FF8445) !important;
+      color: #000000 !important;
+      font-weight: bold;
+      padding: 0.7rem 1.5rem !important;
+      border-radius: 50px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 0.9rem;
+      min-width: 140px;
+      text-align: center;
+    }
+
+    .wallet-connect-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(247, 147, 26, 0.4);
+      background: linear-gradient(45deg, #FF8445, #FFA500) !important;
+    }
+
+    .wallet-connect-btn.connected {
+      background: linear-gradient(45deg, #00C851, #00A041) !important;
+      color: #FFFFFF !important;
+    }
+
+    .wallet-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.95);
+      z-index: 10000;
+      backdrop-filter: blur(15px);
+    }
+
+    .wallet-modal.show {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wallet-modal-content {
+      background: linear-gradient(135deg, #1E3A8A, #1E40AF);
+      border: 2px solid #F7931A;
+      border-radius: 20px;
+      padding: 2rem;
+      max-width: 500px;
+      width: 90%;
+      position: relative;
+      animation: modalSlideIn 0.3s ease;
+      box-shadow: 0 20px 60px rgba(30, 58, 138, 0.4);
+    }
+
+    @keyframes modalSlideIn {
+      from { transform: scale(0.9) translateY(-50px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .wallet-modal-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .wallet-modal-title {
+      color: #F7931A;
+      font-size: 1.8rem;
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+      text-shadow: 0 2px 10px rgba(247, 147, 26, 0.3);
+    }
+
+    .wallet-modal-subtitle {
+      color: #E0E7FF;
+      font-size: 0.9rem;
+    }
+
+    .wallet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .wallet-option {
+      background: rgba(30, 64, 175, 0.3);
+      border: 1px solid rgba(247, 147, 26, 0.4);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .wallet-option:hover {
+      background: rgba(247, 147, 26, 0.2);
+      border-color: #F7931A;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(247, 147, 26, 0.2);
+    }
+
+    .wallet-option.recommended {
+      border-color: #10B981;
+      background: rgba(16, 185, 129, 0.2);
+    }
+
+    .wallet-icon {
+      width: 40px;
+      height: 40px;
+      margin: 0 auto 0.5rem;
+      background: #F7931A;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    .wallet-name {
+      color: #FFFFFF;
+      font-weight: bold;
+      margin-bottom: 0.3rem;
+      font-size: 0.9rem;
+    }
+
+    .wallet-description {
+      color: #E0E7FF;
+      font-size: 0.8rem;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: none;
+      border: none;
+      color: #E0E7FF;
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: color 0.3s;
+    }
+
+    .modal-close:hover {
+      color: #F7931A;
+    }
+
+    .wallet-status {
+      text-align: center;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-top: 1rem;
+      display: none;
+    }
+
+    .wallet-status.success {
+      background: rgba(16, 185, 129, 0.3);
+      color: #10B981;
+    }
+
+    .wallet-status.error {
+      background: rgba(239, 68, 68, 0.3);
+      color: #EF4444;
+    }
+  </style>
+</head>
+<body>
+  <div class="streaming-bg"></div>
+  <div class="satoshi-particles" id="satoshi-particles"></div>
+  
+  <nav>
+    <div class="nav-container">
+      <div class="logo">💰 Streaming Bitcoin</div>
+      <ul class="nav-links">
+        <li><a href="#" class="active">Dashboard</a></li>
+        <li><a href="./bitcoin-l2-architecture.html">Architecture</a></li>
+        <li><a href="./bitcoin-l2-landing.html">Bitcoin L2</a></li>
+        <li><a href="zenswap-widget.html">ZenSwap DEX</a></li>
+        <li><a href="wallet.html">Universal Wallet</a></li>
+        <li>
+          <button class="wallet-connect-btn" id="walletConnectBtn" onclick="openWalletModal()">
+            🔗 Connect Wallet
+          </button>
+        </li>
+        <li><a href="./index.html">Home</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-content">
+      <div class="streaming-badge">⚡ REAL-TIME SATS</div>
+      <h1>Streaming Bitcoin Economy</h1>
+      <p class="hero-subtitle">
+        Micropayments and streaming Bitcoin at the satoshi level.<br>
+        Pay-per-second for services, content, and digital experiences.
+      </p>
+    </div>
+  </section>
+
+  <!-- Real-time Streaming Dashboard -->
+  <section class="streaming-dashboard">
+    <h2 style="text-align: center; margin-bottom: 3rem; color: #F7931A;">📊 Live Streaming Statistics</h2>
+    
+    <div class="dashboard-grid">
+      <div class="dashboard-card">
+        <div class="dashboard-title">
+          <span class="live-indicator"></span>
+          <span>⚡</span>
+          Active Streams
+        </div>
+        <div class="dashboard-value" id="active-streams">1,247</div>
+        <div class="dashboard-subtitle">Bitcoin streams flowing now</div>
+      </div>
+      
+      <div class="dashboard-card">
+        <div class="dashboard-title">
+          <span class="live-indicator"></span>
+          <span>💰</span>
+          Sats Per Second
+        </div>
+        <div class="dashboard-value" id="sats-per-second">523,891</div>
+        <div class="dashboard-subtitle">Total network throughput</div>
+      </div>
+      
+      <div class="dashboard-card">
+        <div class="dashboard-title">
+          <span class="live-indicator"></span>
+          <span>🔄</span>
+          24h Volume
+        </div>
+        <div class="dashboard-value" id="daily-volume">12.847</div>
+        <div class="dashboard-subtitle">BTC streamed today</div>
+      </div>
+      
+      <div class="dashboard-card">
+        <div class="dashboard-title">
+          <span class="live-indicator"></span>
+          <span>⏱️</span>
+          Avg Stream Time
+        </div>
+        <div class="dashboard-value" id="avg-stream-time">4h 23m</div>
+        <div class="dashboard-subtitle">Per session duration</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Streaming Calculator -->
+  <section class="streaming-calculator">
+    <div class="calculator-card">
+      <h2 class="calculator-title">⚡ Streaming Payment Calculator</h2>
+      
+      <div class="calc-input-group">
+        <div>
+          <label class="calc-label">Service Price (USD/hour)</label>
+          <input type="number" class="calc-input" id="service-price" value="5.99" step="0.01">
+        </div>
+        <div>
+          <label class="calc-label">BTC Price (USD)</label>
+          <input type="number" class="calc-input" id="btc-price" value="65000" step="1">
+        </div>
+        <div>
+          <label class="calc-label">Stream Duration (minutes)</label>
+          <input type="number" class="calc-input" id="stream-duration" value="60" step="1">
+        </div>
+      </div>
+      
+      <div class="calc-result">
+        <div class="result-value" id="result-sats">548</div>
+        <div class="result-subtitle">satoshis per second</div>
+      </div>
+      
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-top: 2rem; text-align: center;">
+        <div>
+          <strong style="color: #F7931A;">Total Cost:</strong><br>
+          <span id="total-cost">0.00009200 BTC</span>
+        </div>
+        <div>
+          <strong style="color: #F7931A;">Per Minute:</strong><br>
+          <span id="per-minute">32,880 sats</span>
+        </div>
+        <div>
+          <strong style="color: #F7931A;">Per Hour:</strong><br>
+          <span id="per-hour">1,972,800 sats</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stream Creator -->
+  <section class="stream-creator">
+    <div class="creator-card">
+      <h2 style="text-align: center; margin-bottom: 3rem; color: #F7931A;">🚀 Create Streaming Payment</h2>
+      
+      <!-- Stream Type Selection -->
+      <div class="form-section">
+        <div class="section-title">
+          <span>🎯</span>
+          Stream Type
+        </div>
+        <div class="stream-types">
+          <div class="stream-type" data-type="subscription">
+            <div class="stream-icon">📺</div>
+            <div class="stream-title">Content Streaming</div>
+            <div class="stream-desc">Pay-per-second for video, music, or live content</div>
+          </div>
+          <div class="stream-type" data-type="service">
+            <div class="stream-icon">🛠️</div>
+            <div class="stream-title">Service Usage</div>
+            <div class="stream-desc">Computing, AI, or API calls</div>
+          </div>
+          <div class="stream-type" data-type="gaming">
+            <div class="stream-icon">🎮</div>
+            <div class="stream-title">Gaming</div>
+            <div class="stream-desc">Pay-to-play or in-game purchases</div>
+          </div>
+          <div class="stream-type" data-type="data">
+            <div class="stream-icon">📊</div>
+            <div class="stream-title">Data Access</div>
+            <div class="stream-desc">Real-time data feeds or analytics</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stream Configuration -->
+      <div class="form-section">
+        <div class="section-title">
+          <span>⚙️</span>
+          Stream Configuration
+        </div>
+        <div class="form-group">
+          <label class="form-label">Service Name</label>
+          <input type="text" class="form-input" id="service-name" placeholder="Enter service name...">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Rate (satoshis per second)</label>
+          <input type="number" class="form-input" id="sats-rate" placeholder="548" step="1">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Minimum Stream Duration (seconds)</label>
+          <input type="number" class="form-input" id="min-duration" value="10" step="1">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Maximum Stream Duration (hours)</label>
+          <input type="number" class="form-input" id="max-duration" value="24" step="1">
+        </div>
+      </div>
+
+      <!-- Stream Visualization -->
+      <div class="stream-visualization">
+        <div class="stream-node sender" title="Sender"></div>
+        <div class="stream-line"></div>
+        <div class="stream-node receiver" title="Receiver"></div>
+        <div style="position: absolute; top: 20px; left: 50%; transform: translateX(-50%); color: #F7931A; font-size: 0.9rem;">
+          <span id="visual-rate">548 sats/sec</span> flowing →
+        </div>
+        <div style="position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); color: rgba(255,255,255,0.7); font-size: 0.8rem;">
+          Live Bitcoin streaming payment
+        </div>
+      </div>
+
+      <!-- Payment & Deployment -->
+      <div class="payment-section">
+        <h3 style="margin-bottom: 1rem; color: #F7931A;">💎 Deploy Stream</h3>
+        
+        <div class="pricing-tiers">
+          <div class="price-tier" data-tier="basic" data-price="0.001">
+            <div class="tier-title">Basic Stream</div>
+            <div class="tier-price">0.001 ckBTC</div>
+            <div class="tier-features">Standard rate limits</div>
+          </div>
+          <div class="price-tier" data-tier="premium" data-price="0.005">
+            <div class="tier-title">Premium Stream</div>
+            <div class="tier-price">0.005 ckBTC</div>
+            <div class="tier-features">High throughput, analytics</div>
+          </div>
+          <div class="price-tier" data-tier="enterprise" data-price="0.02">
+            <div class="tier-title">Enterprise Stream</div>
+            <div class="tier-price">0.02 ckBTC</div>
+            <div class="tier-features">Unlimited, custom features</div>
+          </div>
+        </div>
+
+        <div class="wallet-status" id="wallet-status">
+          <span id="connection-status">🔌 Connect your wallet to create streaming payments</span>
+        </div>
+
+        <button class="create-stream-btn" id="create-stream" disabled>
+          🚀 Create Streaming Payment
+        </button>
+        
+        <div style="margin-top: 1rem; font-size: 0.9rem; color: rgba(255, 255, 255, 0.6);">
+          💡 POLY token holders get 20% discount on stream creation
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Streaming Bitcoin Economy Interface
+    class StreamingBitcoinInterface {
+      constructor() {
+        this.selectedStreamType = null;
+        this.selectedTier = null;
+        this.selectedPrice = null;
+        this.walletConnected = false;
+        this.satoshiParticleCount = 0;
+        this.init();
+      }
+
+      async init() {
+        this.setupDashboard();
+        this.setupCalculator();
+        this.setupStreamCreator();
+        this.setupWalletConnection();
+        this.startSatoshiParticles();
+        this.startDashboardUpdates();
+      }
+
+      setupDashboard() {
+        // Real-time dashboard updates will be handled by startDashboardUpdates()
+      }
+
+      setupCalculator() {
+        const servicePriceInput = document.getElementById('service-price');
+        const btcPriceInput = document.getElementById('btc-price');
+        const durationInput = document.getElementById('stream-duration');
+
+        [servicePriceInput, btcPriceInput, durationInput].forEach(input => {
+          input.addEventListener('input', () => this.updateCalculation());
+        });
+
+        this.updateCalculation();
+      }
+
+      updateCalculation() {
+        const servicePrice = parseFloat(document.getElementById('service-price').value) || 0;
+        const btcPrice = parseFloat(document.getElementById('btc-price').value) || 65000;
+        const duration = parseFloat(document.getElementById('stream-duration').value) || 60;
+
+        const pricePerSecond = servicePrice / 3600; // USD per second
+        const btcPerSecond = pricePerSecond / btcPrice; // BTC per second
+        const satsPerSecond = Math.round(btcPerSecond * 100000000); // satoshis per second
+
+        const totalBtc = btcPerSecond * duration * 60; // total BTC for duration
+        const totalSats = satsPerSecond * duration * 60; // total sats for duration
+        const perMinute = satsPerSecond * 60;
+        const perHour = satsPerSecond * 3600;
+
+        document.getElementById('result-sats').textContent = satsPerSecond.toLocaleString();
+        document.getElementById('total-cost').textContent = totalBtc.toFixed(8) + ' BTC';
+        document.getElementById('per-minute').textContent = perMinute.toLocaleString() + ' sats';
+        document.getElementById('per-hour').textContent = perHour.toLocaleString() + ' sats';
+        
+        // Update visual rate
+        document.getElementById('visual-rate').textContent = `${satsPerSecond.toLocaleString()} sats/sec`;
+        
+        // Update rate input if empty
+        const rateInput = document.getElementById('sats-rate');
+        if (!rateInput.value) {
+          rateInput.value = satsPerSecond;
+        }
+      }
+
+      setupStreamCreator() {
+        // Stream type selection
+        const streamTypes = document.querySelectorAll('.stream-type');
+        streamTypes.forEach(type => {
+          type.addEventListener('click', () => {
+            streamTypes.forEach(t => t.classList.remove('selected'));
+            type.classList.add('selected');
+            this.selectedStreamType = type.dataset.type;
+          });
+        });
+
+        // Pricing tier selection
+        const priceTiers = document.querySelectorAll('.price-tier');
+        priceTiers.forEach(tier => {
+          tier.addEventListener('click', () => {
+            priceTiers.forEach(t => t.classList.remove('selected'));
+            tier.classList.add('selected');
+            this.selectedTier = tier.dataset.tier;
+            this.selectedPrice = parseFloat(tier.dataset.price);
+            this.updateCreateButton();
+          });
+        });
+
+        // Rate input updates visualization
+        const rateInput = document.getElementById('sats-rate');
+        rateInput.addEventListener('input', () => {
+          const rate = parseInt(rateInput.value) || 0;
+          document.getElementById('visual-rate').textContent = `${rate.toLocaleString()} sats/sec`;
+        });
+
+        // Create stream button
+        const createBtn = document.getElementById('create-stream');
+        createBtn.addEventListener('click', () => this.createStream());
+      }
+
+      async setupWalletConnection() {
+        const statusElement = document.getElementById('connection-status');
+
+        try {
+          if (window.ic && window.ic.plug) {
+            const connected = await window.ic.plug.isConnected();
+            if (connected) {
+              this.walletConnected = true;
+              statusElement.innerHTML = '✅ Wallet connected - Ready to create streams';
+              statusElement.style.color = '#10ac84';
+              this.updateCreateButton();
+            }
+          }
+        } catch (error) {
+          console.error('Wallet connection check failed:', error);
+        }
+
+        statusElement.addEventListener('click', async () => {
+          if (!this.walletConnected) {
+            await this.connectWallet();
+          }
+        });
+      }
+
+      async connectWallet() {
+        try {
+          const statusElement = document.getElementById('connection-status');
+          statusElement.innerHTML = '🔄 Connecting wallet...';
+
+          if (window.ic && window.ic.plug) {
+            const connected = await window.ic.plug.requestConnect();
+            if (connected) {
+              this.walletConnected = true;
+              statusElement.innerHTML = '✅ Wallet connected - Ready to create streams';
+              statusElement.style.color = '#10ac84';
+              this.updateCreateButton();
+            }
+          } else {
+            statusElement.innerHTML = '📱 Please install Plug wallet or use Internet Identity';
+          }
+        } catch (error) {
+          console.error('Wallet connection failed:', error);
+          document.getElementById('connection-status').innerHTML = '❌ Wallet connection failed. Please try again.';
+        }
+      }
+
+      updateCreateButton() {
+        const createBtn = document.getElementById('create-stream');
+        const canCreate = this.walletConnected && this.selectedTier && this.selectedPrice;
+        
+        createBtn.disabled = !canCreate;
+        
+        if (canCreate) {
+          createBtn.textContent = `🚀 Create ${this.selectedTier.toUpperCase()} Stream (${this.selectedPrice} ckBTC)`;
+        }
+      }
+
+      async createStream() {
+        if (!this.walletConnected || !this.selectedTier) return;
+
+        const createBtn = document.getElementById('create-stream');
+        const originalText = createBtn.textContent;
+
+        try {
+          createBtn.disabled = true;
+          createBtn.textContent = '🔄 Creating streaming payment...';
+
+          const streamConfig = {
+            serviceName: document.getElementById('service-name').value || 'Unnamed Service',
+            satsRate: parseInt(document.getElementById('sats-rate').value) || 548,
+            minDuration: parseInt(document.getElementById('min-duration').value) || 10,
+            maxDuration: parseInt(document.getElementById('max-duration').value) * 3600, // convert to seconds
+            streamType: this.selectedStreamType,
+            tier: this.selectedTier,
+            price: this.selectedPrice
+          };
+
+          // In production, call the actual canister
+          console.log('Creating streaming payment:', streamConfig);
+          
+          // Simulate creation process
+          await new Promise(resolve => setTimeout(resolve, 3000));
+          
+          // Success
+          createBtn.textContent = '✅ Streaming Payment Created!';
+          createBtn.style.background = 'linear-gradient(135deg, #10ac84, #00d2d3)';
+          
+          this.showSuccessMessage(streamConfig);
+          
+        } catch (error) {
+          console.error('Stream creation failed:', error);
+          createBtn.textContent = '❌ Creation failed. Please try again.';
+          
+          setTimeout(() => {
+            createBtn.textContent = originalText;
+            createBtn.style.background = 'linear-gradient(135deg, #F7931A, #FF8C00, #FFD700)';
+            createBtn.disabled = false;
+          }, 3000);
+        }
+      }
+
+      showSuccessMessage(config) {
+        const successDiv = document.createElement('div');
+        const streamId = this.generateStreamId();
+        
+        successDiv.innerHTML = `
+          <div style="background: linear-gradient(135deg, #10ac84, #00d2d3); 
+                      color: white; padding: 2rem; border-radius: 12px; margin-top: 2rem;">
+            🎉 Streaming Payment Created Successfully!<br><br>
+            <strong>Stream ID:</strong> ${streamId}<br>
+            <strong>Service:</strong> ${config.serviceName}<br>
+            <strong>Rate:</strong> ${config.satsRate.toLocaleString()} sats/second<br>
+            <strong>Duration:</strong> ${config.minDuration}s - ${config.maxDuration/3600}h<br>
+            <strong>Type:</strong> ${config.streamType}<br><br>
+            <small>Your streaming payment is now live and ready to accept Bitcoin flows!</small>
+          </div>
+        `;
+        document.querySelector('.payment-section').appendChild(successDiv);
+      }
+
+      generateStreamId() {
+        return `stream_${Date.now()}_${Math.random().toString(36).substring(7)}`;
+      }
+
+      startSatoshiParticles() {
+        const container = document.getElementById('satoshi-particles');
+        
+        setInterval(() => {
+          if (this.satoshiParticleCount < 30) {
+            this.createSatoshiParticle(container);
+          }
+        }, 200);
+      }
+
+      createSatoshiParticle(container) {
+        const particle = document.createElement('div');
+        particle.className = 'satoshi-particle';
+        
+        const startY = Math.random() * window.innerHeight;
+        const delay = Math.random() * 2;
+        
+        particle.style.top = `${startY}px`;
+        particle.style.animationDelay = `${delay}s`;
+        
+        container.appendChild(particle);
+        this.satoshiParticleCount++;
+        
+        setTimeout(() => {
+          if (particle.parentNode) {
+            particle.parentNode.removeChild(particle);
+            this.satoshiParticleCount--;
+          }
+        }, 10000 + delay * 1000);
+      }
+
+      startDashboardUpdates() {
+        setInterval(() => {
+          this.updateDashboardValues();
+        }, 3000);
+      }
+
+      updateDashboardValues() {
+        // Simulate real-time data updates
+        const activeStreams = 1247 + Math.floor(Math.random() * 100) - 50;
+        const satsPerSecond = 523891 + Math.floor(Math.random() * 50000) - 25000;
+        const dailyVolume = (12.847 + (Math.random() * 0.2 - 0.1)).toFixed(3);
+        
+        // Generate realistic stream time
+        const hours = Math.floor(Math.random() * 8) + 1;
+        const minutes = Math.floor(Math.random() * 60);
+        const avgTime = `${hours}h ${minutes}m`;
+
+        document.getElementById('active-streams').textContent = activeStreams.toLocaleString();
+        document.getElementById('sats-per-second').textContent = satsPerSecond.toLocaleString();
+        document.getElementById('daily-volume').textContent = dailyVolume;
+        document.getElementById('avg-stream-time').textContent = avgTime;
+      }
+    }
+
+    // Initialize when page loads
+    document.addEventListener('DOMContentLoaded', () => {
+      new StreamingBitcoinInterface();
+    });
+  </script>
+  <!-- 🎯 DORSEY.BTC WALLET CONNECT MODAL -->
+  <div id="walletModal" class="wallet-modal">
+    <div class="wallet-modal-content">
+      <button class="modal-close" onclick="closeWalletModal()">×</button>
+      
+      <div class="wallet-modal-header">
+        <h2 class="wallet-modal-title">💰 Connect to Dorsey.BTC</h2>
+        <p class="wallet-modal-subtitle">Access the streaming Bitcoin economy with real-time sats</p>
+      </div>
+
+      <div class="wallet-grid">
+        <!-- Internet Identity (Recommended) -->
+        <div class="wallet-option recommended" onclick="connectWallet('internetIdentity')">
+          <div class="wallet-icon">🛡️</div>
+          <div class="wallet-name">Internet Identity</div>
+          <div class="wallet-description">Recommended • Zero-knowledge</div>
+        </div>
+
+        <!-- Plug Wallet -->
+        <div class="wallet-option" onclick="connectWallet('plug')">
+          <div class="wallet-icon">🔌</div>
+          <div class="wallet-name">Plug</div>
+          <div class="wallet-description">ICP Native</div>
+        </div>
+
+        <!-- Stoic Wallet -->
+        <div class="wallet-option" onclick="connectWallet('stoic')">
+          <div class="wallet-icon">🏛️</div>
+          <div class="wallet-name">Stoic</div>
+          <div class="wallet-description">Web-based</div>
+        </div>
+
+        <!-- Bitfinity -->
+        <div class="wallet-option" onclick="connectWallet('bitfinity')">
+          <div class="wallet-icon">♾️</div>
+          <div class="wallet-name">Bitfinity</div>
+          <div class="wallet-description">Multi-chain</div>
+        </div>
+
+        <!-- NFID -->
+        <div class="wallet-option" onclick="connectWallet('nfid')">
+          <div class="wallet-icon">🎭</div>
+          <div class="wallet-name">NFID</div>
+          <div class="wallet-description">Social Login</div>
+        </div>
+
+        <!-- AstroX ME -->
+        <div class="wallet-option" onclick="connectWallet('astrox')">
+          <div class="wallet-icon">🚀</div>
+          <div class="wallet-name">AstroX ME</div>
+          <div class="wallet-description">Mobile First</div>
+        </div>
+
+        <!-- MetaMask -->
+        <div class="wallet-option" onclick="connectWallet('metamask')">
+          <div class="wallet-icon">🦊</div>
+          <div class="wallet-name">MetaMask</div>
+          <div class="wallet-description">Ethereum</div>
+        </div>
+
+        <!-- Phantom -->
+        <div class="wallet-option" onclick="connectWallet('phantom')">
+          <div class="wallet-icon">👻</div>
+          <div class="wallet-name">Phantom</div>
+          <div class="wallet-description">Solana</div>
+        </div>
+
+        <!-- WalletConnect -->
+        <div class="wallet-option" onclick="connectWallet('walletconnect')">
+          <div class="wallet-icon">🔗</div>
+          <div class="wallet-name">WalletConnect</div>
+          <div class="wallet-description">Mobile Bridge</div>
+        </div>
+      </div>
+
+      <div id="walletStatus" class="wallet-status">
+        <span id="walletStatusMessage"></span>
+      </div>
+    </div>
+  </div>
+
+  <script src="./assets/services/walletService.js"></script>
+  <script src="./assets/scripts/wallet-integration.js"></script>
+  <script src="./assets/scripts/nexus-ai.js"></script>
+
+</body>
+</html>

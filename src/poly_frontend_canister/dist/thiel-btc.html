@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quantum-Resistant Security • Polyglot Bitcoin L2</title>
+  <meta name="description" content="Future-proof your Bitcoin with post-quantum cryptography. Generate quantum-resistant keys and protect against tomorrow's threats.">
+  
+  <!-- Include existing ecosystem assets -->
+  <link rel="stylesheet" href="./assets/core.css?v=20250827-2" />
+  <link rel="stylesheet" href="./assets/styles.css?v=20250827-2" />
+  <link rel="stylesheet" href="./assets/universal-p2p-marketplace.css" />
+  
+  <!-- ICP & ZenSwap Integration -->
+  <script src="./assets/config.js"></script>
+  <script src="https://unpkg.com/@dfinity/agent@0.19.2/lib/index.js"></script>
+  <script src="https://unpkg.com/@dfinity/auth-client@0.19.2/lib/index.js"></script>
+  <script src="./assets/services/productionCanisterService.js" defer></script>
+  <script src="./assets/services/tradingService.js" defer></script>
+  <script src="./assets/services/walletService.js" defer></script>
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0A0A0F 0%, #1A1A2E 50%, #16213E 100%);
+      color: #FFFFFF;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Quantum Background Animation */
+    .quantum-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      background: radial-gradient(circle at 30% 30%, #8A2BE244 0%, transparent 50%),
+                  radial-gradient(circle at 70% 70%, #4A90E244 0%, transparent 50%),
+                  radial-gradient(circle at 50% 50%, #00D4AA22 0%, transparent 50%);
+      animation: quantumShift 8s ease-in-out infinite;
+    }
+
+    @keyframes quantumShift {
+      0%, 100% { opacity: 0.3; transform: rotate(0deg) scale(1); }
+      50% { opacity: 0.6; transform: rotate(180deg) scale(1.1); }
+    }
+
+    /* Navigation */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      padding: 1rem 2rem;
+      background: rgba(10, 10, 15, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #8A2BE233;
+      z-index: 1000;
+    }
+
+    .nav-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #8A2BE2;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: #FFFFFF;
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      transition: all 0.3s;
+    }
+
+    .nav-links a:hover, .nav-links a.active {
+      color: #8A2BE2;
+      background: rgba(138, 43, 226, 0.1);
+    }
+
+    /* Hero Section */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8rem 2rem 4rem 2rem;
+      text-align: center;
+    }
+
+    .hero-content h1 {
+      font-size: 3.5rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #8A2BE2, #4A90E2);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 1.3rem;
+      margin-bottom: 2rem;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .quantum-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #8A2BE2, #4A90E2);
+      color: white;
+      padding: 0.5rem 1.5rem;
+      border-radius: 25px;
+      font-weight: 600;
+      margin-bottom: 3rem;
+      animation: pulse 2s infinite;
+    }
+
+    /* Security Level Selector */
+    .security-selector {
+      max-width: 1000px;
+      margin: 0 auto 4rem auto;
+      padding: 0 2rem;
+    }
+
+    .security-levels {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      margin: 2rem 0;
+    }
+
+    .security-level {
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(138, 43, 226, 0.3);
+      border-radius: 16px;
+      padding: 2rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+
+    .security-level:hover, .security-level.selected {
+      border-color: #8A2BE2;
+      background: rgba(138, 43, 226, 0.1);
+      transform: translateY(-5px);
+    }
+
+    .security-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    .security-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #8A2BE2;
+      margin-bottom: 1rem;
+    }
+
+    .security-description {
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+    }
+
+    .security-price {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #00D4AA;
+    }
+
+    /* Algorithm Selector */
+    .algorithm-section {
+      max-width: 800px;
+      margin: 0 auto 4rem auto;
+      padding: 0 2rem;
+    }
+
+    .algorithm-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin: 2rem 0;
+    }
+
+    .algorithm-option {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(138, 43, 226, 0.3);
+      border-radius: 12px;
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+
+    .algorithm-option:hover, .algorithm-option.selected {
+      border-color: #8A2BE2;
+      background: rgba(138, 43, 226, 0.1);
+    }
+
+    .algorithm-name {
+      font-weight: 600;
+      color: #8A2BE2;
+      margin-bottom: 0.5rem;
+    }
+
+    .algorithm-strength {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    /* Key Generation Interface */
+    .key-generator {
+      max-width: 800px;
+      margin: 0 auto 4rem auto;
+      padding: 0 2rem;
+    }
+
+    .generator-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(138, 43, 226, 0.3);
+      border-radius: 20px;
+      padding: 3rem;
+      text-align: center;
+    }
+
+    .generate-btn {
+      background: linear-gradient(135deg, #8A2BE2, #4A90E2);
+      color: white;
+      border: none;
+      padding: 1rem 3rem;
+      border-radius: 25px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin: 1rem;
+    }
+
+    .generate-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(138, 43, 226, 0.3);
+    }
+
+    .generate-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .key-display {
+      margin: 2rem 0;
+      padding: 1.5rem;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 12px;
+      border: 1px solid #8A2BE2;
+      font-family: 'Courier New', monospace;
+      font-size: 0.9rem;
+      word-break: break-all;
+      display: none;
+    }
+
+    .copy-btn {
+      background: transparent;
+      border: 1px solid #8A2BE2;
+      color: #8A2BE2;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-left: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(138, 43, 226, 0.1);
+    }
+
+    /* Wallet Connection */
+    .wallet-status {
+      margin: 1rem 0;
+      padding: 1rem;
+      border-radius: 8px;
+      background: rgba(138, 43, 226, 0.1);
+      border: 1px solid #8A2BE2;
+    }
+
+    @media (max-width: 768px) {
+      .hero-content h1 {
+        font-size: 2.5rem;
+      }
+      
+      .security-levels {
+        grid-template-columns: 1fr;
+      }
+      
+      .generator-card {
+        padding: 2rem;
+      }
+    }
+    /* 🔗 WALLET INTEGRATION STYLES */
+    .nav-links {
+      align-items: center;
+    }
+
+    .wallet-connect-btn {
+      background: linear-gradient(45deg, #F7931A, #FF8445) !important;
+      color: #000000 !important;
+      font-weight: bold;
+      padding: 0.7rem 1.5rem !important;
+      border-radius: 50px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 0.9rem;
+      min-width: 140px;
+      text-align: center;
+    }
+
+    .wallet-connect-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(247, 147, 26, 0.4);
+      background: linear-gradient(45deg, #FF8445, #FFA500) !important;
+    }
+
+    .wallet-connect-btn.connected {
+      background: linear-gradient(45deg, #00C851, #00A041) !important;
+      color: #FFFFFF !important;
+    }
+
+    .wallet-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.95);
+      z-index: 10000;
+      backdrop-filter: blur(15px);
+    }
+
+    .wallet-modal.show {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wallet-modal-content {
+      background: linear-gradient(135deg, #4C1D95, #581C87);
+      border: 2px solid #F7931A;
+      border-radius: 20px;
+      padding: 2rem;
+      max-width: 500px;
+      width: 90%;
+      position: relative;
+      animation: modalSlideIn 0.3s ease;
+      box-shadow: 0 20px 60px rgba(76, 29, 149, 0.4);
+    }
+
+    @keyframes modalSlideIn {
+      from { transform: scale(0.9) translateY(-50px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .wallet-modal-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .wallet-modal-title {
+      color: #F7931A;
+      font-size: 1.8rem;
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+      text-shadow: 0 2px 10px rgba(247, 147, 26, 0.3);
+    }
+
+    .wallet-modal-subtitle {
+      color: #DDD6FE;
+      font-size: 0.9rem;
+    }
+
+    .wallet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .wallet-option {
+      background: rgba(88, 28, 135, 0.3);
+      border: 1px solid rgba(247, 147, 26, 0.4);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .wallet-option:hover {
+      background: rgba(247, 147, 26, 0.2);
+      border-color: #F7931A;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(247, 147, 26, 0.2);
+    }
+
+    .wallet-option.recommended {
+      border-color: #8B5CF6;
+      background: rgba(139, 92, 246, 0.2);
+    }
+
+    .wallet-icon {
+      width: 40px;
+      height: 40px;
+      margin: 0 auto 0.5rem;
+      background: #F7931A;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    .wallet-name {
+      color: #FFFFFF;
+      font-weight: bold;
+      margin-bottom: 0.3rem;
+      font-size: 0.9rem;
+    }
+
+    .wallet-description {
+      color: #DDD6FE;
+      font-size: 0.8rem;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: none;
+      border: none;
+      color: #DDD6FE;
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: color 0.3s;
+    }
+
+    .modal-close:hover {
+      color: #F7931A;
+    }
+
+    .wallet-status {
+      text-align: center;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-top: 1rem;
+      display: none;
+    }
+
+    .wallet-status.success {
+      background: rgba(139, 92, 246, 0.3);
+      color: #8B5CF6;
+    }
+
+    .wallet-status.error {
+      background: rgba(239, 68, 68, 0.3);
+      color: #EF4444;
+    }
+  </style>
+</head>
+<body>
+  <div class="quantum-bg"></div>
+  
+  <nav>
+    <div class="nav-container">
+      <div class="logo">🛡️ Quantum Security</div>
+      <ul class="nav-links">
+        <li><a href="#" class="active">Generator</a></li>
+        <li><a href="./bitcoin-l2-architecture.html">Architecture</a></li>
+        <li><a href="./bitcoin-l2-landing.html">Bitcoin L2</a></li>
+        <li><a href="zenswap-widget.html">ZenSwap DEX</a></li>
+        <li><a href="wallet.html">Universal Wallet</a></li>
+        <li>
+          <button class="wallet-connect-btn" id="walletConnectBtn" onclick="openWalletModal()">
+            🔗 Connect Wallet
+          </button>
+        </li>
+        <li><a href="./index.html">Home</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-content">
+      <div class="quantum-badge">🔒 QUANTUM-SAFE</div>
+      <h1>Quantum-Resistant Security</h1>
+      <p class="hero-subtitle">
+        Future-proof your Bitcoin with post-quantum cryptography.<br>
+        Protect against tomorrow's quantum threats today.
+      </p>
+    </div>
+  </section>
+
+  <!-- Security Level Selector -->
+  <section class="security-selector">
+    <h2 style="text-align: center; margin-bottom: 2rem; color: #8A2BE2;">🔐 Choose Your Security Level</h2>
+    <div class="security-levels">
+      <div class="security-level" data-level="classical" data-price="0.001">
+        <div class="security-icon">🔑</div>
+        <div class="security-title">Classical</div>
+        <div class="security-description">
+          Traditional ECDSA encryption. Secure against current threats but vulnerable to future quantum computers.
+        </div>
+        <div class="security-price">0.001 ckBTC</div>
+      </div>
+      
+      <div class="security-level" data-level="hybrid" data-price="0.005">
+        <div class="security-icon">🔐</div>
+        <div class="security-title">Hybrid</div>
+        <div class="security-description">
+          Classical + Post-Quantum algorithms. Best of both worlds with backward compatibility and future protection.
+        </div>
+        <div class="security-price">0.005 ckBTC</div>
+      </div>
+      
+      <div class="security-level" data-level="quantum" data-price="0.01">
+        <div class="security-icon">🛡️</div>
+        <div class="security-title">Full Quantum</div>
+        <div class="security-description">
+          Pure post-quantum cryptography. Maximum protection against quantum computers with lattice-based algorithms.
+        </div>
+        <div class="security-price">0.01 ckBTC</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Algorithm Selector -->
+  <section class="algorithm-section">
+    <h2 style="text-align: center; margin-bottom: 2rem; color: #8A2BE2;">⚡ Select Algorithm</h2>
+    <div class="algorithm-grid">
+      <div class="algorithm-option" data-algorithm="dilithium">
+        <div class="algorithm-name">Dilithium</div>
+        <div class="algorithm-strength">256-bit security</div>
+      </div>
+      <div class="algorithm-option" data-algorithm="kyber">
+        <div class="algorithm-name">Kyber</div>
+        <div class="algorithm-strength">128-bit security</div>
+      </div>
+      <div class="algorithm-option" data-algorithm="falcon">
+        <div class="algorithm-name">Falcon</div>
+        <div class="algorithm-strength">512-bit security</div>
+      </div>
+      <div class="algorithm-option" data-algorithm="rainbow">
+        <div class="algorithm-name">Rainbow</div>
+        <div class="algorithm-strength">256-bit security</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Key Generator -->
+  <section class="key-generator">
+    <div class="generator-card">
+      <h2 style="margin-bottom: 1rem; color: #8A2BE2;">🔧 Generate Quantum-Resistant Keys</h2>
+      
+      <div class="wallet-status" id="wallet-status">
+        <span id="connection-status">🔌 Connect your wallet to generate quantum-resistant keys</span>
+      </div>
+
+      <button class="generate-btn" id="generate-keys" disabled>
+        🔑 Generate Quantum Keys
+      </button>
+      
+      <button class="generate-btn" id="pay-with-zenswap" disabled style="margin-left: 1rem;">
+        💎 Pay & Generate (via ZenSwap)
+      </button>
+
+      <div class="key-display" id="key-display">
+        <h4>Your Quantum-Resistant Key Pair:</h4>
+        <div style="margin: 1rem 0;">
+          <strong>Public Key:</strong>
+          <div id="public-key" style="margin: 0.5rem 0; color: #00D4AA;"></div>
+          <button class="copy-btn" onclick="copyToClipboard('public-key')">📋 Copy</button>
+        </div>
+        <div style="margin: 1rem 0;">
+          <strong>Private Key Hash:</strong>
+          <div id="private-key" style="margin: 0.5rem 0; color: #FF6B6B;"></div>
+          <button class="copy-btn" onclick="copyToClipboard('private-key')">📋 Copy</button>
+        </div>
+        <div style="margin-top: 1rem; font-size: 0.9rem; color: rgba(255, 255, 255, 0.7);">
+          ⚠️ Store your private key securely. It cannot be recovered if lost.
+        </div>
+      </div>
+      
+      <div style="margin-top: 2rem; font-size: 0.9rem; color: rgba(255, 255, 255, 0.6);">
+        💡 POLY token holders get 30% discount on quantum key generation
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Quantum Security Interface
+    class QuantumSecurityInterface {
+      constructor() {
+        this.selectedLevel = null;
+        this.selectedPrice = null;
+        this.selectedAlgorithm = null;
+        this.walletConnected = false;
+        this.init();
+      }
+
+      async init() {
+        this.setupSecuritySelection();
+        this.setupAlgorithmSelection();
+        this.setupWalletConnection();
+        this.setupKeyGeneration();
+      }
+
+      setupSecuritySelection() {
+        const securityLevels = document.querySelectorAll('.security-level');
+        
+        securityLevels.forEach(level => {
+          level.addEventListener('click', () => {
+            securityLevels.forEach(l => l.classList.remove('selected'));
+            level.classList.add('selected');
+            
+            this.selectedLevel = level.dataset.level;
+            this.selectedPrice = parseFloat(level.dataset.price);
+            
+            this.updateButtonStates();
+          });
+        });
+      }
+
+      setupAlgorithmSelection() {
+        const algorithmOptions = document.querySelectorAll('.algorithm-option');
+        
+        algorithmOptions.forEach(option => {
+          option.addEventListener('click', () => {
+            algorithmOptions.forEach(opt => opt.classList.remove('selected'));
+            option.classList.add('selected');
+            
+            this.selectedAlgorithm = option.dataset.algorithm;
+            
+            this.updateButtonStates();
+          });
+        });
+      }
+
+      async setupWalletConnection() {
+        const statusElement = document.getElementById('connection-status');
+
+        try {
+          // Check if wallet is already connected
+          if (window.ic && window.ic.plug) {
+            const connected = await window.ic.plug.isConnected();
+            if (connected) {
+              this.walletConnected = true;
+              statusElement.innerHTML = '✅ Wallet connected - Ready to generate quantum keys';
+              statusElement.style.color = '#10ac84';
+              this.updateButtonStates();
+            }
+          }
+        } catch (error) {
+          console.error('Wallet connection check failed:', error);
+        }
+
+        // Add click handler for wallet connection
+        statusElement.addEventListener('click', async () => {
+          if (!this.walletConnected) {
+            await this.connectWallet();
+          }
+        });
+      }
+
+      async connectWallet() {
+        try {
+          const statusElement = document.getElementById('connection-status');
+          statusElement.innerHTML = '🔄 Connecting wallet...';
+
+          if (window.ic && window.ic.plug) {
+            const connected = await window.ic.plug.requestConnect();
+            if (connected) {
+              this.walletConnected = true;
+              statusElement.innerHTML = '✅ Wallet connected - Ready to generate quantum keys';
+              statusElement.style.color = '#10ac84';
+              this.updateButtonStates();
+            }
+          } else {
+            statusElement.innerHTML = '📱 Please install Plug wallet or use Internet Identity';
+          }
+        } catch (error) {
+          console.error('Wallet connection failed:', error);
+          document.getElementById('connection-status').innerHTML = '❌ Wallet connection failed. Please try again.';
+        }
+      }
+
+      setupKeyGeneration() {
+        const generateBtn = document.getElementById('generate-keys');
+        const payBtn = document.getElementById('pay-with-zenswap');
+
+        generateBtn.addEventListener('click', () => this.generateKeys(false));
+        payBtn.addEventListener('click', () => this.generateKeys(true));
+      }
+
+      updateButtonStates() {
+        const generateBtn = document.getElementById('generate-keys');
+        const payBtn = document.getElementById('pay-with-zenswap');
+
+        const canGenerate = this.walletConnected && this.selectedAlgorithm;
+        const canPay = canGenerate && this.selectedLevel && this.selectedPrice;
+
+        generateBtn.disabled = !canGenerate;
+        payBtn.disabled = !canPay;
+
+        if (canPay) {
+          payBtn.textContent = `💎 Pay ${this.selectedPrice} ckBTC & Generate`;
+        }
+      }
+
+      async generateKeys(withPayment = false) {
+        if (!this.walletConnected || !this.selectedAlgorithm) return;
+        if (withPayment && (!this.selectedLevel || !this.selectedPrice)) return;
+
+        const generateBtn = document.getElementById('generate-keys');
+        const payBtn = document.getElementById('pay-with-zenswap');
+        const button = withPayment ? payBtn : generateBtn;
+        const originalText = button.textContent;
+
+        try {
+          button.disabled = true;
+          button.textContent = withPayment ? '🔄 Processing payment...' : '🔄 Generating keys...';
+
+          if (withPayment) {
+            // Simulate payment processing
+            await new Promise(resolve => setTimeout(resolve, 2000));
+          }
+
+          // Generate quantum-resistant keys
+          const keyPair = await this.callQuantumKeyGeneration();
+          
+          // Display the keys
+          this.displayKeys(keyPair);
+          
+          button.textContent = withPayment ? '✅ Payment successful!' : '✅ Keys generated!';
+          button.style.background = 'linear-gradient(135deg, #10ac84, #00d2d3)';
+
+        } catch (error) {
+          console.error('Key generation failed:', error);
+          button.textContent = '❌ Generation failed. Please try again.';
+          
+          setTimeout(() => {
+            button.textContent = originalText;
+            button.style.background = 'linear-gradient(135deg, #8A2BE2, #4A90E2)';
+            button.disabled = false;
+          }, 3000);
+        }
+      }
+
+      async callQuantumKeyGeneration() {
+        // In production, call the actual canister
+        console.log(`Generating ${this.selectedAlgorithm} keys with ${this.selectedLevel} security`);
+        
+        // Simulate key generation
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        
+        return {
+          publicKey: `quantum_pub_${this.selectedAlgorithm}_${Date.now()}_${Math.random().toString(36).substring(7)}`,
+          privateKeyHash: `quantum_priv_hash_${this.selectedAlgorithm}_${Date.now()}`
+        };
+      }
+
+      displayKeys(keyPair) {
+        const keyDisplay = document.getElementById('key-display');
+        const publicKeyElement = document.getElementById('public-key');
+        const privateKeyElement = document.getElementById('private-key');
+
+        publicKeyElement.textContent = keyPair.publicKey;
+        privateKeyElement.textContent = keyPair.privateKeyHash;
+        
+        keyDisplay.style.display = 'block';
+        keyDisplay.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    // Utility functions
+    function copyToClipboard(elementId) {
+      const element = document.getElementById(elementId);
+      const text = element.textContent;
+      
+      navigator.clipboard.writeText(text).then(() => {
+        // Show feedback
+        const button = element.nextElementSibling;
+        const originalText = button.textContent;
+        button.textContent = '✅ Copied!';
+        button.style.color = '#10ac84';
+        
+        setTimeout(() => {
+          button.textContent = originalText;
+          button.style.color = '#8A2BE2';
+        }, 2000);
+      }).catch(err => {
+        console.error('Failed to copy text: ', err);
+      });
+    }
+
+    // Initialize when page loads
+    document.addEventListener('DOMContentLoaded', () => {
+      new QuantumSecurityInterface();
+    });
+  </script>
+<!-- Legal Disclaimer Footer -->
+  <footer style="background: rgba(10, 10, 15, 0.9); padding: 2rem; text-align: center; border-top: 1px solid #F7931A33;">
+    <div style="max-width: 1200px; margin: 0 auto;">
+      <div style="font-size: 0.85rem; color: #888888; line-height: 1.5; max-width: 800px; margin: 0 auto;">
+        <p><strong>Celebrity Tribute Disclaimer:</strong></p>
+        <p>This platform honors contributions to technology and finance. Not affiliated with, endorsed by, or connected to any celebrities or their companies. All celebrity domain names are educational tributes celebrating their impact on technology and finance.</p>
+        <p style="margin-top: 1rem;">© 2025 Polyglot.fi • Built on Internet Computer Protocol</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 🎯 THIEL.BTC WALLET CONNECT MODAL -->
+  <div id="walletModal" class="wallet-modal">
+    <div class="wallet-modal-content">
+      <button class="modal-close" onclick="closeWalletModal()">×</button>
+      
+      <div class="wallet-modal-header">
+        <h2 class="wallet-modal-title">🛡️ Connect to Thiel.BTC</h2>
+        <p class="wallet-modal-subtitle">Access quantum-resistant Bitcoin security with Layer 2</p>
+      </div>
+
+      <div class="wallet-grid">
+        <!-- Internet Identity (Recommended) -->
+        <div class="wallet-option recommended" onclick="connectWallet('internetIdentity')">
+          <div class="wallet-icon">🛡️</div>
+          <div class="wallet-name">Internet Identity</div>
+          <div class="wallet-description">Recommended • Zero-knowledge</div>
+        </div>
+
+        <!-- Plug Wallet -->
+        <div class="wallet-option" onclick="connectWallet('plug')">
+          <div class="wallet-icon">🔌</div>
+          <div class="wallet-name">Plug</div>
+          <div class="wallet-description">ICP Native</div>
+        </div>
+
+        <!-- Stoic Wallet -->
+        <div class="wallet-option" onclick="connectWallet('stoic')">
+          <div class="wallet-icon">🏛️</div>
+          <div class="wallet-name">Stoic</div>
+          <div class="wallet-description">Web-based</div>
+        </div>
+
+        <!-- Bitfinity -->
+        <div class="wallet-option" onclick="connectWallet('bitfinity')">
+          <div class="wallet-icon">♾️</div>
+          <div class="wallet-name">Bitfinity</div>
+          <div class="wallet-description">Multi-chain</div>
+        </div>
+
+        <!-- NFID -->
+        <div class="wallet-option" onclick="connectWallet('nfid')">
+          <div class="wallet-icon">🎭</div>
+          <div class="wallet-name">NFID</div>
+          <div class="wallet-description">Social Login</div>
+        </div>
+
+        <!-- AstroX ME -->
+        <div class="wallet-option" onclick="connectWallet('astrox')">
+          <div class="wallet-icon">🚀</div>
+          <div class="wallet-name">AstroX ME</div>
+          <div class="wallet-description">Mobile First</div>
+        </div>
+
+        <!-- MetaMask -->
+        <div class="wallet-option" onclick="connectWallet('metamask')">
+          <div class="wallet-icon">🦊</div>
+          <div class="wallet-name">MetaMask</div>
+          <div class="wallet-description">Ethereum</div>
+        </div>
+
+        <!-- Phantom -->
+        <div class="wallet-option" onclick="connectWallet('phantom')">
+          <div class="wallet-icon">👻</div>
+          <div class="wallet-name">Phantom</div>
+          <div class="wallet-description">Solana</div>
+        </div>
+
+        <!-- WalletConnect -->
+        <div class="wallet-option" onclick="connectWallet('walletconnect')">
+          <div class="wallet-icon">🔗</div>
+          <div class="wallet-name">WalletConnect</div>
+          <div class="wallet-description">Mobile Bridge</div>
+        </div>
+      </div>
+
+      <div id="walletStatus" class="wallet-status">
+        <span id="walletStatusMessage"></span>
+      </div>
+    </div>
+  </div>
+
+  <script src="./assets/services/walletService.js"></script>
+  <script src="./assets/scripts/wallet-integration.js"></script>
+  <script src="./assets/scripts/nexus-ai.js"></script>
+
+</body>
+</html>

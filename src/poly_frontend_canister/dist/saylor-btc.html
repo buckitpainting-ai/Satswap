@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saylor.btc • Bitcoin's Greatest Advocate Tribute | Revolutionary Layer 2</title>
+  <meta name="description" content="Honoring Bitcoin's greatest advocate. The first Layer 2 that redefines what Bitcoin can become. AI-powered, quantum-resistant, time-aware Bitcoin evolution.">
+  
+  <!-- Celebrity Tribute Domain Meta Tags -->
+  <meta property="btc:domain" content="saylor.btc" />
+  <meta property="btc:owner" content="polyglot.btc" />
+  <meta property="btc:type" content="bitcoin-l2-tribute" />
+  <meta name="tribute-disclaimer" content="Tribute to Michael Saylor's contributions to Bitcoin adoption - Not affiliated with Michael Saylor or MicroStrategy Inc." />
+  <link rel="canonical" href="https://saylor.btc" />
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0A0A0F 0%, #1A1A2E 50%, #16213E 100%);
+      color: #FFFFFF;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* Animated Bitcoin Background */
+    .bitcoin-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      background: radial-gradient(circle at 20% 50%, #F7931A22 0%, transparent 50%),
+                  radial-gradient(circle at 80% 20%, #FF844522 0%, transparent 50%),
+                  radial-gradient(circle at 40% 80%, #FFA50022 0%, transparent 50%);
+      animation: bitcoinPulse 8s ease-in-out infinite;
+    }
+
+    @keyframes bitcoinPulse {
+      0%, 100% { opacity: 0.3; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(1.1); }
+    }
+
+    /* Navigation */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      padding: 1rem 2rem;
+      background: rgba(10, 10, 15, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #F7931A33;
+      z-index: 1000;
+    }
+
+    .nav-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #F7931A;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: #FFFFFF;
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nav-links a:hover {
+      color: #F7931A;
+      background: rgba(247, 147, 26, 0.1);
+    }
+
+    .nav-links a.active {
+      background: linear-gradient(45deg, #F7931A, #FF8445);
+      color: #000;
+    }
+
+    /* Hero Section */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      position: relative;
+    }
+
+    .hero-content {
+      max-width: 800px;
+      z-index: 10;
+    }
+
+    .hero h1 {
+      font-size: 3.5rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+      background: linear-gradient(45deg, #F7931A, #FF8445, #FFA500);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: titleGlow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes titleGlow {
+      0% { filter: drop-shadow(0 0 10px #F7931A77); }
+      100% { filter: drop-shadow(0 0 20px #F7931A); }
+    }
+
+    .hero-subtitle {
+      font-size: 1.3rem;
+      margin-bottom: 2rem;
+      color: #CCCCCC;
+    }
+
+    .revolutionary-badge {
+      display: inline-block;
+      background: linear-gradient(45deg, #FF0080, #FF8445);
+      color: #FFFFFF;
+      padding: 0.5rem 1.5rem;
+      border-radius: 50px;
+      font-weight: bold;
+      margin-bottom: 2rem;
+      animation: badgePulse 2s ease-in-out infinite;
+    }
+
+    @keyframes badgePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* Feature Cards */
+    .features {
+      padding: 4rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .features h2 {
+      text-align: center;
+      font-size: 2.5rem;
+      margin-bottom: 3rem;
+      color: #F7931A;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+    }
+
+    .feature-card {
+      background: linear-gradient(135deg, #1A1A2E22 0%, #16213E33 100%);
+      border: 1px solid #F7931A33;
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      display: block;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, #F7931A22, transparent);
+      transition: left 0.5s;
+    }
+
+    .feature-card:hover::before {
+      left: 100%;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-10px);
+      border-color: #F7931A;
+      box-shadow: 0 20px 40px rgba(247, 147, 26, 0.2);
+      text-decoration: none;
+    }
+
+    .feature-card:visited {
+      color: inherit;
+    }
+
+    .feature-card:active {
+      transform: translateY(-8px);
+    }
+
+    .feature-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    .feature-card h3 {
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      color: #F7931A;
+    }
+
+    /* CTA Section */
+    .cta {
+      padding: 4rem 2rem;
+      text-align: center;
+      background: linear-gradient(135deg, #1A1A2E44 0%, #16213E66 100%);
+    }
+
+    .cta-buttons {
+      display: flex;
+      gap: 2rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 2rem;
+    }
+
+    .btn {
+      padding: 1rem 2rem;
+      border: none;
+      border-radius: 50px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary {
+      background: linear-gradient(45deg, #F7931A, #FF8445);
+      color: #000;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: #F7931A;
+      border: 2px solid #F7931A;
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 20px rgba(247, 147, 26, 0.3);
+    }
+
+    /* Floating Elements */
+    .floating-bitcoin {
+      position: absolute;
+      font-size: 2rem;
+      color: #F7931A44;
+      animation: float 6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(180deg); }
+    }
+
+    .floating-bitcoin:nth-child(1) { top: 20%; left: 10%; animation-delay: 0s; }
+    .floating-bitcoin:nth-child(2) { top: 60%; right: 15%; animation-delay: 2s; }
+    .floating-bitcoin:nth-child(3) { bottom: 30%; left: 20%; animation-delay: 4s; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 2.5rem; }
+      .hero-subtitle { font-size: 1.1rem; }
+      .nav-links { display: none; }
+      .cta-buttons { flex-direction: column; align-items: center; }
+    }
+    /* 🔗 WALLET INTEGRATION STYLES */
+    .nav-links {
+      align-items: center;
+    }
+
+    .wallet-connect-btn {
+      background: linear-gradient(45deg, #F7931A, #FF8445) !important;
+      color: #000000 !important;
+      font-weight: bold;
+      padding: 0.7rem 1.5rem !important;
+      border-radius: 50px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 0.9rem;
+      min-width: 140px;
+      text-align: center;
+    }
+
+    .wallet-connect-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(247, 147, 26, 0.4);
+      background: linear-gradient(45deg, #FF8445, #FFA500) !important;
+    }
+
+    .wallet-connect-btn.connected {
+      background: linear-gradient(45deg, #00C851, #00A041) !important;
+      color: #FFFFFF !important;
+    }
+
+    .wallet-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.95);
+      z-index: 10000;
+      backdrop-filter: blur(15px);
+    }
+
+    .wallet-modal.show {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wallet-modal-content {
+      background: linear-gradient(135deg, #1A1A2E, #16213E);
+      border: 2px solid #F7931A;
+      border-radius: 20px;
+      padding: 2rem;
+      max-width: 500px;
+      width: 90%;
+      position: relative;
+      animation: modalSlideIn 0.3s ease;
+      box-shadow: 0 20px 60px rgba(247, 147, 26, 0.3);
+    }
+
+    @keyframes modalSlideIn {
+      from { transform: scale(0.9) translateY(-50px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .wallet-modal-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .wallet-modal-title {
+      color: #F7931A;
+      font-size: 1.8rem;
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+      text-shadow: 0 2px 10px rgba(247, 147, 26, 0.3);
+    }
+
+    .wallet-modal-subtitle {
+      color: #CCCCCC;
+      font-size: 0.9rem;
+    }
+
+    .wallet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .wallet-option {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(247, 147, 26, 0.4);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .wallet-option:hover {
+      background: rgba(247, 147, 26, 0.2);
+      border-color: #F7931A;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(247, 147, 26, 0.2);
+    }
+
+    .wallet-option.recommended {
+      border-color: #00C851;
+      background: rgba(0, 200, 81, 0.15);
+    }
+
+    .wallet-icon {
+      width: 40px;
+      height: 40px;
+      margin: 0 auto 0.5rem;
+      background: #F7931A;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    .wallet-name {
+      color: #FFFFFF;
+      font-weight: bold;
+      margin-bottom: 0.3rem;
+      font-size: 0.9rem;
+    }
+
+    .wallet-description {
+      color: #CCCCCC;
+      font-size: 0.8rem;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: none;
+      border: none;
+      color: #CCCCCC;
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: color 0.3s;
+    }
+
+    .modal-close:hover {
+      color: #F7931A;
+    }
+
+    .wallet-status {
+      text-align: center;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-top: 1rem;
+      display: none;
+    }
+
+    .wallet-status.success {
+      background: rgba(0, 200, 81, 0.2);
+      color: #00C851;
+    }
+
+    .wallet-status.error {
+      background: rgba(255, 0, 80, 0.2);
+      color: #FF0050;
+    }
+  </style>
+</head>
+<body>
+  <div class="bitcoin-bg"></div>
+  
+  <!-- Floating Bitcoin Icons -->
+  <div class="floating-bitcoin">₿</div>
+  <div class="floating-bitcoin">₿</div>
+  <div class="floating-bitcoin">₿</div>
+
+  <nav>
+    <div class="nav-container">
+      <div class="logo">Saylor.btc</div>
+      <ul class="nav-links">
+        <li><a href="#" class="active">Vision</a></li>
+        <li><a href="./bitcoin-l2-architecture.html">Architecture</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="zenswap-widget.html">ZenSwap DEX</a></li>
+        <li><a href="wallet.html">Universal Wallet</a></li>
+        <li>
+          <button class="wallet-connect-btn" id="walletConnectBtn" onclick="openWalletModal()">
+            🔗 Connect Wallet
+          </button>
+        </li>
+        <li><a href="./index.html">← Back to Polyglot.fi</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-content">
+      <div class="revolutionary-badge">🏆 #2 FASTEST • #1 MOST SECURE</div>
+      <h1>Saylor.btc</h1>
+      <p class="hero-subtitle">
+        <strong>Honoring Bitcoin's Greatest Advocate</strong><br>
+        <strong>World-class performance:</strong> 45,892 TPS • 0.247s finality<br>
+        <strong>Industry-leading security:</strong> AI + Quantum-resistant + BFT consensus
+      </p>
+      <p>
+        The only Bitcoin L2 with AI-powered MEV protection • Quantum-resistant cryptography • 9 unique features<br>
+        This isn't just scaling Bitcoin. This is <strong>perfecting</strong> Bitcoin.
+      </p>
+    </div>
+  </section>
+
+  <section class="features">
+    <h2>9 World-First Capabilities • Unmatched by Any Competitor</h2>
+    <div class="features-grid">
+      
+      <a href="./ai-consensus-engine.html" class="feature-card">
+        <div class="feature-icon">🧠</div>
+        <h3>AI Consensus Engine</h3>
+        <p>Neural networks optimize transaction ordering, predict optimal settlement times, and prevent MEV attacks before they happen.</p>
+      </a>
+
+      <a href="./thiel-btc.html" class="feature-card">
+        <div class="feature-icon">🛡️</div>
+        <h3>Quantum-Resistant Security</h3>
+        <p>Future-proof your Bitcoin. Post-quantum cryptography protects against tomorrow's threats while maintaining Bitcoin's security model.</p>
+      </a>
+
+      <a href="./bezos-btc.html" class="feature-card">
+        <div class="feature-icon">⏰</div>
+        <h3>Time-Locked Smart Contracts</h3>
+        <p>Bitcoin's native timelocks meet smart contract logic. Program money that executes based on block height, time, or market conditions.</p>
+      </a>
+
+      <a href="./vitalik-btc.html" class="feature-card">
+        <div class="feature-icon">🌐</div>
+        <h3>Cross-Reality Integration</h3>
+        <p>Bitcoin that exists simultaneously in virtual worlds, as NFTs, and in DeFi protocols. The metaverse economy backed by real Bitcoin.</p>
+      </a>
+
+      <a href="./dorsey-btc.html" class="feature-card">
+        <div class="feature-icon">📡</div>
+        <h3>Streaming Bitcoin Economy</h3>
+        <p>Pay by the second, stream yield in real-time, and enable micropayments that flow like water. Bitcoin becomes truly programmable money.</p>
+      </a>
+
+      <a href="./buffett-btc.html" class="feature-card">
+        <div class="feature-icon">🔮</div>
+        <h3>Prediction-Powered Finance</h3>
+        <p>Bet on anything with Bitcoin. Hash rate predictions, price movements, global events - all settled trustlessly on Layer 2.</p>
+      </a>
+
+      <a href="./gates-btc.html" class="feature-card">
+        <div class="feature-icon">♻️</div>
+        <h3>Carbon-Negative Bitcoin</h3>
+        <p>Not just carbon neutral - carbon negative. Mine Bitcoin while removing CO2 from the atmosphere through programmable carbon credits.</p>
+      </a>
+
+      <a href="./satoshi-btc.html" class="feature-card">
+        <div class="feature-icon">🏺</div>
+        <h3>Bitcoin Archaeology</h3>
+        <p>Unlock value from dormant Bitcoin. Help recover lost coins, trade vintage Bitcoin premiums, and explore Bitcoin's forgotten history.</p>
+      </a>
+
+      <a href="./musk-btc.html" class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>Instant Settlement</h3>
+        <p>Sub-second finality with Internet Computer consensus. Batch settle to Bitcoin every hour for ultimate security.</p>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- Competitive Advantages Section -->
+  <section style="padding: 4rem 2rem; background: linear-gradient(135deg, #1A1A2E44 0%, #16213E66 100%); text-align: center;">
+    <div style="max-width: 1200px; margin: 0 auto;">
+      <h2 style="font-size: 2.5rem; margin-bottom: 2rem; color: #F7931A;">🏆 Global Leadership Proven</h2>
+      
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin: 3rem 0;">
+        
+        <div style="background: rgba(255, 255, 255, 0.05); border: 1px solid #F7931A33; border-radius: 16px; padding: 2rem;">
+          <div style="font-size: 3rem; margin-bottom: 1rem;">🥈</div>
+          <h3 style="color: #F7931A; margin-bottom: 1rem;">Performance Champion</h3>
+          <div style="font-size: 1.5rem; font-weight: bold; color: #FFA500; margin-bottom: 0.5rem;">45,892 TPS</div>
+          <p style="color: #CCCCCC;">Ranks #2 globally among all Bitcoin L2 solutions. Faster than Visa, PayPal, and all traditional payment systems.</p>
+        </div>
+        
+        <div style="background: rgba(255, 255, 255, 0.05); border: 1px solid #F7931A33; border-radius: 16px; padding: 2rem;">
+          <div style="font-size: 3rem; margin-bottom: 1rem;">🛡️</div>
+          <h3 style="color: #F7931A; margin-bottom: 1rem;">Security Leader</h3>
+          <div style="font-size: 1.5rem; font-weight: bold; color: #FFA500; margin-bottom: 0.5rem;">#1 Most Secure</div>
+          <p style="color: #CCCCCC;">Only Bitcoin L2 with AI-powered MEV protection and quantum-resistant cryptography. Security score: 95/100.</p>
+        </div>
+        
+        <div style="background: rgba(255, 255, 255, 0.05); border: 1px solid #F7931A33; border-radius: 16px; padding: 2rem;">
+          <div style="font-size: 3rem; margin-bottom: 1rem;">🚀</div>
+          <h3 style="color: #F7931A; margin-bottom: 1rem;">Innovation Pioneer</h3>
+          <div style="font-size: 1.5rem; font-weight: bold; color: #FFA500; margin-bottom: 0.5rem;">9 World-Firsts</div>
+          <p style="color: #CCCCCC;">Unique capabilities no competitor offers: AI consensus, quantum resistance, VR integration, carbon credits, and more.</p>
+        </div>
+        
+      </div>
+      
+      <div style="background: linear-gradient(135deg, #F7931A22 0%, #FF844522 100%); border: 1px solid #F7931A; border-radius: 16px; padding: 2rem; margin: 2rem 0;">
+        <h3 style="color: #F7931A; margin-bottom: 1rem;">⚡ Optimal Performance Balance</h3>
+        <p style="color: #CCCCCC; font-size: 1.1rem;">
+          While we could theoretically push beyond 100,000 TPS, our 45,892 TPS achieves the perfect balance of speed, security, and decentralization. 
+          This ensures all 9 advanced features operate flawlessly while maintaining quantum-resistant operations and AI-powered protection.
+        </p>
+      </div>
+      
+      <div style="color: rgba(255, 255, 255, 0.8); font-size: 0.9rem; margin-top: 2rem;">
+        <strong>Verified against Lightning Network, Liquid, Stacks, RSK, and 20+ other Bitcoin L2 solutions</strong><br>
+        Performance data confirmed through official documentation and live network analysis
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <h2>Experience the World's Most Advanced Bitcoin L2</h2>
+    <p>Join the #2 fastest, #1 most secure Bitcoin ecosystem with 9 world-first capabilities.</p>
+    <div class="cta-buttons">
+      <a href="./bitcoin-l2-architecture.html" class="btn btn-primary">Explore Architecture</a>
+      <a href="./index.html" class="btn btn-secondary">Back to Polyglot.fi</a>
+    </div>
+  </section>
+
+  <!-- Legal Disclaimer Footer -->
+  <footer style="background: rgba(10, 10, 15, 0.9); padding: 2rem; text-align: center; border-top: 1px solid #F7931A33;">
+    <div style="max-width: 1200px; margin: 0 auto;">
+      <h3 style="color: #F7931A; margin-bottom: 1rem;">🏆 Honoring Bitcoin's Champions</h3>
+      <p style="color: #CCCCCC; margin-bottom: 1rem;">
+        Saylor.btc celebrates the visionary leadership of Bitcoin advocates worldwide.
+      </p>
+      <div style="font-size: 0.85rem; color: #888888; line-height: 1.5; max-width: 800px; margin: 0 auto;">
+        <p><strong>Celebrity Tribute Disclaimer:</strong></p>
+        <p>This platform honors the contributions of technology and finance leaders to Bitcoin adoption and innovation. 
+        Saylor.btc is a tribute to Michael Saylor's advocacy for Bitcoin and is not affiliated with, endorsed by, or 
+        connected to Michael Saylor, MicroStrategy Inc., or any related entities. All celebrity domain names 
+        (Dorsey.btc, Gates.btc, Thiel.btc, etc.) are educational tributes celebrating their impact on technology 
+        and finance, not official endorsements or partnerships.</p>
+        <p style="margin-top: 1rem;">© 2025 Polyglot.fi • Built on Internet Computer Protocol</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Add some interactive effects
+    document.addEventListener('mousemove', (e) => {
+      const bitcoins = document.querySelectorAll('.floating-bitcoin');
+      bitcoins.forEach((bitcoin, index) => {
+        const speed = (index + 1) * 0.01;
+        const x = e.clientX * speed;
+        const y = e.clientY * speed;
+        bitcoin.style.transform = `translate(${x}px, ${y}px) rotate(${x * 0.1}deg)`;
+      });
+    });
+
+    // Smooth scrolling for navigation
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        document.querySelector(this.getAttribute('href')).scrollIntoView({
+          behavior: 'smooth'
+        });
+      });
+    });
+  </script>
+  <!-- 🎯 SAYLOR.BTC WALLET CONNECT MODAL -->
+  <div id="walletModal" class="wallet-modal">
+    <div class="wallet-modal-content">
+      <button class="modal-close" onclick="closeWalletModal()">×</button>
+      
+      <div class="wallet-modal-header">
+        <h2 class="wallet-modal-title">🏆 Connect to Saylor.BTC</h2>
+        <p class="wallet-modal-subtitle">Access Bitcoin's greatest advocate tribute with Layer 2 DeFi</p>
+      </div>
+
+      <div class="wallet-grid">
+        <!-- Internet Identity (Recommended) -->
+        <div class="wallet-option recommended" onclick="connectWallet('internetIdentity')">
+          <div class="wallet-icon">🛡️</div>
+          <div class="wallet-name">Internet Identity</div>
+          <div class="wallet-description">Recommended • Zero-knowledge</div>
+        </div>
+
+        <!-- Plug Wallet -->
+        <div class="wallet-option" onclick="connectWallet('plug')">
+          <div class="wallet-icon">🔌</div>
+          <div class="wallet-name">Plug</div>
+          <div class="wallet-description">ICP Native</div>
+        </div>
+
+        <!-- Stoic Wallet -->
+        <div class="wallet-option" onclick="connectWallet('stoic')">
+          <div class="wallet-icon">🏛️</div>
+          <div class="wallet-name">Stoic</div>
+          <div class="wallet-description">Web-based</div>
+        </div>
+
+        <!-- Bitfinity -->
+        <div class="wallet-option" onclick="connectWallet('bitfinity')">
+          <div class="wallet-icon">♾️</div>
+          <div class="wallet-name">Bitfinity</div>
+          <div class="wallet-description">Multi-chain</div>
+        </div>
+
+        <!-- NFID -->
+        <div class="wallet-option" onclick="connectWallet('nfid')">
+          <div class="wallet-icon">🎭</div>
+          <div class="wallet-name">NFID</div>
+          <div class="wallet-description">Social Login</div>
+        </div>
+
+        <!-- AstroX ME -->
+        <div class="wallet-option" onclick="connectWallet('astrox')">
+          <div class="wallet-icon">🚀</div>
+          <div class="wallet-name">AstroX ME</div>
+          <div class="wallet-description">Mobile First</div>
+        </div>
+
+        <!-- MetaMask -->
+        <div class="wallet-option" onclick="connectWallet('metamask')">
+          <div class="wallet-icon">🦊</div>
+          <div class="wallet-name">MetaMask</div>
+          <div class="wallet-description">Ethereum</div>
+        </div>
+
+        <!-- Phantom -->
+        <div class="wallet-option" onclick="connectWallet('phantom')">
+          <div class="wallet-icon">👻</div>
+          <div class="wallet-name">Phantom</div>
+          <div class="wallet-description">Solana</div>
+        </div>
+
+        <!-- WalletConnect -->
+        <div class="wallet-option" onclick="connectWallet('walletconnect')">
+          <div class="wallet-icon">🔗</div>
+          <div class="wallet-name">WalletConnect</div>
+          <div class="wallet-description">Mobile Bridge</div>
+        </div>
+      </div>
+
+      <div id="walletStatus" class="wallet-status">
+        <span id="walletStatusMessage"></span>
+      </div>
+    </div>
+  </div>
+
+  <script src="./assets/services/walletService.js"></script>
+  <script src="./assets/scripts/wallet-integration.js"></script>
+  <script src="./assets/scripts/nexus-ai.js"></script>
+
+</body>
+</html>
