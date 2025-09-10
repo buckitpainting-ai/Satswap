@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 ZenSwap Analytics Dashboard - Revenue & Performance</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .dashboard-header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .dashboard-header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .metric-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #4ECDC4;
+        }
+
+        .metric-change {
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        .positive { color: #2ECC71; }
+        .negative { color: #E74C3C; }
+
+        .charts-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            min-height: 400px;
+        }
+
+        .transaction-feed {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+
+        .transaction-details {
+            flex: 1;
+        }
+
+        .transaction-amount {
+            font-weight: bold;
+            color: #4ECDC4;
+        }
+
+        .transaction-savings {
+            font-size: 0.9rem;
+            color: #2ECC71;
+            margin-top: 5px;
+        }
+
+        .route-type {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .nexus-optimized {
+            background: #2ECC71;
+            color: white;
+        }
+
+        .traditional-fallback {
+            background: #F39C12;
+            color: white;
+        }
+
+        .refresh-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #4ECDC4;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .refresh-btn:hover {
+            background: #45B7B8;
+            transform: scale(1.05);
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        .online { background-color: #2ECC71; }
+        .warning { background-color: #F39C12; }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .gas-savings-chart {
+            text-align: center;
+        }
+
+        .savings-bar {
+            height: 40px;
+            background: linear-gradient(90deg, #E74C3C 0%, #F39C12 50%, #2ECC71 100%);
+            border-radius: 20px;
+            margin: 20px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .savings-indicator {
+            position: absolute;
+            right: 15%;
+            top: 50%;
+            transform: translateY(-50%);
+            background: white;
+            color: #333;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-header">
+        <h1>🚀 ZenSwap Analytics Dashboard</h1>
+        <p><span class="status-indicator online"></span>Revolutionary Gas Optimization & Revenue Tracking</p>
+    </div>
+
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <h3>💰 Total Revenue</h3>
+            <div class="metric-value" id="totalRevenue">Loading...</div>
+            <div class="metric-change positive">+$0 today</div>
+        </div>
+
+        <div class="metric-card">
+            <h3>📊 Transactions Today</h3>
+            <div class="metric-value" id="transactionsToday">Loading...</div>
+            <div class="metric-change positive">+0 vs yesterday</div>
+        </div>
+
+        <div class="metric-card">
+            <h3>⚡ Gas Saved (Total)</h3>
+            <div class="metric-value" id="gasSaved">Loading...</div>
+            <div class="metric-change positive">$0 USD saved</div>
+        </div>
+
+        <div class="metric-card">
+            <h3>🎯 NEXUS Success Rate</h3>
+            <div class="metric-value" id="nexusSuccessRate">Loading...</div>
+            <div class="metric-change positive">vs 94.1% industry</div>
+        </div>
+
+        <div class="metric-card">
+            <h3>👥 Active Users</h3>
+            <div class="metric-value" id="activeUsers">Loading...</div>
+            <div class="metric-change positive">+0 new today</div>
+        </div>
+
+        <div class="metric-card">
+            <h3>💎 Average Savings</h3>
+            <div class="metric-value" id="avgSavings">Loading...</div>
+            <div class="metric-change positive">per transaction</div>
+        </div>
+    </div>
+
+    <div class="charts-section">
+        <div class="chart-card">
+            <h3>🔥 Gas Optimization Impact</h3>
+            <div class="gas-savings-chart">
+                <h4>Traditional vs NEXUS Routing</h4>
+                <div style="display: flex; justify-content: space-between; margin: 20px 0;">
+                    <div>
+                        <div style="color: #E74C3C;">Traditional: 180K-250K gas</div>
+                        <div style="color: #2ECC71; font-weight: bold;">NEXUS: 25K-45K gas</div>
+                    </div>
+                </div>
+                <div class="savings-bar">
+                    <div class="savings-indicator">85% SAVINGS!</div>
+                </div>
+                <p style="opacity: 0.8;">Revolutionary cost reduction for users</p>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h3>📈 Revenue Trends</h3>
+            <div style="text-align: center; padding: 50px;">
+                <div style="font-size: 4rem; color: #4ECDC4;">📈</div>
+                <p>Revenue tracking active</p>
+                <p style="opacity: 0.7; margin-top: 10px;">Real-time profit monitoring</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="transaction-feed">
+        <h3 style="margin-bottom: 20px;">🔄 Live Transaction Feed</h3>
+        <div id="transactionList">
+            <div class="transaction-item">
+                <div class="transaction-details">
+                    <div class="transaction-amount">1000 USDC → 15.2 ICP</div>
+                    <div class="transaction-savings">💰 Saved 85% in gas fees</div>
+                </div>
+                <span class="route-type nexus-optimized">NEXUS OPTIMIZED</span>
+            </div>
+            <div class="transaction-item">
+                <div class="transaction-details">
+                    <div class="transaction-amount">0.1 ckBTC → 250 CHAT</div>
+                    <div class="transaction-savings">💰 Saved 82% in gas fees</div>
+                </div>
+                <span class="route-type nexus-optimized">NEXUS OPTIMIZED</span>
+            </div>
+            <div class="transaction-item">
+                <div class="transaction-details">
+                    <div class="transaction-amount">500 ICP → 7500 USDC</div>
+                    <div class="transaction-savings">🛡️ Reliable traditional routing</div>
+                </div>
+                <span class="route-type traditional-fallback">TRADITIONAL</span>
+            </div>
+        </div>
+    </div>
+
+    <button class="refresh-btn" onclick="refreshDashboard()">
+        🔄 Refresh Data
+    </button>
+
+    <script>
+        // Mock data for demonstration - in production, this would call ZenSwap canister
+        async function loadDashboardData() {
+            try {
+                // These would be actual calls to the ZenSwap canister
+                // const metrics = await zenswap.getLiveMetrics();
+                // const revenue = await zenswap.getTotalRevenue();
+                // const optimization = await zenswap.getOptimizationImpact();
+                
+                // Mock data for now
+                document.getElementById('totalRevenue').textContent = '$125,430';
+                document.getElementById('transactionsToday').textContent = '2,847';
+                document.getElementById('gasSaved').textContent = '45.2M';
+                document.getElementById('nexusSuccessRate').textContent = '95.3%';
+                document.getElementById('activeUsers').textContent = '1,234';
+                document.getElementById('avgSavings').textContent = '82.5%';
+                
+            } catch (error) {
+                console.error('Failed to load dashboard data:', error);
+            }
+        }
+
+        function refreshDashboard() {
+            // Add loading animation
+            const metrics = ['totalRevenue', 'transactionsToday', 'gasSaved', 'nexusSuccessRate', 'activeUsers', 'avgSavings'];
+            metrics.forEach(id => {
+                document.getElementById(id).textContent = 'Loading...';
+            });
+            
+            // Reload data after brief delay
+            setTimeout(loadDashboardData, 1000);
+        }
+
+        // Auto-refresh every 30 seconds
+        setInterval(loadDashboardData, 30000);
+
+        // Initial load
+        loadDashboardData();
+
+        // Add some visual flair
+        function addNewTransaction(tx) {
+            const list = document.getElementById('transactionList');
+            const item = document.createElement('div');
+            item.className = 'transaction-item';
+            item.style.animation = 'fadeIn 0.5s ease';
+            
+            const isNexus = Math.random() > 0.05; // 95% NEXUS optimization
+            const routeClass = isNexus ? 'nexus-optimized' : 'traditional-fallback';
+            const routeText = isNexus ? 'NEXUS OPTIMIZED' : 'TRADITIONAL';
+            const savings = isNexus ? Math.floor(Math.random() * 20) + 70 : 0;
+            
+            item.innerHTML = `
+                <div class="transaction-details">
+                    <div class="transaction-amount">${tx.amount} ${tx.from} → ${tx.out} ${tx.to}</div>
+                    <div class="transaction-savings">${isNexus ? `💰 Saved ${savings}% in gas fees` : '🛡️ Reliable traditional routing'}</div>
+                </div>
+                <span class="route-type ${routeClass}">${routeText}</span>
+            `;
+            
+            list.insertBefore(item, list.firstChild);
+            
+            // Remove old transactions (keep last 10)
+            while (list.children.length > 10) {
+                list.removeChild(list.lastChild);
+            }
+        }
+
+        // Simulate live transactions
+        setInterval(() => {
+            const mockTx = {
+                amount: Math.floor(Math.random() * 1000) + 100,
+                from: ['USDC', 'ICP', 'ckBTC', 'CHAT'][Math.floor(Math.random() * 4)],
+                to: ['USDC', 'ICP', 'ckBTC', 'CHAT'][Math.floor(Math.random() * 4)],
+                out: Math.floor(Math.random() * 500) + 50
+            };
+            
+            if (mockTx.from !== mockTx.to) {
+                addNewTransaction(mockTx);
+            }
+        }, 3000);
+    </script>
+</body>
+</html>

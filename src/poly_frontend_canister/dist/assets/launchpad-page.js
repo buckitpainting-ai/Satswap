@@ -237,6 +237,12 @@
     currentLaunchType = type;
     currentStep = 1;
     
+    // Handle universal domain launch differently - direct integration
+    if (type === 'universal-domain') {
+      handleUniversalDomainLaunch();
+      return;
+    }
+    
     // Hide launch selection
     document.querySelector('.launch-selection-container').classList.add('hidden');
     
@@ -245,11 +251,230 @@
     configContainer.classList.remove('hidden');
     
     // Show appropriate form
-    document.getElementById(`${type}-form`).classList.remove('hidden');
-    
-    // Initialize form
-    initializeForm(type);
+    const formId = `${type}-form`;
+    const formElement = document.getElementById(formId);
+    if (formElement) {
+      formElement.classList.remove('hidden');
+      // Initialize form
+      initializeForm(type);
+    } else if (type === 'domain-registry') {
+      handleDomainRegistryLaunch();
+    } else {
+      console.warn(`Form not found for launch type: ${type}`);
+      alert(`${type} launch will be available soon!`);
+      window.cancelLaunch();
+    }
   };
+
+  // 🌍 UNIVERSAL DOMAIN LAUNCH HANDLER
+  function handleUniversalDomainLaunch() {
+    // Show loading state
+    const launchSelection = document.querySelector('.launch-selection-container');
+    launchSelection.style.opacity = '0.7';
+    launchSelection.style.pointerEvents = 'none';
+    
+    // Create launch modal
+    const modal = document.createElement('div');
+    modal.style.cssText = `
+      position: fixed; 
+      top: 0; left: 0; right: 0; bottom: 0; 
+      background: rgba(0,0,0,0.8); 
+      z-index: 10000; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center;
+    `;
+    
+    modal.innerHTML = `
+      <div style="
+        background: linear-gradient(135deg, #0A0A0F, #1A1A2E); 
+        padding: 3rem; 
+        border-radius: 20px; 
+        text-align: center; 
+        max-width: 500px;
+        border: 2px solid rgba(247, 147, 26, 0.3);
+        color: white;
+      ">
+        <h2 style="color: #F7931A; margin-bottom: 1rem; font-size: 2rem;">🌍 Universal Domain Launch</h2>
+        <p style="margin-bottom: 2rem; font-size: 1.1rem; opacity: 0.9;">
+          Revolutionary universal domain system supporting ANY TLD!<br>
+          Create .com, .btc, .eth, .org, or any custom extension.
+        </p>
+        
+        <div style="display: flex; gap: 1rem; justify-content: center; margin-bottom: 2rem;">
+          <button id="create-new-domain" style="
+            background: linear-gradient(45deg, #F7931A, #FFD700); 
+            color: #000; 
+            border: none; 
+            padding: 15px 25px; 
+            border-radius: 10px; 
+            font-weight: bold; 
+            cursor: pointer;
+          ">
+            🚀 Create New Domain
+          </button>
+          <button id="migrate-existing" style="
+            background: rgba(255,255,255,0.1); 
+            color: white; 
+            border: 2px solid rgba(255,255,255,0.3); 
+            padding: 15px 25px; 
+            border-radius: 10px; 
+            font-weight: bold; 
+            cursor: pointer;
+          ">
+            🔄 Migrate Existing Domain
+          </button>
+        </div>
+        
+        <div style="margin-bottom: 1.5rem;">
+          <button id="voice-domain-launch" style="
+            background: linear-gradient(45deg, #8B5CF6, #06D6A0); 
+            color: white; 
+            border: none; 
+            padding: 12px 20px; 
+            border-radius: 8px; 
+            font-weight: bold; 
+            cursor: pointer;
+          ">
+            🎙️ Voice-Controlled Launch
+          </button>
+        </div>
+        
+        <button id="close-domain-modal" style="
+          background: none; 
+          border: 1px solid rgba(255,255,255,0.3); 
+          color: rgba(255,255,255,0.7); 
+          padding: 8px 16px; 
+          border-radius: 5px; 
+          cursor: pointer;
+        ">
+          Cancel
+        </button>
+      </div>
+    `;
+    
+    document.body.appendChild(modal);
+    
+    // Setup modal event handlers
+    document.getElementById('create-new-domain').onclick = () => {
+      document.body.removeChild(modal);
+      window.open('/domains/universal-domain-creator.html?source=launchpad', '_blank');
+      resetLaunchSelection();
+    };
+    
+    document.getElementById('migrate-existing').onclick = () => {
+      document.body.removeChild(modal);
+      window.open('/domains/universal-domain-creator.html?mode=migrate&source=launchpad', '_blank');
+      resetLaunchSelection();
+    };
+    
+    document.getElementById('voice-domain-launch').onclick = () => {
+      document.body.removeChild(modal);
+      window.open('/voice-deploy.html', '_blank');
+      alert('🎙️ Voice system opened! Say: "Create domain called myproject dot com"');
+      resetLaunchSelection();
+    };
+    
+    document.getElementById('close-domain-modal').onclick = () => {
+      document.body.removeChild(modal);
+      resetLaunchSelection();
+    };
+  }
+
+  // 🌐 DOMAIN REGISTRY PLATFORM LAUNCH HANDLER
+  function handleDomainRegistryLaunch() {
+    const modal = document.createElement('div');
+    modal.style.cssText = `
+      position: fixed; 
+      top: 0; left: 0; right: 0; bottom: 0; 
+      background: rgba(0,0,0,0.8); 
+      z-index: 10000; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center;
+    `;
+    
+    modal.innerHTML = `
+      <div style="
+        background: linear-gradient(135deg, #0A0A0F, #1A1A2E); 
+        padding: 3rem; 
+        border-radius: 20px; 
+        text-align: center; 
+        max-width: 600px;
+        border: 2px solid rgba(247, 147, 26, 0.3);
+        color: white;
+      ">
+        <h2 style="color: #F7931A; margin-bottom: 1rem; font-size: 2rem;">🌐 Universal Domain Registry Platform</h2>
+        <p style="margin-bottom: 2rem; font-size: 1.1rem; opacity: 0.9;">
+          Launch your own complete domain registry supporting ANY TLD!<br>
+          Complete platform with auctions, marketplace, and revenue sharing.
+        </p>
+        
+        <div style="background: rgba(255,255,255,0.05); padding: 1.5rem; border-radius: 15px; margin-bottom: 2rem;">
+          <h3 style="color: #FFD700; margin-bottom: 1rem;">Platform Includes:</h3>
+          <ul style="text-align: left; list-style: none; padding-left: 0;">
+            <li style="margin: 0.5rem 0;">✅ Universal TLD Support System</li>
+            <li style="margin: 0.5rem 0;">✅ Domain Auction Platform</li>
+            <li style="margin: 0.5rem 0;">✅ NFT Ownership System</li>
+            <li style="margin: 0.5rem 0;">✅ Revenue Sharing Model</li>
+            <li style="margin: 0.5rem 0;">✅ Admin Dashboard</li>
+            <li style="margin: 0.5rem 0;">✅ Marketing Tools</li>
+          </ul>
+        </div>
+        
+        <button id="launch-registry-platform" style="
+          background: linear-gradient(45deg, #F7931A, #FFD700); 
+          color: #000; 
+          border: none; 
+          padding: 15px 30px; 
+          border-radius: 10px; 
+          font-weight: bold; 
+          cursor: pointer; 
+          font-size: 1.1rem;
+          margin: 0.5rem;
+        ">
+          🚀 Launch Registry Platform ($299)
+        </button>
+        
+        <br>
+        
+        <button id="close-registry-modal" style="
+          background: none; 
+          border: 1px solid rgba(255,255,255,0.3); 
+          color: rgba(255,255,255,0.7); 
+          padding: 8px 16px; 
+          border-radius: 5px; 
+          cursor: pointer;
+          margin-top: 1rem;
+        ">
+          Cancel
+        </button>
+      </div>
+    `;
+    
+    document.body.appendChild(modal);
+    
+    document.getElementById('launch-registry-platform').onclick = () => {
+      document.body.removeChild(modal);
+      // In production, this would connect to payment processing
+      alert('🚀 Domain Registry Platform launch initiated! Redirecting to setup wizard...');
+      window.open('/domains/domain-management.html?setup=registry', '_blank');
+      resetLaunchSelection();
+    };
+    
+    document.getElementById('close-registry-modal').onclick = () => {
+      document.body.removeChild(modal);
+      resetLaunchSelection();
+    };
+  }
+
+  function resetLaunchSelection() {
+    const launchSelection = document.querySelector('.launch-selection-container');
+    if (launchSelection) {
+      launchSelection.style.opacity = '1';
+      launchSelection.style.pointerEvents = 'auto';
+    }
+  }
 
   // Cancel launch
   window.cancelLaunch = function() {

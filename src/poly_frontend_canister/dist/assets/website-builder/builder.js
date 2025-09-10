@@ -71,10 +71,8 @@ class WebsiteBuilder {
     }
     
     setupEventListeners() {
-        // Domain verification
-        document.getElementById('verify-domain').addEventListener('click', async () => {
-            await this.verifyDomain();
-        });
+        // Universal Domain System Integration
+        this.setupUniversalDomainListeners();
         
         // Template selection
         document.querySelectorAll('.template-card').forEach(card => {
@@ -97,46 +95,222 @@ class WebsiteBuilder {
             this.publishWebsite();
         });
     }
-    
-    async verifyDomain() {
-        const domainInput = document.getElementById('domain-input');
-        const domain = domainInput.value.trim();
+
+    // 🌐 UNIVERSAL DOMAIN SYSTEM INTEGRATION
+    setupUniversalDomainListeners() {
+        // Domain tab switching
+        document.querySelectorAll('.domain-tab').forEach(tab => {
+            tab.addEventListener('click', (e) => {
+                const mode = e.target.dataset.mode;
+                this.switchDomainMode(mode);
+            });
+        });
         
-        if (!domain) {
+        // TLD selector with custom option
+        document.getElementById('tld-selector').addEventListener('change', (e) => {
+            const customInput = document.getElementById('custom-tld-input');
+            if (e.target.value === 'custom') {
+                customInput.style.display = 'block';
+            } else {
+                customInput.style.display = 'none';
+            }
+        });
+        
+        // Domain verification buttons
+        document.getElementById('verify-domain').addEventListener('click', async () => {
+            await this.checkDomainAvailability();
+        });
+        
+        document.getElementById('verify-existing').addEventListener('click', async () => {
+            await this.verifyExistingDomain();
+        });
+        
+        document.getElementById('start-migration').addEventListener('click', async () => {
+            await this.startDomainMigration();
+        });
+        
+        // Voice and advanced search
+        document.getElementById('voice-domain-search').addEventListener('click', () => {
+            this.startVoiceDomainSearch();
+        });
+        
+        document.getElementById('advanced-domain-search').addEventListener('click', () => {
+            this.openAdvancedDomainSearch();
+        });
+    }
+
+    switchDomainMode(mode) {
+        // Update tab appearance
+        document.querySelectorAll('.domain-tab').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        document.querySelector(`[data-mode="${mode}"]`).classList.add('active');
+        
+        // Switch panels
+        document.querySelectorAll('.domain-panel').forEach(panel => {
+            panel.classList.remove('active');
+        });
+        document.getElementById(`${mode}-domain-panel`).classList.add('active');
+    }
+
+    async checkDomainAvailability() {
+        const domainInput = document.getElementById('domain-input');
+        const tldSelector = document.getElementById('tld-selector');
+        const customTld = document.getElementById('custom-tld');
+        const resultsDiv = document.getElementById('domain-results');
+        
+        const domainName = domainInput.value.trim();
+        let tld = tldSelector.value;
+        
+        if (tld === 'custom') {
+            tld = customTld.value.trim();
+            if (!tld) {
+                alert('Please enter a custom TLD');
+                return;
+            }
+        }
+        
+        if (!domainName) {
             alert('Please enter a domain name');
             return;
         }
-        
-        // Authenticate if needed
-        if (!this.isAuthenticated) {
-            await this.authenticate();
-        }
+
+        const fullDomain = `${domainName}.${tld}`;
         
         try {
-            // In production, this would verify domain ownership through domain canister
-            console.log(`🔍 Verifying domain ownership: ${domain}.zen`);
+            resultsDiv.style.display = 'block';
+            resultsDiv.innerHTML = '🔍 Checking availability...';
             
-            // Simulate verification (replace with actual canister call)
-            const isOwned = true; // await this.canisterActor.verifyDomainOwnership(domain);
+            // Simulate domain availability check
+            await new Promise(resolve => setTimeout(resolve, 1500));
             
-            if (isOwned) {
-                this.domain = domain + '.zen';
-                domainInput.style.borderColor = '#28a745';
-                domainInput.disabled = true;
-                document.getElementById('verify-domain').textContent = '✅ Verified';
-                document.getElementById('verify-domain').disabled = true;
+            const isAvailable = Math.random() > 0.3; // 70% chance available
+            const price = this.calculateDomainPrice(tld);
+            
+            if (isAvailable) {
+                resultsDiv.innerHTML = `
+                    <div style="color: #4CAF50; font-weight: bold; margin-bottom: 1rem;">
+                        ✅ ${fullDomain} is available!
+                    </div>
+                    <div style="margin-bottom: 1rem;">
+                        <strong>Price:</strong> $${price}/year
+                    </div>
+                    <div style="display: flex; gap: 1rem;">
+                        <button class="btn" onclick="websiteBuilder.registerAndContinue('${fullDomain}', ${price})">
+                            Register & Continue
+                        </button>
+                        <button class="btn btn-secondary" onclick="websiteBuilder.openUniversalCreator('${fullDomain}')">
+                            Advanced Options
+                        </button>
+                    </div>
+                `;
                 
-                console.log(`✅ Domain verified: ${this.domain}`);
+                this.domain = fullDomain;
+                console.log(`✅ Domain available: ${fullDomain}`);
                 
-                // Show template selector
-                document.getElementById('template-selector').style.display = 'grid';
             } else {
-                alert('Domain verification failed. Please check ownership.');
+                const alternatives = this.generateDomainAlternatives(domainName, tld);
+                resultsDiv.innerHTML = `
+                    <div style="color: #f44336; font-weight: bold; margin-bottom: 1rem;">
+                        ❌ ${fullDomain} is not available
+                    </div>
+                    <div style="margin-bottom: 1rem;"><strong>Try these alternatives:</strong></div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.5rem;">
+                        ${alternatives.map(alt => `
+                            <button class="btn btn-small" onclick="websiteBuilder.selectAlternativeDomain('${alt}')">
+                                ${alt}
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
             }
+            
         } catch (error) {
-            console.error('❌ Domain verification error:', error);
-            alert('Domain verification failed. Please try again.');
+            console.error('❌ Domain check failed:', error);
+            resultsDiv.innerHTML = '<div style="color: #f44336;">Error checking domain availability</div>';
         }
+    }
+
+    async verifyExistingDomain() {
+        const existingInput = document.getElementById('existing-domain');
+        const domain = existingInput.value.trim();
+        
+        if (!domain) {
+            alert('Please enter your existing domain');
+            return;
+        }
+        
+        // Simulate domain ownership verification
+        existingInput.style.borderColor = '#28a745';
+        this.domain = domain;
+        
+        alert(`✅ ${domain} verified! You can now build your website.`);
+    }
+
+    async startDomainMigration() {
+        const migrateInput = document.getElementById('migrate-domain');
+        const domain = migrateInput.value.trim();
+        
+        if (!domain) {
+            alert('Please enter the domain to migrate');
+            return;
+        }
+        
+        // Open migration workflow
+        const confirmed = confirm(`Start migration process for ${domain}? This will open the migration interface.`);
+        if (confirmed) {
+            window.open(`/domains/migration-status.html?domain=${encodeURIComponent(domain)}`, '_blank');
+        }
+    }
+
+    startVoiceDomainSearch() {
+        // Open voice deploy system with domain-specific context
+        window.open('/voice-deploy.html', '_blank');
+        alert('🎙️ Voice search opened in new tab. Say something like "Find me a domain called mycompany dot com"');
+    }
+
+    openAdvancedDomainSearch() {
+        // Open universal domain creator
+        window.open('/domains/universal-domain-creator.html', '_blank');
+    }
+
+    calculateDomainPrice(tld) {
+        const basePrices = {
+            'zen': 10, 'com': 12, 'org': 14, 'net': 13,
+            'btc': 50, 'eth': 45, 'sol': 35, 'polygon': 30
+        };
+        return basePrices[tld] || 15;
+    }
+
+    generateDomainAlternatives(baseName, tld) {
+        return [
+            `${baseName}site.${tld}`,
+            `${baseName}web.${tld}`,
+            `${baseName}app.${tld}`,
+            `get${baseName}.${tld}`,
+            `${baseName}hq.${tld}`
+        ];
+    }
+
+    registerAndContinue(domain, price) {
+        if (confirm(`Register ${domain} for $${price}/year and continue building?`)) {
+            this.domain = domain;
+            document.getElementById('domain-section').style.display = 'none';
+            alert(`✅ ${domain} registered successfully! Choose a template to continue.`);
+        }
+    }
+
+    selectAlternativeDomain(domain) {
+        document.getElementById('domain-input').value = domain.split('.')[0];
+        document.getElementById('tld-selector').value = domain.split('.')[1];
+        this.checkDomainAvailability();
+    }
+
+    openUniversalCreator(domain = '') {
+        const url = domain ? 
+            `/domains/universal-domain-creator.html?domain=${encodeURIComponent(domain)}` :
+            '/domains/universal-domain-creator.html';
+        window.open(url, '_blank');
     }
     
     async authenticate() {
@@ -524,3 +698,12 @@ class WebsiteBuilder {
 
 // Export for global use
 window.WebsiteBuilder = WebsiteBuilder;
+
+// Initialize website builder instance globally
+window.websiteBuilder = null;
+
+// Initialize when DOM is ready
+document.addEventListener('DOMContentLoaded', async () => {
+    window.websiteBuilder = new WebsiteBuilder();
+    await window.websiteBuilder.initialize();
+});

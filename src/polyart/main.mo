@@ -11,16 +11,88 @@ import Array "mo:base/Array";
 import Text "mo:base/Text";
 import Debug "mo:base/Debug";
 import Blob "mo:base/Blob";
+import Option "mo:base/Option";
+import Buffer "mo:base/Buffer";
 
 persistent actor PolyArt {
 
-  // 🌐 SUPPORTED TLDs FOR ENHANCED DNS BRIDGE
-  private let SUPPORTED_TLDS : [Text] = [
-    "zen", "btc", "eth", "sol", "icp", "matic", "arb", "op", "avax", "dot",
-    "atom", "defi", "nft", "dao", "web3", "crypto", "dex", "swap", "shop", 
-    "store", "app", "game", "ai", "meme", "fun", "cool", "space", "pizza", 
-    "coffee", "music", "art", "photo"
-  ];
+  // ===== WISEMANGOVERN BACKUP INTEGRATION =====
+  private let wisemanGovernCanister = actor("rqva3-vaaaa-aaaan-qz6oa-cai") : actor {
+    // Domain ownership queries
+    getDomainOwner: (Text) -> async ?Principal;
+    getDomainInfo: (Text) -> async ?WisemanDomainInfo;
+    getAllDomainsBy: (Principal) -> async [WisemanDomainInfo];
+    verifyDomainOwnership: (Text, Principal) -> async Bool;
+    
+    // Domain operations
+    registerDomain: (WisemanDomainInfo) -> async Result.Result<(), Text>;
+    transferDomain: (Text, Principal, WisemanTransferType) -> async Result.Result<(), Text>;
+    
+    // Batch operations
+    batchRegisterDomains: ([WisemanDomainInfo]) -> async WisemanBatchResult<Text>;
+    batchDomainCheck: ([Text]) -> async [(Text, ?Principal)];
+    
+    // Portfolio and stats
+    getPortfolioStats: (Principal) -> async WisemanPortfolioStats;
+    getTotalDomains: () -> async Nat;
+    getDomainCount: (Principal) -> async Nat;
+  };
+
+  // ===== COMPATIBLE TYPES FOR WISEMANGOVERN INTEGRATION =====
+  public type WisemanDomainInfo = {
+    domain: Text;           // "stake.btc"
+    tld: Text;             // "btc"
+    owner: Principal;       // Current owner
+    registeredAt: Int;      // Timestamp
+    expiresAt: ?Int;        // Optional expiry (null for lifetime)
+    isLifetime: Bool;       // Lifetime ownership flag
+    metadata: WisemanDomainMetadata;
+    transferHistory: [WisemanTransferRecord];
+  };
+  
+  public type WisemanDomainMetadata = {
+    name: Text;            // "Stake.btc - Universal Staking"
+    description: Text;      // Domain description
+    image_url: Text;        // Domain logo/image
+    website_url: ?Text;     // Associated website
+    social_links: [(Text, Text)]; // Social media links
+    tags: [Text];          // Category tags
+    purchase_price: Nat;    // Original purchase price
+    market_value: ?Nat;     // Current market value estimate
+  };
+  
+  public type WisemanTransferRecord = {
+    fromOwner: Principal;
+    toOwner: Principal;
+    timestamp: Int;
+    txHash: ?Text;         // Transaction hash if applicable
+    transferType: WisemanTransferType;
+  };
+  
+  public type WisemanTransferType = {
+    #Sale: Nat;           // Sale price
+    #Transfer;            // Free transfer
+    #Gift;                // Gift transfer
+    #Inheritance;         // Estate transfer
+  };
+  
+  public type WisemanBatchResult<T> = {
+    successful: [T];
+    failed: [(Text, Text)]; // (item, error_message)
+  };
+  
+  public type WisemanPortfolioStats = {
+    totalDomains: Nat;
+    lifetimeDomains: Nat;
+    expiringDomains: Nat;
+    totalValue: Nat;
+    topTLDs: [(Text, Nat)];        // (TLD, count)
+    recentActivity: [WisemanTransferRecord];
+  };
+
+  // 🌐 UNIVERSAL DOMAIN SYSTEM - SUPPORTS ANY TLD INCLUDING .COM INFRASTRUCTURE!
+  // Revolutionary system that works with ANY domain: .com, .org, .btc, .eth, .yourTLD, etc.
+  // Users can switch their existing .com domains to our service!
 
   // 💰 ZENSWAP PAYMENT INTEGRATION - CRITICAL FIX!
   private let zenswapCanister = actor("gy7ul-cyaaa-aaaan-qz5sq-cai") : actor {
@@ -600,11 +672,13 @@ persistent actor PolyArt {
     "https://polyglot.fi/api/domain-nft/" # domain # "." # tld # "/image.svg"
   };
 
-  // ORIGINAL MINT FUNCTION - NOW FOR INTERNAL USE ONLY (After payment)
+  // 🚀 REVOLUTIONARY UNIVERSAL DOMAIN MINTING
+  // Supports ANY TLD: .com, .org, .btc, .eth, .yourTLD - EVERYTHING!
+  // Users can mint their existing .com domains or any custom TLD
   public shared(msg) func mintDomain(
     owner: Principal,
     domain: Text,
-    tld: Text,
+    tld: Text,        // ANY TLD supported: com, org, btc, eth, etc.
     purchase_price: Nat,
     is_lifetime: Bool,
     metadata: Text,
@@ -632,6 +706,17 @@ persistent actor PolyArt {
 
     domain_nfts.put(tokenId, domainNFT);
     domain_owners.put(domain, owner);
+    
+    // Sync with backup canister
+    let fullDomain = domain # "." # tld;
+    try {
+      let wisemanDomainInfo = _convertToWisemanFormat(domainNFT);
+      ignore await wisemanGovernCanister.registerDomain(wisemanDomainInfo);
+      Debug.print("✅ Domain registered and synced with backup: " # fullDomain);
+    } catch (e) {
+      Debug.print("⚠️ Domain registered locally but backup sync failed: " # fullDomain);
+    };
+    
     #ok({ tokenId = tokenId })
   };
 
@@ -788,6 +873,127 @@ persistent actor PolyArt {
     })
   };
 
+  // ===== WISEMANGOVERN-COMPATIBLE FUNCTIONS =====
+  
+  // Convert DomainNFT to WisemanDomainInfo format
+  private func _convertToWisemanFormat(nft: DomainNFT): WisemanDomainInfo {
+    let transferHistory: [WisemanTransferRecord] = []; // Would need to be tracked separately
+    {
+      domain = nft.domain # "." # nft.tld;
+      tld = nft.tld;
+      owner = nft.owner;
+      registeredAt = nft.registration_timestamp;
+      expiresAt = nft.expiry_timestamp;
+      isLifetime = nft.is_lifetime;
+      metadata = {
+        name = nft.domain # "." # nft.tld;
+        description = nft.metadata;
+        image_url = nft.image_url;
+        website_url = null;
+        social_links = [];
+        tags = [];
+        purchase_price = nft.purchase_price;
+        market_value = null;
+      };
+      transferHistory = transferHistory;
+    }
+  };
+
+  // Get domain owner - compatible with WisemanGovern
+  public query func getDomainOwner(domain: Text): async ?Principal {
+    domain_owners.get(domain)
+  };
+
+  // Get domain info - compatible with WisemanGovern  
+  public query func getDomainInfo(domain: Text): async ?WisemanDomainInfo {
+    // Find the domain NFT first
+    for ((tokenId, nft) in domain_nfts.entries()) {
+      let fullDomain = nft.domain # "." # nft.tld;
+      if (fullDomain == domain) {
+        return ?_convertToWisemanFormat(nft);
+      };
+    };
+    null
+  };
+
+  // Get all domains by owner - compatible with WisemanGovern
+  public query func getAllDomainsBy(owner: Principal): async [WisemanDomainInfo] {
+    let buffer = Buffer.Buffer<WisemanDomainInfo>(0);
+    for ((tokenId, nft) in domain_nfts.entries()) {
+      if (nft.owner == owner) {
+        buffer.add(_convertToWisemanFormat(nft));
+      };
+    };
+    Buffer.toArray(buffer)
+  };
+
+  // Verify domain ownership - enhanced version
+  public query func verifyDomainOwnershipEnhanced(domain: Text, owner: Principal): async Bool {
+    switch (domain_owners.get(domain)) {
+      case (?domainOwner) { Principal.equal(domainOwner, owner) };
+      case null { false };
+    }
+  };
+
+  // Batch domain check - compatible with WisemanGovern
+  public query func batchDomainCheck(domainList: [Text]): async [(Text, ?Principal)] {
+    let buffer = Buffer.Buffer<(Text, ?Principal)>(domainList.size());
+    for (domain in domainList.vals()) {
+      let owner = domain_owners.get(domain);
+      buffer.add((domain, owner));
+    };
+    Buffer.toArray(buffer)
+  };
+
+  // Sync with backup canister
+  public shared(msg) func syncWithBackupCanister(): async Result.Result<{synced: Nat; failed: Nat}, Text> {
+    // Only allow owner to sync
+    if (msg.caller != Principal.fromText("b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae")) {
+      return #err("❌ Access denied: Only owner can sync with backup");
+    };
+    
+    var synced = 0;
+    var failed = 0;
+    
+    Debug.print("🔄 Starting sync with WisemanGovern backup canister...");
+    
+    // Convert all domains to WisemanGovern format and sync
+    let allDomains = Buffer.Buffer<WisemanDomainInfo>(0);
+    for ((tokenId, nft) in domain_nfts.entries()) {
+      allDomains.add(_convertToWisemanFormat(nft));
+    };
+    
+    // Batch register with backup canister
+    try {
+      let result = await wisemanGovernCanister.batchRegisterDomains(Buffer.toArray(allDomains));
+      synced := result.successful.size();
+      failed := result.failed.size();
+      
+      Debug.print("✅ Sync complete: " # Nat.toText(synced) # " synced, " # Nat.toText(failed) # " failed");
+    } catch (e) {
+      Debug.print("❌ Sync failed: " # debug_show(e));
+      return #err("Sync failed with backup canister");
+    };
+    
+    #ok({synced = synced; failed = failed})
+  };
+
+  // Get total domains - compatible with WisemanGovern
+  public query func getTotalDomains(): async Nat {
+    domain_nfts.size()
+  };
+
+  // Get domain count for owner - compatible with WisemanGovern
+  public query func getDomainCount(owner: Principal): async Nat {
+    var count = 0;
+    for ((tokenId, nft) in domain_nfts.entries()) {
+      if (nft.owner == owner) {
+        count += 1;
+      };
+    };
+    count
+  };
+
   // Get domains owned by specific user
   public query func getDomainsByOwner(owner: Principal) : async [(Nat, DomainNFT)] {
     domain_nfts.entries() 
@@ -868,6 +1074,53 @@ persistent actor PolyArt {
         #ok()
       };
       case (null) { #err("Domain not found") };
+    }
+  };
+
+  // Transfer domain by domain name - compatible with WisemanGovern
+  public shared(msg) func transferDomainByName(domain: Text, newOwner: Principal, transferType: WisemanTransferType) : async Result.Result<(), Text> {
+    // Find the domain NFT
+    var foundTokenId: ?Nat = null;
+    for ((tokenId, nft) in domain_nfts.entries()) {
+      let fullDomain = nft.domain # "." # nft.tld;
+      if (fullDomain == domain) {
+        foundTokenId := ?tokenId;
+        break;
+      };
+    };
+
+    switch (foundTokenId) {
+      case (?tokenId) {
+        switch (domain_nfts.get(tokenId)) {
+          case (?domainNFT) {
+            if (domainNFT.owner != msg.caller) {
+              return #err("Only domain owner can transfer");
+            };
+            
+            let updatedDomain: DomainNFT = {
+              domainNFT with 
+              owner = newOwner;
+              transfer_count = domainNFT.transfer_count + 1;
+            };
+            
+            domain_nfts.put(tokenId, updatedDomain);
+            domain_owners.put(domain, newOwner);
+            
+            // Sync with backup canister
+            try {
+              let wisemanDomainInfo = _convertToWisemanFormat(updatedDomain);
+              ignore await wisemanGovernCanister.transferDomain(domain, newOwner, transferType);
+              Debug.print("✅ Domain transfer synced with backup: " # domain);
+            } catch (e) {
+              Debug.print("⚠️ Domain transferred locally but backup sync failed: " # domain);
+            };
+            
+            #ok()
+          };
+          case (null) { #err("Domain NFT not found") };
+        }
+      };
+      case (null) { #err("Domain not found: " # domain) };
     }
   };
 
@@ -1167,6 +1420,84 @@ persistent actor PolyArt {
     #ok({successCount = successCount})
   };
 
+  // ===== ADDITIONAL WISEMANGOVERN-COMPATIBLE FUNCTIONS =====
+  
+  // Get portfolio stats - compatible with WisemanGovern
+  public query func getPortfolioStats(owner: Principal): async WisemanPortfolioStats {
+    let userDomains = await getAllDomainsBy(owner);
+    let totalDomains = userDomains.size();
+    
+    var lifetimeDomains = 0;
+    var expiringDomains = 0;
+    var totalValue: Nat = 0;
+    let tldMap = Map.HashMap<Text, Nat>(0, Text.equal, Text.hash);
+    
+    let currentTime = Time.now();
+    let thirtyDaysInNanos = 30 * 24 * 60 * 60 * 1_000_000_000;
+    
+    for (domainInfo in userDomains.vals()) {
+      // Count lifetime domains
+      if (domainInfo.isLifetime) {
+        lifetimeDomains += 1;
+      };
+      
+      // Count expiring domains (within 30 days)
+      switch (domainInfo.expiresAt) {
+        case (?expiry) {
+          if (expiry - currentTime < thirtyDaysInNanos) {
+            expiringDomains += 1;
+          };
+        };
+        case null {};
+      };
+      
+      // Calculate total value
+      totalValue += domainInfo.metadata.purchase_price;
+      
+      // Count TLDs
+      let currentCount = Option.get(tldMap.get(domainInfo.tld), 0);
+      tldMap.put(domainInfo.tld, currentCount + 1);
+    };
+    
+    // Convert TLD map to sorted array
+    let tldEntries = Iter.toArray(tldMap.entries());
+    let sortedTLDs = Array.sort<(Text, Nat)>(tldEntries, func(a, b) = 
+      if (a.1 > b.1) { #less } else if (a.1 < b.1) { #greater } else { #equal }
+    );
+    
+    {
+      totalDomains = totalDomains;
+      lifetimeDomains = lifetimeDomains;
+      expiringDomains = expiringDomains;
+      totalValue = totalValue;
+      topTLDs = Array.take<(Text, Nat)>(sortedTLDs, 10);
+      recentActivity = []; // Would need to track transfer history
+    }
+  };
+
+  // Batch verify ownership - compatible with WisemanGovern
+  public query func batchVerifyOwnership(domainList: [Text], owner: Principal): async [(Text, Bool)] {
+    let buffer = Buffer.Buffer<(Text, Bool)>(domainList.size());
+    for (domain in domainList.vals()) {
+      let isOwner = switch (domain_owners.get(domain)) {
+        case (?domainOwner) { Principal.equal(domainOwner, owner) };
+        case null { false };
+      };
+      buffer.add((domain, isOwner));
+    };
+    Buffer.toArray(buffer)
+  };
+
+  // Get system health - compatible with WisemanGovern
+  public query func getSystemHealth(): async Text {
+    "PolyArt Domain System Operational - " # Nat.toText(domain_nfts.size()) # " domains managed, synced with WisemanGovern backup"
+  };
+
+  // Get version with backup integration info
+  public query func getVersion(): async Text {
+    "PolyArt Enhanced v2.0 - Domain NFT System with WisemanGovern Backup Integration"
+  };
+
   // 🌐 HTTP REQUEST HANDLER FOR .ZEN DOMAIN RESOLUTION
   public query func http_request(request: {
     method: Text;
@@ -1248,18 +1579,43 @@ persistent actor PolyArt {
     };
   };
   
-  // 🌐 ENHANCED DNS BRIDGE - Extract Domain and TLD
+  // 🌐 REVOLUTIONARY UNIVERSAL DNS PARSER - WORKS WITH ANY TLD!
+  // Supports .com, .org, .btc, .eth, .yourCustomTLD - EVERYTHING!
   private func extractDomainAndTLD(host: Text) : ?{domain: Text; tld: Text} {
-    for (tld in SUPPORTED_TLDS.vals()) {
-      let tldPattern = "." # tld;
-      if (Text.endsWith(host, #text(tldPattern))) {
-        // Extract domain by removing the TLD suffix manually
-        let hostChars = Text.toArray(host);
-        let tldChars = Text.toArray(tldPattern);
-        if (hostChars.size() > tldChars.size()) {
-          let domainChars = Array.tabulate<Char>(hostChars.size() - tldChars.size(), func(i) = hostChars[i]);
+    // Find the last dot in the host
+    let hostChars = Text.toArray(host);
+    var lastDotIndex: ?Nat = null;
+    
+    // Search for the last dot from the end
+    var i = hostChars.size();
+    while (i > 0) {
+      i -= 1;
+      if (hostChars[i] == '.') {
+        lastDotIndex := ?i;
+        break;
+      };
+    };
+    
+    switch (lastDotIndex) {
+      case (?dotIndex) {
+        // Extract domain (everything before the last dot)
+        if (dotIndex > 0 and dotIndex < hostChars.size() - 1) {
+          let domainChars = Array.tabulate<Char>(dotIndex, func(i) = hostChars[i]);
+          let tldChars = Array.tabulate<Char>(hostChars.size() - dotIndex - 1, func(i) = hostChars[dotIndex + 1 + i]);
+          
           let domain = Text.fromArray(domainChars);
-          return ?{domain = domain; tld = tld};
+          let tld = Text.fromArray(tldChars);
+          
+          // Validate that we have both domain and TLD
+          if (domain.size() > 0 and tld.size() > 0) {
+            return ?{domain = domain; tld = tld};
+          };
+        };
+      };
+      case null {
+        // No dot found - treat as single domain with implicit TLD
+        if (host.size() > 0) {
+          return ?{domain = host; tld = "btc"}; // Default to .btc for single names
         };
       };
     };

@@ -431,6 +431,168 @@
         padding: 0 1rem;
       }
     }
+
+    /* 🌐 DOMAIN-SPECIFIC STYLES */
+    .domain-intent {
+      background: linear-gradient(135deg, rgba(247, 147, 26, 0.1), rgba(255, 215, 0, 0.1));
+      border: 2px solid rgba(247, 147, 26, 0.3);
+      border-radius: 15px;
+      padding: 2rem;
+      margin: 1rem 0;
+    }
+
+    .domain-details {
+      margin: 1.5rem 0;
+      font-size: 1.1rem;
+    }
+
+    .domain-details p {
+      margin: 0.5rem 0;
+      padding: 0.5rem;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+    }
+
+    .domain-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .domain-results {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 15px;
+      padding: 2rem;
+      margin: 1rem 0;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+
+    .domain-result-card {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 1.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+
+    .domain-result-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(247, 147, 26, 0.2);
+    }
+
+    .domain-result-card.crypto {
+      border-left: 4px solid #F7931A;
+    }
+
+    .domain-result-card.traditional {
+      border-left: 4px solid #4CAF50;
+    }
+
+    .domain-name {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #F7931A;
+      margin-bottom: 0.5rem;
+    }
+
+    .domain-price {
+      font-size: 1.1rem;
+      color: #4CAF50;
+      margin-bottom: 0.5rem;
+    }
+
+    .domain-type {
+      font-size: 0.9rem;
+      opacity: 0.8;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    .domain-purchase {
+      background: linear-gradient(135deg, rgba(76, 175, 80, 0.1), rgba(139, 195, 74, 0.1));
+      border: 2px solid rgba(76, 175, 80, 0.3);
+      border-radius: 15px;
+      padding: 2rem;
+      margin: 1rem 0;
+      text-align: center;
+    }
+
+    .price-display {
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: #4CAF50;
+      margin: 1rem 0;
+    }
+
+    .payment-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 0.5rem;
+      margin: 1rem 0;
+    }
+
+    .payment-method {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 0.8rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 0.9rem;
+    }
+
+    .payment-method:hover {
+      background: rgba(247, 147, 26, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .btn.small {
+      padding: 0.5rem 1rem;
+      font-size: 0.9rem;
+    }
+
+    .btn.large {
+      padding: 1rem 2rem;
+      font-size: 1.2rem;
+    }
+
+    .results-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      margin-top: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .purchase-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      margin-top: 2rem;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 768px) {
+      .domain-actions,
+      .results-actions,
+      .purchase-actions {
+        flex-direction: column;
+      }
+      
+      .payment-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
   </style>
 </head>
 
@@ -588,6 +750,34 @@
             </div>
             <div class="example-result">
               ✅ Multi-contract DeFi protocol deployed with liquidity pools
+            </div>
+          </div>
+
+          <!-- NEW DOMAIN EXAMPLES -->
+          <div class="example-card">
+            <div class="example-quote">
+              "Find me a domain called mycompany dot com and show me the price"
+            </div>
+            <div class="example-result">
+              🌐 Domain search completed with pricing and alternatives
+            </div>
+          </div>
+          
+          <div class="example-card">
+            <div class="example-quote">
+              "Register bitcoin dot btc domain and pay with ckBTC"
+            </div>
+            <div class="example-result">
+              ✅ Crypto domain registered on Bitcoin network instantly
+            </div>
+          </div>
+          
+          <div class="example-card">
+            <div class="example-quote">
+              "Migrate my existing website startup dot org to your revolutionary system"
+            </div>
+            <div class="example-result">
+              🔄 Domain migration initiated with verification process
             </div>
           </div>
         </div>

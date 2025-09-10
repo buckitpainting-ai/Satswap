@@ -323,6 +323,189 @@
       pnlPercent24h: portfolio.pnlPercent24h
     };
   }
+
+  // 🌐 UNIVERSAL DOMAIN ANALYTICS FUNCTIONS
+  service.getDomainPortfolioMetrics = async function() {
+    if (cfg.USE_MOCKS) {
+      return getMockDomainMetrics();
+    }
+    
+    try {
+      return await getRealDomainMetrics();
+    } catch (error) {
+      console.error('Failed to get domain metrics:', error);
+      return getMockDomainMetrics();
+    }
+  };
+
+  service.getDomainPerformanceData = async function(timeframe = '30d') {
+    if (cfg.USE_MOCKS) {
+      return getMockDomainPerformanceData(timeframe);
+    }
+    
+    try {
+      return await getRealDomainPerformanceData(timeframe);
+    } catch (error) {
+      console.error('Failed to get domain performance data:', error);
+      return getMockDomainPerformanceData(timeframe);
+    }
+  };
+
+  service.getTLDDistribution = async function() {
+    if (cfg.USE_MOCKS) {
+      return getMockTLDDistribution();
+    }
+    
+    try {
+      return await getRealTLDDistribution();
+    } catch (error) {
+      console.error('Failed to get TLD distribution:', error);
+      return getMockTLDDistribution();
+    }
+  };
+
+  service.getTopPerformingDomains = async function(limit = 10) {
+    if (cfg.USE_MOCKS) {
+      return getMockTopPerformingDomains(limit);
+    }
+    
+    try {
+      return await getRealTopPerformingDomains(limit);
+    } catch (error) {
+      console.error('Failed to get top performing domains:', error);
+      return getMockTopPerformingDomains(limit);
+    }
+  };
+
+  service.getActiveMigrations = async function() {
+    if (cfg.USE_MOCKS) {
+      return getMockActiveMigrations();
+    }
+    
+    try {
+      return await getRealActiveMigrations();
+    } catch (error) {
+      console.error('Failed to get active migrations:', error);
+      return getMockActiveMigrations();
+    }
+  };
+
+  // 🌐 MOCK DOMAIN DATA FUNCTIONS
+  function getMockDomainMetrics() {
+    return {
+      totalDomains: 156,
+      traditionalCount: 89,
+      cryptoCount: 67,
+      portfolioValue: 125690,
+      portfolioChange: 8.3,
+      monthlyRevenue: 4250,
+      hostingRevenue: 3100,
+      salesRevenue: 1150,
+      avgDailyTraffic: 12500,
+      trafficChange: 12.7
+    };
+  }
+
+  function getMockDomainPerformanceData(timeframe) {
+    const days = timeframe === '7d' ? 7 : timeframe === '30d' ? 30 : 90;
+    const data = [];
+    
+    for (let i = days; i >= 0; i--) {
+      const date = new Date();
+      date.setDate(date.getDate() - i);
+      
+      data.push({
+        date: date.toISOString().split('T')[0],
+        revenue: Math.floor(Math.random() * 200) + 100,
+        traffic: Math.floor(Math.random() * 2000) + 8000,
+        value: Math.floor(Math.random() * 5000) + 120000
+      });
+    }
+    
+    return data;
+  }
+
+  function getMockTLDDistribution() {
+    return [
+      { tld: '.com', count: 45, percentage: 28.8, color: '#F7931A' },
+      { tld: '.btc', count: 32, percentage: 20.5, color: '#FF6B35' },
+      { tld: '.eth', count: 24, percentage: 15.4, color: '#627EEA' },
+      { tld: '.org', count: 18, percentage: 11.5, color: '#4CAF50' },
+      { tld: '.sol', count: 15, percentage: 9.6, color: '#9945FF' },
+      { tld: '.net', count: 12, percentage: 7.7, color: '#FF9800' },
+      { tld: '.polygon', count: 8, percentage: 5.1, color: '#8247E5' },
+      { tld: 'Others', count: 2, percentage: 1.3, color: '#94A3B8' }
+    ];
+  }
+
+  function getMockTopPerformingDomains(limit) {
+    const domains = [
+      { name: 'crypto-trading.btc', traffic: 25400, revenue: 1250, value: 18500, change: 15.2 },
+      { name: 'defi-portfolio.eth', traffic: 18200, revenue: 890, value: 14200, change: 8.7 },
+      { name: 'mycompany.com', traffic: 31500, revenue: 1850, value: 22000, change: 12.3 },
+      { name: 'nft-marketplace.sol', traffic: 14800, revenue: 720, value: 11800, change: -2.1 },
+      { name: 'startup.org', traffic: 9200, revenue: 420, value: 8500, change: 6.8 },
+      { name: 'web3-tools.polygon', traffic: 7800, revenue: 380, value: 7200, change: 4.2 },
+      { name: 'bitcoin-news.btc', traffic: 22100, revenue: 1100, value: 16500, change: 9.1 },
+      { name: 'trading-bot.eth', traffic: 12600, revenue: 580, value: 9800, change: 7.3 },
+      { name: 'portfolio.com', traffic: 16800, revenue: 760, value: 12300, change: 5.9 },
+      { name: 'dapp-analytics.net', traffic: 8900, revenue: 340, value: 6700, change: 3.4 }
+    ];
+    
+    return domains.slice(0, limit);
+  }
+
+  function getMockActiveMigrations() {
+    return [
+      { 
+        domain: 'oldsite.com', 
+        status: 'in-progress', 
+        progress: 65,
+        step: 'DNS Configuration',
+        estimatedCompletion: '2 hours'
+      },
+      { 
+        domain: 'business.org', 
+        status: 'verifying', 
+        progress: 35,
+        step: 'Domain Ownership Verification',
+        estimatedCompletion: '4 hours'
+      },
+      { 
+        domain: 'startup.net', 
+        status: 'in-progress', 
+        progress: 80,
+        step: 'Final Testing',
+        estimatedCompletion: '30 minutes'
+      }
+    ];
+  }
+
+  // Real domain data functions (to be implemented with actual canister calls)
+  async function getRealDomainMetrics() {
+    // TODO: Implement actual canister call to get domain metrics
+    throw new Error('Real domain metrics not implemented yet');
+  }
+
+  async function getRealDomainPerformanceData(timeframe) {
+    // TODO: Implement actual canister call
+    throw new Error('Real domain performance data not implemented yet');
+  }
+
+  async function getRealTLDDistribution() {
+    // TODO: Implement actual canister call
+    throw new Error('Real TLD distribution not implemented yet');
+  }
+
+  async function getRealTopPerformingDomains(limit) {
+    // TODO: Implement actual canister call
+    throw new Error('Real top performing domains not implemented yet');
+  }
+
+  async function getRealActiveMigrations() {
+    // TODO: Implement actual canister call
+    throw new Error('Real active migrations not implemented yet');
+  }
   
   // Create agent helper
   async function createAgent() {

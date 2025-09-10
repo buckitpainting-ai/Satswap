@@ -1,7 +1,0 @@
-// Version: 1.0.0
-actor {
-  stable var profitsReserve : Nat;
-  stable var randomSeed : Nat;
-  stable var totalHouseWinnings : Nat;
-  stable var totalProfitsDistributed : Nat
-};

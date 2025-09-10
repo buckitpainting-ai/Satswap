@@ -21,8 +21,78 @@
   <link rel="stylesheet" href="../assets/core.css" />
   <link rel="stylesheet" href="../assets/styles.css" />
   
-  <!-- Domain Registry Styles -->
+  <!-- Universal Domain Navigation -->
   <style>
+    .universal-nav {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 1rem 0;
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 2rem;
+    }
+    
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 2rem;
+    }
+    
+    .nav-brand {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #F7931A;
+      text-decoration: none;
+    }
+    
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+    }
+    
+    .nav-link {
+      color: white;
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      transition: all 0.3s ease;
+    }
+    
+    .nav-link:hover, .nav-link.active {
+      background: rgba(247, 147, 26, 0.2);
+      color: #F7931A;
+    }
+    
+    .nav-actions {
+      display: flex;
+      gap: 1rem;
+    }
+    
+    .nav-btn {
+      background: linear-gradient(45deg, #F7931A, #FFD700);
+      color: #000;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    
+    .nav-btn:hover {
+      transform: translateY(-2px);
+    }
+    
+    .nav-btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
     .domain-hero {
       background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #16213e 100%);
       padding: 60px 20px;
@@ -416,6 +486,25 @@
   <script src="./assets/services/domainRegistryService.js"></script>
 </head>
 <body class="cosmic-bg">
+  <!-- Universal Domain Navigation -->
+  <nav class="universal-nav">
+    <div class="nav-container">
+      <a href="/domains/domain-registry.html" class="nav-brand">🌐 Polyglot Domains</a>
+      
+      <div class="nav-links">
+        <a href="/domains/domain-registry.html" class="nav-link active">🏠 Registry</a>
+        <a href="/domains/universal-domain-creator.html" class="nav-link">➕ Create Domain</a>
+        <a href="/domains/domain-management.html" class="nav-link">📊 Manage</a>
+        <a href="/domains/migration-status.html" class="nav-link">🔄 Migrations</a>
+      </div>
+      
+      <div class="nav-actions">
+        <a href="/domains/domain-management.html" class="nav-btn nav-btn-secondary">My Domains</a>
+        <a href="/domains/universal-domain-creator.html" class="nav-btn">Get Started</a>
+      </div>
+    </div>
+  </nav>
+
   <div id="site-header"></div>
   
   <main class="main-content">
@@ -439,6 +528,44 @@
           <div style="font-size: 2rem; font-weight: 700; color: #8b5cf6;" id="active-auctions">23</div>
           <div style="font-size: 0.9rem; color: rgba(255,255,255,0.7);">Active Auctions</div>
         </div>
+      </div>
+    </section>
+    
+    <!-- Universal Domain Revolution -->
+    <section style="background: rgba(255, 255, 255, 0.05); border-radius: 20px; padding: 40px; margin: 40px 0; text-align: center;">
+      <h2 style="color: #F7931A; font-size: 2.5rem; margin-bottom: 1rem;">🚀 Revolutionary Universal Domain System</h2>
+      <p style="font-size: 1.2rem; color: rgba(255,255,255,0.8); margin-bottom: 2rem; max-width: 800px; margin-left: auto; margin-right: auto;">
+        Break free from limitations! Our revolutionary system supports <strong>ANY TLD</strong> - from traditional .com domains to cutting-edge crypto domains. 
+        <br>Migrate existing domains or create new ones across the entire Internet infrastructure.
+      </p>
+      
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin: 3rem 0;">
+        <div style="background: rgba(76, 175, 80, 0.1); border: 1px solid rgba(76, 175, 80, 0.3); border-radius: 15px; padding: 2rem;">
+          <div style="font-size: 2.5rem; margin-bottom: 1rem;">🌐</div>
+          <h3 style="color: #4CAF50; margin-bottom: 0.5rem;">Traditional Domains</h3>
+          <p style="opacity: 0.8; font-size: 0.9rem;">Migrate .com, .org, .gov, .edu domains to our revolutionary system</p>
+        </div>
+        
+        <div style="background: rgba(247, 147, 26, 0.1); border: 1px solid rgba(247, 147, 26, 0.3); border-radius: 15px; padding: 2rem;">
+          <div style="font-size: 2.5rem; margin-bottom: 1rem;">₿</div>
+          <h3 style="color: #F7931A; margin-bottom: 0.5rem;">Crypto Domains</h3>
+          <p style="opacity: 0.8; font-size: 0.9rem;">Create .btc, .eth, .sol, .polygon domains on blockchain networks</p>
+        </div>
+        
+        <div style="background: rgba(139, 92, 246, 0.1); border: 1px solid rgba(139, 92, 246, 0.3); border-radius: 15px; padding: 2rem;">
+          <div style="font-size: 2.5rem; margin-bottom: 1rem;">⚡</div>
+          <h3 style="color: #8B5CF6; margin-bottom: 0.5rem;">Custom TLDs</h3>
+          <p style="opacity: 0.8; font-size: 0.9rem;">Create your own custom TLD extensions for unique branding</p>
+        </div>
+      </div>
+      
+      <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <a href="/domains/universal-domain-creator.html" style="background: linear-gradient(45deg, #F7931A, #FFD700); color: #000; padding: 15px 30px; border-radius: 25px; text-decoration: none; font-weight: bold; font-size: 1.1rem; transition: transform 0.3s ease;">
+          🚀 Create Universal Domain
+        </a>
+        <a href="/domains/domain-management.html" style="background: rgba(255, 255, 255, 0.1); color: white; padding: 15px 30px; border-radius: 25px; text-decoration: none; font-weight: bold; font-size: 1.1rem; border: 1px solid rgba(255, 255, 255, 0.3); transition: transform 0.3s ease;">
+          📊 Manage Domains
+        </a>
       </div>
     </section>
     

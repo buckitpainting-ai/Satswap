@@ -352,6 +352,244 @@
         font-size: 1.8rem;
       }
     }
+
+    /* 🌐 UNIVERSAL DOMAIN ANALYTICS STYLES */
+    .domain-analytics-section {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+      padding: 2rem;
+      margin: 2rem 0;
+      border: 1px solid rgba(247, 147, 26, 0.2);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    .section-title {
+      font-size: 2rem;
+      color: #F7931A;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .domain-controls {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .domain-selector {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 8px;
+      padding: 0.5rem 1rem;
+      color: white;
+      font-size: 0.9rem;
+    }
+
+    .btn-domain-refresh {
+      background: linear-gradient(45deg, #F7931A, #FFD700);
+      color: #000;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+
+    .btn-domain-refresh:hover {
+      transform: translateY(-2px);
+    }
+
+    .domain-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .domain-stat-card {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 1.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: all 0.3s ease;
+    }
+
+    .domain-stat-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(247, 147, 26, 0.2);
+    }
+
+    .domain-stat-value {
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: #F7931A;
+      margin-bottom: 0.5rem;
+    }
+
+    .domain-stat-label {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .domain-stat-breakdown {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .breakdown-item {
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .domain-stat-change {
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.25rem 0.5rem;
+      border-radius: 12px;
+    }
+
+    .domain-charts-section {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .domain-chart-container {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 1.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .tld-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+    }
+
+    .legend-color {
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+    }
+
+    .subsection-title {
+      font-size: 1.3rem;
+      color: #F7931A;
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+
+    .top-domains-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1rem;
+    }
+
+    .top-domain-card {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      padding: 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .domain-info {
+      flex: 1;
+    }
+
+    .domain-name {
+      font-weight: bold;
+      color: #F7931A;
+      font-size: 1.1rem;
+    }
+
+    .domain-metrics {
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.7);
+      margin-top: 0.25rem;
+    }
+
+    .domain-value {
+      text-align: right;
+      font-weight: bold;
+      color: #4CAF50;
+    }
+
+    .migration-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .migration-item {
+      background: rgba(255, 193, 7, 0.1);
+      border: 1px solid rgba(255, 193, 7, 0.3);
+      border-radius: 10px;
+      padding: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .migration-domain {
+      font-weight: bold;
+      color: #FFC107;
+    }
+
+    .migration-status {
+      padding: 0.25rem 0.75rem;
+      border-radius: 15px;
+      font-size: 0.8rem;
+      font-weight: bold;
+    }
+
+    .migration-status.in-progress {
+      background: rgba(255, 193, 7, 0.2);
+      color: #FFC107;
+    }
+
+    .migration-status.verifying {
+      background: rgba(139, 92, 246, 0.2);
+      color: #8B5CF6;
+    }
+
+    @media (max-width: 768px) {
+      .domain-charts-section {
+        grid-template-columns: 1fr;
+      }
+      
+      .section-header {
+        flex-direction: column;
+        gap: 1rem;
+      }
+      
+      .domain-controls {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
   </style>
 
   <!-- JSON-LD Structured Data for DeFi Analytics Platform -->
@@ -528,6 +766,96 @@
       </div>
     </div>
     
+    <!-- 🌐 UNIVERSAL DOMAIN ANALYTICS SECTION -->
+    <div class="domain-analytics-section">
+      <div class="section-header">
+        <h2 class="section-title">🌐 Universal Domain Portfolio</h2>
+        <div class="domain-controls">
+          <select id="domain-filter" class="domain-selector">
+            <option value="all">All Domains</option>
+            <option value="traditional">Traditional (.com, .org)</option>
+            <option value="crypto">Crypto (.btc, .eth, .sol)</option>
+            <option value="premium">Premium Domains</option>
+          </select>
+          <button class="btn-domain-refresh" onclick="refreshDomainData()">🔄 Refresh</button>
+        </div>
+      </div>
+
+      <!-- Domain Stats Grid -->
+      <div class="domain-stats-grid">
+        <div class="domain-stat-card">
+          <div class="domain-stat-value" id="total-domains">0</div>
+          <div class="domain-stat-label">Total Domains</div>
+          <div class="domain-stat-breakdown">
+            <span class="breakdown-item">Traditional: <span id="traditional-count">0</span></span>
+            <span class="breakdown-item">Crypto: <span id="crypto-count">0</span></span>
+          </div>
+        </div>
+        
+        <div class="domain-stat-card">
+          <div class="domain-stat-value" id="domain-portfolio-value">$0</div>
+          <div class="domain-stat-label">Portfolio Value</div>
+          <div class="domain-stat-change" id="portfolio-change">--</div>
+        </div>
+        
+        <div class="domain-stat-card">
+          <div class="domain-stat-value" id="monthly-revenue">$0</div>
+          <div class="domain-stat-label">Monthly Revenue</div>
+          <div class="domain-stat-breakdown">
+            <span class="breakdown-item">Hosting: <span id="hosting-revenue">$0</span></span>
+            <span class="breakdown-item">Sales: <span id="sales-revenue">$0</span></span>
+          </div>
+        </div>
+        
+        <div class="domain-stat-card">
+          <div class="domain-stat-value" id="avg-domain-traffic">0</div>
+          <div class="domain-stat-label">Avg Daily Visitors</div>
+          <div class="domain-stat-change" id="traffic-change">--</div>
+        </div>
+      </div>
+
+      <!-- Domain Charts -->
+      <div class="domain-charts-section">
+        <!-- Domain Performance Chart -->
+        <div class="domain-chart-container">
+          <div class="chart-title">
+            📊 Domain Performance Trends
+            <div class="chart-controls">
+              <button class="chart-control-btn active" onclick="changeDomainTimeframe('7d')">7D</button>
+              <button class="chart-control-btn" onclick="changeDomainTimeframe('30d')">30D</button>
+              <button class="chart-control-btn" onclick="changeDomainTimeframe('90d')">90D</button>
+            </div>
+          </div>
+          <canvas id="domain-performance-chart"></canvas>
+        </div>
+        
+        <!-- TLD Distribution -->
+        <div class="domain-chart-container">
+          <div class="chart-title">🌐 TLD Distribution</div>
+          <canvas id="tld-distribution-chart"></canvas>
+          <div class="tld-legend" id="tld-legend">
+            <!-- Legend items will be populated here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Performing Domains -->
+      <div class="top-domains-section">
+        <h3 class="subsection-title">🏆 Top Performing Domains</h3>
+        <div class="top-domains-grid" id="top-domains-grid">
+          <!-- Will be populated by JavaScript -->
+        </div>
+      </div>
+
+      <!-- Domain Migration Status -->
+      <div class="migration-status-section">
+        <h3 class="subsection-title">🔄 Active Migrations</h3>
+        <div class="migration-list" id="migration-list">
+          <!-- Will be populated by JavaScript -->
+        </div>
+      </div>
+    </div>
+    
     <!-- Charts Section -->
     <div class="charts-section">
       <!-- Volume Chart -->
@@ -588,7 +916,8 @@
           loadTradingMetrics(),
           loadTopTokens(),
           loadDexAnalysis(),
-          loadVolumeChart()
+          loadVolumeChart(),
+          loadDomainAnalytics()
         ]);
       } catch (error) {
         console.error('Failed to load analytics data:', error);
@@ -698,6 +1027,198 @@
         console.error('Failed to load volume chart:', error);
       }
     }
+
+    // 🌐 DOMAIN ANALYTICS FUNCTIONS
+    async function loadDomainAnalytics() {
+      try {
+        console.log('🌐 Loading domain analytics...');
+        
+        // Load domain portfolio stats
+        await loadDomainPortfolioStats();
+        
+        // Load top performing domains
+        await loadTopDomains();
+        
+        // Load domain revenue analytics
+        await loadDomainRevenue();
+        
+        // Load TLD distribution
+        await loadTldDistribution();
+        
+        console.log('✅ Domain analytics loaded successfully');
+      } catch (error) {
+        console.error('❌ Failed to load domain analytics:', error);
+        // Show placeholder data on error
+        showDomainAnalyticsPlaceholders();
+      }
+    }
+
+    async function loadDomainPortfolioStats() {
+      try {
+        // Simulate domain portfolio data (replace with actual service calls)
+        const portfolioStats = {
+          totalDomains: 247,
+          activeRevenue: 15420.50,
+          monthlyGrowth: 23.5,
+          averageValue: 62.35
+        };
+        
+        // Update UI elements
+        document.getElementById('total-domains').textContent = portfolioStats.totalDomains.toLocaleString();
+        document.getElementById('domain-revenue').textContent = formatCurrency(portfolioStats.activeRevenue);
+        document.getElementById('domain-growth').textContent = `+${portfolioStats.monthlyGrowth}%`;
+        document.getElementById('avg-domain-value').textContent = formatCurrency(portfolioStats.averageValue);
+        
+        // Update growth indicators
+        updateGrowthIndicator('domain-growth-indicator', portfolioStats.monthlyGrowth);
+      } catch (error) {
+        console.error('❌ Failed to load domain portfolio stats:', error);
+      }
+    }
+
+    async function loadTopDomains() {
+      try {
+        // Simulate top domains data
+        const topDomains = [
+          { name: 'bitcoin.btc', revenue: 2350, growth: 45.2, visitors: 15420 },
+          { name: 'defi.eth', revenue: 1890, growth: 32.1, visitors: 12340 },
+          { name: 'crypto.com', revenue: 1650, growth: 28.7, visitors: 9800 },
+          { name: 'nft.sol', revenue: 1420, growth: 19.3, visitors: 8750 },
+          { name: 'web3.polygon', revenue: 1120, growth: 15.8, visitors: 6590 }
+        ];
+        
+        const topDomainsContainer = document.getElementById('top-domains-list');
+        topDomainsContainer.innerHTML = topDomains.map((domain, index) => `
+          <div class="top-domain-item">
+            <div class="domain-rank">#${index + 1}</div>
+            <div class="domain-info">
+              <div class="domain-name">${domain.name}</div>
+              <div class="domain-stats">
+                <span class="revenue">$${domain.revenue}</span>
+                <span class="growth ${domain.growth > 0 ? 'positive' : 'negative'}">+${domain.growth}%</span>
+                <span class="visitors">${domain.visitors.toLocaleString()} visitors</span>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      } catch (error) {
+        console.error('❌ Failed to load top domains:', error);
+      }
+    }
+
+    async function loadDomainRevenue() {
+      try {
+        // Simulate revenue data
+        const revenueData = {
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+          data: [8500, 12300, 15600, 18900, 22400, 26800]
+        };
+        
+        const ctx = document.getElementById('domain-revenue-chart').getContext('2d');
+        new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: revenueData.labels,
+            datasets: [{
+              label: 'Domain Revenue ($)',
+              data: revenueData.data,
+              backgroundColor: 'rgba(247, 147, 26, 0.7)',
+              borderColor: 'rgba(247, 147, 26, 1)',
+              borderWidth: 2,
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: {
+              legend: { display: false }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  callback: function(value) {
+                    return '$' + (value / 1000).toFixed(0) + 'k';
+                  }
+                }
+              }
+            }
+          }
+        });
+      } catch (error) {
+        console.error('❌ Failed to load domain revenue chart:', error);
+      }
+    }
+
+    async function loadTldDistribution() {
+      try {
+        // Simulate TLD distribution data
+        const tldData = [
+          { tld: '.btc', count: 89, percentage: 36 },
+          { tld: '.eth', count: 67, percentage: 27 },
+          { tld: '.com', count: 45, percentage: 18 },
+          { tld: '.sol', count: 28, percentage: 11 },
+          { tld: 'Others', count: 18, percentage: 8 }
+        ];
+        
+        const ctx = document.getElementById('tld-distribution-chart').getContext('2d');
+        new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: tldData.map(item => item.tld),
+            datasets: [{
+              data: tldData.map(item => item.count),
+              backgroundColor: [
+                '#F7931A', '#627EEA', '#4CAF50', '#9945FF', '#666666'
+              ],
+              borderWidth: 2,
+              borderColor: '#1a1a1f'
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: {
+                  padding: 20,
+                  usePointStyle: true,
+                  generateLabels: function(chart) {
+                    const data = chart.data;
+                    return data.labels.map((label, i) => ({
+                      text: `${label} (${tldData[i].count})`,
+                      fillStyle: data.datasets[0].backgroundColor[i],
+                      pointStyle: 'circle'
+                    }));
+                  }
+                }
+              }
+            }
+          }
+        });
+      } catch (error) {
+        console.error('❌ Failed to load TLD distribution chart:', error);
+      }
+    }
+
+    function updateGrowthIndicator(elementId, growth) {
+      const element = document.getElementById(elementId);
+      if (element) {
+        element.textContent = growth > 0 ? `+${growth}%` : `${growth}%`;
+        element.className = growth > 0 ? 'growth-positive' : 'growth-negative';
+      }
+    }
+
+    function showDomainAnalyticsPlaceholders() {
+      // Show placeholder data when analytics fail to load
+      document.getElementById('total-domains').textContent = '---';
+      document.getElementById('domain-revenue').textContent = '$---.--';
+      document.getElementById('domain-growth').textContent = '--%';
+      document.getElementById('avg-domain-value').textContent = '$---.--';
+      
+      const topDomainsContainer = document.getElementById('top-domains-list');
+      topDomainsContainer.innerHTML = '<div style="text-align: center; padding: 2rem; opacity: 0.6;">Loading domain analytics...</div>';
+    }
     
     function initializeCharts() {
       const ctx = document.getElementById('volume-chart').getContext('2d');
@@ -801,6 +1322,8 @@
         try {
           await loadTradingMetrics();
           await loadTopTokens();
+          await loadDomainPortfolioStats();
+          await loadTopDomains();
         } catch (error) {
           console.error('Auto-refresh failed:', error);
         }

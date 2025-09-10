@@ -8,10 +8,9 @@
     },
     "wisemangovern_canister": {
       "type": "motoko",
-      "main": "src/wisemangovern_canister/main.mo",
+      "main": "src/wisemangovern_canister/enhanced_main.mo",
       "dependencies": [
         "poly_token_canister",
-        "PolyArt",
         "Zenlaunch",
         "Zenswap",
         "poly_wallet_canister"
@@ -22,6 +21,7 @@
       "main": "src/polyart/main.mo",
       "dependencies": [
         "poly_token_canister",
+        "wisemangovern_canister",
         "ckbtc_ledger",
         "cketh_ledger",
         "ckusdc_ledger",
@@ -93,7 +93,8 @@
       "main": "src/polyglot_bitcoin_canister/main.mo",
       "dependencies": [
         "ckbtc_ledger",
-        "poly_token_canister"
+        "poly_token_canister",
+        "Zenswap"
       ]
     },
     "ai_canister": {

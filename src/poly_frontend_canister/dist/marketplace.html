@@ -84,12 +84,49 @@
           </div>
           <div class="domain-filters">
             <select class="domain-tld-filter" id="tld-filter" onchange="filterByTLD()">
-              <option value="all">All TLDs</option>
-              <option value="zen">🧘 .zen</option>
-              <option value="btc">₿ .btc</option>
-              <option value="eth">🔷 .eth</option>
-              <option value="sol">☀️ .sol</option>
-              <option value="icp">♾️ .icp</option>
+              <option value="all">🌐 All TLDs (Universal Support!)</option>
+              
+              <!-- Traditional Internet TLDs -->
+              <optgroup label="🌍 Traditional Internet">
+                <option value="com">💼 .com - Business & Commercial</option>
+                <option value="org">🏛️ .org - Organizations</option>
+                <option value="net">🌐 .net - Network Infrastructure</option>
+                <option value="edu">🎓 .edu - Educational</option>
+                <option value="gov">🏛️ .gov - Government</option>
+                <option value="mil">🛡️ .mil - Military</option>
+                <option value="info">ℹ️ .info - Information</option>
+                <option value="biz">📊 .biz - Business</option>
+              </optgroup>
+              
+              <!-- Crypto Native TLDs -->
+              <optgroup label="₿ Crypto Native">
+                <option value="btc">₿ .btc - Bitcoin Ecosystem</option>
+                <option value="eth">🔷 .eth - Ethereum Ecosystem</option>
+                <option value="sol">☀️ .sol - Solana Ecosystem</option>
+                <option value="icp">♾️ .icp - Internet Computer</option>
+                <option value="zen">🧘 .zen - ZenProtocol</option>
+                <option value="crypto">🔐 .crypto - Universal Crypto</option>
+                <option value="dao">🏛️ .dao - Decentralized Organizations</option>
+                <option value="defi">💰 .defi - Decentralized Finance</option>
+              </optgroup>
+              
+              <!-- Custom & Business TLDs -->
+              <optgroup label="🏢 Custom & Business">
+                <option value="custom">🎨 Custom TLD (Create Your Own!)</option>
+                <option value="brand">🏷️ Brand TLD</option>
+                <option value="company">🏢 .company - Corporate</option>
+                <option value="startup">🚀 .startup - Startups</option>
+              </optgroup>
+              
+              <!-- Geographic TLDs -->
+              <optgroup label="🌍 Geographic">
+                <option value="us">🇺🇸 .us - United States</option>
+                <option value="uk">🇬🇧 .uk - United Kingdom</option>
+                <option value="ca">🇨🇦 .ca - Canada</option>
+                <option value="de">🇩🇪 .de - Germany</option>
+                <option value="jp">🇯🇵 .jp - Japan</option>
+                <option value="au">🇦🇺 .au - Australia</option>
+              </optgroup>
             </select>
             <select class="domain-price-filter" id="price-filter" onchange="filterByPrice()">
               <option value="all">All Prices</option>

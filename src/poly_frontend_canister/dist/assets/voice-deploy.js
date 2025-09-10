@@ -387,6 +387,11 @@
         originalText: transcript
       };
 
+      // 🌐 DOMAIN OPERATIONS DETECTION
+      if (this.isDomainCommand(text)) {
+        return await this.parseDomainIntent(text, transcript);
+      }
+
       // Contract type detection
       if (text.includes('token') && !text.includes('nft')) {
         intent.contractType = 'token';
@@ -411,6 +416,86 @@
       // Boost confidence based on parameter quality
       const paramCount = Object.keys(intent.parameters).length;
       intent.confidence += Math.min(paramCount * 0.1, 0.5);
+
+      return intent;
+    }
+
+    // 🌐 DOMAIN COMMAND DETECTION
+    isDomainCommand(text) {
+      const domainKeywords = [
+        'domain', 'website', 'site', 'url', 'web address',
+        'register', 'buy domain', 'purchase domain', 'get domain',
+        'create domain', 'setup domain', 'find domain',
+        'check domain', 'search domain', 'migrate domain',
+        '.com', '.org', '.net', '.btc', '.eth', '.sol', '.polygon'
+      ];
+      
+      return domainKeywords.some(keyword => text.includes(keyword));
+    }
+
+    // 🌐 DOMAIN INTENT PARSING
+    async parseDomainIntent(text, originalTranscript) {
+      let intent = {
+        action: 'domain',
+        contractType: 'domain',
+        parameters: {},
+        confidence: 0.8,
+        originalText: originalTranscript
+      };
+
+      // Domain action detection
+      if (text.includes('register') || text.includes('buy') || text.includes('purchase') || text.includes('get')) {
+        intent.action = 'register_domain';
+        intent.confidence += 0.1;
+      } else if (text.includes('search') || text.includes('find') || text.includes('check') || text.includes('look for')) {
+        intent.action = 'search_domain';
+        intent.confidence += 0.1;
+      } else if (text.includes('migrate') || text.includes('transfer') || text.includes('move')) {
+        intent.action = 'migrate_domain';
+        intent.confidence += 0.1;
+      } else if (text.includes('create') || text.includes('setup') || text.includes('make')) {
+        intent.action = 'create_domain';
+        intent.confidence += 0.1;
+      }
+
+      // Extract domain name
+      const domainMatch = text.match(/(?:domain\s+|called\s+|named\s+|for\s+)?([a-zA-Z0-9-]+)\.([a-zA-Z]{2,})/);
+      if (domainMatch) {
+        intent.parameters.domainName = domainMatch[1];
+        intent.parameters.tld = domainMatch[2];
+        intent.parameters.fullDomain = `${domainMatch[1]}.${domainMatch[2]}`;
+        intent.confidence += 0.15;
+      } else {
+        // Extract domain name without TLD
+        const nameMatch = text.match(/(?:domain\s+|called\s+|named\s+|for\s+)([a-zA-Z0-9-]+)/);
+        if (nameMatch) {
+          intent.parameters.domainName = nameMatch[1];
+        }
+      }
+
+      // Extract TLD preferences
+      const tldMatches = text.match(/\.(com|org|net|edu|gov|btc|eth|sol|polygon|matic|avax|dot|ada|near|icp|atom)/g);
+      if (tldMatches) {
+        intent.parameters.preferredTlds = tldMatches.map(tld => tld.substring(1));
+        intent.confidence += 0.1;
+      }
+
+      // Price detection
+      const priceMatch = text.match(/(?:under|less than|maximum|max|budget)\s*\$?(\d+(?:\.\d+)?)/);
+      if (priceMatch) {
+        intent.parameters.maxPrice = parseFloat(priceMatch[1]);
+        intent.confidence += 0.05;
+      }
+
+      // Payment method detection
+      const paymentMethods = ['bitcoin', 'btc', 'ethereum', 'eth', 'poly', 'usdc', 'ckbtc', 'cketh', 'ckusdc'];
+      for (const method of paymentMethods) {
+        if (text.includes(method)) {
+          intent.parameters.paymentMethod = method.toUpperCase();
+          intent.confidence += 0.05;
+          break;
+        }
+      }
 
       return intent;
     }
@@ -1044,20 +1129,360 @@
     showParsedIntent(intent) {
       const transcript = document.getElementById('voiceTranscript');
       if (transcript) {
-        transcript.innerHTML = `
-          <div class="parsed-intent">
-            <h4>🧠 AI Parsed Intent:</h4>
-            <p><strong>Action:</strong> ${intent.action}</p>
-            <p><strong>Type:</strong> ${intent.contractType}</p>
+        if (intent.contractType === 'domain') {
+          this.showDomainIntent(intent);
+        } else {
+          transcript.innerHTML = `
+            <div class="parsed-intent">
+              <h4>🧠 AI Parsed Intent:</h4>
+              <p><strong>Action:</strong> ${intent.action}</p>
+              <p><strong>Type:</strong> ${intent.contractType}</p>
+              <p><strong>Confidence:</strong> ${(intent.confidence * 100).toFixed(1)}%</p>
+              <div class="parameters">
+                <h5>Parameters:</h5>
+                ${Object.entries(intent.parameters).map(([key, value]) => 
+                  `<div>• ${key}: ${value}</div>`
+                ).join('')}
+              </div>
+            </div>
+          `;
+        }
+      }
+    }
+
+    // 🌐 DOMAIN-SPECIFIC INTENT DISPLAY
+    showDomainIntent(intent) {
+      const transcript = document.getElementById('voiceTranscript');
+      const { parameters } = intent;
+      
+      let actionIcon = '🌐';
+      let actionText = 'Domain Operation';
+      
+      switch (intent.action) {
+        case 'register_domain':
+          actionIcon = '📝';
+          actionText = 'Register Domain';
+          break;
+        case 'search_domain':
+          actionIcon = '🔍';
+          actionText = 'Search Domains';
+          break;
+        case 'migrate_domain':
+          actionIcon = '🔄';
+          actionText = 'Migrate Domain';
+          break;
+        case 'create_domain':
+          actionIcon = '✨';
+          actionText = 'Create Domain';
+          break;
+      }
+
+      transcript.innerHTML = `
+        <div class="domain-intent">
+          <h4>${actionIcon} AI Detected: ${actionText}</h4>
+          <div class="domain-details">
             <p><strong>Confidence:</strong> ${(intent.confidence * 100).toFixed(1)}%</p>
-            <div class="parameters">
-              <h5>Parameters:</h5>
-              ${Object.entries(intent.parameters).map(([key, value]) => 
-                `<div>• ${key}: ${value}</div>`
-              ).join('')}
+            ${parameters.fullDomain ? `<p><strong>Domain:</strong> ${parameters.fullDomain}</p>` : ''}
+            ${parameters.domainName && !parameters.fullDomain ? `<p><strong>Name:</strong> ${parameters.domainName}</p>` : ''}
+            ${parameters.preferredTlds ? `<p><strong>TLD Options:</strong> ${parameters.preferredTlds.map(tld => '.' + tld).join(', ')}</p>` : ''}
+            ${parameters.maxPrice ? `<p><strong>Max Budget:</strong> $${parameters.maxPrice}</p>` : ''}
+            ${parameters.paymentMethod ? `<p><strong>Payment:</strong> ${parameters.paymentMethod}</p>` : ''}
+          </div>
+          
+          <div class="domain-actions">
+            ${this.generateDomainActions(intent)}
+          </div>
+        </div>
+      `;
+
+      // Process domain request
+      this.processDomainRequest(intent);
+    }
+
+    // 🌐 GENERATE DOMAIN ACTION BUTTONS
+    generateDomainActions(intent) {
+      const { parameters } = intent;
+      
+      switch (intent.action) {
+        case 'search_domain':
+          return `
+            <button class="btn primary" onclick="VoiceDeploySystem.searchDomains('${parameters.domainName || ''}', ${JSON.stringify(parameters.preferredTlds || [])})">
+              🔍 Search Available Domains
+            </button>
+            <button class="btn secondary" onclick="VoiceDeploySystem.openUniversalCreator()">
+              🚀 Open Universal Creator
+            </button>
+          `;
+          
+        case 'register_domain':
+          return `
+            <button class="btn primary" onclick="VoiceDeploySystem.registerDomain('${parameters.fullDomain || parameters.domainName}', '${parameters.paymentMethod || 'POLY'}')">
+              📝 Register ${parameters.fullDomain || parameters.domainName}
+            </button>
+            <button class="btn secondary" onclick="VoiceDeploySystem.checkDomainPrice('${parameters.fullDomain || parameters.domainName}')">
+              💰 Check Price
+            </button>
+          `;
+          
+        case 'migrate_domain':
+          return `
+            <button class="btn primary" onclick="VoiceDeploySystem.startDomainMigration('${parameters.fullDomain || parameters.domainName}')">
+              🔄 Start Migration
+            </button>
+            <button class="btn secondary" onclick="VoiceDeploySystem.checkMigrationStatus('${parameters.fullDomain || parameters.domainName}')">
+              📊 Check Status
+            </button>
+          `;
+          
+        default:
+          return `
+            <button class="btn primary" onclick="VoiceDeploySystem.openUniversalCreator()">
+              🚀 Universal Domain Creator
+            </button>
+            <button class="btn secondary" onclick="VoiceDeploySystem.openDomainManagement()">
+              📊 Domain Management
+            </button>
+          `;
+      }
+    }
+
+    // 🌐 PROCESS DOMAIN REQUEST
+    async processDomainRequest(intent) {
+      const { action, parameters } = intent;
+      
+      try {
+        this.updateStatus('🌐 Processing domain request...');
+        
+        switch (action) {
+          case 'search_domain':
+            await this.performDomainSearch(parameters);
+            break;
+          case 'register_domain':
+            await this.performDomainRegistration(parameters);
+            break;
+          case 'migrate_domain':
+            await this.performDomainMigration(parameters);
+            break;
+          default:
+            this.updateStatus('✅ Domain options ready!');
+        }
+      } catch (error) {
+        console.error('❌ Domain processing error:', error);
+        this.showError('Domain processing failed: ' + error.message);
+      }
+    }
+
+    // 🔍 PERFORM DOMAIN SEARCH
+    async performDomainSearch(parameters) {
+      // Simulate domain availability check
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      
+      const searchResults = this.generateDomainSuggestions(parameters);
+      this.displayDomainResults(searchResults);
+    }
+
+    // 📝 PERFORM DOMAIN REGISTRATION
+    async performDomainRegistration(parameters) {
+      if (parameters.fullDomain) {
+        // Check domain availability first
+        this.updateStatus(`🔍 Checking availability of ${parameters.fullDomain}...`);
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        
+        // Simulate availability check
+        const isAvailable = Math.random() > 0.3; // 70% chance available
+        
+        if (isAvailable) {
+          this.updateStatus(`✅ ${parameters.fullDomain} is available!`);
+          this.showDomainPurchaseOptions(parameters);
+        } else {
+          this.updateStatus(`❌ ${parameters.fullDomain} is not available.`);
+          const alternatives = this.generateDomainAlternatives(parameters.domainName, parameters.tld);
+          this.displayDomainResults(alternatives);
+        }
+      } else {
+        this.performDomainSearch(parameters);
+      }
+    }
+
+    // 🔄 PERFORM DOMAIN MIGRATION
+    async performDomainMigration(parameters) {
+      if (parameters.fullDomain) {
+        this.updateStatus(`🔄 Initiating migration for ${parameters.fullDomain}...`);
+        
+        // Open migration interface
+        setTimeout(() => {
+          window.location.href = `/domains/migration-status.html?domain=${encodeURIComponent(parameters.fullDomain)}`;
+        }, 2000);
+      } else {
+        this.updateStatus('⚠️ Please specify the full domain name for migration.');
+      }
+    }
+
+    // 💡 GENERATE DOMAIN SUGGESTIONS
+    generateDomainSuggestions(parameters) {
+      const baseName = parameters.domainName || 'mysite';
+      const tlds = parameters.preferredTlds || ['com', 'org', 'net', 'btc', 'eth'];
+      
+      const suggestions = [];
+      
+      tlds.forEach(tld => {
+        suggestions.push({
+          domain: `${baseName}.${tld}`,
+          available: Math.random() > 0.4,
+          price: this.generateDomainPrice(tld),
+          type: this.getDomainType(tld)
+        });
+        
+        // Add variations
+        suggestions.push({
+          domain: `${baseName}web.${tld}`,
+          available: Math.random() > 0.3,
+          price: this.generateDomainPrice(tld),
+          type: this.getDomainType(tld)
+        });
+      });
+      
+      return suggestions.filter(s => s.available).slice(0, 8);
+    }
+
+    // 🎯 GENERATE DOMAIN ALTERNATIVES
+    generateDomainAlternatives(baseName, tld) {
+      const alternatives = [
+        `${baseName}web.${tld}`,
+        `${baseName}site.${tld}`,
+        `${baseName}app.${tld}`,
+        `${baseName}pro.${tld}`,
+        `get${baseName}.${tld}`,
+        `${baseName}hq.${tld}`
+      ];
+      
+      return alternatives.map(domain => ({
+        domain,
+        available: true,
+        price: this.generateDomainPrice(tld),
+        type: this.getDomainType(tld)
+      }));
+    }
+
+    // 💰 GENERATE DOMAIN PRICE
+    generateDomainPrice(tld) {
+      const basePrices = {
+        'com': 12, 'org': 14, 'net': 13, 'edu': 20, 'gov': 25,
+        'btc': 50, 'eth': 45, 'sol': 35, 'polygon': 30, 'matic': 30,
+        'avax': 40, 'dot': 38, 'ada': 32, 'near': 28, 'icp': 42,
+        'atom': 36
+      };
+      
+      return basePrices[tld] || 15;
+    }
+
+    // 🏷️ GET DOMAIN TYPE
+    getDomainType(tld) {
+      const cryptoTlds = ['btc', 'eth', 'sol', 'polygon', 'matic', 'avax', 'dot', 'ada', 'near', 'icp', 'atom'];
+      return cryptoTlds.includes(tld) ? 'crypto' : 'traditional';
+    }
+
+    // 📊 DISPLAY DOMAIN RESULTS
+    displayDomainResults(results) {
+      const transcript = document.getElementById('voiceTranscript');
+      
+      transcript.innerHTML = `
+        <div class="domain-results">
+          <h4>🔍 Available Domains Found</h4>
+          <div class="results-grid">
+            ${results.map(result => `
+              <div class="domain-result-card ${result.type}">
+                <div class="domain-name">${result.domain}</div>
+                <div class="domain-price">$${result.price}/year</div>
+                <div class="domain-type">${result.type}</div>
+                <button class="btn small" onclick="VoiceDeploySystem.registerDomain('${result.domain}', 'POLY')">
+                  Register Now
+                </button>
+              </div>
+            `).join('')}
+          </div>
+          <div class="results-actions">
+            <button class="btn primary" onclick="VoiceDeploySystem.openUniversalCreator()">
+              🚀 Advanced Search
+            </button>
+            <button class="btn secondary" onclick="VoiceDeploySystem.startNewSearch()">
+              🔍 New Search
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // 💳 SHOW DOMAIN PURCHASE OPTIONS
+    showDomainPurchaseOptions(parameters) {
+      const domain = parameters.fullDomain;
+      const price = this.generateDomainPrice(parameters.tld);
+      
+      const transcript = document.getElementById('voiceTranscript');
+      transcript.innerHTML = `
+        <div class="domain-purchase">
+          <h4>💰 Ready to Purchase: ${domain}</h4>
+          <div class="purchase-details">
+            <div class="price-display">$${price}/year</div>
+            <div class="payment-options">
+              <h5>Payment Methods:</h5>
+              <div class="payment-grid">
+                ${Object.entries(this.paymentMethods).map(([symbol, info]) => `
+                  <button class="payment-method" onclick="VoiceDeploySystem.purchaseDomain('${domain}', '${symbol}')">
+                    ${symbol} (${(price / info.price).toFixed(6)})
+                  </button>
+                `).join('')}
+              </div>
             </div>
           </div>
-        `;
+          <div class="purchase-actions">
+            <button class="btn primary large" onclick="VoiceDeploySystem.purchaseDomain('${domain}', 'POLY')">
+              🚀 Purchase ${domain}
+            </button>
+            <button class="btn secondary" onclick="VoiceDeploySystem.openUniversalCreator()">
+              🔧 Customize Setup
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // Static methods for global access
+    static searchDomains(name, tlds) {
+      window.voiceDeployInstance.performDomainSearch({ domainName: name, preferredTlds: tlds });
+    }
+
+    static registerDomain(domain, paymentMethod) {
+      window.location.href = `/domains/universal-domain-creator.html?domain=${encodeURIComponent(domain)}&payment=${paymentMethod}`;
+    }
+
+    static startDomainMigration(domain) {
+      window.location.href = `/domains/migration-status.html?domain=${encodeURIComponent(domain)}`;
+    }
+
+    static checkDomainPrice(domain) {
+      alert(`Checking price for ${domain}...`);
+    }
+
+    static checkMigrationStatus(domain) {
+      window.location.href = `/domains/migration-status.html?domain=${encodeURIComponent(domain)}`;
+    }
+
+    static openUniversalCreator() {
+      window.location.href = '/domains/universal-domain-creator.html';
+    }
+
+    static openDomainManagement() {
+      window.location.href = '/domains/domain-management.html';
+    }
+
+    static purchaseDomain(domain, paymentMethod) {
+      window.location.href = `/domains/universal-domain-creator.html?domain=${encodeURIComponent(domain)}&payment=${paymentMethod}&action=purchase`;
+    }
+
+    static startNewSearch() {
+      if (window.voiceDeployInstance) {
+        window.voiceDeployInstance.startRecording();
       }
     }
 

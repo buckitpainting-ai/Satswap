@@ -173,27 +173,147 @@
             height: 100%;
         }
         
+        /* 🌐 ENHANCED UNIVERSAL DOMAIN STYLES */
         .domain-input {
-            display: flex;
-            gap: 10px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(247, 147, 26, 0.05));
+            border-radius: 20px;
+            padding: 2rem;
             margin-bottom: 30px;
-            padding: 20px;
-            background: white;
-            border-radius: 12px;
+            border: 2px solid rgba(247, 147, 26, 0.2);
+        }
+        
+        .domain-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .domain-header h2 {
+            color: #F7931A;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .domain-header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        
+        .domain-selection-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .domain-tab {
+            background: rgba(255, 255, 255, 0.8);
+            border: 2px solid rgba(247, 147, 26, 0.3);
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .domain-tab.active {
+            background: linear-gradient(45deg, #F7931A, #FFD700);
+            color: white;
+            border-color: #F7931A;
+        }
+        
+        .domain-panel {
+            display: none;
+        }
+        
+        .domain-panel.active {
+            display: block;
+        }
+        
+        .domain-input-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
             align-items: center;
         }
         
-        .domain-input input {
+        .domain-input-group input {
             flex: 1;
-            padding: 12px;
-            border: 2px solid #e1e5e9;
-            border-radius: 8px;
-            font-size: 16px;
+            min-width: 200px;
+            padding: 15px 20px;
+            border: 2px solid rgba(247, 147, 26, 0.3);
+            border-radius: 12px;
+            font-size: 1.1rem;
+            background: white;
         }
         
-        .domain-extension {
-            font-weight: 600;
-            color: #00a7d4;
+        .domain-input-group input:focus {
+            outline: none;
+            border-color: #F7931A;
+            box-shadow: 0 0 15px rgba(247, 147, 26, 0.2);
+        }
+        
+        .domain-input-group select {
+            padding: 15px 20px;
+            border: 2px solid rgba(247, 147, 26, 0.3);
+            border-radius: 12px;
+            font-size: 1.1rem;
+            background: white;
+            min-width: 120px;
+        }
+        
+        .domain-results {
+            margin: 1rem 0;
+            padding: 1rem;
+            background: rgba(76, 175, 80, 0.1);
+            border-radius: 12px;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+        
+        .domain-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn-voice {
+            background: linear-gradient(45deg, #8B5CF6, #06D6A0);
+            color: white;
+        }
+        
+        .btn-voice:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.3);
+        }
+        
+        .btn-warning {
+            background: linear-gradient(45deg, #FF9800, #FFB74D);
+            color: white;
+        }
+        
+        .migration-note {
+            font-size: 0.9rem;
+            color: #666;
+            text-align: center;
+            margin-top: 0.5rem;
+            font-style: italic;
+        }
+        
+        @media (max-width: 768px) {
+            .domain-selection-tabs {
+                flex-direction: column;
+            }
+            
+            .domain-input-group {
+                flex-direction: column;
+            }
+            
+            .domain-input-group input,
+            .domain-input-group select {
+                width: 100%;
+            }
         }
     </style>
 </head>
@@ -210,11 +330,67 @@
         </div>
     </header>
     
-    <!-- Domain Input Section -->
+    <!-- Universal Domain Integration Section -->
     <div id="domain-section" class="domain-input">
-        <input type="text" id="domain-input" placeholder="Enter your domain name" />
-        <span class="domain-extension">.zen</span>
-        <button id="verify-domain" class="btn">Verify Domain</button>
+        <div class="domain-header">
+            <h2>🌐 Choose Your Domain</h2>
+            <p>Revolutionary universal domain system - support for ANY TLD!</p>
+        </div>
+        
+        <div class="domain-selection-tabs">
+            <button class="domain-tab active" data-mode="new">Create New Domain</button>
+            <button class="domain-tab" data-mode="existing">Use Existing Domain</button>
+            <button class="domain-tab" data-mode="migrate">Migrate Existing</button>
+        </div>
+        
+        <!-- New Domain Creation -->
+        <div id="new-domain-panel" class="domain-panel active">
+            <div class="domain-input-group">
+                <input type="text" id="domain-input" placeholder="Enter domain name (e.g., mysite)" />
+                <select id="tld-selector">
+                    <option value="zen">.zen</option>
+                    <option value="com">.com</option>
+                    <option value="org">.org</option>
+                    <option value="net">.net</option>
+                    <option value="btc">.btc</option>
+                    <option value="eth">.eth</option>
+                    <option value="sol">.sol</option>
+                    <option value="polygon">.polygon</option>
+                    <option value="custom">Custom TLD...</option>
+                </select>
+                <button id="verify-domain" class="btn">Check Availability</button>
+            </div>
+            
+            <div id="custom-tld-input" style="display: none;">
+                <input type="text" id="custom-tld" placeholder="Enter custom TLD (e.g., mycompany)" />
+            </div>
+            
+            <div id="domain-results" class="domain-results" style="display: none;">
+                <!-- Results will be populated here -->
+            </div>
+        </div>
+        
+        <!-- Existing Domain Panel -->
+        <div id="existing-domain-panel" class="domain-panel">
+            <div class="domain-input-group">
+                <input type="text" id="existing-domain" placeholder="yourdomain.com" />
+                <button id="verify-existing" class="btn">Verify Ownership</button>
+            </div>
+        </div>
+        
+        <!-- Migration Panel -->
+        <div id="migrate-domain-panel" class="domain-panel">
+            <div class="domain-input-group">
+                <input type="text" id="migrate-domain" placeholder="existingsite.com" />
+                <button id="start-migration" class="btn btn-warning">Start Migration</button>
+            </div>
+            <p class="migration-note">We'll help you migrate your existing domain to our revolutionary system!</p>
+        </div>
+        
+        <div class="domain-actions">
+            <button id="voice-domain-search" class="btn btn-voice">🎙️ Voice Search</button>
+            <button id="advanced-domain-search" class="btn btn-secondary">🔍 Advanced Search</button>
+        </div>
     </div>
     
     <!-- Template Selector -->
