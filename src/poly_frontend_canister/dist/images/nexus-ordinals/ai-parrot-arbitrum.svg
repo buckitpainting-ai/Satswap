@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="960" viewBox="0 0 960 960">
+  <defs>
+    <!-- Arbitrum Blue Gradient -->
+    <linearGradient id="arbitrumGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#28a0f0;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#64b5f6;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1976d2;stop-opacity:1" />
+    </linearGradient>
+    
+    <!-- Optimistic Glow -->
+    <filter id="arbitrumGlow">
+      <feGaussianBlur stdDeviation="2.5" result="coloredBlur"/>
+      <feMerge> 
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    
+    <!-- Layer 2 Pattern -->
+    <pattern id="l2Pattern" patternUnits="userSpaceOnUse" width="50" height="50">
+      <rect width="50" height="50" fill="#28a0f0" opacity="0.1"/>
+      <circle cx="25" cy="25" r="10" fill="#64b5f6" opacity="0.2"/>
+      <circle cx="25" cy="25" r="5" fill="#1976d2" opacity="0.3"/>
+    </pattern>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="960" height="960" fill="url(#arbitrumGradient)"/>
+  <rect width="960" height="960" fill="url(#l2Pattern)"/>
+  
+  <!-- Layer 2 Speed Lines -->
+  <g opacity="0.3">
+    <line x1="0" y1="100" x2="960" y2="100" stroke="#64b5f6" stroke-width="2">
+      <animate attributeName="opacity" values="0.3;0.8;0.3" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <line x1="0" y1="300" x2="960" y2="300" stroke="#64b5f6" stroke-width="2">
+      <animate attributeName="opacity" values="0.8;0.3;0.8" dur="2s" repeatCount="indefinite"/>
+    </line>
+  </g>
+  
+  <!-- AI Parrot (Layer 2 Optimized) -->
+  <g transform="translate(480,320)">
+    <!-- Wing Flapping Animation -->
+    <g>
+      <!-- Left Wing -->
+      <ellipse cx="-60" cy="-20" rx="35" ry="85" fill="#64b5f6" filter="url(#arbitrumGlow)">
+        <animateTransform attributeName="transform" attributeType="XML" 
+                          values="rotate(-30 -60 -20); rotate(-45 -60 -20); rotate(-30 -60 -20)" 
+                          dur="1.5s" repeatCount="indefinite"/>
+      </ellipse>
+      
+      <!-- Right Wing -->
+      <ellipse cx="60" cy="-20" rx="35" ry="85" fill="#1976d2" filter="url(#arbitrumGlow)">
+        <animateTransform attributeName="transform" attributeType="XML" 
+                          values="rotate(30 60 -20); rotate(45 60 -20); rotate(30 60 -20)" 
+                          dur="1.5s" repeatCount="indefinite"/>
+      </ellipse>
+    </g>
+    
+    <!-- Body (Hovering) -->
+    <ellipse cx="0" cy="0" rx="70" ry="100" fill="#28a0f0" filter="url(#arbitrumGlow)">
+      <animateTransform attributeName="transform" attributeType="XML" 
+                        values="translate(0,0); translate(0,-3); translate(0,0)" 
+                        dur="2s" repeatCount="indefinite"/>
+    </ellipse>
+    
+    <!-- Head -->
+    <circle cx="0" cy="-80" r="45" fill="#ff6b6b" filter="url(#arbitrumGlow)"/>
+    
+    <!-- AI Layer 2 Eyes -->
+    <circle cx="-15" cy="-85" r="10" fill="#00ffff" filter="url(#arbitrumGlow)">
+      <animate attributeName="fill" values="#00ffff;#64b5f6;#00ffff" dur="3s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="15" cy="-85" r="10" fill="#00ffff" filter="url(#arbitrumGlow)">
+      <animate attributeName="fill" values="#64b5f6;#00ffff;#64b5f6" dur="3s" repeatCount="indefinite"/>
+    </circle>
+    
+    <!-- Layer 2 Circuit Pattern -->
+    <g stroke="#00ffff" stroke-width="2" fill="none" opacity="0.7">
+      <circle cx="0" cy="0" r="25">
+        <animate attributeName="r" values="25;30;25" dur="4s" repeatCount="indefinite"/>
+      </circle>
+      <path d="M-25,0 L25,0 M0,-25 L0,25"/>
+      <text x="0" y="5" text-anchor="middle" font-size="12" fill="#00ffff">L2</text>
+    </g>
+    
+    <!-- Beak -->
+    <polygon points="0,-55 -12,-40 12,-40" fill="#ffa726"/>
+    
+    <!-- Tail -->
+    <ellipse cx="0" cy="80" rx="30" ry="60" fill="#64b5f6" filter="url(#arbitrumGlow)"/>
+  </g>
+  
+  <!-- Arbitrum Canister -->
+  <g transform="translate(480,680)">
+    <!-- Canister Body -->
+    <rect x="-45" y="-65" width="90" height="130" rx="20" fill="#0d47a1" stroke="#28a0f0" stroke-width="3"/>
+    
+    <!-- Arbitrum Logo (Animated) -->
+    <g transform="translate(0,-15)">
+      <path d="M-15,-10 L0,-25 L15,-10 L10,10 L-10,10 Z" fill="#28a0f0" filter="url(#arbitrumGlow)">
+        <animate attributeName="fill" values="#28a0f0;#64b5f6;#28a0f0" dur="2.5s" repeatCount="indefinite"/>
+      </path>
+      <circle cx="0" cy="-5" r="3" fill="#ffffff"/>
+    </g>
+    
+    <!-- Layer 2 Indicators -->
+    <rect x="-35" y="20" width="70" height="3" fill="#64b5f6" opacity="0.8">
+      <animate attributeName="width" values="70;80;70" dur="2s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="-35" y="30" width="70" height="2" fill="#28a0f0" opacity="0.6"/>
+    
+    <!-- Performance Text -->
+    <text x="0" y="50" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#64b5f6">ARBITRUM</text>
+    
+    <!-- Orbital Ring -->
+    <circle cx="0" cy="0" r="60" fill="none" stroke="#28a0f0" stroke-width="2" opacity="0.4">
+      <animate attributeName="stroke-dasharray" values="0,377;188,189;0,377" dur="3s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+  
+  <!-- Title -->
+  <text x="480" y="100" text-anchor="middle" font-family="Orbitron" font-size="36" fill="#ffffff" font-weight="bold" filter="url(#arbitrumGlow)">NEXUS ORDINALS</text>
+  <text x="480" y="140" text-anchor="middle" font-family="Arial" font-size="24" fill="#bbdefb" opacity="0.9">AI PARROT • ARBITRUM CANISTER</text>
+  
+  <!-- L2 Stats -->
+  <text x="480" y="180" text-anchor="middle" font-family="JetBrains Mono" font-size="16" fill="#e3f2fd" opacity="0.8">
+    <animate attributeName="opacity" values="0.8;1;0.8" dur="3s" repeatCount="indefinite"/>
+    LAYER 2 • OPTIMISTIC ROLLUP
+  </text>
+  
+  <!-- Serial Number -->
+  <text x="50" y="920" font-family="JetBrains Mono" font-size="18" fill="#ffffff" opacity="0.7">#006</text>
+  <text x="910" y="920" text-anchor="end" font-family="JetBrains Mono" font-size="18" fill="#ffffff" opacity="0.7">RARE</text>
+</svg>

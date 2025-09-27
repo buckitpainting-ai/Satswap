@@ -1,0 +1,35 @@
+type ICRoutingDecision = record {
+  target_canister: principal;
+  routing_method: text;
+  load_factor: float64;
+  ai_confidence: float64;
+};
+
+type CanisterRoute = record {
+  canister_id: principal;
+  method_name: text;
+  routing_type: text;
+  priority: nat;
+};
+
+type DomainRouting = record {
+  domain: text;
+  routes: vec CanisterRoute;
+  performance_metrics: record {
+    avg_response_time: nat;
+    success_rate: float64;
+    last_updated: int;
+  };
+};
+
+service : {
+  // IC-Native Routing Functions
+  routeDomain: (text, text) -> (variant { ok: ICRoutingDecision; err: text });
+  registerDomainRouting: (text, principal, vec principal) -> (variant { ok; err: text });
+  getRoutingStats: (text) -> (opt DomainRouting) query;
+  
+  // Existing PolyArt Functions
+  resolveDomain: (text) -> (variant { ok: record { records: vec record { text; text }; owner: principal }; err: text }) query;
+  setDNSRecord: (text, text, text) -> (variant { ok; err: text });
+  getDNSRecords: (text) -> (variant { ok: vec record { text; text }; err: text }) query;
+}

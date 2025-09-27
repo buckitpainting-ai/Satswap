@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ZenSwap IC Bridge Test</title>
+    <script src="./js/config.js"></script>
+    <script src="https://unpkg.com/@dfinity/agent@0.19.2/lib/umd/index.js"></script>
+    <script src="https://unpkg.com/@dfinity/principal@0.19.2/lib/umd/index.js"></script>
+    <script src="./js/ic-bridge.js" defer></script>
+</head>
+<body>
+    <h1>ZenSwap IC Bridge Test</h1>
+    <div id="status">Loading...</div>
+    <button onclick="testConnection()" id="testBtn" disabled>Test Connection</button>
+    <button onclick="testTokens()" id="tokenBtn" disabled>Test Tokens</button>
+    <div id="results"></div>
+
+    <script>
+        let testService;
+
+        // Wait for bridge to load
+        window.addEventListener('load', async () => {
+            await new Promise(resolve => setTimeout(resolve, 1000)); // Wait for bridge
+            
+            testService = window.TradingService;
+            const statusDiv = document.getElementById('status');
+            
+            if (testService) {
+                statusDiv.innerHTML = '✅ IC Bridge loaded successfully';
+                document.getElementById('testBtn').disabled = false;
+                document.getElementById('tokenBtn').disabled = false;
+            } else {
+                statusDiv.innerHTML = '❌ IC Bridge failed to load';
+            }
+        });
+
+        async function testConnection() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = 'Testing connection...';
+            
+            try {
+                const isHealthy = await testService.healthCheck();
+                resultsDiv.innerHTML = `
+                    <h3>Connection Test</h3>
+                    <p>Health Check: ${isHealthy ? '✅ Connected' : '❌ Disconnected'}</p>
+                    <p>Config: ${JSON.stringify(window.ZENSWAP_CONFIG, null, 2)}</p>
+                `;
+            } catch (error) {
+                resultsDiv.innerHTML = `<p>❌ Connection failed: ${error.message}</p>`;
+            }
+        }
+
+        async function testTokens() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = 'Loading tokens...';
+            
+            try {
+                const tokens = await testService.getSupportedTokens();
+                resultsDiv.innerHTML = `
+                    <h3>Token Test</h3>
+                    <p>✅ Loaded ${tokens.length} tokens</p>
+                    <h4>Sample tokens:</h4>
+                    <ul>
+                        ${tokens.slice(0, 5).map(token => 
+                            `<li>${token.symbol} (${token.name}) on ${token.chain}</li>`
+                        ).join('')}
+                    </ul>
+                `;
+            } catch (error) {
+                resultsDiv.innerHTML = `<p>❌ Token loading failed: ${error.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html>

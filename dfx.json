@@ -39,17 +39,6 @@
         "cksol_ledger"
       ]
     },
-    "nft_marketplace_canister": {
-      "type": "motoko",
-      "main": "src/nft_marketplace_canister/main.mo",
-      "dependencies": [
-        "PolyArt",
-        "ckbtc_ledger",
-        "cketh_ledger",
-        "ckusdc_ledger",
-        "cksol_ledger"
-      ]
-    },
     "ckbtc_ledger": {
       "type": "motoko",
       "main": "src/ckbtc_ledger/main.mo"
@@ -99,10 +88,14 @@
     },
     "ai_canister": {
       "type": "motoko",
-      "main": "src/ai_canister/voice_to_blockchain_deployer.mo",
+      "main": "src/ai_canister/main.mo",
       "dependencies": [
-        "poly_token_canister",
-        "Zenswap"
+        "PolyArt",
+        "Zenswap",
+        "ckbtc_ledger",
+        "cketh_ledger",
+        "ckusdc_ledger",
+        "cksol_ledger"
       ]
     },
     "website_builder_canister": {
@@ -173,7 +166,6 @@
         "wisemangovern_canister",
         "Zenlaunch",
         "PolyArt",
-        "nft_marketplace_canister",
         "Zenswap"
       ]
     }

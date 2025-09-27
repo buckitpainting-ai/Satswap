@@ -1,0 +1,14 @@
+// Version: 1.0.0
+type Website__91905030 =
+  {
+    createdAt : Int;
+    domain : Text;
+    html : Text;
+    id : Text;
+    name : Text;
+    owner : Principal;
+    updatedAt : Int
+  };
+actor {
+  stable var websitesEntries : [(Text, Website__91905030)]
+};

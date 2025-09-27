@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Debug Test</title>
+    <style>
+        body { background: #000; color: #fff; font-family: Arial; padding: 2rem; }
+        .debug { background: #333; padding: 1rem; margin: 1rem 0; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>JavaScript Debug Test</h1>
+    <div id="log"></div>
+
+    <script>
+        function log(msg) {
+            const logDiv = document.getElementById('log');
+            logDiv.innerHTML += '<div class="debug">' + new Date().toLocaleTimeString() + ': ' + msg + '</div>';
+            console.log(msg);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            log('✅ DOM Content Loaded');
+            
+            setTimeout(() => {
+                log('🔍 Testing fetch...');
+                fetch('./authentic-ordinal-collection/metadata/ordinal-001.json')
+                    .then(response => {
+                        log('📡 Response status: ' + response.status);
+                        return response.json();
+                    })
+                    .then(data => {
+                        log('✅ Metadata loaded: ' + data.name);
+                        log('🖼️ Image should be: ./authentic-ordinal-collection/generated-variations/ordinal-001.png');
+                        
+                        // Test image loading
+                        const img = new Image();
+                        img.onload = () => log('✅ Image loaded successfully');
+                        img.onerror = () => log('❌ Image failed to load');
+                        img.src = './authentic-ordinal-collection/generated-variations/ordinal-001.png';
+                    })
+                    .catch(error => {
+                        log('❌ Error: ' + error.message);
+                    });
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

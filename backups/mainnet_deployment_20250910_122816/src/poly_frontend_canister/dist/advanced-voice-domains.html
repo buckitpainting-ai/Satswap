@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 Advanced Voice Domains - Polyglot.btc</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="World's most advanced voice-controlled universal domain system powered by 18 AI agents">
+    <meta name="theme-color" content="#1f2937">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Voice Domains">
+    
+    <!-- PWA Icons -->
+    <link rel="apple-touch-icon" sizes="192x192" href="/icons/icon-192.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png">
+    <link rel="manifest" href="/voice-domain-manifest.json">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: #ffffff;
+        }
+
+        .app-header {
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(20px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .app-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .app-title h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .status-bar {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.3rem 0.6rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .status-indicator.online { background: rgba(76, 175, 80, 0.3); }
+        .status-indicator.listening { background: rgba(33, 150, 243, 0.3); }
+        .status-indicator.processing { background: rgba(255, 193, 7, 0.3); }
+        .status-indicator.offline { background: rgba(244, 67, 54, 0.3); }
+
+        .main-container {
+            flex: 1;
+            display: flex;
+            gap: 2rem;
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .voice-control-panel {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .voice-visualizer {
+            width: 100%;
+            height: 200px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .voice-wave {
+            width: 4px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            margin: 0 2px;
+            border-radius: 2px;
+            transition: height 0.1s ease;
+            animation: wave 1.5s ease-in-out infinite;
+        }
+
+        @keyframes wave {
+            0%, 100% { height: 20px; }
+            50% { height: 100px; }
+        }
+
+        .voice-controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        .voice-btn {
+            width: 80px;
+            height: 80px;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .voice-btn.primary {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            box-shadow: 0 8px 32px rgba(255, 107, 107, 0.3);
+        }
+
+        .voice-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .voice-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(255, 107, 107, 0.4);
+        }
+
+        .voice-btn.listening {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 107, 107, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0); }
+        }
+
+        .transcript-panel {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            min-height: 150px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .transcript-panel h3 {
+            margin-bottom: 1rem;
+            color: #ffffff;
+            font-size: 1.1rem;
+        }
+
+        .final-transcript {
+            background: rgba(76, 175, 80, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            margin-bottom: 0.5rem;
+            border-left: 4px solid #4caf50;
+        }
+
+        .interim-transcript {
+            background: rgba(255, 193, 7, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            border-left: 4px solid #ffc107;
+            opacity: 0.8;
+            font-style: italic;
+        }
+
+        .results-panel {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .domain-result {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .domain-result:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        .domain-result h3 {
+            color: #ffffff;
+            margin-bottom: 0.5rem;
+            font-size: 1.3rem;
+        }
+
+        .domain-result p {
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 0.3rem;
+        }
+
+        .ai-agents-status {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 15px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .ai-agents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.5rem;
+        }
+
+        .ai-agent {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.3rem 0.8rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            font-size: 0.8rem;
+        }
+
+        .ai-agent.active {
+            background: rgba(76, 175, 80, 0.2);
+            border-left: 3px solid #4caf50;
+        }
+
+        .voice-status {
+            text-align: center;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .quick-commands {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .quick-command {
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .quick-command:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .quick-command h4 {
+            margin-bottom: 0.5rem;
+            color: #ffffff;
+        }
+
+        .quick-command p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+
+        .settings-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .settings-content {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .install-prompt {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 2rem;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            display: none;
+        }
+
+        .install-prompt:hover {
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                flex-direction: column;
+                padding: 1rem;
+            }
+
+            .app-header {
+                padding: 1rem;
+            }
+
+            .app-title h1 {
+                font-size: 1.4rem;
+            }
+
+            .voice-btn {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+
+            .quick-commands {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- App Header -->
+    <header class="app-header">
+        <div class="app-title">
+            <span>🎯</span>
+            <h1>Advanced Voice Domains</h1>
+        </div>
+        <div class="status-bar">
+            <div id="connectionStatus" class="status-indicator online">
+                <span>🌐</span>
+                <span>Online</span>
+            </div>
+            <div id="aiStatus" class="status-indicator">
+                <span>🤖</span>
+                <span>18 AI Agents</span>
+            </div>
+            <div id="listeningStatus" class="status-indicator">
+                <span>🎤</span>
+                <span>Ready</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Install PWA Prompt -->
+    <div id="installVoiceDomainApp" class="install-prompt">
+        <h3>📱 Install Voice Domain App</h3>
+        <p>Add to your home screen for the best experience!</p>
+    </div>
+
+    <!-- Main Container -->
+    <main class="main-container">
+        <!-- Voice Control Panel -->
+        <div class="voice-control-panel">
+            <!-- Voice Status -->
+            <div id="voiceStatus" class="voice-status">
+                🎤 Ready to listen for domain commands...
+            </div>
+
+            <!-- Voice Visualizer -->
+            <div class="voice-visualizer" id="voiceVisualizer">
+                <div class="voice-wave" style="animation-delay: 0s;"></div>
+                <div class="voice-wave" style="animation-delay: 0.1s;"></div>
+                <div class="voice-wave" style="animation-delay: 0.2s;"></div>
+                <div class="voice-wave" style="animation-delay: 0.3s;"></div>
+                <div class="voice-wave" style="animation-delay: 0.4s;"></div>
+                <div class="voice-wave" style="animation-delay: 0.5s;"></div>
+                <div class="voice-wave" style="animation-delay: 0.6s;"></div>
+                <div class="voice-wave" style="animation-delay: 0.7s;"></div>
+            </div>
+
+            <!-- Voice Controls -->
+            <div class="voice-controls">
+                <button id="startVoiceBtn" class="voice-btn primary" title="Start Voice Recognition">
+                    🎤
+                </button>
+                <button id="stopVoiceBtn" class="voice-btn secondary" title="Stop Voice Recognition">
+                    🛑
+                </button>
+                <button id="settingsBtn" class="voice-btn secondary" title="Settings">
+                    ⚙️
+                </button>
+            </div>
+
+            <!-- AI Agents Status -->
+            <div class="ai-agents-status">
+                <h3>🤖 AI Agents Status</h3>
+                <div class="ai-agents-grid" id="aiAgentsGrid">
+                    <div class="ai-agent active">
+                        <span>🌐</span>
+                        <span>Universal Language</span>
+                    </div>
+                    <div class="ai-agent active">
+                        <span>🧠</span>
+                        <span>Domain Intelligence</span>
+                    </div>
+                    <div class="ai-agent active">
+                        <span>⛓️</span>
+                        <span>Blockchain Integration</span>
+                    </div>
+                    <div class="ai-agent active">
+                        <span>🎤</span>
+                        <span>Voice Deployer</span>
+                    </div>
+                    <div class="ai-agent active">
+                        <span>📝</span>
+                        <span>Natural Language</span>
+                    </div>
+                    <div class="ai-agent active">
+                        <span>🎯</span>
+                        <span>Context Understanding</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transcript Panel -->
+            <div class="transcript-panel">
+                <h3>📝 Voice Transcript</h3>
+                <div id="voiceTranscript">
+                    <!-- Transcripts will appear here -->
+                </div>
+            </div>
+
+            <!-- Quick Commands -->
+            <div class="quick-commands">
+                <div class="quick-command" onclick="simulateVoiceCommand('find me a domain called example dot com')">
+                    <h4>🔍 Search Domain</h4>
+                    <p>"Find me a domain called example dot com"</p>
+                </div>
+                <div class="quick-command" onclick="simulateVoiceCommand('register mycompany dot btc')">
+                    <h4>📝 Register Domain</h4>
+                    <p>"Register mycompany dot btc"</p>
+                </div>
+                <div class="quick-command" onclick="simulateVoiceCommand('check if startup dot eth is available')">
+                    <h4>✅ Check Availability</h4>
+                    <p>"Check if startup dot eth is available"</p>
+                </div>
+                <div class="quick-command" onclick="simulateVoiceCommand('help with domains')">
+                    <h4>❓ Get Help</h4>
+                    <p>"Help with domains"</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Panel -->
+        <div class="results-panel">
+            <h2>🎯 Voice Command Results</h2>
+            
+            <div id="voiceDomainResults">
+                <div class="domain-result">
+                    <h3>Welcome to Advanced Voice Domains! 🎉</h3>
+                    <p>✨ Powered by 18 AI agents for the most intelligent domain management experience</p>
+                    <p>🌐 Supports ANY TLD: .com, .org, .btc, .eth, .custom, and more!</p>
+                    <p>🎤 Use voice commands to search, register, and manage domains</p>
+                    <p>📱 Works offline as a Progressive Web App</p>
+                    
+                    <br>
+                    <h4>Try saying:</h4>
+                    <p>• "Find me a domain called mycompany dot com"</p>
+                    <p>• "Register startup dot btc"</p>
+                    <p>• "Check if example dot eth is available"</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Settings Panel -->
+    <div id="voiceSettingsPanel" class="settings-panel">
+        <div class="settings-content">
+            <h2>⚙️ Voice Domain Settings</h2>
+            
+            <div class="setting-group">
+                <h3>🌐 Language</h3>
+                <select id="languageSelect">
+                    <option value="en-US">English (US)</option>
+                    <option value="en-GB">English (UK)</option>
+                    <option value="es-ES">Spanish</option>
+                    <option value="fr-FR">French</option>
+                    <option value="de-DE">German</option>
+                    <option value="it-IT">Italian</option>
+                    <option value="pt-BR">Portuguese</option>
+                    <option value="ja-JP">Japanese</option>
+                    <option value="ko-KR">Korean</option>
+                    <option value="zh-CN">Chinese</option>
+                </select>
+            </div>
+
+            <div class="setting-group">
+                <h3>🔊 Voice Response</h3>
+                <label>
+                    <input type="checkbox" id="autoSpeakToggle" checked>
+                    Auto-speak responses
+                </label>
+                <label>
+                    Voice Speed: <input type="range" id="voiceSpeedSlider" min="0.5" max="2" step="0.1" value="0.9">
+                </label>
+                <label>
+                    Voice Pitch: <input type="range" id="voicePitchSlider" min="0.5" max="2" step="0.1" value="1">
+                </label>
+            </div>
+
+            <div class="setting-group">
+                <h3>💾 Data & Cache</h3>
+                <label>
+                    <input type="checkbox" id="cacheEnabledToggle" checked>
+                    Enable domain caching
+                </label>
+                <button id="clearCacheBtn">🗑️ Clear Cache</button>
+                <button id="exportHistoryBtn">📦 Export History</button>
+            </div>
+
+            <div class="setting-buttons">
+                <button id="saveSettingsBtn" class="primary">💾 Save Settings</button>
+                <button id="closeSettingsBtn" class="secondary">❌ Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/services/walletService.js"></script>
+    <script src="assets/services/aiService.js"></script>
+    <script src="assets/services/advancedVoiceDomainService.js"></script>
+    
+    <script>
+        // 🎯 ADVANCED VOICE DOMAIN APP INITIALIZATION
+        let voiceDomainApp = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            console.log('🎯 Initializing Advanced Voice Domain App...');
+            
+            // Wait for service to initialize
+            if (window.advancedVoiceDomainService) {
+                voiceDomainApp = window.advancedVoiceDomainService;
+            } else {
+                // Wait for service initialization
+                await new Promise((resolve) => {
+                    const checkService = () => {
+                        if (window.advancedVoiceDomainService) {
+                            voiceDomainApp = window.advancedVoiceDomainService;
+                            resolve();
+                        } else {
+                            setTimeout(checkService, 100);
+                        }
+                    };
+                    checkService();
+                });
+            }
+
+            initializeUI();
+            startStatusUpdates();
+            
+            console.log('✅ Advanced Voice Domain App initialized!');
+        });
+
+        function initializeUI() {
+            // Voice control buttons
+            document.getElementById('startVoiceBtn').addEventListener('click', () => {
+                if (voiceDomainApp) {
+                    voiceDomainApp.startListening();
+                    updateListeningUI(true);
+                }
+            });
+
+            document.getElementById('stopVoiceBtn').addEventListener('click', () => {
+                if (voiceDomainApp) {
+                    voiceDomainApp.stopListening();
+                    updateListeningUI(false);
+                }
+            });
+
+            document.getElementById('settingsBtn').addEventListener('click', () => {
+                document.getElementById('voiceSettingsPanel').style.display = 'flex';
+            });
+
+            // Settings panel
+            document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+                document.getElementById('voiceSettingsPanel').style.display = 'none';
+            });
+
+            document.getElementById('saveSettingsBtn').addEventListener('click', saveSettings);
+            document.getElementById('clearCacheBtn').addEventListener('click', clearCache);
+            document.getElementById('exportHistoryBtn').addEventListener('click', exportHistory);
+
+            // Language selector
+            document.getElementById('languageSelect').addEventListener('change', (e) => {
+                if (voiceDomainApp) {
+                    voiceDomainApp.switchLanguage(e.target.value);
+                }
+            });
+
+            // Load saved settings
+            loadSettings();
+        }
+
+        function updateListeningUI(isListening) {
+            const startBtn = document.getElementById('startVoiceBtn');
+            const listeningStatus = document.getElementById('listeningStatus');
+            const visualizer = document.getElementById('voiceVisualizer');
+
+            if (isListening) {
+                startBtn.classList.add('listening');
+                listeningStatus.className = 'status-indicator listening';
+                listeningStatus.innerHTML = '<span>🎤</span><span>Listening</span>';
+                visualizer.classList.add('active');
+            } else {
+                startBtn.classList.remove('listening');
+                listeningStatus.className = 'status-indicator';
+                listeningStatus.innerHTML = '<span>🎤</span><span>Ready</span>';
+                visualizer.classList.remove('active');
+            }
+        }
+
+        function startStatusUpdates() {
+            setInterval(() => {
+                if (voiceDomainApp) {
+                    const status = voiceDomainApp.getStatus();
+                    updateStatusIndicators(status);
+                }
+            }, 1000);
+        }
+
+        function updateStatusIndicators(status) {
+            // Connection status
+            const connectionStatus = document.getElementById('connectionStatus');
+            connectionStatus.className = status.isOnline ? 'status-indicator online' : 'status-indicator offline';
+            connectionStatus.innerHTML = status.isOnline ? 
+                '<span>🌐</span><span>Online</span>' : 
+                '<span>📱</span><span>Offline</span>';
+
+            // AI status
+            const aiStatus = document.getElementById('aiStatus');
+            aiStatus.className = status.aiAgentsConnected ? 'status-indicator online' : 'status-indicator offline';
+            aiStatus.innerHTML = status.aiAgentsConnected ? 
+                '<span>🤖</span><span>18 AI Agents</span>' : 
+                '<span>🤖</span><span>Local Mode</span>';
+
+            // Listening status
+            if (status.isProcessing) {
+                document.getElementById('listeningStatus').className = 'status-indicator processing';
+                document.getElementById('listeningStatus').innerHTML = '<span>🧠</span><span>Processing</span>';
+            }
+        }
+
+        function simulateVoiceCommand(command) {
+            if (voiceDomainApp) {
+                // Add to transcript display
+                const transcriptDiv = document.getElementById('voiceTranscript');
+                transcriptDiv.innerHTML += `<div class="final-transcript">${command}</div>`;
+                transcriptDiv.scrollTop = transcriptDiv.scrollHeight;
+
+                // Process the command
+                voiceDomainApp.processDomainCommand(command);
+            }
+        }
+
+        function saveSettings() {
+            const settings = {
+                language: document.getElementById('languageSelect').value,
+                autoSpeak: document.getElementById('autoSpeakToggle').checked,
+                voiceSpeed: parseFloat(document.getElementById('voiceSpeedSlider').value),
+                voicePitch: parseFloat(document.getElementById('voicePitchSlider').value),
+                cacheEnabled: document.getElementById('cacheEnabledToggle').checked
+            };
+
+            localStorage.setItem('voiceDomainSettings', JSON.stringify(settings));
+            
+            if (voiceDomainApp) {
+                voiceDomainApp.userPreferences = { ...voiceDomainApp.userPreferences, ...settings };
+                voiceDomainApp.saveUserPreferences();
+            }
+
+            document.getElementById('voiceSettingsPanel').style.display = 'none';
+            showNotification('✅ Settings saved successfully!');
+        }
+
+        function loadSettings() {
+            const saved = localStorage.getItem('voiceDomainSettings');
+            if (saved) {
+                const settings = JSON.parse(saved);
+                
+                document.getElementById('languageSelect').value = settings.language || 'en-US';
+                document.getElementById('autoSpeakToggle').checked = settings.autoSpeak !== false;
+                document.getElementById('voiceSpeedSlider').value = settings.voiceSpeed || 0.9;
+                document.getElementById('voicePitchSlider').value = settings.voicePitch || 1.0;
+                document.getElementById('cacheEnabledToggle').checked = settings.cacheEnabled !== false;
+            }
+        }
+
+        function clearCache() {
+            if (voiceDomainApp) {
+                voiceDomainApp.clearCache();
+                showNotification('🗑️ Cache cleared successfully!');
+            }
+        }
+
+        function exportHistory() {
+            if (voiceDomainApp) {
+                const history = voiceDomainApp.exportHistory();
+                const blob = new Blob([JSON.stringify(history, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `voice-domain-history-${new Date().toISOString().split('T')[0]}.json`;
+                a.click();
+                
+                URL.revokeObjectURL(url);
+                showNotification('📦 History exported successfully!');
+            }
+        }
+
+        function showNotification(message) {
+            // Simple notification system
+            const notification = document.createElement('div');
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: rgba(76, 175, 80, 0.9);
+                color: white;
+                padding: 1rem 2rem;
+                border-radius: 10px;
+                z-index: 10000;
+                animation: slideIn 0.3s ease;
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // 🎯 PWA INSTALL HANDLER
+        let deferredPrompt;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            
+            const installButton = document.getElementById('installVoiceDomainApp');
+            installButton.style.display = 'block';
+            
+            installButton.addEventListener('click', async () => {
+                if (deferredPrompt) {
+                    deferredPrompt.prompt();
+                    const { outcome } = await deferredPrompt.userChoice;
+                    console.log(`User ${outcome} the install prompt`);
+                    deferredPrompt = null;
+                    installButton.style.display = 'none';
+                }
+            });
+        });
+
+        // 🎯 KEYBOARD SHORTCUTS
+        document.addEventListener('keydown', (e) => {
+            if (e.key === ' ' && e.ctrlKey) {
+                e.preventDefault();
+                if (voiceDomainApp) {
+                    voiceDomainApp.toggleListening();
+                }
+            }
+        });
+
+        console.log('🎯 Advanced Voice Domain App UI loaded!');
+    </script>
+</body>
+</html>

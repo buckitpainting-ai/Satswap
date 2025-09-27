@@ -1,0 +1,161 @@
+{
+  "name": "Advanced Voice Domains - Polyglot.btc",
+  "short_name": "Voice Domains",
+  "description": "World's most advanced voice-controlled universal domain system powered by 18 AI agents. Manage domains with natural language commands across any TLD.",
+  "start_url": "/advanced-voice-domains.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#667eea",
+  "theme_color": "#764ba2",
+  "scope": "/",
+  "lang": "en-US",
+  "categories": ["productivity", "utilities", "business", "finance"],
+  
+  "icons": [
+    {
+      "src": "/icons/voice-domain-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/voice-domain-512.png", 
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/voice-domain-vector.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+
+  "screenshots": [
+    {
+      "src": "/screenshots/voice-domains-desktop.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Advanced Voice Domain Control"
+    },
+    {
+      "src": "/screenshots/voice-domains-mobile.png", 
+      "sizes": "750x1334",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Mobile Voice Domain Management"
+    }
+  ],
+
+  "shortcuts": [
+    {
+      "name": "Voice Search Domains",
+      "short_name": "Search",
+      "description": "Search for domains using voice commands",
+      "url": "/advanced-voice-domains.html?action=search",
+      "icons": [
+        {
+          "src": "/icons/search-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Register Domain",
+      "short_name": "Register", 
+      "description": "Register a new domain with voice control",
+      "url": "/universal-domain-creator.html?voice=true",
+      "icons": [
+        {
+          "src": "/icons/register-96.png",
+          "sizes": "96x96", 
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Domain Portfolio",
+      "short_name": "Portfolio",
+      "description": "Manage your domain portfolio",
+      "url": "/domain-manager.html?voice=true",
+      "icons": [
+        {
+          "src": "/icons/portfolio-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://polyglot.btc/advanced-voice-domains.html",
+      "id": "advanced-voice-domains"
+    }
+  ],
+
+  "prefer_related_applications": false,
+
+  "edge_side_panel": {
+    "preferred_width": 400
+  },
+
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+
+  "protocol_handlers": [
+    {
+      "protocol": "web+domain",
+      "url": "/advanced-voice-domains.html?domain=%s"
+    }
+  ],
+
+  "file_handlers": [
+    {
+      "action": "/advanced-voice-domains.html?import=true",
+      "accept": {
+        "application/json": [".json"],
+        "text/csv": [".csv"]
+      },
+      "launch_type": "single-client"
+    }
+  ],
+
+  "share_target": {
+    "action": "/advanced-voice-domains.html?share=true",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text", 
+      "url": "url"
+    }
+  },
+
+  "features": [
+    "voice-recognition",
+    "speech-synthesis", 
+    "offline-storage",
+    "push-notifications",
+    "background-sync",
+    "periodic-background-sync",
+    "web-share",
+    "contacts",
+    "cross-origin-isolated"
+  ],
+
+  "capabilities": [
+    "domain-management",
+    "voice-control",
+    "ai-processing",
+    "blockchain-integration",
+    "multi-language-support",
+    "offline-functionality"
+  ],
+
+  "iarc_rating_id": "e84b072d-71b3-4d3e-86ae-31a8ce4e53b7"
+}

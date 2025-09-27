@@ -9,11 +9,14 @@ import Debug "mo:base/Debug";
 import Nat "mo:base/Nat";
 import Int "mo:base/Int";
 import Error "mo:base/Error";
+import Blob "mo:base/Blob";
 
 persistent actor WebsiteBuilder {
     
     // 🚀 POLYGLOT IC-VPS PLATFORM
     // Revolutionary hosting platform using Internet Computer as infrastructure
+    // 🌍 UNIVERSAL DOMAIN SYSTEM: Supports ANY TLD (.com, .org, .btc, .eth, .sol, .zen, etc.)
+    // Compatible with traditional DNS and revolutionary blockchain domains (2,334+ domains on mainnet)
     
     // ZenSwap integration for subscription payments
     let zenswapCanister = actor("gy7ul-cyaaa-aaaan-qz5sq-cai") : actor {
@@ -165,10 +168,15 @@ persistent actor WebsiteBuilder {
         isPremium: Bool;
     };
     
-    // Stable storage
+    // Stable storage with migration support
     private var nextWebsiteId: Nat = 1;
     private var nextAssetId: Nat = 1;
-    private var websitesEntries: [(Text, Website)] = [];
+    
+    // Migration: Old format (will be migrated and cleared)
+    private var websitesEntries_old: [(Text, { id: Text; owner: Principal; domain: Text; template: Text; content: WebsiteContent; settings: WebsiteSettings; subscription: SubscriptionInfo; isPublished: Bool; createdAt: Int; updatedAt: Int })] = [];
+    
+    // New format with VPS support
+    private var websitesEntries_v2: [(Text, Website)] = [];
     private var templatesEntries: [(Text, Template)] = [];
     private var userSubscriptionsEntries: [(Principal, SubscriptionInfo)] = [];
     
@@ -213,6 +221,107 @@ persistent actor WebsiteBuilder {
             }
         } catch (error) {
             #err("ZenSwap payment processing failed: " # Error.message(error))
+        }
+    };
+
+    // Generate unique website ID
+    private func generateWebsiteId(): Text {
+        let websiteId = "ws_" # Nat.toText(nextWebsiteId);
+        nextWebsiteId += 1;
+        websiteId
+    };
+
+    // Create default VPS configuration
+    private func createDefaultVPSConfig(planText: Text): ICVPSConfig {
+        let plan = switch (planText) {
+            case ("starter") { #Starter };
+            case ("professional") { #Professional };
+            case ("enterprise") { #Enterprise };
+            case (_) { #Starter }; // Default to starter plan
+        };
+        
+        switch (plan) {
+            case (#Starter) {
+                {
+                    plan = #Starter;
+                    memoryMB = 512;
+                    storageMB = 5_000; // 5GB
+                    bandwidthGB = 100;
+                    cyclesPerSecond = 1_000_000;
+                    features = [#StaticHosting];
+                    cacheEnabled = false;
+                    compressionEnabled = true;
+                    cdnEnabled = false;
+                    httpsOnly = true;
+                    rateLimitRPS = ?1000;
+                    corsEnabled = true;
+                    customDomainEnabled = false;
+                    apiHostingEnabled = false;
+                    databaseEnabled = false;
+                }
+            };
+            case (#Professional) {
+                {
+                    plan = #Professional;
+                    memoryMB = 2_048; // 2GB
+                    storageMB = 20_000; // 20GB
+                    bandwidthGB = 500;
+                    cyclesPerSecond = 5_000_000;
+                    features = [#StaticHosting, #APIHosting];
+                    cacheEnabled = true;
+                    compressionEnabled = true;
+                    cdnEnabled = true;
+                    httpsOnly = true;
+                    rateLimitRPS = ?5000;
+                    corsEnabled = true;
+                    customDomainEnabled = true;
+                    apiHostingEnabled = true;
+                    databaseEnabled = false;
+                }
+            };
+            case (#Enterprise) {
+                {
+                    plan = #Enterprise;
+                    memoryMB = 8_192; // 8GB
+                    storageMB = 100_000; // 100GB
+                    bandwidthGB = 2_000; // 2TB
+                    cyclesPerSecond = 20_000_000;
+                    features = [#StaticHosting, #APIHosting, #DatabaseStorage];
+                    cacheEnabled = true;
+                    compressionEnabled = true;
+                    cdnEnabled = true;
+                    httpsOnly = true;
+                    rateLimitRPS = null; // Unlimited for enterprise
+                    corsEnabled = true;
+                    customDomainEnabled = true;
+                    apiHostingEnabled = true;
+                    databaseEnabled = true;
+                }
+            };
+        }
+    };
+
+    // Create default VPS content
+    private func getDefaultVPSContent(domain: Text, plan: Text): WebsiteContent {
+        let html = "<html><head><title>IC-VPS: " # domain # "</title></head><body><h1>🚀 " # domain # " - Powered by IC-VPS</h1><p>Your " # plan # " plan is now active!</p><p>This is a default IC-VPS landing page. Customize it through the Polyglot platform.</p></body></html>";
+        let css = "body { font-family: Arial, sans-serif; margin: 40px; text-align: center; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; min-height: 90vh; } h1 { font-size: 2.5em; margin-bottom: 20px; }";
+        let js = "console.log('IC-VPS powered by Polyglot.fi');";
+        
+        {
+            html = html;
+            css = css;
+            js = js;
+            assets = [];
+        }
+    };
+
+    // Create default VPS settings  
+    private func getDefaultVPSSettings(domain: Text): WebsiteSettings {
+        {
+            seoTitle = "IC-VPS: " # domain # " - Powered by Polyglot";
+            seoDescription = "High-performance IC-VPS hosting for " # domain # " powered by Polyglot.fi";
+            favicon = "";
+            customCode = "";
         }
     };
 
@@ -263,7 +372,7 @@ persistent actor WebsiteBuilder {
         let caller = msg.caller;
         
         // 🔍 Verify domain ownership via PolyArt
-        let isDomainOwner = await verifyDomainOwnershipDirect(domain, caller);
+        let isDomainOwner = await verifyDomainOwnership(domain, caller);
         if (not isDomainOwner) {
             return #err("❌ Domain ownership verification failed. Please register " # domain # " first.");
         };
@@ -323,16 +432,67 @@ persistent actor WebsiteBuilder {
     
     // Initialize with default templates
     system func preupgrade() {
-        websitesEntries := Iter.toArray(websites.entries());
+        websitesEntries_v2 := Iter.toArray(websites.entries());
         templatesEntries := Iter.toArray(templates.entries());
         userSubscriptionsEntries := Iter.toArray(userSubscriptions.entries());
     };
     
     system func postupgrade() {
-        websites := Map.fromIter(websitesEntries.vals(), websitesEntries.size(), Text.equal, Text.hash);
+        // Migration: Handle old website format if it exists
+        if (websitesEntries_old.size() > 0) {
+            // Migrate old format to new format with VPS support
+            let migratedEntries = Array.map<(Text, { id: Text; owner: Principal; domain: Text; template: Text; content: WebsiteContent; settings: WebsiteSettings; subscription: SubscriptionInfo; isPublished: Bool; createdAt: Int; updatedAt: Int }), (Text, Website)>(
+                websitesEntries_old,
+                func((key, oldWebsite)) : (Text, Website) {
+                    let newWebsite : Website = {
+                        id = oldWebsite.id;
+                        owner = oldWebsite.owner;
+                        domain = oldWebsite.domain;
+                        template = oldWebsite.template;
+                        content = oldWebsite.content;
+                        settings = oldWebsite.settings;
+                        subscription = oldWebsite.subscription;
+                        vpsConfig = {
+                            plan = #Starter;
+                            memoryMB = 512;
+                            storageMB = 1000;
+                            bandwidthGB = 10;
+                            cyclesPerSecond = 1000000;
+                            features = [#StaticHosting];
+                            cacheEnabled = true;
+                            compressionEnabled = true;
+                            cdnEnabled = false;
+                            httpsOnly = true;
+                            rateLimitRPS = ?100;
+                            corsEnabled = true;
+                            customDomainEnabled = true;
+                            apiHostingEnabled = false;
+                            databaseEnabled = false;
+                        };
+                        performance = {
+                            requests24h = 0;
+                            bandwidth24hMB = 0;
+                            averageResponseTimeMs = 0;
+                            uptimePercentage = 100.0;
+                            cyclesConsumed = 0;
+                            lastAccessed = 0;
+                            peakConcurrentUsers = 0;
+                        };
+                        isPublished = oldWebsite.isPublished;
+                        createdAt = oldWebsite.createdAt;
+                        updatedAt = oldWebsite.updatedAt;
+                    };
+                    (key, newWebsite)
+                }
+            );
+            websitesEntries_v2 := migratedEntries;
+            websitesEntries_old := []; // Clear old data after migration
+        };
+        
+        websites := Map.fromIter(websitesEntries_v2.vals(), websitesEntries_v2.size(), Text.equal, Text.hash);
         templates := Map.fromIter(templatesEntries.vals(), templatesEntries.size(), Text.equal, Text.hash);
         userSubscriptions := Map.fromIter<Principal, SubscriptionInfo>(userSubscriptionsEntries.vals(), userSubscriptionsEntries.size(), Principal.equal, Principal.hash);
-        websitesEntries := [];
+        websitesEntries_v2 := [];
         templatesEntries := [];
         userSubscriptionsEntries := [];
         
@@ -398,6 +558,8 @@ persistent actor WebsiteBuilder {
                         };
                         case (?userSub) { userSub };
                     };
+                    vpsConfig = createDefaultVPSConfig("basic"); // Default VPS config
+                    performance = createDefaultPerformanceStats(); // Default performance stats
                     isPublished = false;
                     createdAt = now;
                     updatedAt = now;
@@ -560,6 +722,62 @@ persistent actor WebsiteBuilder {
         }
     };
     
+    // Create default performance stats for new websites
+    private func createDefaultPerformanceStats(): PerformanceStats {
+        {
+            requests24h = 0;
+            bandwidth24hMB = 0;
+            averageResponseTimeMs = 0;
+            uptimePercentage = 100.0;
+            cyclesConsumed = 0;
+            lastAccessed = Time.now();
+            peakConcurrentUsers = 0;
+        }
+    };
+
+    // Convert Blob to [Nat8] for HTTP responses
+    private func blobToBytes(blob: Blob): [Nat8] {
+        Blob.toArray(blob)
+    };
+
+    // Domain verification result type
+    private type DomainVerificationResult = {
+        #registered: Principal;
+        #available;
+        #error: Text;
+    };
+
+    // Verify domain registration status using PolyArt's getDomainOwner
+    private func verifyDomainRegistration(domain: Text): async DomainVerificationResult {
+        let polyart_canister = actor("vzfue-giaaa-aaaao-a4oya-cai") : actor {
+            getDomainOwner: (Text) -> async ?Principal;
+        };
+        
+        try {
+            switch(await polyart_canister.getDomainOwner(domain)) {
+                case(?owner) { #registered(owner) };
+                case(null) { #available };
+            }
+        } catch (error) {
+            #error("Failed to verify domain registration")
+        }
+    };
+
+    // Domain available response
+    private func domainAvailableResponse(domain: Text): {
+        status_code: Nat16;
+        headers: [(Text, Text)];
+        body: [Nat8];
+        streaming_strategy: ?{callback: shared () -> async ()};
+    } {
+        {
+            status_code = 404;
+            headers = [("content-type", "text/html")];
+            body = blobToBytes(Text.encodeUtf8("<h1>Domain Available</h1><p>The domain <strong>" # domain # "</strong> is available for registration.</p>"));
+            streaming_strategy = null;
+        }
+    };
+    
     private func checkSubscription(user: Principal): async Bool {
         switch (userSubscriptions.get(user)) {
             case null { 
@@ -646,7 +864,7 @@ persistent actor WebsiteBuilder {
     };
 
     // 🌐 ENHANCED IC-VPS HTTP REQUEST HANDLER
-    public query func http_request(request: {
+    public func http_request(request: {
         method: Text;
         url: Text; 
         headers: [(Text, Text)];
@@ -674,7 +892,12 @@ persistent actor WebsiteBuilder {
             };
             case(null) {
                 Debug.print("❌ Unsupported domain: " # host);
-                return unsupportedDomainResponse(host);
+                return {
+                    status_code = 404;
+                    headers = [("content-type", "text/html")];
+                    body = blobToBytes(Text.encodeUtf8("<h1>Domain not supported</h1><p>The domain <strong>" # host # "</strong> is not supported by Polyglot Website Builder.</p>"));
+                    streaming_strategy = null;
+                };
             };
         }
     };
@@ -683,9 +906,21 @@ persistent actor WebsiteBuilder {
     private func handleICVPSRequest(
         domain: Text, 
         tld: Text, 
-        request: HttpRequest,
+        request: {
+            method: Text;
+            url: Text; 
+            headers: [(Text, Text)];
+            body: [Nat8];
+        },
         requestTime: Int
-    ) : async HttpResponse {
+    ) : async {
+        status_code: Nat16;
+        headers: [(Text, Text)];
+        body: [Nat8];
+        streaming_strategy: ?{
+            callback: shared () -> async ();
+        };
+    } {
         
         let fullDomain = domain # "." # tld;
         
@@ -694,7 +929,6 @@ persistent actor WebsiteBuilder {
             switch(getEcosystemRoute(domain)) {
                 case(?route) {
                     Debug.print("🏠 Routing ecosystem domain: " # domain # ".zen → " # route);
-                    await updatePerformanceStats(fullDomain, requestTime);
                     return redirectTo("https://" # route # request.url);
                 };
                 case(null) { /* Continue to user domains */ };
@@ -702,7 +936,7 @@ persistent actor WebsiteBuilder {
         };
         
         // 🔍 2. Verify domain registration
-        switch(await verifyDomainOwnership(fullDomain)) {
+        switch(await verifyDomainRegistration(fullDomain)) {
             case(#registered(owner)) {
                 Debug.print("✅ Registered domain: " # fullDomain # " Owner: " # debug_show(owner));
                 return await serveICVPSContent(fullDomain, owner, request, requestTime);
@@ -713,81 +947,139 @@ persistent actor WebsiteBuilder {
             };
             case(#error(msg)) {
                 Debug.print("❌ Domain verification error: " # msg);
-                return errorResponse("Domain verification failed: " # msg);
+                return {
+                    status_code = 500;
+                    headers = [("content-type", "text/html")];
+                    body = blobToBytes(Text.encodeUtf8("<h1>Domain verification failed</h1><p>" # msg # "</p>"));
+                    streaming_strategy = null;
+                };
             };
-        }
+        };
     };
     
     // 🌟 SERVE IC-VPS CONTENT (Your hosting platform in action!)
     private func serveICVPSContent(
         domain: Text,
         owner: Principal, 
-        request: HttpRequest,
+        request: {
+            method: Text;
+            url: Text; 
+            headers: [(Text, Text)];
+            body: [Nat8];
+        },
         requestTime: Int
-    ) : async HttpResponse {
+    ) : async {
+        status_code: Nat16;
+        headers: [(Text, Text)];
+        body: [Nat8];
+        streaming_strategy: ?{
+            callback: shared () -> async ();
+        };
+    } {
         
         // Find the VPS service for this domain
         for ((websiteId, website) in websites.entries()) {
             if (website.domain == domain and website.isPublished) {
-                Debug.print("🚀 Serving IC-VPS content for: " # domain);
-                
-                // Apply rate limiting if configured
-                if (await isRateLimited(website)) {
-                    return rateLimitResponse();
-                };
-                
-                // Update performance metrics  
-                await updatePerformanceStats(domain, requestTime);
-                
-                // Apply performance optimizations based on VPS plan
-                return await optimizedResponse(website, request);
-            };
-        };
-        
-        // No website configured - show default IC-VPS page
-        Debug.print("📄 Serving default IC-VPS page for: " # domain);
-        return defaultICVPSPage(domain, owner);
-    };
-        if (Text.endsWith(host, #text(".zen"))) {
-            let domain = Text.trimEnd(host, #text(".zen"));
-            Debug.print("🎯 .zen domain detected: " # domain);
-            
-            // Route to specific ecosystem services
-            switch (domain) {
-                case ("marketplace") {
-                    return redirectTo("https://hjvku-2qaaa-aaaan-qz5xa-cai.ic0.app" # url);
-                };
-                case ("wallet") {
-                    return redirectTo("https://ftjci-eaaaa-aaaan-qz5ya-cai.ic0.app" # url);  
-                };
-                case ("gaming") {
-                    return redirectTo("https://f5lpa-7qaaa-aaaan-qz5za-cai.ic0.app" # url);
-                };
-                case ("analytics") {
-                    return redirectTo("https://gr47x-uqaaa-aaaan-qz5ta-cai.ic0.app" # url);
-                };
-                case ("satoshi") {
-                    return redirectTo("https://g76s7-paaaa-aaaan-qz5sa-cai.ic0.app" # url);
-                };
-                case ("polyglot") {
-                    return redirectTo("https://houma-xiaaa-aaaan-qz5xq-cai.ic0.app" # url);
-                };
-                case (_) {
-                    // Check if it's a custom website domain
-                    return serveCustomWebsite(domain, url);
+                // Verify the owner has access to this website
+                if (website.owner == owner) {
+                    Debug.print("🚀 Serving IC-VPS content for: " # domain # " (owner: " # Principal.toText(owner) # ")");
+                    
+                    let html = "<!DOCTYPE html><html><head>" #
+                              "<title>" # website.settings.seoTitle # "</title>" #
+                              "<meta name=\"description\" content=\"" # website.settings.seoDescription # "\">" #
+                              "<style>" # website.content.css # "</style>" #
+                              "</head><body>" # website.content.html #
+                              "<script>" # website.content.js # "</script>" #
+                              "</body></html>";
+                    
+                    return {
+                        status_code = 200;
+                        headers = [("content-type", "text/html")];
+                        body = blobToBytes(Text.encodeUtf8(html));
+                        streaming_strategy = null;
+                    };
+                } else {
+                    // Owner mismatch - access denied
+                    return {
+                        status_code = 403;
+                        headers = [("content-type", "text/html")];
+                        body = blobToBytes(Text.encodeUtf8("<h1>Access Denied</h1><p>You don't have permission to access this website.</p>"));
+                        streaming_strategy = null;
+                    };
                 };
             };
         };
         
-        // Default: return 404 for non-.zen domains
+        // Website not found
         return {
             status_code = 404;
             headers = [("content-type", "text/html")];
-            body = Text.encodeUtf8("<h1>Domain not found</h1><p>This .zen domain is not registered or configured.</p>");
+            body = blobToBytes(Text.encodeUtf8("<h1>Website not found</h1><p>The website " # domain # " is not published or doesn't exist.</p>"));
             streaming_strategy = null;
         };
     };
     
+    // Helper function to extract domain and TLD from host
+    private func extractDomainAndTLD(host: Text) : ?{domain: Text; tld: Text} {
+        // Find the last dot in the host
+        let hostChars = Text.toArray(host);
+        var lastDotIndex: ?Nat = null;
+        
+        // Search for the last dot from the end
+        var i = hostChars.size();
+        while (i > 0) {
+            i -= 1;
+            if (hostChars[i] == '.') {
+                lastDotIndex := ?i;
+            };
+        };
+        
+        switch (lastDotIndex) {
+            case (?dotIndex) {
+                // Extract domain (everything before the last dot) - safe arithmetic
+                let hostSize = hostChars.size();
+                if (dotIndex > 0 and dotIndex < hostSize) {
+                    switch (hostSize - dotIndex - 1) {
+                        case (tldSize) {
+                            if (tldSize > 0) {
+                                let domainChars = Array.tabulate<Char>(dotIndex, func(i) = hostChars[i]);
+                                let tldChars = Array.tabulate<Char>(tldSize, func(i) = hostChars[dotIndex + 1 + i]);
+                                
+                                let domain = Text.fromArray(domainChars);
+                                let tld = Text.fromArray(tldChars);
+                                
+                                // Validate that we have both domain and TLD
+                                if (domain.size() > 0 and tld.size() > 0) {
+                                    return ?{domain = domain; tld = tld};
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+            case null {
+                // No dot found - treat as single domain with implicit TLD
+                if (host.size() > 0) {
+                    return ?{domain = host; tld = "btc"}; // Default to .btc for single names
+                };
+            };
+        };
+        return null;
+    };
+
+    // Helper function to get ecosystem domain routes
+    private func getEcosystemRoute(domain: Text) : ?Text {
+        switch (domain) {
+            case ("marketplace") { ?"hjvku-2qaaa-aaaan-qz5xa-cai.ic0.app" };
+            case ("wallet") { ?"ftjci-eaaaa-aaaan-qz5ya-cai.ic0.app" };
+            case ("gaming") { ?"f5lpa-7qaaa-aaaan-qz5za-cai.ic0.app" };
+            case ("analytics") { ?"gr47x-uqaaa-aaaan-qz5ta-cai.ic0.app" };
+            case ("satoshi") { ?"g76s7-paaaa-aaaan-qz5sa-cai.ic0.app" };
+            case ("polyglot") { ?"houma-xiaaa-aaaan-qz5xq-cai.ic0.app" };
+            case (_) { null };
+        };
+    };
+
     // Helper function to extract host from headers
     private func getHostFromHeaders(headers: [(Text, Text)]) : Text {
         for ((name, value) in headers.vals()) {
@@ -811,7 +1103,7 @@ persistent actor WebsiteBuilder {
                 ("location", destination),
                 ("cache-control", "no-cache")
             ];
-            body = Text.encodeUtf8("Redirecting to " # destination);
+            body = blobToBytes(Text.encodeUtf8("Redirecting to " # destination));
             streaming_strategy = null;
         }
     };
@@ -837,7 +1129,7 @@ persistent actor WebsiteBuilder {
                 return {
                     status_code = 200;
                     headers = [("content-type", "text/html")];
-                    body = Text.encodeUtf8(html);
+                    body = blobToBytes(Text.encodeUtf8(html));
                     streaming_strategy = null;
                 };
             };
@@ -847,7 +1139,7 @@ persistent actor WebsiteBuilder {
         return {
             status_code = 404;
             headers = [("content-type", "text/html")];
-            body = Text.encodeUtf8("<h1>Website not found</h1><p>The website " # domain # ".zen is not published or doesn't exist.</p>");
+            body = blobToBytes(Text.encodeUtf8("<h1>Website not found</h1><p>The website " # domain # ".zen is not published or doesn't exist.</p>"));
             streaming_strategy = null;
         };
     };

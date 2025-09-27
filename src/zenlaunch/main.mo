@@ -287,6 +287,11 @@ persistent actor Zenlaunch {
           // Update tracking after successful transfer
           totalProfitsDistributed += profitShare;
           totalRevenue += feeAmount;
+          
+          // Send creator fee (4% of total) to creator principal
+          let creatorFee = (feeAmount * CREATOR_FEE_RATE * (100 - REVENUE_SHARE_RATE)) / 10000;
+          ignore distributeCreatorFee(creatorFee, "ckBTC");
+          
           #ok()
         };
         case (#err(error)) {
@@ -303,6 +308,34 @@ persistent actor Zenlaunch {
       totalProfitsDistributed += profitShare;
       totalRevenue += feeAmount;
       #err("Transfer error but revenue tracked")
+    };
+  };
+  
+  // Distribute creator fees to the creator principal
+  private func distributeCreatorFee(creatorFeeAmount: Nat, tokenType: Text) : async Result.Result<(), Text> {
+    if (creatorFeeAmount == 0) return #ok();
+    
+    try {
+      switch (tokenType) {
+        case ("ckBTC") {
+          let ckbtc = ckbtcLedger;
+          let transferResult = await ckbtc.icrc1_transfer({
+            from_subaccount = null;
+            to = {owner = creatorPrincipal; subaccount = null};
+            amount = creatorFeeAmount;
+            fee = null;
+            memo = ?Text.encodeUtf8("ZenLaunch Creator Fee");
+            created_at_time = null;
+          })
+        };
+        case (_) {
+          // For other tokens, track for now
+          return #ok();
+        };
+      };
+      #ok()
+    } catch (error) {
+      #err("Creator fee transfer failed")
     };
   };
   

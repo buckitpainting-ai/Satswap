@@ -9,10 +9,27 @@ export interface AIAnalysis {
   'predicted_confirmation_time' : bigint,
   'optimal_execution_time' : bigint,
 }
+export interface AIEnhancement {
+  'sentiment_analysis' : boolean,
+  'auto_optimization' : boolean,
+  'cross_chain_routing' : boolean,
+  'predictive_analytics' : boolean,
+  'chain_adaptation' : boolean,
+  'intelligence_level' : bigint,
+}
 export type AIOptimizationLevel = { 'Quantum' : null } |
   { 'Advanced' : null } |
   { 'Basic' : null } |
   { 'Neural' : null };
+export interface AnimationMetadata {
+  'rotating_elements' : boolean,
+  'breathing_animation' : boolean,
+  'character_type' : CharacterType,
+  'wing_flapping' : boolean,
+  'animation_duration' : bigint,
+  'energy_effects' : boolean,
+  'color_changing_eyes' : boolean,
+}
 export interface ArchaeologyReport {
   'vintage_premium' : number,
   'dormancy_score' : bigint,
@@ -22,6 +39,18 @@ export interface ArchaeologyReport {
   'address' : PBTCAddress,
 }
 export type BitcoinBlockHeight = bigint;
+export type BlockchainVariant = {
+    'BNB' : { 'effects' : Array<string>, 'canister_type' : string }
+  } |
+  { 'ICP' : { 'effects' : Array<string>, 'canister_type' : string } } |
+  { 'Base' : { 'effects' : Array<string>, 'canister_type' : string } } |
+  { 'Ethereum' : { 'effects' : Array<string>, 'canister_type' : string } } |
+  { 'Solana' : { 'effects' : Array<string>, 'canister_type' : string } } |
+  { 'Bitcoin' : { 'effects' : Array<string>, 'canister_type' : string } } |
+  { 'Polygon' : { 'effects' : Array<string>, 'canister_type' : string } } |
+  { 'Optimism' : { 'effects' : Array<string>, 'canister_type' : string } } |
+  { 'Arbitrum' : { 'effects' : Array<string>, 'canister_type' : string } } |
+  { 'Avalanche' : { 'effects' : Array<string>, 'canister_type' : string } };
 export interface CarbonCredit {
   'renewable_energy_source' : string,
   'credit_id' : string,
@@ -30,6 +59,10 @@ export interface CarbonCredit {
   'timestamp' : bigint,
   'co2_offset' : number,
 }
+export type CharacterType = {
+    'Confucius' : { 'wisdom_level' : string, 'philosophy' : string }
+  } |
+  { 'AIParrot' : { 'ai_level' : string, 'species' : string } };
 export type ContractTrigger = { 'MultiCondition' : Array<ContractTrigger> } |
   { 'TimeDelay' : bigint } |
   {
@@ -46,6 +79,35 @@ export interface NeuralConsensusState {
   'quantum_threats_detected' : Array<string>,
   'mev_prevention_active' : boolean,
   'confidence_score' : number,
+}
+export interface NexusAttribute {
+  'trait_type' : string,
+  'value' : string,
+  'rarity_score' : number,
+  'blockchain_specific' : boolean,
+}
+export interface NexusOrdinal {
+  'id' : bigint,
+  'mint_timestamp' : bigint,
+  'owner' : Principal,
+  'metadata' : NexusOrdinalMetadata,
+  'staking_rewards' : StakingRewards,
+  'animation_data' : AnimationMetadata,
+  'ai_enhancement' : AIEnhancement,
+  'last_activity' : bigint,
+  'rarity' : RarityLevel,
+  'blockchain_variant' : BlockchainVariant,
+  'utility_access' : Array<UtilityAccess>,
+}
+export interface NexusOrdinalMetadata {
+  'creator' : string,
+  'collection' : string,
+  'image_url' : string,
+  'external_url' : string,
+  'animation_url' : string,
+  'name' : string,
+  'description' : string,
+  'attributes' : Array<NexusAttribute>,
 }
 export interface OrdinalData {
   'content' : Uint8Array | number[],
@@ -91,30 +153,39 @@ export interface PostQuantumKeyPair {
   'private_key_hash' : string,
 }
 export type QuantumSignature = Uint8Array | number[];
+export type RarityLevel = { 'Rare' : null } |
+  { 'UltraRare' : null } |
+  { 'Legendary' : null };
 export type RecoveryPotential = { 'Low' : null } |
   { 'Impossible' : null } |
   { 'High' : null } |
   { 'Medium' : null } |
   { 'Recoverable' : null };
-export type Result = {
+export type Result = { 'ok' : string } |
+  { 'err' : string };
+export type Result_1 = {
     'ok' : { 'fee' : bigint, 'txId' : bigint, 'amountOut' : bigint }
   } |
   { 'err' : string };
-export type Result_1 = { 'ok' : string } |
+export type Result_2 = { 'ok' : { 'apy' : number, 'rewards' : string } } |
   { 'err' : string };
-export type Result_2 = { 'ok' : QuantumSignature } |
+export type Result_3 = { 'ok' : QuantumSignature } |
   { 'err' : string };
-export type Result_3 = { 'ok' : CarbonCredit } |
-  { 'err' : string };
-export type Result_4 = { 'ok' : PostQuantumKeyPair } |
+export type Result_4 = { 'ok' : CarbonCredit } |
   { 'err' : string };
 export type Result_5 = {
+    'ok' : { 'id' : bigint, 'metadata' : NexusOrdinalMetadata }
+  } |
+  { 'err' : string };
+export type Result_6 = { 'ok' : PostQuantumKeyPair } |
+  { 'err' : string };
+export type Result_7 = {
     'ok' : { 'txId' : bigint, 'aiSavings' : number, 'mevPrevented' : boolean }
   } |
   { 'err' : string };
-export type Result_6 = { 'ok' : OrdinalData } |
+export type Result_8 = { 'ok' : OrdinalData } |
   { 'err' : string };
-export type Result_7 = { 'ok' : PBTCTransaction } |
+export type Result_9 = { 'ok' : PBTCTransaction } |
   { 'err' : string };
 export type RiskLevel = { 'Low' : null } |
   { 'High' : null } |
@@ -142,6 +213,17 @@ export interface StakingInfo {
   'auto_compound' : boolean,
   'lock_period' : bigint,
 }
+export interface StakingRewards {
+  'premium_access' : boolean,
+  'multiplier_bonus' : number,
+  'governance_weight' : bigint,
+  'nexus_stable_apy' : number,
+}
+export interface UtilityAccess {
+  'access_level' : string,
+  'enabled' : boolean,
+  'feature_name' : string,
+}
 export interface UtilityFunction {
   'parameters' : string,
   'ai_optimized' : boolean,
@@ -164,7 +246,7 @@ export interface _SERVICE {
   'calculateVintagePremium' : ActorMethod<[PBTCAddress], number>,
   'createAIOptimizedTransaction' : ActorMethod<
     [Array<PBTCInput>, Array<PBTCOutput>, AIOptimizationLevel],
-    Result_7
+    Result_9
   >,
   'createCrossRealityOrdinal' : ActorMethod<
     [
@@ -172,32 +254,49 @@ export interface _SERVICE {
       { 'x' : number, 'y' : number, 'z' : number },
       Array<string>,
     ],
-    Result_6
+    Result_8
   >,
   'createTimeLockedContract' : ActorMethod<
     [bigint, ContractTrigger, Principal],
-    Result_1
+    Result
   >,
   'executeAIOptimizedBitcoinTransfer' : ActorMethod<
     [Principal, bigint, AIOptimizationLevel],
-    Result_5
+    Result_7
   >,
-  'generateQuantumResistantKeys' : ActorMethod<[Principal], Result_4>,
+  'generateQuantumResistantKeys' : ActorMethod<[Principal], Result_6>,
   'getCarbonOffset' : ActorMethod<[], number>,
+  'getCollectionStats' : ActorMethod<
+    [],
+    {
+      'unique_owners' : bigint,
+      'rarity_distribution' : Array<[string, bigint]>,
+      'total_minted' : bigint,
+      'max_supply' : bigint,
+    }
+  >,
   'getCurrentBlockHeight' : ActorMethod<[], BitcoinBlockHeight>,
   'getMEVProtectionStatus' : ActorMethod<[], boolean>,
   'getNeuralConsensusState' : ActorMethod<[], NeuralConsensusState>,
+  'getNexusOrdinal' : ActorMethod<[bigint], [] | [NexusOrdinal]>,
+  'getOwnedNexusOrdinals' : ActorMethod<[Principal], Array<NexusOrdinal>>,
   'getSmartContract' : ActorMethod<[string], [] | [SmartContractExecution]>,
   'getTotalTransactions' : ActorMethod<[], bigint>,
   'getTransaction' : ActorMethod<[string], [] | [PBTCTransaction]>,
-  'offsetBitcoinMining' : ActorMethod<[number, string], Result_3>,
+  'mintNexusOrdinal' : ActorMethod<
+    [Principal, BlockchainVariant, CharacterType],
+    Result_5
+  >,
+  'offsetBitcoinMining' : ActorMethod<[number, string], Result_4>,
   'predictBitcoinPrice' : ActorMethod<
     [bigint],
     { 'predicted_price' : number, 'confidence' : number }
   >,
-  'signWithQuantumResistance' : ActorMethod<[string, Principal], Result_2>,
-  'streamMicropayment' : ActorMethod<[Principal, bigint, bigint], Result_1>,
-  'swapWithZenSwap' : ActorMethod<[bigint, string, string], Result>,
+  'signWithQuantumResistance' : ActorMethod<[string, Principal], Result_3>,
+  'stakeNexusOrdinal' : ActorMethod<[bigint], Result_2>,
+  'streamMicropayment' : ActorMethod<[Principal, bigint, bigint], Result>,
+  'swapWithZenSwap' : ActorMethod<[bigint, string, string], Result_1>,
+  'transferNexusOrdinal' : ActorMethod<[Principal, Principal, bigint], Result>,
   'updateNeuralConsensus' : ActorMethod<[], NeuralConsensusState>,
   'upgradeToQuantumSupremacy' : ActorMethod<[], string>,
 }

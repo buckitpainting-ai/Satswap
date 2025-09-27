@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌍 Universal Domain Marketplace - Polyglot.btc</title>
+    <meta name="description" content="Buy ANY domain - traditional (.com), Web3 (.btc), corporate, geographic. Voice-enabled shopping with 85% NEXUS gas savings.">
+    
+    <!-- 🎨 PROGRESSIVE WEB APP MANIFEST -->
+    <link rel="manifest" href="/voice-domain-manifest.json">
+    <meta name="theme-color" content="#667eea">
+    <link rel="icon" href="/favicon.ico">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    
+    <!-- 🚀 PRELOAD CRITICAL RESOURCES -->
+    <link rel="preload" href="./domain-marketplace.js" as="script">
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" as="style">
+    
+    <!-- 🌍 OPEN GRAPH META TAGS -->
+    <meta property="og:title" content="Universal Domain Marketplace - Polyglot.btc">
+    <meta property="og:description" content="World's most advanced domain marketplace. Traditional + Web3 domains with voice control & 85% NEXUS savings.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://houma-xiaaa-aaaan-qz5xq-cai.icp0.io/assets/marketplace/domain-marketplace.html">
+    <meta property="og:image" content="/assets/marketplace/og-domain-marketplace.jpg">
+    
+    <!-- 🐦 TWITTER CARD -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="🌍 Universal Domain Marketplace">
+    <meta name="twitter:description" content="Buy ANY domain with voice control & 85% NEXUS savings!">
+    
+    <!-- 📱 iOS SAFARI -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Universal Domains">
+    
+    <!-- 🎨 FONTS & STYLES -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .page-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            background: rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .nav-link:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+        
+        .back-home {
+            background: rgba(255,255,255,0.9);
+            color: #333;
+        }
+        
+        .back-home:hover {
+            background: white;
+        }
+        
+        .marketplace-container {
+            max-width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .loading-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 60vh;
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            font-size: 1.5rem;
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .loading-subtext {
+            color: #666;
+            font-size: 1rem;
+        }
+        
+        .page-footer {
+            background: #1a202c;
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+            margin-top: 50px;
+        }
+        
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .footer-link {
+            color: #4ecdc4;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+        
+        .footer-link:hover {
+            color: white;
+        }
+        
+        .footer-copyright {
+            color: #718096;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .logo {
+                font-size: 1.5rem;
+            }
+            
+            .logo-text {
+                font-size: 1.2rem;
+            }
+            
+            .footer-links {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 🎯 PAGE HEADER -->
+    <header class="page-header">
+        <div class="header-content">
+            <div class="logo-section">
+                <div class="logo">🌍</div>
+                <div class="logo-text">Universal Domain Marketplace</div>
+            </div>
+            <nav class="nav-links">
+                <a href="../../index.html" class="nav-link back-home">🏠 Back to Polyglot.btc</a>
+                <a href="../../trading.html" class="nav-link">💱 ZenSwap</a>
+                <a href="../../wellness.html" class="nav-link">🧘 Wellness</a>
+                <a href="../../saylor-btc.html" class="nav-link">₿ Bitcoin L2</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 🚀 MARKETPLACE CONTAINER -->
+    <main class="marketplace-container" id="marketplaceContainer">
+        <div class="loading-screen" id="loadingScreen">
+            <div class="loading-spinner"></div>
+            <h2 class="loading-text">🌍 Loading Universal Domain Marketplace</h2>
+            <p class="loading-subtext">Initializing voice AI, NEXUS optimization, and universal TLD support...</p>
+        </div>
+    </main>
+
+    <!-- 🔗 PAGE FOOTER -->
+    <footer class="page-footer">
+        <div class="footer-content">
+            <div class="footer-links">
+                <a href="../../index.html" class="footer-link">🏠 Home</a>
+                <a href="../../trading.html" class="footer-link">💱 ZenSwap</a>
+                <a href="../../launchpad.html" class="footer-link">🚀 Launchpad</a>
+                <a href="../../marketplace.html" class="footer-link">🎨 NFT Marketplace</a>
+                <a href="../../gaming.html" class="footer-link">🎮 Gaming</a>
+                <a href="../../wellness.html" class="footer-link">🧘 Wellness</a>
+            </div>
+            <div class="footer-copyright">
+                <p>&copy; 2025 polyglot.btc - Universal Domain Marketplace</p>
+                <p>Built on Internet Computer Protocol | Supporting ALL TLD Types</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 🚀 LOAD MARKETPLACE JAVASCRIPT -->
+    <script>
+        // Initialize the Universal Domain Marketplace
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                // Show loading for minimum time for smooth UX
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                // Import and initialize the marketplace
+                const { UniversalDomainMarketplace } = await import('./domain-marketplace.js');
+                
+                // Hide loading screen
+                const loadingScreen = document.getElementById('loadingScreen');
+                if (loadingScreen) {
+                    loadingScreen.style.display = 'none';
+                }
+                
+                // Initialize marketplace in container
+                const container = document.getElementById('marketplaceContainer');
+                if (container) {
+                    window.domainMarketplace = new UniversalDomainMarketplace(container);
+                    console.log('🌍 ✅ Universal Domain Marketplace initialized successfully!');
+                }
+            } catch (error) {
+                console.error('❌ Failed to initialize Universal Domain Marketplace:', error);
+                
+                // Show error state
+                const container = document.getElementById('marketplaceContainer');
+                if (container) {
+                    container.innerHTML = `
+                        <div class="loading-screen">
+                            <h2 style="color: #e53e3e;">⚠️ Failed to Load Marketplace</h2>
+                            <p>Please refresh the page or try again later.</p>
+                            <button onclick="location.reload()" style="
+                                padding: 15px 30px;
+                                background: #667eea;
+                                color: white;
+                                border: none;
+                                border-radius: 25px;
+                                font-weight: 600;
+                                cursor: pointer;
+                                margin-top: 20px;
+                            ">🔄 Retry</button>
+                        </div>
+                    `;
+                }
+            }
+        });
+        
+        // 📈 ANALYTICS TRACKING
+        if (typeof gtag !== 'undefined') {
+            gtag('event', 'page_view', {
+                page_title: 'Universal Domain Marketplace',
+                page_location: window.location.href
+            });
+        }
+        
+        // 🎤 VOICE SEARCH GLOBAL SHORTCUT
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'k') {
+                e.preventDefault();
+                if (window.domainMarketplace && window.domainMarketplace.startVoiceSearch) {
+                    window.domainMarketplace.startVoiceSearch();
+                }
+            }
+        });
+    </script>
+
+    <!-- 🚀 SERVICE WORKER FOR PWA -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/voice-domain-sw.js')
+                .then(registration => console.log('✅ Domain PWA Service Worker registered'))
+                .catch(error => console.log('Service Worker registration failed:', error));
+        }
+    </script>
+</body>
+</html>

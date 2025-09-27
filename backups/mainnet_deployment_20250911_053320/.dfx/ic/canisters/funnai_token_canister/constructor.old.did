@@ -1,0 +1,4 @@
+service : {
+  getName: () -> (text) query;
+  getSymbol: () -> (text) query;
+}

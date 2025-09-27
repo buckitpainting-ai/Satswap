@@ -1,0 +1,12 @@
+[package]
+name = "polyart_nft"
+version = "3.0.0"
+description = "ICRC-7/37 NFT platform with royalties for Polyglot.fi"
+authors = ["Polyglot.fi Team <team@polyglot.fi>"]
+
+[dependencies]
+icrc7-mo = "0.5.0"
+icrc37-mo = "0.5.1"
+icrc1-mo = "0.0.16"
+icrc2-mo = "0.0.17"
+account = "1.0.1"

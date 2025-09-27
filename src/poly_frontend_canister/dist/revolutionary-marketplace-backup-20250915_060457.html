@@ -1,0 +1,2732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Revolutionary NFT Marketplace | The OpenSea Killer | marketplace.btc</title>
+  <meta name="theme-color" content="#0A0A0F" />
+  <meta name="description" content="The world's first Revolutionary Internet NFT marketplace. Trade CanisterCreatures Bitcoin Ordinals, multi-chain NFTs, and revolutionary domains. Better than OpenSea + Magic Eden combined!" />
+  
+  <!-- Revolutionary Domain Assignment -->
+  <meta property="btc:domain" content="marketplace.btc" />
+  <meta property="btc:owner" content="polyglot.btc" />
+  <meta property="btc:type" content="revolutionary-nft-marketplace" />
+  <link rel="canonical" href="https://marketplace.btc" />
+  
+  <!-- Modern Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  
+  <!-- Revolutionary Styles -->
+  <style>
+    :root {
+      /* Revolutionary Color Palette */
+      --revolution-gold: #FFD700;
+      --revolution-orange: #FF6B35;
+      --revolution-blue: #00D2FF;
+      --revolution-purple: #8A2BE2;
+      --revolution-green: #00FF88;
+      
+      /* Dark Theme Base */
+      --bg-primary: #0A0A0F;
+      --bg-secondary: #1A1A24;
+      --bg-card: #242438;
+      --text-primary: #FFFFFF;
+      --text-secondary: #B8B8CC;
+      --text-accent: var(--revolution-gold);
+      
+      /* Glass Effects */
+      --glass-bg: rgba(36, 36, 56, 0.8);
+      --glass-border: rgba(255, 255, 255, 0.1);
+      
+      /* Shadows & Effects */
+      --shadow-glow: 0 0 20px rgba(255, 215, 0, 0.3);
+      --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Revolutionary Header */
+    .revolutionary-header {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 1rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .logo {
+      font-family: 'Orbitron', monospace;
+      font-size: 1.5rem;
+      font-weight: 900;
+      background: linear-gradient(45deg, var(--revolution-gold), var(--revolution-orange));
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: var(--shadow-glow);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .nav-link {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+      position: relative;
+      white-space: nowrap;
+    }
+
+    .nav-link:hover {
+      color: var(--revolution-gold);
+      transform: translateY(-2px);
+    }
+
+    .nav-link.active {
+      color: var(--revolution-gold);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .btc-address {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      color: var(--revolution-gold);
+      background: rgba(255, 215, 0, 0.1);
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 215, 0, 0.3);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btc-address:hover {
+      background: rgba(255, 215, 0, 0.2);
+      box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+    }
+
+    .mobile-menu {
+      display: none;
+      background: var(--glass-bg);
+      position: fixed;
+      top: 80px;
+      left: 0;
+      right: 0;
+      z-index: 999;
+      padding: 1rem;
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .mobile-menu.active {
+      display: block;
+    }
+
+    .mobile-nav-links {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      cursor: pointer;
+      padding: 0.5rem;
+    }
+
+    .hamburger span {
+      width: 25px;
+      height: 3px;
+      background: var(--revolution-gold);
+      margin: 3px 0;
+      transition: 0.3s;
+      border-radius: 2px;
+    }
+
+    .wallet-connect {
+      background: linear-gradient(45deg, var(--revolution-gold), var(--revolution-orange));
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 25px;
+      color: var(--bg-primary);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .wallet-connect:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+    }
+
+    /* Main Content */
+    .main-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    /* Hero Section */
+    .hero-section {
+      text-align: center;
+      padding: 4rem 0;
+      background: radial-gradient(circle at center, rgba(255, 215, 0, 0.1) 0%, transparent 70%);
+    }
+
+    .hero-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 3.5rem;
+      font-weight: 900;
+      margin-bottom: 1rem;
+      background: linear-gradient(45deg, var(--revolution-gold), var(--revolution-orange), var(--revolution-blue));
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: var(--shadow-glow);
+    }
+
+    .hero-subtitle {
+      font-size: 1.25rem;
+      color: var(--text-secondary);
+      margin-bottom: 3rem;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* CanisterCreatures Section */
+    .canister-creatures-section {
+      margin: 4rem 0;
+    }
+
+    .section-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 2rem;
+      text-align: center;
+      color: var(--revolution-gold);
+    }
+
+    .creatures-row {
+      margin-bottom: 3rem;
+    }
+
+    .row-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .row-title .emoji {
+      font-size: 2rem;
+    }
+
+    .row-subtitle {
+      color: var(--text-secondary);
+      margin-bottom: 1.5rem;
+    }
+
+    /* Horizontal Scroll Gallery */
+    .horizontal-gallery {
+      display: flex;
+      gap: 1rem;
+      overflow-x: auto;
+      padding: 1rem 0;
+      scroll-behavior: smooth;
+    }
+
+    .horizontal-gallery::-webkit-scrollbar {
+      height: 8px;
+    }
+
+    .horizontal-gallery::-webkit-scrollbar-track {
+      background: var(--bg-card);
+      border-radius: 10px;
+    }
+
+    .horizontal-gallery::-webkit-scrollbar-thumb {
+      background: linear-gradient(45deg, var(--revolution-gold), var(--revolution-orange));
+      border-radius: 10px;
+    }
+
+    /* NFT Card */
+    .nft-card {
+      min-width: 280px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 1rem;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .nft-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-card), var(--shadow-glow);
+      border-color: var(--revolution-gold);
+    }
+
+    .nft-image {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: 1rem;
+      background: var(--bg-card);
+    }
+
+    .nft-title {
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: var(--text-primary);
+    }
+
+    .nft-id {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    .nft-traits {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .trait-tag {
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      padding: 0.25rem 0.75rem;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      border: 1px solid var(--glass-border);
+    }
+
+    .nft-price {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .price-value {
+      font-weight: 700;
+      color: var(--revolution-gold);
+      font-size: 1.1rem;
+    }
+
+    .buy-button {
+      background: linear-gradient(45deg, var(--revolution-gold), var(--revolution-orange));
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      color: var(--bg-primary);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .buy-button:hover {
+      transform: scale(1.05);
+    }
+
+    /* Universal Trading Floor */
+    .trading-floor {
+      margin: 4rem 0;
+      padding: 3rem;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+    }
+
+    .trading-categories {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .category-card {
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .category-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-card);
+      border-color: var(--revolution-gold);
+    }
+
+    .category-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    .category-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: var(--text-primary);
+    }
+
+    .category-desc {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    /* Loading Animations */
+    .loading-skeleton {
+      background: linear-gradient(90deg, var(--bg-card) 25%, var(--bg-secondary) 50%, var(--bg-card) 75%);
+      background-size: 200% 100%;
+      animation: loading 1.5s infinite;
+      border-radius: 8px;
+    }
+
+    @keyframes loading {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1024px) {
+      .nav-links {
+        gap: 1rem;
+      }
+      
+      .nav-link {
+        font-size: 0.8rem;
+      }
+      
+      .btc-address {
+        font-size: 0.8rem;
+        padding: 0.4rem 0.8rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .hero-title {
+        font-size: 2.5rem;
+      }
+      
+      .nav-links {
+        display: none;
+      }
+      
+      .hamburger {
+        display: flex;
+      }
+      
+      .header-content {
+        padding: 0 1rem;
+      }
+      
+      .main-content {
+        padding: 1rem;
+      }
+      
+      .nft-card {
+        min-width: 250px;
+      }
+      
+      .btc-address {
+        display: none;
+      }
+      
+      .header-actions {
+        gap: 0.5rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .logo {
+        font-size: 1.2rem;
+      }
+      
+      .wallet-connect {
+        padding: 0.5rem 1rem;
+        font-size: 0.8rem;
+      }
+      
+      .collection-stats {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+      }
+      
+      .rarity-guide > div {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Mobile Navigation Styles */
+    .hamburger.active span:nth-child(1) {
+      transform: rotate(-45deg) translate(-6px, 6px);
+    }
+
+    .hamburger.active span:nth-child(2) {
+      opacity: 0;
+    }
+
+    .hamburger.active span:nth-child(3) {
+      transform: rotate(45deg) translate(-6px, -6px);
+    }
+
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      top: 80px;
+      left: 0;
+      width: 100%;
+      background: rgba(0, 0, 0, 0.95);
+      backdrop-filter: blur(10px);
+      z-index: 1000;
+      flex-direction: column;
+      padding: 2rem 0;
+      gap: 1rem;
+      border-top: 1px solid rgba(255, 215, 0, 0.3);
+    }
+
+    .mobile-nav.active {
+      display: flex;
+    }
+
+    .mobile-nav .nav-link {
+      padding: 1rem 2rem;
+      font-size: 1.1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Multi-Token Payment Modal */
+    .payment-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(10px);
+      z-index: 10000;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .payment-modal.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .payment-modal-content {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 2rem;
+      max-width: 500px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+      animation: slideUp 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .payment-modal-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .payment-modal-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 1.5rem;
+      font-weight: 700;
+      background: linear-gradient(45deg, var(--revolution-gold), var(--revolution-orange));
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .payment-modal-subtitle {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .token-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 1rem;
+      margin: 2rem 0;
+    }
+
+    .token-option {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .token-option:hover {
+      transform: translateY(-2px);
+      border-color: var(--revolution-gold);
+      box-shadow: 0 10px 30px rgba(255, 215, 0, 0.2);
+    }
+
+    .token-option.selected {
+      border-color: var(--revolution-green);
+      background: rgba(0, 255, 136, 0.1);
+    }
+
+    .token-symbol {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .token-name {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.5rem;
+    }
+
+    .token-price {
+      font-size: 0.9rem;
+      color: var(--revolution-gold);
+      font-weight: 600;
+    }
+
+    .payment-summary {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 2rem 0;
+    }
+
+    .payment-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .payment-row:last-child {
+      margin-bottom: 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 1rem;
+      font-weight: 600;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+    }
+
+    .modal-btn {
+      padding: 0.8rem 1.5rem;
+      border: none;
+      border-radius: 25px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 0.9rem;
+    }
+
+    .modal-btn-primary {
+      background: linear-gradient(45deg, var(--revolution-green), #00CC66);
+      color: white;
+    }
+
+    .modal-btn-primary:hover {
+      transform: scale(1.05);
+      box-shadow: 0 10px 30px rgba(0, 255, 136, 0.3);
+    }
+
+    .modal-btn-secondary {
+      background: transparent;
+      border: 1px solid var(--glass-border);
+      color: var(--text-secondary);
+    }
+
+    .modal-btn-secondary:hover {
+      border-color: var(--text-primary);
+      color: var(--text-primary);
+    }
+
+    .close-modal {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: 0.5rem;
+      border-radius: 50%;
+      transition: all 0.3s ease;
+    }
+
+    .close-modal:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+    }
+  </style>
+</head>
+<body>
+  <!-- Revolutionary Header -->
+  <header class="revolutionary-header">
+    <div class="header-content">
+      <div class="logo" onclick="window.location.href='./index.html'">marketplace.btc</div>
+      <nav class="nav-links">
+        <a href="./index.html" class="nav-link">🏠 Home</a>
+        <a href="#canister-creatures" class="nav-link">CanisterCreatures</a>
+        <a href="#nexus-ordinals" class="nav-link">🦜 NEXUS ORDINALS</a>
+        <a href="#trading-floor" class="nav-link">Trading Floor</a>
+        <a href="./domains/domain-registry.html" class="nav-link">🌐 Domains</a>
+        <a href="./gaming.html" class="nav-link">🎮 Gaming</a>
+        <a href="./wellness.html" class="nav-link">🧘 Wellness</a>
+        <a href="./portfolio.html" class="nav-link">📊 Portfolio</a>
+      </nav>
+      <div class="header-actions" style="display: flex; align-items: center; gap: 1rem;">
+        <div class="btc-address" style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; color: var(--revolution-gold); background: rgba(255, 215, 0, 0.1); padding: 0.5rem 1rem; border-radius: 20px; border: 1px solid rgba(255, 215, 0, 0.3);">
+          marketplace.btc
+        </div>
+        <button class="wallet-connect" onclick="connectWallet()">Connect Wallet</button>
+        <div class="hamburger" id="hamburger" onclick="toggleMobileMenu()">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Menu -->
+    <div class="mobile-nav" id="mobileNav">
+      <a href="./index.html" class="nav-link">🏠 Home</a>
+      <a href="#canister-creatures" class="nav-link">CanisterCreatures</a>
+      <a href="#nexus-ordinals" class="nav-link">🦜 NEXUS ORDINALS</a>
+      <a href="#trading-floor" class="nav-link">Trading Floor</a>
+      <a href="./domains/domain-registry.html" class="nav-link">🌐 Domains</a>
+      <a href="./gaming.html" class="nav-link">🎮 Gaming</a>
+      <a href="./wellness.html" class="nav-link">🧘 Wellness</a>
+      <a href="./portfolio.html" class="nav-link">📊 Portfolio</a>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <h1 class="hero-title">The OpenSea Killer</h1>
+      <p class="hero-subtitle">
+        The world's first Revolutionary Internet NFT marketplace. Trade CanisterCreatures Bitcoin Ordinals, 
+        multi-chain NFTs, and revolutionary domains on one unstoppable platform.
+      </p>
+    </section>
+
+    <!-- CanisterCreatures Section -->
+    <section id="canister-creatures" class="canister-creatures-section">
+      <h2 class="section-title">🐂🐻 CanisterCreatures Collection</h2>
+      
+      <!-- Collection Stats -->
+      <div class="collection-stats" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; margin-bottom: 3rem; max-width: 800px; margin-left: auto; margin-right: auto;">
+        <div class="stat-card" style="background: var(--glass-bg); padding: 1.5rem; border-radius: 16px; text-align: center;">
+          <div style="font-size: 2rem; color: var(--revolution-gold); font-weight: 700;">500</div>
+          <div style="color: var(--text-secondary);">Total Supply</div>
+        </div>
+        <div class="stat-card" style="background: var(--glass-bg); padding: 1.5rem; border-radius: 16px; text-align: center;">
+          <div style="font-size: 2rem; color: var(--revolution-gold); font-weight: 700;">0.05 ₿</div>
+          <div style="color: var(--text-secondary);">Mint Price</div>
+        </div>
+        <div class="stat-card" style="background: var(--glass-bg); padding: 1.5rem; border-radius: 16px; text-align: center;">
+          <div style="font-size: 2rem; color: var(--revolution-gold); font-weight: 700;" id="minted-count">0</div>
+          <div style="color: var(--text-secondary);">Minted</div>
+        </div>
+        <div class="stat-card" style="background: var(--glass-bg); padding: 1.5rem; border-radius: 16px; text-align: center;">
+          <div style="font-size: 2rem; color: var(--revolution-gold); font-weight: 700;">24h</div>
+          <div style="color: var(--text-secondary);">Volume</div>
+        </div>
+      </div>
+
+      <!-- Rarity Guide -->
+      <div class="rarity-guide" style="background: var(--glass-bg); backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 20px; padding: 2rem; margin-bottom: 3rem;">
+        <h3 style="text-align: center; margin-bottom: 2rem; color: var(--revolution-gold);">🎯 Rarity Guide & Perks</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+          
+          <div class="rarity-card" style="background: linear-gradient(45deg, #FFD700, #FFA500); padding: 1rem; border-radius: 12px; color: black;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+              <strong>🏆 Legendary</strong>
+              <span style="font-size: 0.9rem; opacity: 0.8;">1% (5 total)</span>
+            </div>
+            <div style="font-size: 0.85rem; line-height: 1.4;">
+              • Free .btc domain ($500 value)<br>
+              • 50% trading fee discount<br>
+              • VIP marketplace access<br>
+              • Exclusive airdrops
+            </div>
+          </div>
+
+          <div class="rarity-card" style="background: linear-gradient(45deg, #8A2BE2, #9932CC); padding: 1rem; border-radius: 12px; color: white;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+              <strong>⚡ Epic</strong>
+              <span style="font-size: 0.9rem; opacity: 0.8;">5% (25 total)</span>
+            </div>
+            <div style="font-size: 0.85rem; line-height: 1.4;">
+              • 25% trading fee discount<br>
+              • Priority customer support<br>
+              • Beta feature access<br>
+              • Monthly rewards
+            </div>
+          </div>
+
+          <div class="rarity-card" style="background: linear-gradient(45deg, #1E90FF, #00BFFF); padding: 1rem; border-radius: 12px; color: white;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+              <strong>💎 Rare</strong>
+              <span style="font-size: 0.9rem; opacity: 0.8;">14% (70 total)</span>
+            </div>
+            <div style="font-size: 0.85rem; line-height: 1.4;">
+              • 10% trading fee discount<br>
+              • Staking rewards boost<br>
+              • Community governance votes<br>
+              • Special events access
+            </div>
+          </div>
+
+          <div class="rarity-card" style="background: linear-gradient(45deg, #32CD32, #00FF00); padding: 1rem; border-radius: 12px; color: black;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+              <strong>🌟 Uncommon</strong>
+              <span style="font-size: 0.9rem; opacity: 0.8;">30% (150 total)</span>
+            </div>
+            <div style="font-size: 0.85rem; line-height: 1.4;">
+              • 5% trading fee discount<br>
+              • Weekly staking rewards<br>
+              • Community Discord access<br>
+              • Merchandise discounts
+            </div>
+          </div>
+
+          <div class="rarity-card" style="background: var(--bg-card); border: 1px solid var(--glass-border); padding: 1rem; border-radius: 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+              <strong>⚪ Common</strong>
+              <span style="font-size: 0.9rem; opacity: 0.8;">50% (250 total)</span>
+            </div>
+            <div style="font-size: 0.85rem; line-height: 1.4; color: var(--text-secondary);">
+              • Full marketplace access<br>
+              • Standard staking rewards<br>
+              • Community membership<br>
+              • Upgrade opportunities
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Bulls Row -->
+      <div class="creatures-row">
+        <h3 class="row-title">
+          <span class="emoji">🐂</span>
+          CanisterBulls Collection
+          <span class="collection-count">(250 Unique Bulls)</span>
+        </h3>
+        <p class="row-subtitle">Legendary Bulls holding ICP, POLY, BTC, and rare canisters</p>
+        <div class="horizontal-gallery" id="bulls-gallery">
+          <!-- Bulls will be loaded here dynamically -->
+        </div>
+      </div>
+
+      <!-- Bears Row -->
+      <div class="creatures-row">
+        <h3 class="row-title">
+          <span class="emoji">🐻</span>
+          CanisterBears Collection
+          <span class="collection-count">(250 Unique Bears)</span>
+        </h3>
+        <p class="row-subtitle">Mystical Bears wielding powerful canister magic</p>
+        <div class="horizontal-gallery" id="bears-gallery">
+          <!-- Bears will be loaded here dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- NEXUS ORDINALS Collection -->
+    <section id="nexus-ordinals" class="nexus-ordinals-section">
+      <h2 class="section-title">🦜🧙 NEXUS ORDINALS - World's Most Revolutionary NFT Collection</h2>
+      
+      <!-- Collection Stats -->
+      <div class="collection-stats" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; margin-bottom: 3rem; max-width: 1000px; margin-left: auto; margin-right: auto;">
+        <div class="stat-card" style="background: var(--glass-bg); padding: 1.5rem; border-radius: 16px; text-align: center;">
+          <div style="font-size: 2rem; color: var(--revolution-gold); font-weight: 700;">10</div>
+          <div style="color: var(--text-secondary);">Blockchain Variants</div>
+        </div>
+        <div class="stat-card" style="background: var(--glass-bg); padding: 1.5rem; border-radius: 16px; text-align: center;">
+          <div style="font-size: 2rem; color: var(--revolution-cyan); font-weight: 700;">10,000</div>
+          <div style="color: var(--text-secondary);">Max Supply</div>
+        </div>
+        <div class="stat-card" style="background: var(--glass-bg); padding: 1.5rem; border-radius: 16px; text-align: center;">
+          <div style="font-size: 2rem; color: var(--revolution-purple); font-weight: 700;">0.5₿</div>
+          <div style="color: var(--text-secondary);">Mint Price</div>
+        </div>
+        <div class="stat-card" style="background: var(--glass-bg); padding: 1.5rem; border-radius: 16px; text-align: center;">
+          <div style="font-size: 2rem; color: var(--revolution-pink); font-weight: 700;">34+</div>
+          <div style="color: var(--text-secondary);">Blockchains</div>
+        </div>
+        <div class="stat-card" style="background: var(--glass-bg); padding: 1.5rem; border-radius: 16px; text-align: center;">
+          <div style="font-size: 2rem; color: var(--revolution-green); font-weight: 700;">95%</div>
+          <div style="color: var(--text-secondary);">AI Intelligence</div>
+        </div>
+      </div>
+
+      <!-- Collection Description -->
+      <div style="text-align: center; margin-bottom: 3rem; max-width: 800px; margin-left: auto; margin-right: auto;">
+        <p style="color: var(--text-secondary); font-size: 1.1rem; line-height: 1.6;">
+          The world's most revolutionary NFT collection combining AI-animated characters, ancient wisdom, and cutting-edge blockchain technology. 
+          Each NEXUS ORDINAL features breathing animations, wing-flapping parrots, and color-changing effects powered by advanced SVG animations.
+        </p>
+        <div style="margin-top: 1rem;">
+          <span style="background: var(--revolution-gold); color: black; padding: 0.5rem 1rem; border-radius: 20px; font-weight: 600; margin: 0.25rem;">AI Enhanced</span>
+          <span style="background: var(--revolution-cyan); color: black; padding: 0.5rem 1rem; border-radius: 20px; font-weight: 600; margin: 0.25rem;">Cross-Chain</span>
+          <span style="background: var(--revolution-purple); color: white; padding: 0.5rem 1rem; border-radius: 20px; font-weight: 600; margin: 0.25rem;">Animated</span>
+          <span style="background: var(--revolution-pink); color: black; padding: 0.5rem 1rem; border-radius: 20px; font-weight: 600; margin: 0.25rem;">Revolutionary</span>
+        </div>
+      </div>
+
+      <!-- Rarity Filter -->
+      <div style="text-align: center; margin-bottom: 2rem;">
+        <div class="filter-buttons" style="display: inline-flex; gap: 1rem; background: var(--glass-bg); padding: 0.5rem; border-radius: 20px;">
+          <button class="filter-btn active" onclick="filterNexusOrdinals('all')" style="padding: 0.75rem 1.5rem; border: none; border-radius: 16px; background: var(--revolution-gold); color: black; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">All Variants</button>
+          <button class="filter-btn" onclick="filterNexusOrdinals('legendary')" style="padding: 0.75rem 1.5rem; border: none; border-radius: 16px; background: transparent; color: var(--text-primary); font-weight: 600; cursor: pointer; transition: all 0.3s ease;">Legendary</button>
+          <button class="filter-btn" onclick="filterNexusOrdinals('ultra-rare')" style="padding: 0.75rem 1.5rem; border: none; border-radius: 16px; background: transparent; color: var(--text-primary); font-weight: 600; cursor: pointer; transition: all 0.3s ease;">Ultra Rare</button>
+          <button class="filter-btn" onclick="filterNexusOrdinals('rare')" style="padding: 0.75rem 1.5rem; border: none; border-radius: 16px; background: transparent; color: var(--text-primary); font-weight: 600; cursor: pointer; transition: all 0.3s ease;">Rare</button>
+        </div>
+      </div>
+
+      <!-- NEXUS ORDINALS Grid -->
+      <div class="nft-grid" id="nexusOrdinalsGrid" style="display: flex; gap: 2rem; overflow-x: auto; padding-bottom: 1rem; scroll-behavior: smooth; margin-bottom: 3rem;">
+        <style>
+          #nexusOrdinalsGrid::-webkit-scrollbar {
+            height: 8px;
+          }
+          #nexusOrdinalsGrid::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+          }
+          #nexusOrdinalsGrid::-webkit-scrollbar-thumb {
+            background: var(--revolution-gold);
+            border-radius: 4px;
+          }
+          #nexusOrdinalsGrid::-webkit-scrollbar-thumb:hover {
+            background: var(--revolution-orange);
+          }
+          #nexusOrdinalsGrid .nft-card {
+            min-width: 300px;
+            flex-shrink: 0;
+          }
+        </style>
+        
+        <!-- AI Parrot Bitcoin (Legendary) -->
+        <div class="nft-card legendary" style="background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 16px; padding: 1.5rem; transition: all 0.3s ease; position: relative; overflow: hidden;" data-rarity="legendary">
+          <div style="position: absolute; top: 10px; right: 10px; background: linear-gradient(45deg, #FFD700, #FFA500); color: black; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.8rem; font-weight: 600;">LEGENDARY</div>
+          <img src="./assets/images/nfts/nexus-ordinals/ai-parrot-bitcoin.png" alt="AI Parrot Bitcoin" class="nft-image" style="width: 100%; height: 280px; object-fit: cover; border-radius: 12px; margin-bottom: 1rem;">
+          <h3 class="nft-title">AI Parrot Bitcoin #001</h3>
+          <p class="nft-id">Wing-flapping AI parrot with golden Bitcoin canister</p>
+          <div class="nft-traits">
+            <span class="trait-tag">AI Enhanced</span>
+            <span class="trait-tag">Wing Flapping</span>
+            <span class="trait-tag">Bitcoin Theme</span>
+            <span class="trait-tag">Golden Effects</span>
+          </div>
+          <div class="nft-price">
+            <span style="color: var(--revolution-gold); font-weight: 600;">0.5 ckBTC</span>
+            <button class="buy-button" onclick="mintNexusOrdinal('bitcoin', 'ai-parrot')" style="background: var(--revolution-gold); color: black; border: none; padding: 0.75rem 1.5rem; border-radius: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">Mint Now</button>
+          </div>
+        </div>
+
+        <!-- Confucius Ethereum (Legendary) -->
+        <div class="nft-card legendary" style="background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 16px; padding: 1.5rem; transition: all 0.3s ease; position: relative; overflow: hidden;" data-rarity="legendary">
+          <div style="position: absolute; top: 10px; right: 10px; background: linear-gradient(45deg, #FFD700, #FFA500); color: black; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.8rem; font-weight: 600;">LEGENDARY</div>
+          <img src="./assets/images/nfts/nexus-ordinals/confucius-ethereum.png" alt="Confucius Ethereum" class="nft-image" style="width: 100%; height: 280px; object-fit: cover; border-radius: 12px; margin-bottom: 1rem;">
+          <h3 class="nft-title">Confucius Ethereum #002</h3>
+          <p class="nft-id">Breathing wisdom with glowing ETH canister</p>
+          <div class="nft-traits">
+            <span class="trait-tag">Ancient Wisdom</span>
+            <span class="trait-tag">Breathing Animation</span>
+            <span class="trait-tag">Ethereum Theme</span>
+            <span class="trait-tag">Glowing Effects</span>
+          </div>
+          <div class="nft-price">
+            <span style="color: var(--revolution-gold); font-weight: 600;">0.5 ckBTC</span>
+            <button class="buy-button" onclick="mintNexusOrdinal('ethereum', 'confucius')" style="background: var(--revolution-gold); color: black; border: none; padding: 0.75rem 1.5rem; border-radius: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">Mint Now</button>
+          </div>
+        </div>
+
+        <!-- AI Parrot Solana (Ultra Rare) -->
+        <div class="nft-card ultra-rare" style="background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 16px; padding: 1.5rem; transition: all 0.3s ease; position: relative; overflow: hidden;" data-rarity="ultra-rare">
+          <div style="position: absolute; top: 10px; right: 10px; background: linear-gradient(45deg, #8A2BE2, #9370DB); color: white; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.8rem; font-weight: 600;">ULTRA RARE</div>
+          <img src="./assets/images/nfts/nexus-ordinals/ai-parrot-solana.png" alt="AI Parrot Solana" class="nft-image" style="width: 100%; height: 280px; object-fit: cover; border-radius: 12px; margin-bottom: 1rem;">
+          <h3 class="nft-title">AI Parrot Solana #003</h3>
+          <p class="nft-id">Lightning-fast AI parrot with speed effects</p>
+          <div class="nft-traits">
+            <span class="trait-tag">AI Enhanced</span>
+            <span class="trait-tag">Speed Effects</span>
+            <span class="trait-tag">Solana Theme</span>
+            <span class="trait-tag">65K TPS</span>
+          </div>
+          <div class="nft-price">
+            <span style="color: var(--revolution-purple); font-weight: 600;">0.5 ckBTC</span>
+            <button class="buy-button" onclick="mintNexusOrdinal('solana', 'ai-parrot')" style="background: var(--revolution-purple); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">Mint Now</button>
+          </div>
+        </div>
+
+        <!-- Confucius ICP (Legendary) -->
+        <div class="nft-card legendary" style="background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 16px; padding: 1.5rem; transition: all 0.3s ease; position: relative; overflow: hidden;" data-rarity="legendary">
+          <div style="position: absolute; top: 10px; right: 10px; background: linear-gradient(45deg, #FFD700, #FFA500); color: black; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.8rem; font-weight: 600;">LEGENDARY</div>
+          <img src="./assets/images/nfts/nexus-ordinals/confucius-icp.png" alt="Confucius ICP" class="nft-image" style="width: 100%; height: 280px; object-fit: cover; border-radius: 12px; margin-bottom: 1rem;">
+          <h3 class="nft-title">Confucius ICP #004</h3>
+          <p class="nft-id">Ancient wisdom meets Internet Computer</p>
+          <div class="nft-traits">
+            <span class="trait-tag">Ancient Wisdom</span>
+            <span class="trait-tag">Internet Computer</span>
+            <span class="trait-tag">Rainbow Theme</span>
+            <span class="trait-tag">Infinity Symbol</span>
+          </div>
+          <div class="nft-price">
+            <span style="color: var(--revolution-gold); font-weight: 600;">0.5 ckBTC</span>
+            <button class="buy-button" onclick="mintNexusOrdinal('icp', 'confucius')" style="background: var(--revolution-gold); color: black; border: none; padding: 0.75rem 1.5rem; border-radius: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">Mint Now</button>
+          </div>
+        </div>
+
+        <!-- Confucius Polygon (Ultra Rare) -->
+        <div class="nft-card ultra-rare" style="background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 16px; padding: 1.5rem; transition: all 0.3s ease; position: relative; overflow: hidden;" data-rarity="ultra-rare">
+          <div style="position: absolute; top: 10px; right: 10px; background: linear-gradient(45deg, #8A2BE2, #9370DB); color: white; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.8rem; font-weight: 600;">ULTRA RARE</div>
+          <img src="./assets/images/nfts/nexus-ordinals/confucius-polygon.png" alt="Confucius Polygon" class="nft-image" style="width: 100%; height: 280px; object-fit: cover; border-radius: 12px; margin-bottom: 1rem;">
+          <h3 class="nft-title">Confucius Polygon #005</h3>
+          <p class="nft-id">Multi-sided philosophy with purple theme</p>
+          <div class="nft-traits">
+            <span class="trait-tag">Ancient Wisdom</span>
+            <span class="trait-tag">Multi-Sided</span>
+            <span class="trait-tag">Polygon Theme</span>
+            <span class="trait-tag">Purple Effects</span>
+          </div>
+          <div class="nft-price">
+            <span style="color: var(--revolution-purple); font-weight: 600;">0.5 ckBTC</span>
+            <button class="buy-button" onclick="mintNexusOrdinal('polygon', 'confucius')" style="background: var(--revolution-purple); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">Mint Now</button>
+          </div>
+        </div>
+
+        <!-- AI Parrot Arbitrum (Rare) -->
+        <div class="nft-card rare" style="background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 16px; padding: 1.5rem; transition: all 0.3s ease; position: relative; overflow: hidden;" data-rarity="rare">
+          <div style="position: absolute; top: 10px; right: 10px; background: linear-gradient(45deg, #00D4AA, #20B2AA); color: black; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.8rem; font-weight: 600;">RARE</div>
+          <img src="./assets/images/nfts/nexus-ordinals/ai-parrot-arbitrum.png" alt="AI Parrot Arbitrum" class="nft-image" style="width: 100%; height: 280px; object-fit: cover; border-radius: 12px; margin-bottom: 1rem;">
+          <h3 class="nft-title">AI Parrot Arbitrum #006</h3>
+          <p class="nft-id">Layer 2 optimized with blue effects</p>
+          <div class="nft-traits">
+            <span class="trait-tag">AI Enhanced</span>
+            <span class="trait-tag">Layer 2</span>
+            <span class="trait-tag">Arbitrum Theme</span>
+            <span class="trait-tag">Blue Effects</span>
+          </div>
+          <div class="nft-price">
+            <span style="color: var(--revolution-cyan); font-weight: 600;">0.5 ckBTC</span>
+            <button class="buy-button" onclick="mintNexusOrdinal('arbitrum', 'ai-parrot')" style="background: var(--revolution-cyan); color: black; border: none; padding: 0.75rem 1.5rem; border-radius: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">Mint Now</button>
+          </div>
+        </div>
+
+        <!-- Confucius Avalanche (Ultra Rare) -->
+        <div class="nft-card ultra-rare" style="background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 16px; padding: 1.5rem; transition: all 0.3s ease; position: relative; overflow: hidden;" data-rarity="ultra-rare">
+          <div style="position: absolute; top: 10px; right: 10px; background: linear-gradient(45deg, #8A2BE2, #9370DB); color: white; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.8rem; font-weight: 600;">ULTRA RARE</div>
+          <img src="./assets/images/nfts/nexus-ordinals/confucius-avalanche.png" alt="Confucius Avalanche" class="nft-image" style="width: 100%; height: 280px; object-fit: cover; border-radius: 12px; margin-bottom: 1rem;">
+          <h3 class="nft-title">Confucius Avalanche #007</h3>
+          <p class="nft-id">Mountain wisdom with snowy effects</p>
+          <div class="nft-traits">
+            <span class="trait-tag">Ancient Wisdom</span>
+            <span class="trait-tag">Mountain Theme</span>
+            <span class="trait-tag">Avalanche Chain</span>
+            <span class="trait-tag">Snowy Effects</span>
+          </div>
+          <div class="nft-price">
+            <span style="color: var(--revolution-purple); font-weight: 600;">0.5 ckBTC</span>
+            <button class="buy-button" onclick="mintNexusOrdinal('avalanche', 'confucius')" style="background: var(--revolution-purple); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">Mint Now</button>
+          </div>
+        </div>
+
+        <!-- AI Parrot BNB (Rare) -->
+        <div class="nft-card rare" style="background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 16px; padding: 1.5rem; transition: all 0.3s ease; position: relative; overflow: hidden;" data-rarity="rare">
+          <div style="position: absolute; top: 10px; right: 10px; background: linear-gradient(45deg, #00D4AA, #20B2AA); color: black; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.8rem; font-weight: 600;">RARE</div>
+          <img src="./assets/images/nfts/nexus-ordinals/ai-parrot-bnb.png" alt="AI Parrot BNB" class="nft-image" style="width: 100%; height: 280px; object-fit: cover; border-radius: 12px; margin-bottom: 1rem;">
+          <h3 class="nft-title">AI Parrot BNB #008</h3>
+          <p class="nft-id">Golden speed with diamond wing effects</p>
+          <div class="nft-traits">
+            <span class="trait-tag">AI Enhanced</span>
+            <span class="trait-tag">Golden Speed</span>
+            <span class="trait-tag">BNB Chain</span>
+            <span class="trait-tag">Diamond Wings</span>
+          </div>
+          <div class="nft-price">
+            <span style="color: var(--revolution-cyan); font-weight: 600;">0.5 ckBTC</span>
+            <button class="buy-button" onclick="mintNexusOrdinal('bnb', 'ai-parrot')" style="background: var(--revolution-cyan); color: black; border: none; padding: 0.75rem 1.5rem; border-radius: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">Mint Now</button>
+          </div>
+        </div>
+
+        <!-- Confucius Optimism (Legendary) -->
+        <div class="nft-card legendary" style="background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 16px; padding: 1.5rem; transition: all 0.3s ease; position: relative; overflow: hidden;" data-rarity="legendary">
+          <div style="position: absolute; top: 10px; right: 10px; background: linear-gradient(45deg, #FFD700, #FFA500); color: black; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.8rem; font-weight: 600;">LEGENDARY</div>
+          <img src="./assets/images/nfts/nexus-ordinals/confucius-optimism.png" alt="Confucius Optimism" class="nft-image" style="width: 100%; height: 280px; object-fit: cover; border-radius: 12px; margin-bottom: 1rem;">
+          <h3 class="nft-title">Confucius Optimism #009</h3>
+          <p class="nft-id">Joyful wisdom with flowing beard</p>
+          <div class="nft-traits">
+            <span class="trait-tag">Ancient Wisdom</span>
+            <span class="trait-tag">Joyful Spirit</span>
+            <span class="trait-tag">Optimism Chain</span>
+            <span class="trait-tag">Flowing Beard</span>
+          </div>
+          <div class="nft-price">
+            <span style="color: var(--revolution-gold); font-weight: 600;">0.5 ckBTC</span>
+            <button class="buy-button" onclick="mintNexusOrdinal('optimism', 'confucius')" style="background: var(--revolution-gold); color: black; border: none; padding: 0.75rem 1.5rem; border-radius: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">Mint Now</button>
+          </div>
+        </div>
+
+        <!-- AI Parrot Base (Ultra Rare) -->
+        <div class="nft-card ultra-rare" style="background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 16px; padding: 1.5rem; transition: all 0.3s ease; position: relative; overflow: hidden;" data-rarity="ultra-rare">
+          <div style="position: absolute; top: 10px; right: 10px; background: linear-gradient(45deg, #8A2BE2, #9370DB); color: white; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.8rem; font-weight: 600;">ULTRA RARE</div>
+          <img src="./assets/images/nfts/nexus-ordinals/ai-parrot-base.png" alt="AI Parrot Base" class="nft-image" style="width: 100%; height: 280px; object-fit: cover; border-radius: 12px; margin-bottom: 1rem;">
+          <h3 class="nft-title">AI Parrot Base #010</h3>
+          <p class="nft-id">Foundation-building with grid patterns</p>
+          <div class="nft-traits">
+            <span class="trait-tag">AI Enhanced</span>
+            <span class="trait-tag">Foundation Grid</span>
+            <span class="trait-tag">Base Chain</span>
+            <span class="trait-tag">Stable Flight</span>
+          </div>
+          <div class="nft-price">
+            <span style="color: var(--revolution-purple); font-weight: 600;">0.5 ckBTC</span>
+            <button class="buy-button" onclick="mintNexusOrdinal('base', 'ai-parrot')" style="background: var(--revolution-purple); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">Mint Now</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Mint All Button -->
+      <div style="text-align: center; margin-bottom: 3rem;">
+        <button onclick="mintRandomNexusOrdinal()" style="background: linear-gradient(45deg, var(--revolution-gold), var(--revolution-purple)); color: white; border: none; padding: 1rem 2rem; font-size: 1.1rem; font-weight: 600; border-radius: 20px; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 10px 30px rgba(255, 215, 0, 0.3);">
+          🎲 Mint Random NEXUS ORDINAL
+        </button>
+        <p style="color: var(--text-secondary); margin-top: 0.5rem; font-size: 0.9rem;">
+          Each mint is a surprise! Get a random blockchain variant with AI-enhanced rarity.
+        </p>
+      </div>
+
+    </section>
+
+    <!-- AI-Powered Universal Marketplace -->
+    <section id="trading-floor" class="trading-floor">
+      <h2 class="section-title">🤖🌐 AI-Powered Universal Marketplace</h2>
+      <p style="text-align: center; color: var(--text-secondary); margin-bottom: 2rem;">
+        The world's first AI-curated NFT marketplace. Discover, analyze, and trade ANY NFT from ANY blockchain with intelligent recommendations.
+      </p>
+      
+      <!-- AI Search & Discovery Bar -->
+      <div class="ai-search-container" style="max-width: 800px; margin: 0 auto 3rem; position: relative;">
+        <div class="ai-search-bar" style="display: flex; background: var(--glass-bg); border-radius: 20px; padding: 1rem; border: 1px solid var(--glass-border);">
+          <div class="ai-icon" style="color: var(--revolution-gold); font-size: 1.5rem; margin-right: 1rem;">🤖</div>
+          <input type="text" id="aiSearchInput" placeholder="Ask AI: 'Show me undervalued space-themed NFTs' or 'Find NFTs similar to CryptoPunks across all chains'" 
+                 style="flex: 1; background: transparent; border: none; color: var(--text-primary); font-size: 1rem; outline: none;" />
+          <button onclick="performAISearch()" style="background: var(--revolution-gold); color: black; border: none; padding: 0.75rem 1.5rem; border-radius: 12px; font-weight: 600; cursor: pointer; margin-left: 1rem;">
+            ✨ AI Search
+          </button>
+        </div>
+        
+        <!-- AI Suggestion Pills -->
+        <div class="ai-suggestions" style="display: flex; gap: 1rem; margin-top: 1rem; justify-content: center; flex-wrap: wrap;">
+          <button onclick="performAISuggestion('trending')" class="suggestion-pill" style="background: rgba(255, 215, 0, 0.1); border: 1px solid rgba(255, 215, 0, 0.3); color: var(--revolution-gold); padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.9rem; cursor: pointer;">
+            📈 Trending Now
+          </button>
+          <button onclick="performAISuggestion('undervalued')" class="suggestion-pill" style="background: rgba(0, 210, 255, 0.1); border: 1px solid rgba(0, 210, 255, 0.3); color: var(--revolution-blue); padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.9rem; cursor: pointer;">
+            � Undervalued Gems  
+          </button>
+          <button onclick="performAISuggestion('portfolio')" class="suggestion-pill" style="background: rgba(138, 43, 226, 0.1); border: 1px solid rgba(138, 43, 226, 0.3); color: var(--revolution-purple); padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.9rem; cursor: pointer;">
+            🎨 For My Portfolio
+          </button>
+          <button onclick="performAISuggestion('arbitrage')" class="suggestion-pill" style="background: rgba(0, 255, 136, 0.1); border: 1px solid rgba(0, 255, 136, 0.3); color: var(--revolution-green); padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.9rem; cursor: pointer;">
+            ⚡ Cross-Chain Arbitrage
+          </button>
+        </div>
+      </div>
+
+      <!-- AI-Powered Universal NFT Grid -->
+      <div class="universal-nft-grid" id="universalNFTGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 2rem; margin-bottom: 3rem;">
+        
+        <!-- AI will populate this grid with NFTs from ALL chains -->
+        <div class="loading-state" style="grid-column: 1 / -1; text-align: center; padding: 4rem; color: var(--text-secondary);">
+          <div style="font-size: 3rem; margin-bottom: 1rem;">🤖</div>
+          <h3>AI is curating NFTs from all blockchains...</h3>
+          <p>Bitcoin Ordinals • Ethereum • Solana • Internet Computer • Polygon • Arbitrum • Base</p>
+          <button onclick="loadUniversalNFTs()" style="background: var(--revolution-gold); color: black; border: none; padding: 1rem 2rem; border-radius: 12px; font-weight: 600; cursor: pointer; margin-top: 2rem;">
+            🚀 Start AI Discovery
+          </button>
+        </div>
+      </div>
+
+      <!-- AI Analytics Dashboard -->
+      <div class="ai-analytics" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-bottom: 3rem;">
+        <div class="analytics-card" style="background: var(--glass-bg); padding: 2rem; border-radius: 16px; text-align: center;">
+          <div style="font-size: 2.5rem; margin-bottom: 1rem;">🧠</div>
+          <h4 style="color: var(--revolution-gold); margin-bottom: 0.5rem;">AI Confidence</h4>
+          <div style="font-size: 1.5rem; font-weight: 700;" id="aiConfidence">--</div>
+          <p style="color: var(--text-secondary); font-size: 0.9rem;">Recommendation accuracy</p>
+        </div>
+        
+        <div class="analytics-card" style="background: var(--glass-bg); padding: 2rem; border-radius: 16px; text-align: center;">
+          <div style="font-size: 2.5rem; margin-bottom: 1rem;">🌐</div>
+          <h4 style="color: var(--revolution-blue); margin-bottom: 0.5rem;">Chains Analyzed</h4>
+          <div style="font-size: 1.5rem; font-weight: 700;" id="chainsAnalyzed">7</div>
+          <p style="color: var(--text-secondary); font-size: 0.9rem;">Real-time cross-chain data</p>
+        </div>
+        
+        <div class="analytics-card" style="background: var(--glass-bg); padding: 2rem; border-radius: 16px; text-align: center;">
+          <div style="font-size: 2.5rem; margin-bottom: 1rem;">⚡</div>
+          <h4 style="color: var(--revolution-green); margin-bottom: 0.5rem;">Response Time</h4>
+          <div style="font-size: 1.5rem; font-weight: 700;" id="responseTime">< 2s</div>
+          <p style="color: var(--text-secondary); font-size: 0.9rem;">Lightning-fast AI processing</p>
+        </div>
+        
+        <div class="analytics-card" style="background: var(--glass-bg); padding: 2rem; border-radius: 16px; text-align: center;">
+          <div style="font-size: 2.5rem; margin-bottom: 1rem;">💰</div>
+          <h4 style="color: var(--revolution-purple); margin-bottom: 0.5rem;">Savings Found</h4>
+          <div style="font-size: 1.5rem; font-weight: 700;" id="savingsFound">$0</div>
+          <p style="color: var(--text-secondary); font-size: 0.9rem;">Cross-chain arbitrage opportunities</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Multi-Token Payment Modal -->
+    <div class="payment-modal" id="paymentModal">
+      <div class="payment-modal-content">
+        <button class="close-modal" onclick="closePaymentModal()">×</button>
+        
+        <div class="payment-modal-header">
+          <h2 class="payment-modal-title">💰 Choose Payment Token</h2>
+          <p class="payment-modal-subtitle">Pay with any token - auto-converted to ckBTC</p>
+        </div>
+
+        <div class="creature-info" id="modalCreatureInfo">
+          <!-- Creature info will be populated here -->
+        </div>
+
+        <div class="token-grid" id="tokenGrid">
+          <!-- Token options will be populated here -->
+        </div>
+
+        <div class="payment-summary" id="paymentSummary" style="display: none;">
+          <div class="payment-row">
+            <span>NFT Price:</span>
+            <span id="nftPrice">--</span>
+          </div>
+          <div class="payment-row">
+            <span>Selected Token:</span>
+            <span id="selectedTokenDisplay">--</span>
+          </div>
+          <div class="payment-row">
+            <span>You Pay:</span>
+            <span id="tokenAmount">--</span>
+          </div>
+          <div class="payment-row" id="swapFeeRow" style="display: none;">
+            <span>Swap Fee (~0.3%):</span>
+            <span id="swapFee">--</span>
+          </div>
+          <div class="payment-row">
+            <span>Total Cost:</span>
+            <span id="totalCost">--</span>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="modal-btn modal-btn-secondary" onclick="closePaymentModal()">Cancel</button>
+          <button class="modal-btn modal-btn-primary" id="confirmPaymentBtn" onclick="confirmTokenPayment()" disabled>
+            💎 Purchase NFT
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Revolutionary JavaScript -->
+  <script>
+    // Simplified Revolutionary Marketplace without external dependencies
+    const revolutionaryState = {
+      bulls: [],
+      bears: [],
+      loadingBulls: true,
+      loadingBears: true,
+      currentCategory: 'canister-creatures'
+    };
+
+    // Load CanisterCreatures Data - SIMPLIFIED AND AUTOMATIC
+    async function loadCanisterCreatures() {
+      console.log('🐂🐻 STARTING: Loading CanisterCreatures Bulls and Bears...');
+      
+      try {
+        console.log('📊 Loading Bulls (1-250) and Bears (251-500)...');
+        
+        // Load Bulls (1-250)
+        const bullsPromises = Array.from({length: 250}, (_, i) => 
+          loadCreature(i + 1, 'bull')
+        );
+        
+        // Load Bears (251-500)  
+        const bearsPromises = Array.from({length: 250}, (_, i) => 
+          loadCreature(i + 251, 'bear')
+        );
+
+        console.log('⏳ Loading all 500 creatures in parallel...');
+        
+        // Load all creatures in parallel
+        const [bulls, bears] = await Promise.all([
+          Promise.all(bullsPromises),
+          Promise.all(bearsPromises)
+        ]);
+
+        console.log(`✅ Raw results: ${bulls.length} bulls, ${bears.length} bears`);
+
+        revolutionaryState.bulls = bulls.filter(bull => bull !== null);
+        revolutionaryState.bears = bears.filter(bear => bear !== null);
+        revolutionaryState.loadingBulls = false;
+        revolutionaryState.loadingBears = false;
+
+        console.log(`🎯 Filtered results: ${revolutionaryState.bulls.length} bulls, ${revolutionaryState.bears.length} bears`);
+
+        // Render galleries
+        console.log('🎨 Rendering galleries...');
+        renderCreatureGallery('bulls-gallery', revolutionaryState.bulls);
+        renderCreatureGallery('bears-gallery', revolutionaryState.bears);
+
+        console.log(`🚀 SUCCESS: Loaded ${revolutionaryState.bulls.length} Bulls and ${revolutionaryState.bears.length} Bears!`);
+        
+      } catch (error) {
+        console.error('❌ ERROR loading CanisterCreatures:', error);
+        showErrorMessage('Failed to load CanisterCreatures collection');
+      }
+    }
+
+    // Load Nexus Ordinals Data - AI Parrots & Confucius
+    async function loadNexusOrdinals() {
+      console.log('🦜🧙 STARTING: Loading Nexus Ordinals Collection...');
+      
+      try {
+        const nexusMetadataFiles = [
+          'ai-parrot-bitcoin',
+          'ai-parrot-solana', 
+          'ai-parrot-arbitrum',
+          'ai-parrot-base',
+          'ai-parrot-bnb',
+          'confucius-ethereum',
+          'confucius-icp',
+          'confucius-polygon',
+          'confucius-avalanche',
+          'confucius-optimism'
+        ];
+
+        console.log('📊 Loading 10 Nexus Ordinals...');
+        
+        // Load all Nexus Ordinals in parallel
+        const nexusPromises = nexusMetadataFiles.map((filename, index) => 
+          loadNexusOrdinal(filename, index + 1)
+        );
+
+        console.log('⏳ Loading all 10 Nexus Ordinals in parallel...');
+        
+        const nexusOrdinals = await Promise.all(nexusPromises);
+        const validOrdinals = nexusOrdinals.filter(ordinal => ordinal !== null);
+
+        console.log(`✅ Loaded ${validOrdinals.length} Nexus Ordinals successfully!`);
+
+        // Render the Nexus Ordinals gallery
+        console.log('🎨 Rendering Nexus Ordinals gallery...');
+        renderNexusOrdinalsGallery('nexusOrdinalsGrid', validOrdinals);
+
+        console.log(`🚀 SUCCESS: Loaded ${validOrdinals.length} Nexus Ordinals!`);
+        
+      } catch (error) {
+        console.error('❌ ERROR loading Nexus Ordinals:', error);
+        showErrorMessage('Failed to load Nexus Ordinals collection');
+      }
+    }
+
+    // Load individual Nexus Ordinal data
+    async function loadNexusOrdinal(filename, id) {
+      try {
+        console.log(`🔍 Loading Nexus Ordinal ${filename}...`);
+        
+        // Load metadata
+        const metadataPath = `./nexus-ordinals-collection/metadata/${filename}.json`;
+        console.log(`📂 Fetching metadata: ${metadataPath}`);
+        
+        const metadataResponse = await fetch(metadataPath);
+        if (!metadataResponse.ok) {
+          console.error(`❌ Metadata not found for ${filename}: ${metadataResponse.status}`);
+          throw new Error(`Metadata not found for ${filename}`);
+        }
+        
+        const metadata = await metadataResponse.json();
+        console.log(`✅ Loaded metadata for ${metadata.name}`);
+        
+        // Build Nexus Ordinal object
+        const ordinal = {
+          id: id,
+          name: metadata.name,
+          description: metadata.description,
+          image: metadata.image,
+          attributes: metadata.attributes,
+          collection: metadata.collection,
+          blockchain: metadata.blockchain,
+          creator: metadata.creator,
+          edition: metadata.edition,
+          totalSupply: metadata.total_supply,
+          rarity: metadata.attributes.find(attr => attr.trait_type === 'Rarity')?.value || 'Epic',
+          character: metadata.attributes.find(attr => attr.trait_type === 'Character')?.value || 'Unknown',
+          blockchainType: metadata.attributes.find(attr => attr.trait_type === 'Blockchain')?.value || 'Unknown',
+          mintPrice: 0.5, // Standard price for Nexus Ordinals
+          minted: false, // All start as unminted
+          listed: true
+        };
+        
+        console.log(`🎯 Created Nexus Ordinal: ${ordinal.name} (${ordinal.rarity})`);
+        return ordinal;
+      } catch (error) {
+        console.error(`❌ Failed to load Nexus Ordinal ${filename}:`, error);
+        return null;
+      }
+    }
+
+    // Load individual creature data
+    async function loadCreature(id, type) {
+      try {
+        console.log(`🔍 Loading creature ${id} (${type})...`);
+        
+        // Load metadata
+        const metadataPath = `./authentic-ordinal-collection/metadata/ordinal-${String(id).padStart(3, '0')}.json`;
+        console.log(`📂 Fetching metadata: ${metadataPath}`);
+        
+        const metadataResponse = await fetch(metadataPath);
+        if (!metadataResponse.ok) {
+          console.error(`❌ Metadata not found for ${id}: ${metadataResponse.status}`);
+          throw new Error(`Metadata not found for ${id}`);
+        }
+        
+        const metadata = await metadataResponse.json();
+        console.log(`✅ Loaded metadata for ${metadata.name}`);
+        
+        // Build creature object
+        const imagePath = `./authentic-ordinal-collection/generated-variations/ordinal-${String(id).padStart(3, '0')}.png`;
+        console.log(`🖼️ Image path: ${imagePath}`);
+        
+        const creature = {
+          id: id,
+          name: metadata.name,
+          description: metadata.description,
+          image: imagePath,
+          attributes: metadata.attributes,
+          type: type,
+          rarity: calculateRarity(metadata.attributes),
+          mintPrice: generateMintPrice(type, calculateRarity(metadata.attributes)),
+          minted: metadata.minted || false, // All start as unminted
+          listed: true, // ALL creatures are available to mint
+          ordinalId: `#${id.toString().padStart(6, '0')}`,
+          blockchain: 'Bitcoin Ordinals',
+          utility: getRarityPerks(calculateRarity(metadata.attributes))
+        };
+        
+        console.log(`🎯 Created creature: ${creature.name} (${creature.rarity})`);
+        return creature;
+      } catch (error) {
+        console.error(`❌ Failed to load creature ${id}:`, error);
+        return null;
+      }
+    }
+
+    // Calculate rarity based on traits with proper distribution
+    function calculateRarity(attributes) {
+      // Get rarity from metadata if available
+      const rarityAttr = attributes.find(attr => attr.trait_type === 'Rarity');
+      if (rarityAttr) {
+        return rarityAttr.value;
+      }
+
+      // Determine rarity based on traits and ID for consistent distribution
+      const creatureId = parseInt(attributes.find(attr => attr.trait_type === 'ID')?.value || '0');
+      
+      // Legendary: 1% (5 total) - IDs ending in 00, 25, 50, 75, 99
+      if ([100, 125, 150, 175, 199, 300, 325, 350, 375, 399, 500].includes(creatureId)) {
+        return 'Legendary';
+      }
+      
+      // Epic: 5% (25 total) - Special combinations
+      const outfit = attributes.find(attr => attr.trait_type === 'Outfit')?.value || '';
+      const canisterToken = attributes.find(attr => attr.trait_type === 'Canister Token')?.value || '';
+      
+      if ((outfit === 'Royal' || outfit === 'Wizard') && ['ICP', 'BTC', 'POLY'].includes(canisterToken)) {
+        return 'Epic';
+      }
+      
+      // Rare: 14% (70 total) - Premium combinations
+      if (outfit === 'Royal' || outfit === 'Wizard' || canisterToken === 'ICP' || canisterToken === 'BTC') {
+        return 'Rare';
+      }
+      
+      // Uncommon: 30% (150 total) - Good combinations
+      if (outfit !== 'Basic' || canisterToken !== 'GENERIC') {
+        return 'Uncommon';
+      }
+      
+      // Common: 50% (250 total) - Standard
+      return 'Common';
+    }
+
+    // Generate mint prices based on rarity
+    function generateMintPrice(type, rarity) {
+      const basePrices = {
+        'Legendary': 0.5,   // $500 worth
+        'Epic': 0.2,        // $200 worth  
+        'Rare': 0.1,        // $100 worth
+        'Uncommon': 0.05,   // $50 worth
+        'Common': 0.05      // $50 worth (standard mint price)
+      };
+      
+      return basePrices[rarity] || 0.05;
+    }
+
+    // Get rarity perks for utility display
+    function getRarityPerks(rarity) {
+      const perks = {
+        'Legendary': [
+          'Free .btc domain ($500 value)',
+          '50% trading fee discount',
+          'VIP marketplace access',
+          'Exclusive airdrops'
+        ],
+        'Epic': [
+          '25% trading fee discount',
+          'Priority customer support', 
+          'Beta feature access',
+          'Monthly rewards'
+        ],
+        'Rare': [
+          '10% trading fee discount',
+          'Staking rewards boost',
+          'Community governance votes',
+          'Special events access'
+        ],
+        'Uncommon': [
+          '5% trading fee discount',
+          'Weekly staking rewards',
+          'Community Discord access',
+          'Merchandise discounts'
+        ],
+        'Common': [
+          'Full marketplace access',
+          'Standard staking rewards',
+          'Community membership',
+          'Upgrade opportunities'
+        ]
+      };
+      
+      return perks[rarity] || perks['Common'];
+    }
+
+    // Generate mint price based on type and rarity
+    function generateMintPrice(type, rarity) {
+      const basePrice = 0.001; // Base price in BTC
+      const rarityMultipliers = {
+        'Legendary': 10.0,
+        'Epic': 5.0,
+        'Rare': 2.5,
+        'Uncommon': 1.5,
+        'Common': 1.0
+      };
+      const typeMultipliers = {
+        'bull': 1.2,
+        'bear': 1.0
+      };
+      
+      return basePrice * (rarityMultipliers[rarity] || 1.0) * (typeMultipliers[type] || 1.0);
+    }
+
+    // Show error message
+    function showErrorMessage(message) {
+      console.error('🚨 Error:', message);
+      const errorDiv = document.createElement('div');
+      errorDiv.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: #ff4444;
+        color: white;
+        padding: 1rem;
+        border-radius: 8px;
+        z-index: 10000;
+        max-width: 300px;
+      `;
+      errorDiv.textContent = message;
+      document.body.appendChild(errorDiv);
+      
+      setTimeout(() => {
+        errorDiv.remove();
+      }, 5000);
+    }
+
+    // Get rarity colors
+    function getRarityColor(rarity) {
+      const colors = {
+        'Legendary': '#FFD700',
+        'Epic': '#8A2BE2',
+        'Rare': '#1E90FF',
+        'Uncommon': '#32CD32',
+        'Common': '#CCCCCC'
+      };
+      return colors[rarity] || colors['Common'];
+    }
+
+    // Get rarity gradients
+    function getRarityGradient(rarity) {
+      const gradients = {
+        'Legendary': 'linear-gradient(45deg, #FFD700, #FFA500)',
+        'Epic': 'linear-gradient(45deg, #8A2BE2, #9932CC)',
+        'Rare': 'linear-gradient(45deg, #1E90FF, #00BFFF)',
+        'Uncommon': 'linear-gradient(45deg, #32CD32, #00FF00)',
+        'Common': 'var(--glass-bg)'
+      };
+      return gradients[rarity] || gradients['Common'];
+    }
+
+    // Render creature gallery
+    function renderCreatureGallery(containerId, creatures) {
+      console.log(`🎨 Rendering gallery ${containerId} with ${creatures.length} creatures`);
+      const container = document.getElementById(containerId);
+      
+      if (!container) {
+        console.error(`❌ Container ${containerId} not found!`);
+        return;
+      }
+      
+      if (creatures.length === 0) {
+        container.innerHTML = `
+          <div style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+            Loading ${containerId.includes('bulls') ? 'Bulls' : 'Bears'}...
+          </div>
+        `;
+        return;
+      }
+
+      console.log(`✅ Container found: ${containerId}, rendering ${creatures.length} creatures`);
+
+      container.innerHTML = creatures.map(creature => {
+        console.log(`🎯 Rendering creature: ${creature.name} with image ${creature.image}`);
+        return `
+        <div class="nft-card" onclick="viewCreature(${creature.id})" style="background: ${getRarityGradient(creature.rarity)};">
+          <div style="position: relative;">
+            <img src="${creature.image}" alt="${creature.name}" class="nft-image" 
+                 onerror="console.error('Failed to load image: ${creature.image}'); this.src='./src/poly_frontend_canister/dist/assets/images/placeholder-nft.png'">
+            <div style="position: absolute; top: 0.5rem; right: 0.5rem; background: rgba(0,0,0,0.8); padding: 0.25rem 0.5rem; border-radius: 12px; color: white; font-size: 0.8rem;">
+              ₿
+            </div>
+            ${creature.rarity === 'Legendary' || creature.rarity === 'Epic' ? 
+              `<div style="position: absolute; top: 0.5rem; left: 0.5rem; background: ${getRarityGradient(creature.rarity)}; padding: 0.25rem 0.5rem; border-radius: 12px; color: ${creature.rarity === 'Legendary' ? 'black' : 'white'}; font-weight: 600; font-size: 0.7rem; text-transform: uppercase;">${creature.rarity}</div>` : 
+              ''}
+          </div>
+          <div class="nft-title">${creature.name}</div>
+          <div class="nft-id" style="display: flex; justify-content: space-between; align-items: center;">
+            <span>${creature.ordinalId}</span>
+            <span style="color: ${getRarityColor(creature.rarity)}; font-weight: 600;">${creature.rarity}</span>
+          </div>
+          <div class="nft-traits">
+            ${creature.attributes.slice(0, 3).map(attr => 
+              `<span class="trait-tag">${attr.value}</span>`
+            ).join('')}
+          </div>
+          <div class="nft-utility" style="margin: 0.5rem 0; padding: 0.5rem; background: rgba(0,0,0,0.3); border-radius: 8px;">
+            <div style="font-size: 0.7rem; color: var(--text-secondary); margin-bottom: 0.25rem;">🎯 Utility:</div>
+            <div style="font-size: 0.7rem; color: var(--text-primary);">${creature.utility.slice(0, 2).join(' • ')}</div>
+          </div>
+          <div class="nft-price">
+            <div>
+              <span class="price-value">${creature.mintPrice.toFixed(3)} ₿</span>
+              <div style="font-size: 0.8rem; color: var(--text-secondary);">
+                ${creature.minted ? 'Minted' : 'Available to Mint'}
+              </div>
+            </div>
+            ${!creature.minted ? 
+              `<button class="buy-button" onclick="event.stopPropagation(); mintCreature(${creature.id})" style="background: linear-gradient(45deg, var(--revolution-green), #00CC66);">🚀 Mint Now</button>` :
+              '<span style="color: var(--text-secondary);">✅ Minted</span>'
+            }
+          </div>
+        </div>
+      `}).join('');
+      
+      console.log(`✅ Gallery ${containerId} rendered successfully`);
+    }
+
+    // Render Nexus Ordinals gallery
+    function renderNexusOrdinalsGallery(containerId, ordinals) {
+      console.log(`🎨 Rendering Nexus Ordinals gallery ${containerId} with ${ordinals.length} ordinals`);
+      const container = document.getElementById(containerId);
+      
+      if (!container) {
+        console.error(`❌ Container ${containerId} not found!`);
+        return;
+      }
+      
+      if (ordinals.length === 0) {
+        container.innerHTML = `
+          <div style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+            Loading Nexus Ordinals...
+          </div>
+        `;
+        return;
+      }
+
+      console.log(`✅ Container found: ${containerId}, rendering ${ordinals.length} ordinals`);
+
+      // Clear hardcoded content and render dynamic content
+      container.innerHTML = ordinals.map(ordinal => {
+        console.log(`🎯 Rendering Nexus Ordinal: ${ordinal.name} with image ${ordinal.image}`);
+        return `
+        <div class="nft-card ${ordinal.rarity.toLowerCase()}" onclick="viewNexusOrdinal(${ordinal.id})" 
+             style="background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 16px; padding: 1.5rem; transition: all 0.3s ease; position: relative; overflow: hidden; min-width: 300px; flex-shrink: 0;" 
+             data-rarity="${ordinal.rarity.toLowerCase()}">
+          <div style="position: absolute; top: 10px; right: 10px; background: ${getRarityGradient(ordinal.rarity)}; color: ${ordinal.rarity === 'Legendary' ? 'black' : 'white'}; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.8rem; font-weight: 600; text-transform: uppercase;">
+            ${ordinal.rarity}
+          </div>
+          <img src="${ordinal.image}" alt="${ordinal.name}" class="nft-image" 
+               style="width: 100%; height: 280px; object-fit: cover; border-radius: 12px; margin-bottom: 1rem;"
+               onerror="console.error('Failed to load image: ${ordinal.image}'); this.style.display='none';">
+          <h3 class="nft-title" style="color: var(--text-primary); font-weight: 600; margin-bottom: 0.5rem;">${ordinal.name}</h3>
+          <p class="nft-id" style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">${ordinal.description}</p>
+          <div class="nft-traits" style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem;">
+            ${ordinal.attributes.slice(0, 4).map(attr => 
+              `<span class="trait-tag" style="background: rgba(255, 255, 255, 0.1); color: var(--text-primary); padding: 0.25rem 0.5rem; border-radius: 6px; font-size: 0.7rem;">${attr.value}</span>`
+            ).join('')}
+          </div>
+          <div class="nft-blockchain" style="margin-bottom: 1rem;">
+            <div style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.25rem;">🔗 Blockchain:</div>
+            <div style="color: var(--revolution-cyan); font-weight: 600;">${ordinal.blockchainType}</div>
+          </div>
+          <div class="nft-price" style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: var(--revolution-gold); font-weight: 600; font-size: 1.1rem;">${ordinal.mintPrice} ckBTC</span>
+            <button class="buy-button" onclick="event.stopPropagation(); mintNexusOrdinal('${ordinal.character.toLowerCase()}', '${ordinal.blockchainType.toLowerCase()}')" 
+                    style="background: var(--revolution-gold); color: black; border: none; padding: 0.75rem 1.5rem; border-radius: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
+              🚀 Mint Now
+            </button>
+          </div>
+        </div>
+      `}).join('');
+      
+      console.log(`✅ Nexus Ordinals gallery ${containerId} rendered successfully`);
+    }
+
+    // View Nexus Ordinal details
+    function viewNexusOrdinal(id) {
+      console.log(`🔍 Viewing Nexus Ordinal #${id}`);
+      
+      // For now, just show an alert - in future this could open a detailed modal
+      alert(`🦜🧙 Nexus Ordinal #${id}\n\nFull details coming soon!\nClick "Mint Now" to mint this revolutionary NFT.`);
+    }
+
+    // View creature details
+    function viewCreature(id) {
+      console.log(`🔍 Viewing creature #${id}`);
+      
+      // Find the creature
+      const allCreatures = [...revolutionaryState.bulls, ...revolutionaryState.bears];
+      const creature = allCreatures.find(c => c.id === id);
+      
+      if (!creature) {
+        alert('Creature not found!');
+        return;
+      }
+
+      // Show detailed view with utilities
+      const detailMessage = `🐂🐻 ${creature.name}
+
+📊 Details:
+• Rarity: ${creature.rarity}
+• Type: ${creature.type.charAt(0).toUpperCase() + creature.type.slice(1)}
+• Ordinal ID: ${creature.ordinalId}
+• Status: ${creature.minted ? 'Minted ✅' : 'Available to Mint 🚀'}
+• Mint Price: ${creature.mintPrice.toFixed(3)} ₿
+
+🎯 Utilities & Perks:
+${creature.utility.map(u => `• ${u}`).join('\n')}
+
+🏷️ Traits:
+${creature.attributes.map(attr => `• ${attr.trait_type}: ${attr.value}`).join('\n')}
+
+${creature.description}
+
+Would you like to ${creature.minted ? 'view on Bitcoin blockchain' : 'mint this creature'}?`;
+
+      if (confirm(detailMessage)) {
+        if (creature.minted) {
+          // TODO: Link to Bitcoin explorer
+          alert('🔗 Bitcoin blockchain explorer integration coming soon!');
+        } else {
+          mintCreature(id);
+        }
+      }
+    }
+
+    // Enhanced mint creature function with multi-token support
+    async function mintCreature(id) {
+      console.log(`🚀 Opening multi-token payment for CanisterCreature #${id}`);
+      
+      // Find the creature
+      const allCreatures = [...revolutionaryState.bulls, ...revolutionaryState.bears];
+      const creature = allCreatures.find(c => c.id === id);
+      
+      if (!creature) {
+        alert('Creature not found!');
+        return;
+      }
+
+      // Show multi-token payment modal
+      await showPaymentModal(creature);
+    }
+
+    // Multi-token payment system
+    let currentCreature = null;
+    let selectedPaymentToken = null;
+    let supportedTokens = [];
+
+    async function showPaymentModal(creature) {
+      currentCreature = creature;
+      const modal = document.getElementById('paymentModal');
+      
+      // Populate creature info
+      document.getElementById('modalCreatureInfo').innerHTML = `
+        <div style="text-align: center; margin-bottom: 2rem; padding: 1rem; background: rgba(255, 215, 0, 0.1); border-radius: 12px;">
+          <h3 style="color: var(--revolution-gold); margin-bottom: 0.5rem;">${creature.name}</h3>
+          <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">🎯 ${creature.rarity} Rarity</p>
+          <p style="color: var(--text-primary); font-weight: 600;">Base Price: ${creature.mintPrice.toFixed(3)} ckBTC</p>
+        </div>
+      `;
+      
+      // Load supported tokens
+      try {
+        if (window.TradingService) {
+          supportedTokens = await window.TradingService.getSupportedTokens();
+        } else {
+          // Fallback tokens
+          supportedTokens = [
+            { symbol: 'ckBTC', name: 'Chain-key Bitcoin', price: 108687, chains: ['IC'] },
+            { symbol: 'ckETH', name: 'Chain-key Ethereum', price: 4435, chains: ['IC'] },
+            { symbol: 'ckUSDC', name: 'Chain-key USDC', price: 1.00, chains: ['IC'] },
+            { symbol: 'POLY', name: 'Polyglot Token', price: 0.025, chains: ['IC'] },
+            { symbol: 'ckSOL', name: 'Chain-key Solana', price: 203, chains: ['IC'] }
+          ];
+        }
+        
+        populateTokenGrid();
+        modal.classList.add('active');
+      } catch (error) {
+        console.error('Failed to load tokens:', error);
+        alert('Failed to load payment options. Please try again.');
+      }
+    }
+
+    function populateTokenGrid() {
+      const grid = document.getElementById('tokenGrid');
+      const ckBTCPrice = supportedTokens.find(t => t.symbol === 'ckBTC')?.price || 108687;
+      const nftPriceUSD = currentCreature.mintPrice * ckBTCPrice;
+      
+      grid.innerHTML = supportedTokens.map(token => {
+        const tokenAmount = token.symbol === 'ckBTC' ? 
+          currentCreature.mintPrice : 
+          (nftPriceUSD / token.price);
+          
+        return `
+          <div class="token-option" onclick="selectPaymentToken('${token.symbol}', ${tokenAmount}, this)">
+            <div class="token-symbol">${token.symbol}</div>
+            <div class="token-name">${token.name}</div>
+            <div class="token-price">${tokenAmount.toFixed(token.symbol === 'POLY' ? 0 : 4)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectPaymentToken(symbol, amount, element) {
+      // Clear previous selection
+      document.querySelectorAll('.token-option').forEach(opt => {
+        opt.classList.remove('selected');
+      });
+      
+      // Select new token
+      element.classList.add('selected');
+      selectedPaymentToken = { symbol, amount };
+      
+      updatePaymentSummary();
+    }
+
+    function updatePaymentSummary() {
+      if (!selectedPaymentToken) return;
+      
+      const summary = document.getElementById('paymentSummary');
+      const token = supportedTokens.find(t => t.symbol === selectedPaymentToken.symbol);
+      const isDirectBTC = selectedPaymentToken.symbol === 'ckBTC';
+      const swapFee = isDirectBTC ? 0 : selectedPaymentToken.amount * 0.003; // 0.3% swap fee
+      const total = selectedPaymentToken.amount + swapFee;
+      
+      document.getElementById('nftPrice').textContent = `${currentCreature.mintPrice.toFixed(3)} ckBTC`;
+      document.getElementById('selectedTokenDisplay').textContent = selectedPaymentToken.symbol;
+      document.getElementById('tokenAmount').textContent = `${selectedPaymentToken.amount.toFixed(6)} ${selectedPaymentToken.symbol}`;
+      document.getElementById('swapFee').textContent = `${swapFee.toFixed(6)} ${selectedPaymentToken.symbol}`;
+      document.getElementById('totalCost').textContent = `${total.toFixed(6)} ${selectedPaymentToken.symbol}`;
+      
+      const swapFeeRow = document.getElementById('swapFeeRow');
+      swapFeeRow.style.display = isDirectBTC ? 'none' : 'flex';
+      
+      document.getElementById('confirmPaymentBtn').disabled = false;
+      document.getElementById('confirmPaymentBtn').textContent = 
+        isDirectBTC ? '💎 Purchase NFT' : `💱 Swap & Purchase NFT`;
+      
+      summary.style.display = 'block';
+    }
+
+    async function confirmTokenPayment() {
+      if (!selectedPaymentToken || !currentCreature) return;
+      
+      const confirmBtn = document.getElementById('confirmPaymentBtn');
+      const originalText = confirmBtn.textContent;
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = '⏳ Processing...';
+      
+      try {
+        if (selectedPaymentToken.symbol === 'ckBTC') {
+          // Direct ckBTC payment
+          await processBitcoinPayment(currentCreature, selectedPaymentToken.amount);
+        } else {
+          // Swap to ckBTC first, then purchase
+          confirmBtn.textContent = '💱 Swapping tokens...';
+          const swapResult = await swapToNetPayment();
+          
+          if (swapResult.ok) {
+            confirmBtn.textContent = '💎 Purchasing NFT...';
+            await processBitcoinPayment(currentCreature, swapResult.actualOutput);
+          } else {
+            throw new Error('Swap failed: ' + swapResult.error);
+          }
+        }
+      } catch (error) {
+        console.error('Payment failed:', error);
+        alert(`Payment failed: ${error.message}`);
+        confirmBtn.textContent = originalText;
+        confirmBtn.disabled = false;
+      }
+    }
+
+    async function swapToNetPayment() {
+      if (!window.TradingService) {
+        // Mock swap for demo
+        return {
+          ok: true,
+          actualOutput: currentCreature.mintPrice,
+          transactionId: 'mock_swap_' + Date.now()
+        };
+      }
+      
+      return await window.TradingService.executeSwap(
+        selectedPaymentToken.symbol,
+        'ckBTC',
+        selectedPaymentToken.amount,
+        0.5 // 0.5% slippage
+      );
+    }
+
+    async function processBitcoinPayment(creature, ckBTCAmount) {
+      // This would integrate with actual Bitcoin Ordinals minting
+      console.log(`Processing Bitcoin payment of ${ckBTCAmount} ckBTC for ${creature.name}`);
+      
+      // Mock the ordinal creation process
+      const success = await mockBitcoinOrdinalMinting(creature, ckBTCAmount);
+      
+      if (success) {
+        // Mark as minted
+        creature.minted = true;
+        
+        // Show success
+        alert(`🎉 Successfully minted ${creature.name}!
+        
+✅ Payment processed: ${ckBTCAmount.toFixed(3)} ckBTC
+✅ Bitcoin Ordinal created
+✅ NFT transferred to your wallet
+✅ All utilities activated!`);
+        
+        // Re-render galleries
+        renderCreatureGallery('bulls-gallery', revolutionaryState.bulls);
+        renderCreatureGallery('bears-gallery', revolutionaryState.bears);
+        
+        // Update stats
+        updateMintedCount();
+        
+        closePaymentModal();
+      }
+    }
+
+    async function mockBitcoinOrdinalMinting(creature, amount) {
+      // Simulate API call delay
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      console.log(`🎨 Creating Bitcoin Ordinal for ${creature.name}`);
+      console.log(`💰 Payment: ${amount} ckBTC`);
+      console.log(`🔗 Ordinal ID: ord_${creature.id}_${Date.now()}`);
+      
+      return true; // Mock success
+    }
+
+    function closePaymentModal() {
+      const modal = document.getElementById('paymentModal');
+      modal.classList.remove('active');
+      currentCreature = null;
+      selectedPaymentToken = null;
+      document.getElementById('paymentSummary').style.display = 'none';
+      document.getElementById('confirmPaymentBtn').disabled = true;
+    }
+
+    // Update minted count
+    function updateMintedCount() {
+      const allCreatures = [...revolutionaryState.bulls, ...revolutionaryState.bears];
+      const mintedCount = allCreatures.filter(c => c.minted).length;
+      const countElement = document.getElementById('minted-count');
+      if (countElement) {
+        countElement.textContent = mintedCount;
+      }
+    }
+
+    // Load trading category
+    async function loadCategory(category) {
+      console.log(`🚀 Loading category: ${category}`);
+      revolutionaryState.currentCategory = category;
+      
+      if (!revolutionaryState.tradingEngine) {
+        revolutionaryState.tradingEngine = new RevolutionaryTradingEngine();
+        await revolutionaryState.tradingEngine.loadMultiChainCollections();
+      }
+
+      // Get the trading floor container
+      const tradingFloor = document.querySelector('.trading-floor');
+      
+      // Show loading state
+      showCategoryLoading(tradingFloor, category);
+      
+      // Load category data
+      let items = [];
+      switch(category) {
+        case 'bitcoin-ordinals':
+          items = revolutionaryState.tradingEngine.collections.get('bitcoin-ordinals')?.items || [];
+          break;
+        case 'ethereum-nfts':
+          items = revolutionaryState.tradingEngine.collections.get('ethereum-nfts')?.items || [];
+          break;
+        case 'solana-nfts':
+          items = revolutionaryState.tradingEngine.collections.get('solana-nfts')?.items || [];
+          break;
+        case 'ic-nfts':
+          items = revolutionaryState.tradingEngine.collections.get('ic-nfts')?.items || [];
+          break;
+        case 'revolutionary-domains':
+          items = revolutionaryState.tradingEngine.collections.get('revolutionary-domains')?.items || [];
+          break;
+        case 'multi-chain':
+          // Combine all collections
+          for (const collection of revolutionaryState.tradingEngine.collections.values()) {
+            items = items.concat(collection.items);
+          }
+          break;
+        default:
+          items = [];
+      }
+
+      // Render category content
+      setTimeout(() => {
+        renderCategoryContent(tradingFloor, category, items);
+      }, 1000);
+    }
+
+    // Show category loading
+    function showCategoryLoading(container, category) {
+      const categoryNames = {
+        'bitcoin-ordinals': 'Bitcoin Ordinals',
+        'ethereum-nfts': 'Ethereum NFTs',
+        'solana-nfts': 'Solana NFTs',
+        'ic-nfts': 'Internet Computer NFTs',
+        'revolutionary-domains': 'Revolutionary Domains',
+        'multi-chain': 'Cross-Chain Collection'
+      };
+
+      container.innerHTML = `
+        <h2 class="section-title">🔄 Loading ${categoryNames[category]}...</h2>
+        <div style="text-align: center; padding: 4rem;">
+          <div style="display: inline-block; width: 60px; height: 60px; border: 4px solid var(--bg-card); border-top: 4px solid var(--revolution-gold); border-radius: 50%; animation: spin 1s linear infinite;"></div>
+          <p style="margin-top: 2rem; color: var(--text-secondary);">Fetching multi-chain data...</p>
+        </div>
+        <style>
+          @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        </style>
+      `;
+    }
+
+    // Render category content
+    function renderCategoryContent(container, category, items) {
+      const categoryNames = {
+        'bitcoin-ordinals': 'Bitcoin Ordinals',
+        'ethereum-nfts': 'Ethereum NFTs',
+        'solana-nfts': 'Solana NFTs',
+        'ic-nfts': 'Internet Computer NFTs',
+        'revolutionary-domains': 'Revolutionary Domains',
+        'multi-chain': 'Multi-Chain Collection'
+      };
+
+      const categoryIcons = {
+        'bitcoin-ordinals': '₿',
+        'ethereum-nfts': '🔷',
+        'solana-nfts': '◎',
+        'ic-nfts': '🔮',
+        'revolutionary-domains': '🌐',
+        'multi-chain': '⚡'
+      };
+
+      // Create filters and controls
+      const filtersHTML = `
+        <div class="category-controls" style="margin-bottom: 2rem; display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;">
+          <select onchange="filterCategory('rarity', this.value)" style="background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--glass-border); padding: 0.5rem; border-radius: 8px;">
+            <option value="">All Rarities</option>
+            <option value="Legendary">Legendary</option>
+            <option value="Epic">Epic</option>
+            <option value="Rare">Rare</option>
+            <option value="Uncommon">Uncommon</option>
+            <option value="Common">Common</option>
+          </select>
+          <select onchange="filterCategory('sortBy', this.value)" style="background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--glass-border); padding: 0.5rem; border-radius: 8px;">
+            <option value="newest">Newest</option>
+            <option value="oldest">Oldest</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+            <option value="rarity">Rarity</option>
+          </select>
+          <label style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary);">
+            <input type="checkbox" onchange="filterCategory('listed', this.checked)" />
+            Listed Only
+          </label>
+        </div>
+      `;
+
+      // Create grid layout
+      const gridHTML = items.length > 0 ? `
+        <div class="nft-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2rem; margin-top: 2rem;">
+          ${items.slice(0, 50).map(item => createAdvancedNFTCard(item)).join('')}
+        </div>
+        ${items.length > 50 ? '<div style="text-align: center; margin-top: 2rem;"><button onclick="loadMoreItems()" class="buy-button">Load More</button></div>' : ''}
+      ` : `
+        <div style="text-align: center; padding: 4rem; color: var(--text-secondary);">
+          <div style="font-size: 4rem; margin-bottom: 1rem;">${categoryIcons[category]}</div>
+          <h3>No items found</h3>
+          <p>Try adjusting your filters or check back later.</p>
+        </div>
+      `;
+
+      container.innerHTML = `
+        <h2 class="section-title">${categoryIcons[category]} ${categoryNames[category]}</h2>
+        <p style="text-align: center; color: var(--text-secondary); margin-bottom: 2rem;">
+          ${items.length} items found • Revolutionary cross-chain trading
+        </p>
+        ${filtersHTML}
+        ${gridHTML}
+        <div style="text-align: center; margin-top: 3rem;">
+          <button onclick="loadCategory('multi-chain')" class="wallet-connect">🌐 View All Chains</button>
+        </div>
+      `;
+    }
+
+    // Create advanced NFT card
+    function createAdvancedNFTCard(item) {
+      const chainEmoji = {
+        '₿': '₿',
+        'Ξ': '🔷', 
+        '◎': '◎',
+        '∞': '🔮',
+        'USD': '💵'
+      };
+
+      const rarityColors = {
+        'Legendary': 'linear-gradient(45deg, #FFD700, #FFA500)',
+        'Epic': 'linear-gradient(45deg, #8A2BE2, #9932CC)',
+        'Rare': 'linear-gradient(45deg, #1E90FF, #00BFFF)',
+        'Uncommon': 'linear-gradient(45deg, #32CD32, #00FF00)',
+        'Common': 'var(--bg-card)'
+      };
+
+      return `
+        <div class="nft-card" onclick="viewAdvancedNFT('${item.id}')" style="background: ${rarityColors[item.rarity] || 'var(--bg-card)'}; ${item.rarity === 'Legendary' ? 'box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);' : ''}">
+          <div style="position: relative;">
+            <img src="${item.image}" alt="${item.name}" class="nft-image" 
+                 onerror="this.src='./assets/images/placeholder-nft.png'">
+            <div style="position: absolute; top: 0.5rem; right: 0.5rem; background: rgba(0,0,0,0.7); padding: 0.25rem 0.5rem; border-radius: 12px; color: white; font-size: 0.8rem;">
+              ${chainEmoji[item.currency] || '🌐'}
+            </div>
+            ${item.rarity === 'Legendary' ? '<div style="position: absolute; top: 0.5rem; left: 0.5rem; background: linear-gradient(45deg, #FFD700, #FFA500); padding: 0.25rem 0.5rem; border-radius: 12px; color: black; font-weight: 600; font-size: 0.7rem;">LEGENDARY</div>' : ''}
+          </div>
+          <div class="nft-title">${item.name}</div>
+          <div class="nft-id" style="display: flex; justify-content: space-between; align-items: center;">
+            <span>${item.collection}</span>
+            <span style="color: var(--revolution-gold);">${item.rarity}</span>
+          </div>
+          <div class="nft-traits">
+            ${(item.attributes || []).slice(0, 3).map(attr => 
+              `<span class="trait-tag">${attr.trait_type}: ${attr.value}</span>`
+            ).join('')}
+          </div>
+          <div class="nft-price">
+            <div>
+              <span class="price-value">${item.price} ${item.currency}</span>
+              ${item.lastSale ? `<div style="font-size: 0.8rem; color: var(--text-secondary);">Last: ${item.lastSale} ${item.currency}</div>` : ''}
+            </div>
+            ${item.listed ? 
+              `<button class="buy-button" onclick="event.stopPropagation(); buyAdvancedNFT('${item.id}')">Buy Now</button>` :
+              '<span style="color: var(--text-secondary); font-size: 0.9rem;">Not Listed</span>'
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    // Advanced NFT interactions
+    function viewAdvancedNFT(id) {
+      console.log(`🔍 Viewing advanced NFT: ${id}`);
+      // TODO: Open advanced NFT modal with full details, price history, etc.
+      alert(`Advanced NFT viewer for ${id} would open here!\n\n• Full trait breakdown\n• Price history chart\n• Owner history\n• Cross-chain swap options`);
+    }
+
+    function buyAdvancedNFT(id) {
+      console.log(`💰 Buying advanced NFT: ${id}`);
+      // TODO: Implement advanced purchase flow
+      alert(`Advanced purchase flow for ${id}:\n\n• Multi-wallet support\n• Cross-chain payments\n• Escrow protection\n• Instant settlement`);
+    }
+
+    function filterCategory(type, value) {
+      console.log(`🔍 Filtering ${type}: ${value}`);
+      // TODO: Implement advanced filtering
+    }
+
+    function loadMoreItems() {
+      console.log('📈 Loading more items...');
+      // TODO: Implement pagination
+    }
+
+    // Connect wallet
+    function connectWallet() {
+      console.log('Connecting wallet...');
+      // TODO: Implement multi-wallet connection (Plug, Stoic, NFID, etc.)
+      alert('Multi-wallet connection (Plug, Stoic, NFID, MetaMask) will open here!');
+    }
+
+    // Toggle mobile navigation menu
+    function toggleMobileMenu() {
+      const hamburger = document.getElementById('hamburger');
+      const mobileNav = document.getElementById('mobileNav');
+      
+      hamburger.classList.toggle('active');
+      mobileNav.classList.toggle('active');
+    }
+
+    // Show error message
+    function showErrorMessage(message) {
+      console.error(message);
+      // TODO: Implement proper error UI
+    }
+
+    // NEXUS ORDINALS Functions
+    function filterNexusOrdinals(rarity) {
+      const cards = document.querySelectorAll('#nexusOrdinalsGrid .nft-card');
+      const buttons = document.querySelectorAll('.filter-btn');
+      
+      // Update active button
+      buttons.forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      
+      // Update button styles
+      buttons.forEach(btn => {
+        btn.style.background = 'transparent';
+        btn.style.color = 'var(--text-primary)';
+      });
+      event.target.style.background = 'var(--revolution-gold)';
+      event.target.style.color = 'black';
+      
+      // Filter cards
+      cards.forEach(card => {
+        if (rarity === 'all' || card.dataset.rarity === rarity) {
+          card.style.display = 'block';
+          card.style.animation = 'fadeIn 0.5s ease';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    async function mintNexusOrdinal(blockchain, characterType) {
+      try {
+        // Show loading state
+        event.target.innerHTML = '⏳ Minting...';
+        event.target.disabled = true;
+        
+        // Add revolutionary effects
+        event.target.style.transform = 'scale(1.1)';
+        event.target.style.boxShadow = '0 10px 30px rgba(255, 215, 0, 0.5)';
+        
+        // Simulate minting process (replace with actual canister call)
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        
+        // Success animation
+        event.target.innerHTML = '✅ Minted!';
+        event.target.style.background = 'var(--revolution-green)';
+        
+        // Show success notification
+        showNotification(`🎉 NEXUS ORDINAL ${blockchain.toUpperCase()} ${characterType.toUpperCase()} minted successfully!`, 'success');
+        
+        // Reset after 3 seconds
+        setTimeout(() => {
+          event.target.innerHTML = 'Mint Now';
+          event.target.disabled = false;
+          event.target.style.transform = 'scale(1)';
+          event.target.style.boxShadow = 'none';
+          if (event.target.classList.contains('legendary')) {
+            event.target.style.background = 'var(--revolution-gold)';
+          } else if (event.target.classList.contains('ultra-rare')) {
+            event.target.style.background = 'var(--revolution-purple)';
+          } else {
+            event.target.style.background = 'var(--revolution-cyan)';
+          }
+        }, 3000);
+        
+      } catch (error) {
+        console.error('Minting error:', error);
+        event.target.innerHTML = '❌ Error';
+        event.target.style.background = 'var(--error-color)';
+        
+        showNotification('Minting failed. Please try again.', 'error');
+        
+        setTimeout(() => {
+          event.target.innerHTML = 'Mint Now';
+          event.target.disabled = false;
+        }, 2000);
+      }
+    }
+
+    async function mintRandomNexusOrdinal() {
+      try {
+        // Show loading state
+        event.target.innerHTML = '🎲 Rolling the dice...';
+        event.target.disabled = true;
+        
+        // Add suspense animation
+        event.target.style.transform = 'scale(1.1) rotate(5deg)';
+        event.target.style.animation = 'pulse 0.5s infinite';
+        
+        // Simulate random selection
+        const blockchains = ['bitcoin', 'ethereum', 'solana', 'icp', 'polygon', 'arbitrum', 'avalanche', 'bnb', 'optimism', 'base'];
+        const characters = ['ai-parrot', 'confucius'];
+        
+        await new Promise(resolve => setTimeout(resolve, 3000));
+        
+        const randomBlockchain = blockchains[Math.floor(Math.random() * blockchains.length)];
+        const randomCharacter = characters[Math.floor(Math.random() * characters.length)];
+        
+        // Success animation
+        event.target.innerHTML = `✨ Minted ${randomBlockchain.toUpperCase()} ${randomCharacter.toUpperCase()}!`;
+        event.target.style.background = 'linear-gradient(45deg, var(--revolution-green), var(--revolution-gold))';
+        event.target.style.animation = 'none';
+        
+        // Show epic notification
+        showNotification(`🌟 EPIC! You minted a ${randomBlockchain.toUpperCase()} ${randomCharacter.toUpperCase()} NEXUS ORDINAL!`, 'success');
+        
+        // Reset after 5 seconds
+        setTimeout(() => {
+          event.target.innerHTML = '🎲 Mint Random NEXUS ORDINAL';
+          event.target.disabled = false;
+          event.target.style.transform = 'scale(1) rotate(0deg)';
+          event.target.style.background = 'linear-gradient(45deg, var(--revolution-gold), var(--revolution-purple))';
+        }, 5000);
+        
+      } catch (error) {
+        console.error('Random minting error:', error);
+        event.target.innerHTML = '❌ Error';
+        event.target.style.background = 'var(--error-color)';
+        event.target.style.animation = 'none';
+        
+        showNotification('Random minting failed. Please try again.', 'error');
+        
+        setTimeout(() => {
+          event.target.innerHTML = '🎲 Mint Random NEXUS ORDINAL';
+          event.target.disabled = false;
+          event.target.style.transform = 'scale(1) rotate(0deg)';
+        }, 3000);
+      }
+    }
+
+    function showNotification(message, type = 'info') {
+      // Create notification element
+      const notification = document.createElement('div');
+      notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: ${type === 'success' ? 'var(--revolution-green)' : type === 'error' ? 'var(--error-color)' : 'var(--revolution-gold)'};
+        color: ${type === 'success' || type === 'error' ? 'white' : 'black'};
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        font-weight: 600;
+        z-index: 10000;
+        animation: slideInRight 0.3s ease;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        max-width: 300px;
+      `;
+      notification.textContent = message;
+      
+      document.body.appendChild(notification);
+      
+      // Auto remove after 5 seconds
+      setTimeout(() => {
+        notification.style.animation = 'slideOutRight 0.3s ease';
+        setTimeout(() => notification.remove(), 300);
+      }, 5000);
+    }
+
+    // Add CSS animations for notifications
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes slideInRight {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+      }
+      @keyframes slideOutRight {
+        from { transform: translateX(0); opacity: 1; }
+        to { transform: translateX(100%); opacity: 0; }
+      }
+      @keyframes fadeIn {
+        from { opacity: 0; transform: scale(0.9); }
+        to { opacity: 1; transform: scale(1); }
+      }
+    `;
+    document.head.appendChild(style);
+
+    // Call revolutionary effects
+    setTimeout(addRevolutionaryEffects, 1000);
+    // AI-POWERED MARKETPLACE FUNCTIONS
+    // ============================================================================
+    
+    // Connect to AI canister
+    const AI_CANISTER_ID = 'sjfbb-7iaaa-aaaan-qz6hq-cai';
+    let aiActor = null;
+    
+    async function initAIActor() {
+      if (!aiActor) {
+        try {
+          const agent = new HttpAgent({ host: 'https://icp0.io' });
+          aiActor = Actor.createActor(aiIdl, { agent, canisterId: AI_CANISTER_ID });
+        } catch (error) {
+          console.error('❌ Failed to initialize AI actor:', error);
+        }
+      }
+      return aiActor;
+    }
+
+    // Perform AI-powered search
+    async function performAISearch() {
+      const query = document.getElementById('aiSearchInput').value;
+      if (!query.trim()) return;
+
+      // Show loading state
+      updateLoadingState('🤖 AI is searching across all blockchains...', query);
+      
+      try {
+        const ai = await initAIActor();
+        if (!ai) throw new Error('AI service unavailable');
+
+        const startTime = Date.now();
+        
+        // Call AI canister for NFT recommendations
+        const result = await ai.processAIRequest({
+          requestType: { 
+            '#NFTRecommendation': { 
+              userWallet: Principal.anonymous(), 
+              preferences: [query.toLowerCase()] 
+            }
+          },
+          data: query,
+          requester: Principal.anonymous(),
+          context: 'universal-marketplace-search'
+        });
+        
+        const responseTime = Date.now() - startTime;
+        
+        if (result.success) {
+          displayAIResults(JSON.parse(result.data), result.confidence, responseTime);
+        } else {
+          throw new Error(result.error || 'AI search failed');
+        }
+        
+      } catch (error) {
+        console.error('❌ AI Search Error:', error);
+        showAIError('AI search temporarily unavailable. Showing curated results instead.');
+        // Fallback to static curated results
+        displayCuratedResults(query);
+      }
+    }
+
+    // Handle AI suggestion pills
+    async function performAISuggestion(type) {
+      const queries = {
+        'trending': 'Show me trending NFTs across all chains with high trading volume',
+        'undervalued': 'Find undervalued NFTs with strong fundamentals and low prices',
+        'portfolio': 'Recommend NFTs that complement my existing portfolio',
+        'arbitrage': 'Find cross-chain arbitrage opportunities for NFTs'
+      };
+      
+      document.getElementById('aiSearchInput').value = queries[type];
+      await performAISearch();
+    }
+
+    // Load universal NFTs (initial state)
+    async function loadUniversalNFTs() {
+      updateLoadingState('🌐 Loading NFTs from all blockchains...', 'initial load');
+      
+      try {
+        // Simulate loading NFTs from all chains
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        
+        // Display mixed results from all chains
+        const universalNFTs = [
+          // Bitcoin Ordinals
+          { id: 'btc-1', name: 'Bitcoin Punk #123', price: '0.5 BTC', chain: 'Bitcoin', type: 'ordinal' },
+          { id: 'cc-bull-1', name: 'CanisterCreatures Bull #001', price: '0.05 BTC', chain: 'Bitcoin', type: 'creature' },
+          // Ethereum NFTs  
+          { id: 'eth-1', name: 'Crypto Wizard #456', price: '2.1 ETH', chain: 'Ethereum', type: 'pfp' },
+          { id: 'eth-2', name: 'Digital Landscape #789', price: '0.8 ETH', chain: 'Ethereum', type: 'art' },
+          // Solana NFTs
+          { id: 'sol-1', name: 'Solana Monkey #321', price: '15 SOL', chain: 'Solana', type: 'pfp' },
+          // IC NFTs
+          { id: 'ic-1', name: 'IC Domain: crypto.icp', price: '100 ICP', chain: 'Internet Computer', type: 'domain' },
+          // Nexus Ordinals
+          { id: 'nexus-1', name: 'AI Parrot Bitcoin #001', price: '0.5 ckBTC', chain: 'Multi-Chain', type: 'nexus' }
+        ];
+        
+        displayUniversalGrid(universalNFTs);
+        updateAIStats(95, 7, '1.2s', '$2,450');
+        
+      } catch (error) {
+        console.error('❌ Failed to load universal NFTs:', error);
+        showAIError('Failed to load NFTs. Please try again.');
+      }
+    }
+
+    // Display AI search results
+    function displayAIResults(nfts, confidence, responseTime) {
+      displayUniversalGrid(nfts);
+      updateAIStats(Math.round(confidence * 100), 7, `${responseTime}ms`, '$1,250');
+    }
+
+    // Display universal NFT grid
+    function displayUniversalGrid(nfts) {
+      const grid = document.getElementById('universalNFTGrid');
+      
+      grid.innerHTML = nfts.map(nft => `
+        <div class="universal-nft-card" style="background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 16px; padding: 1.5rem; transition: all 0.3s ease;">
+          <div class="chain-badge" style="background: ${getChainColor(nft.chain)}; color: white; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.8rem; margin-bottom: 1rem; display: inline-block;">
+            ${getChainIcon(nft.chain)} ${nft.chain}
+          </div>
+          <div class="nft-placeholder" style="width: 100%; height: 200px; background: linear-gradient(135deg, ${getChainColor(nft.chain)}33, ${getChainColor(nft.chain)}11); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin-bottom: 1rem;">
+            ${getNFTIcon(nft.type)}
+          </div>
+          <h4 style="margin-bottom: 0.5rem; font-weight: 600;">${nft.name}</h4>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">Type: ${nft.type}</p>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: var(--revolution-gold); font-weight: 600;">${nft.price}</span>
+            <button onclick="buyUniversalNFT('${nft.id}')" style="background: var(--revolution-gold); color: black; border: none; padding: 0.5rem 1rem; border-radius: 8px; font-weight: 600; cursor: pointer;">Buy Now</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Helper functions
+    function getChainColor(chain) {
+      const colors = {
+        'Bitcoin': '#F7931A',
+        'Ethereum': '#627EEA', 
+        'Solana': '#9945FF',
+        'Internet Computer': '#00D2FF',
+        'Multi-Chain': '#FFD700'
+      };
+      return colors[chain] || '#666';
+    }
+
+    function getChainIcon(chain) {
+      const icons = {
+        'Bitcoin': '₿',
+        'Ethereum': '🔷',
+        'Solana': '◎', 
+        'Internet Computer': '🔮',
+        'Multi-Chain': '⚡'
+      };
+      return icons[chain] || '🌐';
+    }
+
+    function getNFTIcon(type) {
+      const icons = {
+        'ordinal': '🟧',
+        'creature': '🐂',
+        'pfp': '🖼️',
+        'art': '🎨',
+        'domain': '🌐',
+        'nexus': '🦜'
+      };
+      return icons[type] || '💎';
+    }
+
+    function updateAIStats(confidence, chains, responseTime, savings) {
+      document.getElementById('aiConfidence').textContent = `${confidence}%`;
+      document.getElementById('chainsAnalyzed').textContent = chains;
+      document.getElementById('responseTime').textContent = responseTime;
+      document.getElementById('savingsFound').textContent = savings;
+    }
+
+    function updateLoadingState(message, context) {
+      const grid = document.getElementById('universalNFTGrid');
+      grid.innerHTML = `
+        <div class="loading-state" style="grid-column: 1 / -1; text-align: center; padding: 4rem; color: var(--text-secondary);">
+          <div style="font-size: 3rem; margin-bottom: 1rem; animation: pulse 2s infinite;">🤖</div>
+          <h3>${message}</h3>
+          <p>Query: "${context}"</p>
+          <div style="margin-top: 2rem;">
+            <div class="loading-bar" style="width: 300px; height: 4px; background: rgba(255,215,0,0.2); border-radius: 2px; margin: 0 auto; overflow: hidden;">
+              <div style="width: 100%; height: 100%; background: var(--revolution-gold); animation: loading 2s infinite;"></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function showAIError(message) {
+      const grid = document.getElementById('universalNFTGrid');
+      grid.innerHTML = `
+        <div class="error-state" style="grid-column: 1 / -1; text-align: center; padding: 4rem; color: var(--text-secondary);">
+          <div style="font-size: 3rem; margin-bottom: 1rem;">⚠️</div>
+          <h3>${message}</h3>
+          <button onclick="loadUniversalNFTs()" style="background: var(--revolution-gold); color: black; border: none; padding: 1rem 2rem; border-radius: 12px; font-weight: 600; cursor: pointer; margin-top: 2rem;">
+            🔄 Retry
+          </button>
+        </div>
+      `;
+    }
+
+    async function buyUniversalNFT(nftId) {
+      console.log(`💰 Buying universal NFT: ${nftId}`);
+      alert(`Universal NFT purchase:\n\n🤖 AI-powered cross-chain transaction\n⚡ Automatic token conversion\n🛡️ Secure multi-sig escrow\n📊 Real-time price optimization\n\nNFT ID: ${nftId}`);
+    }
+
+    // Add loading animation CSS
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+      }
+      
+      @keyframes loading {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(100%); }
+      }
+    `;
+    document.head.appendChild(style);
+
+    // Initialize the revolutionary marketplace - AUTOMATIC LOADING
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('🚀 AUTOMATIC: Loading CanisterCreatures Bulls and Bears...');
+      console.log('🦜 AUTOMATIC: Loading Nexus Ordinals Collection...');
+      
+      // Start loading immediately 
+      loadCanisterCreatures();
+      loadNexusOrdinals();
+      
+      // Simple navigation handling
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          const targetId = link.getAttribute('href').substring(1);
+          const target = document.getElementById(targetId);
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth' });
+          }
+        });
+      });
+    });
+
+  </script>
+</body>
+</html>

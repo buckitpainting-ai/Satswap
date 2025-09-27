@@ -26,6 +26,19 @@ export const idlFactory = ({ IDL }) => {
   });
   const TransferResult = IDL.Variant({ 'ok' : IDL.Nat, 'err' : TransferError });
   return IDL.Service({
+    'getSolanaEmpireStats' : IDL.Func(
+        [],
+        [
+          IDL.Record({
+            'totalFeesCollected' : IDL.Nat,
+            'totalPolyRewardsDistributed' : IDL.Nat,
+            'networkOutagesSurvived' : IDL.Nat,
+            'solanaWhales' : IDL.Nat,
+          }),
+        ],
+        ['query'],
+      ),
+    'getUserMintedTotal' : IDL.Func([IDL.Principal], [IDL.Nat], ['query']),
     'icrc1_balance_of' : IDL.Func([Account], [IDL.Nat], ['query']),
     'icrc1_decimals' : IDL.Func([], [IDL.Nat8], ['query']),
     'icrc1_fee' : IDL.Func([], [IDL.Nat], ['query']),

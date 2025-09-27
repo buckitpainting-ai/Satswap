@@ -626,7 +626,7 @@
             🎤
           </button>
           <div class="voice-status" id="voiceStatus">
-            Click the microphone to start voice deployment
+            🔗 Connect your wallet to start voice deployment
           </div>
         </div>
 
@@ -913,7 +913,82 @@
     </div>
   </footer>
   
+  <!-- IC Agent for Blockchain Connection -->
+  <script type="module">
+    import { Actor, HttpAgent } from 'https://cdn.jsdelivr.net/npm/@dfinity/agent@0.15.6/lib/esm/index.js';
+    import { Principal } from 'https://cdn.jsdelivr.net/npm/@dfinity/principal@0.15.6/lib/esm/index.js';
+    
+    // AI Canister ID and Interface
+    const aiCanisterId = 'sjfbb-7iaaa-aaaan-qz6hq-cai';
+    
+    const aiCanisterIdl = ({ IDL }) => {
+      return IDL.Service({
+        'processVoiceDeploymentCommand': IDL.Func(
+          [IDL.Text, IDL.Text, IDL.Text, IDL.Vec(IDL.Text)], 
+          [IDL.Variant({ 'ok': IDL.Text, 'err': IDL.Text })], 
+          []
+        ),
+        'getVoiceCapabilities': IDL.Func([], [IDL.Vec(IDL.Text)], ['query']),
+      });
+    };
+    
+    // Initialize IC Agent and AI Canister
+    async function initializeVoiceSystem() {
+      try {
+        const agent = new HttpAgent({
+          host: window.location.hostname === 'localhost' ? 'http://localhost:4943' : 'https://ic0.app'
+        });
+        
+        const aiCanister = Actor.createActor(aiCanisterIdl, {
+          agent,
+          canisterId: aiCanisterId,
+        });
+        
+        // Make canisters globally available
+        if (!window.global) window.global = {};
+        if (!window.global.actors) window.global.actors = {};
+        
+        window.global.actors.ai_canister = aiCanister;
+        
+        console.log('✅ Voice Deploy System initialized with AI canister connection');
+        
+        // Check wallet connection status
+        const statusElement = document.getElementById('voiceStatus');
+        if (statusElement) {
+          // Check if wallet service is available and connected
+          setTimeout(() => {
+            if (window.WalletService && window.WalletService.isConnected()) {
+              statusElement.innerHTML = '🎤 Click the microphone to start voice deployment';
+              statusElement.style.color = '#00a7d4';
+            } else {
+              statusElement.innerHTML = '🔗 Connect your wallet to start voice deployment';
+              statusElement.style.color = '#ffa500';
+            }
+          }, 1000); // Give wallet service time to initialize
+        }
+        
+      } catch (error) {
+        console.error('❌ Failed to initialize Voice Deploy System:', error);
+        
+        // Show error in UI
+        const statusElement = document.getElementById('voiceStatus');
+        if (statusElement) {
+          statusElement.textContent = 'Voice system initialization failed. Please refresh the page.';
+          statusElement.style.color = '#ff4757';
+        }
+      }
+    }
+    
+    // Initialize when page loads
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initializeVoiceSystem);
+    } else {
+      initializeVoiceSystem();
+    }
+  </script>
+
   <script src="assets/services/walletService.js"></script>
+  <script src="assets/services/crossChainBridge.js"></script>
   <script src="assets/services/aiService.js"></script>
   <script src="assets/services/tradingService.js"></script>
   <script src="assets/services/voiceDeployService.js"></script>

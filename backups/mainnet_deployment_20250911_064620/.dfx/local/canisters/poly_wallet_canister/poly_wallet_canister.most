@@ -1,0 +1,36 @@
+// Version: 1.0.0
+type Location__837631678 =
+  {
+    city : Text;
+    country : Text;
+    latitude : ?Float;
+    longitude : ?Float;
+    region : Text
+  };
+type PaymentRequest__322528259 =
+  {
+    acceptedBy : ?Principal;
+    amount : Nat;
+    buyer : Principal;
+    completedAt : ?Int;
+    createdAt : Int;
+    currency : Text;
+    fiatAmount : Nat;
+    id : Text;
+    location : Location__837631678;
+    maxFeePercent : Nat;
+    metadata : [(Text, Text)];
+    paymentMethods : [Text];
+    status : RequestStatus__1045870436;
+    timeoutMinutes : Nat;
+    tokenPrincipal : Principal
+  };
+type RequestStatus__1045870436 =
+  {#Accepted; #Cancelled; #Completed; #Disputed; #Open};
+actor {
+  stable var paymentRequestsArray : [PaymentRequest__322528259];
+  stable var requestCounter : Nat;
+  stable var totalFees : Nat;
+  stable var totalVolume : Nat;
+  stable var validatorCount : Nat
+};

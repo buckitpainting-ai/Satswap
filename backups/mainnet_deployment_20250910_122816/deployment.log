@@ -1,0 +1,59 @@
+[0;34m📋 Deployment Configuration:[0m
+[1;37m   • Target Network: Internet Computer Mainnet[0m
+[1;37m   • Backup Directory: /Polyglot.fi/backups/mainnet_deployment_20250910_122816[0m
+[1;37m   • Log File: /Polyglot.fi/backups/mainnet_deployment_20250910_122816/deployment.log[0m
+[1;37m   • Scripts Directory: /Polyglot.fi/scripts[0m
+
+[1;33m🔥 Phase 1: Pre-Deployment System Validation 🔥[0m
+[0;36m───────────────────────────────────────────────────────────────[0m
+[1;37m🔍 Validating deployment environment...[0m
+[0;32m✅ DFX SDK found: dfx 0.29.0[0m
+[0;32m✅ DFX Identity: [1;37mbuilder_v2[0m
+[1;37m💰 Checking cycles balance...[0m
+[0;32m✅ Cycles Balance: [1;37mUnable to check[0m
+[1;37m📜 Validating deployment scripts...[0m
+[0;32m✅ Script validated: [1;37mdeploy_complete_revolution.sh[0m
+[0;32m✅ Script validated: [1;37mdeploy_gaming_platform.sh[0m
+[0;32m✅ Script validated: [1;37mdeploy_grandiose_ui_revolution.sh[0m
+[0;32m✅ Script validated: [1;37mdeploy_universal_marketplace.sh[0m
+[0;32m✅ Script validated: [1;37mdeploy_bitcoin_l2_ecosystem.sh[0m
+[0;32m✅ Script validated: [1;37mdeploy_voice_system.sh[0m
+[0;32m✅ Script validated: [1;37mdeploy_nexus_core.sh[0m
+[0;32m✅ Script validated: [1;37mactivate_nexus_revolution.sh[0m
+[0;32m✨ All pre-deployment validations passed! ✨[0m
+
+[1;33m🔥 Phase 2: Complete System Backup 🔥[0m
+[0;36m─────────────────────────────────────────────[0m
+[1;37m📦 Creating comprehensive system backup...[0m
+[0;32m✅ System backup completed: [1;37m/Polyglot.fi/backups/mainnet_deployment_20250910_122816[0m
+
+[1;33m🔥 Phase 3: Revolutionary Deployment Sequence 🔥[0m
+[0;36m────────────────────────────────────────────────────────[0m
+[1;37m⚡ Step 1: Deploying NEXUS Core Infrastructure...[0m
+🔥 =============================================
+🚀 DEPLOYING NEXUS CORE - 80% GAS REDUCTION!
+🔥 =============================================
+
+🌐 Deploying to INTERNET COMPUTER mainnet
+
+🎯 PHASE 1: NEXUS TOKEN CORE DEPLOYMENT
+----------------------------------------
+🪙 Deploying NEXUS token canister...
+   Canister ID: rdmx6-jaaaa-aaaah-qcaiq-cai
+   Expected Impact: Primary ecosystem token activation
+
+⚡ Deploying ZenSwap Enhanced DEX...
+   File: /src/zenswap/main.mo (2,233 lines of optimization)
+   Expected Gas Savings: 80% reduction (25K vs 180K+ gas)
+[31mError: (B[mFailed to create AgentEnvironment.
+[33mCaused by: (B[mFailed to create AgentEnvironment for network 'ic'.
+[33mCaused by: (B[mFailed to load identity
+[33mCaused by: (B[mFailed to instantiate identity
+[33mCaused by: (B[mFailed to load PEM
+[33mCaused by: (B[mFailed to load PEM file from file
+[33mCaused by: (B[mFailed to decrypt PEM file at /root/.config/dfx/identity/builder_v2/identity.pem.encrypted
+[33mCaused by: (B[mFailed to read user input
+[33mCaused by: (B[mIO error: not a terminal
+[33mCaused by: (B[mnot a terminal
+   ❌ ZenSwap deployment failed
+[0;31m❌ NEXUS Core deployment failed[0m

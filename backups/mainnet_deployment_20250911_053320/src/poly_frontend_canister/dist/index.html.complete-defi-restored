@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-hashes'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://icp0.io https://*.icp0.io;" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Polyglot.fi • Complete DeFi Ecosystem</title>
+  <meta name="theme-color" content="#0b0b0f" />
+  <meta name="description" content="Polyglot.fi – Complete DeFi ecosystem with trading, NFTs, analytics, gaming & governance on Internet Computer" />
+  
+  <!-- 🔤 Typography - ICP-Inspired Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%236F2DA8'/%3E%3Cstop offset='100%25' stop-color='%2300F0FF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='45' fill='url(%23g)'/%3E%3Ctext x='50' y='65' font-family='Space Grotesk,Arial,sans-serif' font-size='45' font-weight='bold' text-anchor='middle' fill='white'%3EP%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body class="bg-[#0B0F1A] text-stellar-white font-satoshi overflow-x-hidden">
+  <!-- Magical Background Effects -->
+  <div class="stellar-canvas"></div>
+  <div class="particles-container"></div>
+  
+  <!-- Loading Screen -->
+  <div id="loading-screen" class="loading-screen">
+    <div class="loading-content">
+      <div class="loading-logo">
+        <div class="logo-container">
+          <div class="logo-gradient">P</div>
+        </div>
+      </div>
+      <h2 class="loading-title">Loading Polyglot.fi</h2>
+      <p class="loading-subtitle">Complete DeFi Ecosystem</p>
+      <div class="loading-bar">
+        <div class="loading-progress"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App Container -->
+  <div id="app" class="app-container">
+    
+    <!-- Header Navigation -->
+    <header class="main-header">
+      <nav class="navbar">
+        <div class="nav-left">
+          <div class="logo-container">
+            <div class="logo-icon">✨</div>
+            <span class="logo-text">Polyglot.fi</span>
+            <span class="logo-subtitle">Complete DeFi</span>
+          </div>
+        </div>
+        
+        <!-- Navigation Tabs -->
+        <div class="nav-center">
+          <ul class="nav-tabs">
+            <li><a href="#home" class="nav-link active" data-route="home">
+              <span class="nav-icon">🏠</span>
+              <span class="nav-text">Home</span>
+            </a></li>
+            <li><a href="#trading" class="nav-link" data-route="trading">
+              <span class="nav-icon">📈</span>
+              <span class="nav-text">Trading</span>
+            </a></li>
+            <li><a href="#nfts" class="nav-link" data-route="nfts">
+              <span class="nav-icon">🎨</span>
+              <span class="nav-text">NFTs</span>
+            </a></li>
+            <li><a href="#gaming" class="nav-link" data-route="gaming">
+              <span class="nav-icon">🎮</span>
+              <span class="nav-text">Gaming</span>
+            </a></li>
+            <li><a href="#launchpad" class="nav-link" data-route="launchpad">
+              <span class="nav-icon">🚀</span>
+              <span class="nav-text">Launchpad</span>
+            </a></li>
+            <li><a href="#analytics" class="nav-link" data-route="analytics">
+              <span class="nav-icon">📊</span>
+              <span class="nav-text">Analytics</span>
+            </a></li>
+            <li><a href="#governance" class="nav-link" data-route="governance">
+              <span class="nav-icon">🏛️</span>
+              <span class="nav-text">Governance</span>
+            </a></li>
+          </ul>
+        </div>
+        
+        <!-- Wallet Connection -->
+        <div class="nav-right">
+          <div class="network-status">
+            <span class="network-indicator"></span>
+            <span class="network-text">IC Mainnet</span>
+          </div>
+          <button id="connect-wallet" class="wallet-btn">
+            <span class="wallet-icon">🔗</span>
+            <span class="wallet-text">Connect Wallet</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Content Area -->
+    <main id="main-content" class="main-content">
+      <!-- Content will be dynamically loaded by app.js -->
+    </main>
+
+    <!-- Wallet Connection Modal -->
+    <div id="wallet-modal" class="modal-overlay hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Connect Wallet</h3>
+          <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="wallet-options">
+            <!-- Wallet options will be loaded by app.js -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notifications Container -->
+    <div id="notifications" class="notifications-container"></div>
+
+    <!-- Trading Elements -->
+    <div class="hidden">
+      <input id="from-amount" type="number" />
+      <input id="to-amount" type="number" />
+      <button id="swap-btn"></button>
+      <div id="swap-details"></div>
+      <div id="route-info"></div>
+      <div id="expected-output"></div>
+      <div id="total-fees"></div>
+    </div>
+
+    <!-- Countdown Timer for time-sensitive features -->
+    <div id="countdown-timer" class="hidden"></div>
+  </div>
+
+  <!-- Load the complete DeFi ecosystem JavaScript -->
+  <script src="/assets/app.js"></script>
+</body>
+</html>

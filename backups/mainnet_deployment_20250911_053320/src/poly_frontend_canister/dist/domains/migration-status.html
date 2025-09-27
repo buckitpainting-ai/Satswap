@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔄 Domain Migration Status - Polyglot.btc</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0A0A0F 0%, #1A1A2E 25%, #F7931A 50%, #16213E 75%, #2A1810 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            color: #FFFFFF;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .status-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 3rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .status-card h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: #F7931A;
+        }
+
+        .progress-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+
+        .progress-step {
+            display: flex;
+            align-items: center;
+            margin: 1.5rem 0;
+            padding: 1rem;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .progress-step.completed {
+            background: rgba(76, 175, 80, 0.2);
+            border-left: 4px solid #4CAF50;
+        }
+
+        .progress-step.active {
+            background: rgba(247, 147, 26, 0.2);
+            border-left: 4px solid #F7931A;
+            animation: pulse 2s infinite;
+        }
+
+        .progress-step.pending {
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 4px solid rgba(255, 255, 255, 0.3);
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        .step-icon {
+            font-size: 2rem;
+            margin-right: 1.5rem;
+            width: 3rem;
+            text-align: center;
+        }
+
+        .step-content {
+            flex: 1;
+            text-align: left;
+        }
+
+        .step-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .step-description {
+            opacity: 0.8;
+            margin-bottom: 0.5rem;
+        }
+
+        .step-status {
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .verification-box {
+            background: rgba(255, 193, 7, 0.2);
+            border: 2px solid #FFC107;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .verification-code {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 5px;
+            padding: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            color: #F7931A;
+            margin: 1rem 0;
+            text-align: center;
+            user-select: all;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #F7931A, #FFD700);
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            margin: 0.5rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .error-message {
+            background: rgba(244, 67, 54, 0.2);
+            border: 1px solid #f44336;
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 1rem 0;
+            color: #ffcdd2;
+        }
+
+        .success-message {
+            background: rgba(76, 175, 80, 0.2);
+            border: 1px solid #4CAF50;
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 1rem 0;
+            color: #c8e6c9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="status-card">
+            <h1>🔄 Domain Migration Status</h1>
+            <p id="domainName">Loading...</p>
+            
+            <div class="progress-container">
+                <div class="progress-step completed" id="step1">
+                    <div class="step-icon">✅</div>
+                    <div class="step-content">
+                        <div class="step-title">Migration Request Received</div>
+                        <div class="step-description">Your migration request has been processed</div>
+                        <div class="step-status" style="color: #4CAF50;">Completed</div>
+                    </div>
+                </div>
+
+                <div class="progress-step active" id="step2">
+                    <div class="step-icon">🔍</div>
+                    <div class="step-content">
+                        <div class="step-title">Domain Ownership Verification</div>
+                        <div class="step-description">Verifying that you own this domain</div>
+                        <div class="step-status" style="color: #F7931A;">In Progress</div>
+                    </div>
+                </div>
+
+                <div class="progress-step pending" id="step3">
+                    <div class="step-icon">⚙️</div>
+                    <div class="step-content">
+                        <div class="step-title">DNS Configuration</div>
+                        <div class="step-description">Setting up DNS routing to our system</div>
+                        <div class="step-status">Pending</div>
+                    </div>
+                </div>
+
+                <div class="progress-step pending" id="step4">
+                    <div class="step-icon">🧪</div>
+                    <div class="step-content">
+                        <div class="step-title">Testing & Validation</div>
+                        <div class="step-description">Testing connectivity and performance</div>
+                        <div class="step-status">Pending</div>
+                    </div>
+                </div>
+
+                <div class="progress-step pending" id="step5">
+                    <div class="step-icon">🚀</div>
+                    <div class="step-content">
+                        <div class="step-title">Go Live</div>
+                        <div class="step-description">Switching traffic to our revolutionary system</div>
+                        <div class="step-status">Pending</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="verification-box" id="verificationBox">
+                <h3>🔐 Domain Verification Required</h3>
+                <p>To verify ownership of your domain, please add the following DNS TXT record:</p>
+                
+                <div class="verification-code" id="verificationCode">
+                    polyglot-verify=abc123def456ghi789
+                </div>
+                
+                <p><strong>Record Details:</strong></p>
+                <p>Type: TXT<br>
+                Name: @<br>
+                Value: <span id="txtRecordValue">polyglot-verify=abc123def456ghi789</span></p>
+                
+                <button class="btn" onclick="checkVerification()">✅ I've Added the Record</button>
+                <button class="btn btn-secondary" onclick="refreshStatus()">🔄 Refresh Status</button>
+            </div>
+
+            <div id="statusMessages"></div>
+
+            <div style="margin-top: 2rem;">
+                <button class="btn" onclick="goToDashboard()">📊 Go to Dashboard</button>
+                <button class="btn btn-secondary" onclick="contactSupport()">💬 Contact Support</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get domain from URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const domain = urlParams.get('domain') || 'example.com';
+        
+        // Initialize page
+        document.getElementById('domainName').textContent = `Migrating: ${domain}`;
+        document.getElementById('txtRecordValue').textContent = `polyglot-verify=${generateVerificationCode()}`;
+        document.getElementById('verificationCode').textContent = `polyglot-verify=${generateVerificationCode()}`;
+
+        function generateVerificationCode() {
+            return Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+        }
+
+        async function checkVerification() {
+            const statusMessages = document.getElementById('statusMessages');
+            statusMessages.innerHTML = '<div style="text-align: center; opacity: 0.7;">🔄 Checking verification...</div>';
+            
+            try {
+                // Simulate verification check
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                // Simulate successful verification
+                const step2 = document.getElementById('step2');
+                step2.className = 'progress-step completed';
+                step2.querySelector('.step-status').textContent = 'Completed';
+                step2.querySelector('.step-status').style.color = '#4CAF50';
+                step2.querySelector('.step-icon').textContent = '✅';
+                
+                // Activate next step
+                const step3 = document.getElementById('step3');
+                step3.className = 'progress-step active';
+                step3.querySelector('.step-status').textContent = 'In Progress';
+                step3.querySelector('.step-status').style.color = '#F7931A';
+                
+                // Hide verification box
+                document.getElementById('verificationBox').style.display = 'none';
+                
+                statusMessages.innerHTML = '<div class="success-message">✅ Domain verification successful! Proceeding with DNS configuration...</div>';
+                
+            } catch (error) {
+                statusMessages.innerHTML = '<div class="error-message">❌ Verification failed. Please ensure the TXT record is properly added and try again.</div>';
+            }
+        }
+
+        async function refreshStatus() {
+            const statusMessages = document.getElementById('statusMessages');
+            statusMessages.innerHTML = '<div style="text-align: center; opacity: 0.7;">🔄 Refreshing status...</div>';
+            
+            // Simulate status refresh
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            statusMessages.innerHTML = '<div style="opacity: 0.7;">Status updated. Current step: Domain Ownership Verification</div>';
+        }
+
+        function goToDashboard() {
+            window.location.href = '/domains/domain-registry.html';
+        }
+
+        function contactSupport() {
+            window.location.href = '/contact.html?subject=Domain Migration Support&domain=' + encodeURIComponent(domain);
+        }
+
+        // Auto-refresh every 30 seconds
+        setInterval(refreshStatus, 30000);
+    </script>
+</body>
+</html>

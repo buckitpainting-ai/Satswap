@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="960" viewBox="0 0 960 960">
+  <defs>
+    <!-- Solana Purple/Green Gradient -->
+    <linearGradient id="solanaGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#9945ff;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#14f195;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#00d4aa;stop-opacity:1" />
+    </linearGradient>
+    
+    <!-- Speed Effect -->
+    <filter id="speedGlow">
+      <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+      <feMerge> 
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    
+    <!-- Lightning Pattern -->
+    <pattern id="lightningPattern" patternUnits="userSpaceOnUse" width="60" height="60">
+      <rect width="60" height="60" fill="#9945ff" opacity="0.1"/>
+      <path d="M30,10 L40,30 L20,30 L30,50 L20,30 L40,30 Z" fill="#14f195" opacity="0.2"/>
+    </pattern>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="960" height="960" fill="url(#solanaGradient)"/>
+  <rect width="960" height="960" fill="url(#lightningPattern)"/>
+  
+  <!-- Speed Lines -->
+  <g opacity="0.3">
+    <line x1="0" y1="200" x2="200" y2="0" stroke="#14f195" stroke-width="3"/>
+    <line x1="100" y1="960" x2="300" y2="760" stroke="#14f195" stroke-width="2"/>
+    <line x1="600" y1="960" x2="800" y2="760" stroke="#14f195" stroke-width="2"/>
+    <line x1="760" y1="200" x2="960" y2="0" stroke="#14f195" stroke-width="3"/>
+  </g>
+  
+  <!-- AI Parrot (Dynamic Pose) -->
+  <g transform="translate(480,320)">
+    <!-- Flying Wing Motion -->
+    <ellipse cx="-60" cy="-20" rx="40" ry="90" fill="#14f195" transform="rotate(-30)" filter="url(#speedGlow)"/>
+    <ellipse cx="60" cy="-20" rx="40" ry="90" fill="#00d4aa" transform="rotate(30)" filter="url(#speedGlow)"/>
+    
+    <!-- Body (Streamlined) -->
+    <ellipse cx="0" cy="0" rx="70" ry="100" fill="#9945ff" filter="url(#speedGlow)"/>
+    
+    <!-- Head (Alert) -->
+    <circle cx="0" cy="-80" r="45" fill="#ff6b6b" filter="url(#speedGlow)"/>
+    
+    <!-- AI Neural Network Eyes -->
+    <circle cx="-15" cy="-85" r="10" fill="#00ffff" filter="url(#speedGlow)"/>
+    <circle cx="15" cy="-85" r="10" fill="#00ffff" filter="url(#speedGlow)"/>
+    <g stroke="#00ffff" stroke-width="1" opacity="0.8">
+      <line x1="-15" y1="-85" x2="-25" y2="-95"/>
+      <line x1="-15" y1="-85" x2="-5" y2="-95"/>
+      <line x1="15" y1="-85" x2="25" y2="-95"/>
+      <line x1="15" y1="-85" x2="5" y2="-95"/>
+    </g>
+    
+    <!-- Beak (Sharp) -->
+    <polygon points="0,-55 -12,-40 12,-40" fill="#ffa726"/>
+    
+    <!-- Speed Tail -->
+    <ellipse cx="0" cy="80" rx="30" ry="60" fill="#14f195" filter="url(#speedGlow)"/>
+    
+    <!-- AI Circuit Overlay -->
+    <g stroke="#00ffff" stroke-width="2" fill="none" opacity="0.6">
+      <circle cx="0" cy="0" r="25"/>
+      <path d="M-25,0 L25,0 M0,-25 L0,25"/>
+      <polygon points="0,-15 -10,0 0,15 10,0"/>
+    </g>
+  </g>
+  
+  <!-- Solana Canister (High-Tech) -->
+  <g transform="translate(480,680)">
+    <!-- Canister Body (Sleek) -->
+    <rect x="-45" y="-65" width="90" height="130" rx="20" fill="#1a1a1a" stroke="#9945ff" stroke-width="3"/>
+    
+    <!-- Solana Logo Area -->
+    <rect x="-35" y="-40" width="70" height="50" rx="10" fill="#9945ff" opacity="0.2"/>
+    
+    <!-- Solana Symbol (Stylized) -->
+    <g transform="translate(0,-15)">
+      <path d="M-20,-10 L20,-10 L15,-5 L-15,-5 Z" fill="#14f195" filter="url(#speedGlow)"/>
+      <path d="M-20,0 L20,0 L15,5 L-15,5 Z" fill="#9945ff" filter="url(#speedGlow)"/>
+      <path d="M-20,10 L20,10 L15,15 L-15,15 Z" fill="#00d4aa" filter="url(#speedGlow)"/>
+    </g>
+    
+    <!-- High-Tech Details -->
+    <rect x="-40" y="20" width="80" height="3" fill="#14f195" opacity="0.8"/>
+    <rect x="-40" y="30" width="80" height="2" fill="#00d4aa" opacity="0.6"/>
+    
+    <!-- Performance Indicator -->
+    <text x="0" y="50" text-anchor="middle" font-family="JetBrains Mono" font-size="12" fill="#14f195">65K TPS</text>
+    
+    <!-- Energy Ring -->
+    <circle cx="0" cy="0" r="60" fill="none" stroke="#14f195" stroke-width="2" opacity="0.5"/>
+    <circle cx="0" cy="0" r="75" fill="none" stroke="#9945ff" stroke-width="1" opacity="0.3"/>
+  </g>
+  
+  <!-- Title -->
+  <text x="480" y="100" text-anchor="middle" font-family="Orbitron" font-size="36" fill="#ffffff" font-weight="bold" filter="url(#speedGlow)">NEXUS ORDINALS</text>
+  <text x="480" y="140" text-anchor="middle" font-family="Arial" font-size="24" fill="#14f195" opacity="0.9">AI PARROT • SOLANA CANISTER</text>
+  
+  <!-- Speed Stats -->
+  <text x="480" y="180" text-anchor="middle" font-family="JetBrains Mono" font-size="16" fill="#00d4aa" opacity="0.8">ULTRA-FAST • 65,000 TPS</text>
+  
+  <!-- Serial Number -->
+  <text x="50" y="920" font-family="JetBrains Mono" font-size="18" fill="#ffffff" opacity="0.7">#003</text>
+  <text x="910" y="920" text-anchor="end" font-family="JetBrains Mono" font-size="18" fill="#ffffff" opacity="0.7">ULTRA RARE</text>
+</svg>

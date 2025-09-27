@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="960" viewBox="0 0 960 960">
+  <defs>
+    <!-- Polygon Purple Gradient -->
+    <linearGradient id="polygonGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#8247e5;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#ba68c8;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#7b1fa2;stop-opacity:1" />
+    </linearGradient>
+    
+    <!-- Multi-sided Glow -->
+    <filter id="polyGlow">
+      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+      <feMerge> 
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    
+    <!-- Polygon Pattern -->
+    <pattern id="polygonPattern" patternUnits="userSpaceOnUse" width="60" height="60">
+      <rect width="60" height="60" fill="#8247e5" opacity="0.1"/>
+      <polygon points="30,10 40,25 25,35 15,25" fill="#ba68c8" opacity="0.2"/>
+    </pattern>
+    
+    <!-- Animation for Confucius beard -->
+    <animateTransform id="breathe" attributeName="transform" attributeType="XML" 
+                      values="scale(1,1); scale(1.02,0.98); scale(1,1)" 
+                      dur="4s" repeatCount="indefinite"/>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="960" height="960" fill="url(#polygonGradient)"/>
+  <rect width="960" height="960" fill="url(#polygonPattern)"/>
+  
+  <!-- Animated Confucius (Polygon Sage) -->
+  <g transform="translate(480,360)">
+    <!-- Breathing Animation Group -->
+    <g>
+      <animateTransform attributeName="transform" attributeType="XML" 
+                        values="translate(0,0); translate(0,-2); translate(0,0)" 
+                        dur="3s" repeatCount="indefinite"/>
+      
+      <!-- Multi-sided Robes -->
+      <ellipse cx="0" cy="40" rx="95" ry="135" fill="#673ab7" opacity="0.9" filter="url(#polyGlow)"/>
+      <polygon points="-70,15 0,-15 70,15 50,160 -50,160" fill="#8247e5" filter="url(#polyGlow)"/>
+      
+      <!-- Head -->
+      <circle cx="0" cy="-50" r="45" fill="#ffdbcb"/>
+      
+      <!-- Animated Flowing Beard -->
+      <g>
+        <animateTransform attributeName="transform" attributeType="XML" 
+                          values="scale(1,1); scale(1.01,1.02); scale(1,1)" 
+                          dur="5s" repeatCount="indefinite"/>
+        <path d="M-22,-10 Q0,35 22,-10 Q0,55 -22,-10" fill="#e8eaf6" filter="url(#polyGlow)"/>
+      </g>
+      
+      <!-- Wise Eyes with Blinking -->
+      <g>
+        <path d="M-18,-60 Q-13,-55 -8,-60" stroke="#333" stroke-width="3" fill="none"/>
+        <path d="M8,-60 Q13,-55 18,-60" stroke="#333" stroke-width="3" fill="none"/>
+        <animate attributeName="opacity" values="1;1;0.1;1;1" dur="6s" repeatCount="indefinite"/>
+      </g>
+      
+      <!-- Polygon Crown (Animated) -->
+      <g transform="translate(0,-90)">
+        <animateTransform attributeName="transform" attributeType="XML" 
+                          values="translate(0,-90) rotate(0); translate(0,-90) rotate(5); translate(0,-90) rotate(0)" 
+                          dur="8s" repeatCount="indefinite"/>
+        <polygon points="-25,-5 0,-20 25,-5 15,10 -15,10" fill="#8247e5" filter="url(#polyGlow)"/>
+      </g>
+    </g>
+    
+    <!-- Animated Scroll -->
+    <g transform="translate(-110,-15)">
+      <animateTransform attributeName="transform" attributeType="XML" 
+                        values="translate(-110,-15); translate(-108,-17); translate(-110,-15)" 
+                        dur="4s" repeatCount="indefinite"/>
+      <rect x="0" y="-15" width="35" height="70" fill="#fff8e1" stroke="#8247e5" stroke-width="2"/>
+      <g stroke="#8247e5" stroke-width="1" opacity="0.8">
+        <polygon points="5,0 15,-5 25,0 20,10 10,10"/>
+        <polygon points="5,15 15,10 25,15 20,25 10,25"/>
+        <text x="17" y="40" text-anchor="middle" font-size="8" fill="#8247e5">∆</text>
+      </g>
+    </g>
+  </g>
+  
+  <!-- Polygon Canister -->
+  <g transform="translate(480,720)">
+    <!-- Canister Body -->
+    <rect x="-50" y="-70" width="100" height="140" rx="15" fill="#1a1a2e" stroke="#8247e5" stroke-width="3"/>
+    
+    <!-- Polygon Logo (Animated) -->
+    <g transform="translate(0,-20)">
+      <animateTransform attributeName="transform" attributeType="XML" 
+                        values="translate(0,-20) rotate(0); translate(0,-20) rotate(360)" 
+                        dur="20s" repeatCount="indefinite"/>
+      <polygon points="0,-20 -15,0 0,20 15,0" fill="#8247e5" filter="url(#polyGlow)"/>
+      <polygon points="0,-15 -10,0 0,15 10,0" fill="#ba68c8"/>
+    </g>
+    
+    <!-- Scaling Text -->
+    <text x="0" y="35" text-anchor="middle" font-family="Orbitron" font-size="14" fill="#8247e5" font-weight="bold">POLYGON</text>
+    <text x="0" y="50" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#ba68c8">SCALING</text>
+    
+    <!-- Animated Energy Ring -->
+    <circle cx="0" cy="0" r="70" fill="none" stroke="#8247e5" stroke-width="2" opacity="0.5">
+      <animate attributeName="r" values="70;75;70" dur="3s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+  
+  <!-- Title -->
+  <text x="480" y="110" text-anchor="middle" font-family="Orbitron" font-size="36" fill="#ffffff" font-weight="bold" filter="url(#polyGlow)">NEXUS ORDINALS</text>
+  <text x="480" y="150" text-anchor="middle" font-family="serif" font-size="24" fill="#e1bee7" opacity="0.9">CONFUCIUS • POLYGON CANISTER</text>
+  
+  <!-- Animated Quote -->
+  <text x="480" y="190" text-anchor="middle" font-family="serif" font-size="16" fill="#f3e5f5" opacity="0.8">
+    <animate attributeName="opacity" values="0.8;1;0.8" dur="4s" repeatCount="indefinite"/>
+    "Scaling wisdom across infinite sides"
+  </text>
+  
+  <!-- Serial Number -->
+  <text x="50" y="920" font-family="JetBrains Mono" font-size="18" fill="#ffffff" opacity="0.7">#005</text>
+  <text x="910" y="920" text-anchor="end" font-family="JetBrains Mono" font-size="18" fill="#ffffff" opacity="0.7">LEGENDARY</text>
+</svg>

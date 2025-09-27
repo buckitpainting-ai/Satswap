@@ -1,0 +1,361 @@
+// Candid interface for Wiseman Govern Canister
+service : {
+  // Add your service methods here
+}
+type Account = record {
+  owner : principal;
+  subaccount : opt blob;
+};
+type ApproveArgs = record {
+  amount : nat;
+  spender : Account;
+  from_subaccount : opt blob;
+  memo : opt blob;
+  created_at_time : opt nat64;
+  expected_allowance : opt nat;
+  expires_at : opt nat64;
+  fee : opt nat;
+};
+type ApproveError = variant {
+  TooOld;
+  BadFee : record { expected_fee : nat };
+  AllowanceChanged : record { current_allowance : nat };
+  ExpiredExpiry : record { ledger_time : nat64 };
+  InsufficientFunds : record { balance : nat };
+  Duplicate : record { duplicate_of : nat };
+  GenericError : record { error_code : nat; message : text };
+  CreatedInFuture : record { ledger_time : nat64 };
+};
+type ApproveResult = variant { Ok : nat; Err : ApproveError };
+type Balance = nat;
+type Burn = record {
+  spender : opt Account;
+  from : Account;
+  amount : nat;
+  memo : opt blob;
+  created_at_time : opt nat64;
+  spender_subaccount : opt blob;
+  from_subaccount : opt blob;
+  fee : opt nat;
+};
+type GetBlocksArgs = record {
+  start : nat;
+  length : nat;
+};
+type GetBlocksError = variant {
+  BadFirstBlockIndex : record {
+    requested_index : nat;
+    first_valid_index : nat;
+  };
+  Other : record {
+    error_code : opt nat;
+    message : text;
+  };
+};
+type GetBlocksResponse = record {
+  chain_length : nat;
+  certificate : opt blob;
+  blocks : vec Block;
+  first_block_index : nat;
+};
+type GetTransactionsArgs = record {
+  start : nat;
+  length : nat;
+};
+type GetTransactionsResult = variant {
+  Ok : record {
+    transactions : vec Transaction;
+    oldest_tx_id : nat;
+  };
+  Err : GetBlocksError;
+};
+type HeaderField = record { text; text };
+type HttpRequest = record {
+  url : text;
+  method : text;
+  body : blob;
+  headers : vec HeaderField;
+  certificate_version : opt nat16;
+};
+type HttpResponse = record {
+  status_code : nat16;
+  body : blob;
+  headers : vec HeaderField;
+  certificate : opt blob;
+};
+type Mint = record {
+  to : Account;
+  amount : nat;
+  memo : opt blob;
+  created_at_time : opt nat64;
+};
+type QueryBlocksError = variant {
+  BadFirstBlockIndex : record {
+    requested_index : nat;
+    first_valid_index : nat;
+  };
+  Other : record {
+    error_code : opt nat;
+    message : text;
+  };
+};
+type QueryBlocksResponse = record {
+  chain_length : nat;
+  certificate : opt blob;
+  blocks : vec Block;
+  first_block_index : nat;
+};
+type Standard = record { url : text; name : text };
+type Transfer = record {
+  spender_subaccount : opt blob;
+  from : Account;
+  to : Account;
+  amount : nat;
+  memo : opt blob;
+  created_at_time : opt nat64;
+  fee : opt nat;
+  from_subaccount : opt blob;
+};
+type TransferError = variant {
+  TooOld;
+  BadFee : record { expected_fee : nat };
+  InsufficientFunds : record { balance : nat };
+  TxTooLarge : record { tx_size : nat };
+  GenericError : record { error_code : nat; message : text };
+  CreatedInFuture : record { ledger_time : nat64 };
+  Duplicate : record { duplicate_of : nat };
+};
+type TransferFromArgs = record {
+  amount : nat;
+  spender_subaccount : opt blob;
+  from : Account;
+  to : Account;
+  memo : opt blob;
+  created_at_time : opt nat64;
+  fee : opt nat;
+};
+type TransferFromError = variant {
+  TooOld;
+  BadFee : record { expected_fee : nat };
+  InsufficientFunds : record { balance : nat };
+  InsufficientAllowance : record { allowance : nat };
+  TxTooLarge : record { tx_size : nat };
+  GenericError : record { error_code : opt nat; message : text };
+  CreatedInFuture : record { ledger_time : nat64 };
+  Duplicate : record { duplicate_of : nat };
+};
+type TransferFromResult = variant { Ok : nat; Err : TransferFromError };
+type TransferResult = variant { Ok : nat; Err : TransferError };
+service : {
+  "icrc1_balance_of" : (Account) -> (Balance) query;
+  "icrc1_decimals" : () -> (nat8) query;
+  "icrc1_fee" : () -> (nat) query;
+  "icrc1_metadata" : () -> (vec record { text; variant { Int : int; Nat : nat; Text : text; Blob : blob } }) query;
+  "icrc1_name" : () -> (text) query;
+  "icrc1_supported_standards" : () -> (vec Standard) query;
+  "icrc1_symbol" : () -> (text) query;
+  "icrc1_total_supply" : () -> (nat) query;
+  "icrc1_transfer" : (TransferArg) -> (TransferResult);
+  "icrc2_approve" : (ApproveArgs) -> (ApproveResult);
+  "icrc2_transfer_from" : (TransferFromArgs) -> (TransferFromResult);
+  "get_transactions" : (GetTransactionsArgs) -> (GetTransactionsResult);
+  "http_request" : (HttpRequest) -> (HttpResponse) query;
+  "mint" : (Mint) -> (TransferResult);
+  "query_blocks" : (GetBlocksArgs) -> (QueryBlocksResponse) query;
+  "token_mint_to_governance" : (nat) -> (TransferResult);
+}
+*/
+
+// =========================================================================
+// File: src/poly_token_canister/main.mo
+//
+// This is the Motoko source code for the poly token canister. It contains
+// the full implementation of the ICRC-2 token standard, along with the custom
+// logic for minting and fees.
+//
+// Note: This implementation uses a simplified approach for demonstration and
+// should be thoroughly audited and tested before production deployment.
+// =========================================================================
+actor {
+  // Imports for the token standard and base library functions
+  // This is a simplified representation of a full ICRC-2 implementation.
+  // In a real project, this would involve a robust library.
+  
+  import ICRC1 "icrc1-standard";
+  import ICRC2 "icrc2-standard";
+  import ICRC "icrc-token"; // This would be a full token implementation library
+
+  // Define the owners and profits principals based on your input
+  let owner: Principal = Principal.fromText("u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae");
+  let profitsPrincipal: Principal = Principal.fromText("aezq6-rc6yr-dm3zc-6z7fy-hqhdr-4yifo-i7czi-keaf6-knnvp-4jefh-oae");
+  
+  // Custom tokenomics variables
+  stable var tokenName: Text = "Polyglot.fi Token";
+  stable var tokenSymbol: Text = "POLY";
+  stable var totalSupplyCap: Nat = 535_000_000_000_000_000;
+  stable var mintedSupply: Nat = 0;
+  stable var transactionFeePercent: Nat = 4; // Represents 0.04% in hundredths of a percent
+
+  // A simple representation of a ledger and balances
+  stable var balances: Map<Principal, Nat> = Map.empty();
+  
+  // Initial minting logic, executed only once
+  let initialMintAmount = 100_000_000_000_000_000;
+  let profitsAllocation = 1_000_000_000_000_000;
+
+  // The first mint happens on canister installation
+  public shared(msg) func onInit() {
+    // Mint initial tokens to the owner's account
+    balances.put(owner, initialMintAmount);
+    mintedSupply := initialMintAmount;
+    
+    // One-time transfer of 1000 POLY to the profits principal
+    balances.put(profitsPrincipal, profitsAllocation);
+    balances.put(owner, balances.get(owner) - profitsAllocation);
+  };
+  
+  // Custom mint function that can only be called by the governance canister.
+  // The amount is passed in from the governance proposal.
+  public shared(msg) func mint(to: Principal, amount: Nat) : async Result<Nat, Text> {
+    // This function can only be called by the governance canister
+    // We would need to add a check here for the governance canister's ID
+    if (msg.caller != governanceCanisterID) {
+      return #err("Unauthorized caller");
+    };
+
+    if (mintedSupply + amount > totalSupplyCap) {
+      return #err("Minting exceeds total supply cap");
+    };
+
+    let newBalance = balances.get(to) + amount;
+    balances.put(to, newBalance);
+    mintedSupply := mintedSupply + amount;
+    return #ok(newBalance);
+  };
+
+  // The core ICRC-2 transfer function with the transaction fee logic
+  public shared(msg) func icrc1_transfer(arg: ICRC1.TransferArg) : async Result<Nat, ICRC1.TransferError> {
+    // In a real implementation, this would be a complex function
+    // For this example, we'll implement the fee logic and a basic transfer
+    
+    let caller = msg.caller;
+    let fromAccount = arg.from;
+    
+    let fee = (arg.amount * transactionFeePercent) / 10000;
+    let transferAmount = arg.amount - fee;
+    
+    let fromBalance = balances.get(fromAccount.owner);
+    if (fromBalance < arg.amount) {
+      return #err(#InsufficientFunds({ balance = fromBalance }));
+    };
+    
+    // Deduct total amount from sender
+    balances.put(fromAccount.owner, fromBalance - arg.amount);
+    
+    // Add amount to receiver
+    let toBalance = balances.get(arg.to.owner);
+    balances.put(arg.to.owner, toBalance + transferAmount);
+    
+    // Distribute fee to the profits principal
+    let profitsBalance = balances.get(profitsPrincipal);
+    balances.put(profitsPrincipal, profitsBalance + fee);
+    
+    return #ok(balances.get(arg.to.owner));
+  };
+  
+  // All other ICRC-2 functions would be implemented here, such as `icrc2_approve`
+  // and `icrc2_transfer_from`.
+  
+  // Public query functions to get token metadata and balance
+  public shared query func icrc1_name() : async Text { tokenName };
+  public shared query func icrc1_symbol() : async Text { tokenSymbol };
+  public shared query func icrc1_total_supply() : async Nat { mintedSupply };
+  public shared query func icrc1_balance_of(account: Principal) : async Nat {
+    balances.get(account)
+  };
+};
+
+// =========================================================================
+// File: src/wisemangovern_canister/main.mo
+//
+// This is the Motoko source code for the governance canister. It handles
+// proposals, voting, and triggers the minting of new tokens if a proposal
+// is approved by the community.
+//
+// This is a simplified representation of a DAO for demonstration purposes.
+// =========================================================================
+actor {
+  // Imports for canister management and the token canister's interface
+  import Canister "mo:base/Canister";
+  
+  // Link the governance canister to the token canister.
+  // This canister will be able to make calls to the token canister.
+  actor polyTokenCanister: canister "poly_token_canister";
+  
+  // Define state for the governance system
+  stable var proposals: Map<Nat, Proposal> = Map.empty();
+  stable var nextProposalId: Nat = 0;
+
+  // A simple representation of a proposal
+  type Proposal = {
+    id: Nat;
+    proposer: Principal;
+    description: Text;
+    mintAmount: Nat;
+    votesFor: Nat;
+    votesAgainst: Nat;
+    executed: Bool;
+  };
+  
+  // Function to create and submit a new proposal to mint more tokens
+  public shared(msg) func submitMintingProposal(description: Text, amount: Nat) : async Nat {
+    let proposalId = nextProposalId;
+    nextProposalId := nextProposalId + 1;
+    
+    let newProposal: Proposal = {
+      id = proposalId;
+      proposer = msg.caller;
+      description = description;
+      mintAmount = amount;
+      votesFor = 0;
+      votesAgainst = 0;
+      executed = false;
+    };
+    proposals.put(proposalId, newProposal);
+    return proposalId;
+  };
+
+  // Function to vote on a proposal (for simplicity, we'll assume a direct vote)
+  public shared(msg) func vote(proposalId: Nat, vote: Bool) : async Text {
+    switch (proposals.get(proposalId)) {
+      case (#some(p)) {
+        if (p.executed) {
+          return "Proposal already executed.";
+        };
+        
+        let newProposal = {
+          id = p.id;
+          proposer = p.proposer;
+          description = p.description;
+          mintAmount = p.mintAmount;
+          votesFor = if (vote) { p.votesFor + 1 } else { p.votesFor };
+          votesAgainst = if (not vote) { p.votesAgainst + 1 } else { p.votesAgainst };
+          executed = p.executed;
+        };
+        proposals.put(proposalId, newProposal);
+        
+        // Simple example of passing logic: more votes 'for' than 'against'
+        if (newProposal.votesFor > newProposal.votesAgainst) {
+          // If the vote passes, trigger the minting function on the token canister
+          let result = await polyTokenCanister.mint(p.proposer, p.mintAmount);
+          proposals.put(proposalId, { ...newProposal, executed = true });
+          return "Proposal passed and tokens minted.";
+        };
+        return "Vote recorded.";
+      };
+      case (#none) {
+        return "Proposal not found.";
+      };
+    };
+  };
+};

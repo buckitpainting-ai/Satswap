@@ -3,27 +3,26 @@ import Map "mo:base/HashMap";
 import Nat32 "mo:base/Nat32";
 import Result "mo:base/Result";
 import Iter "mo:base/Iter";
-import Float "mo:base/Float";
 import Time "mo:base/Time";
 import Int "mo:base/Int";
 
 persistent actor PolyToken {
     // Define the profits principal directly
-    private stable let profits_principal: Principal = Principal.fromText("b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae");
+    private let profits_principal: Principal = Principal.fromText("b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae");
     
-    // DAO-related stable variables (for compatibility with live canister)
-    private stable var LAUNCH_TIME: Int = 1625097600000000000; // July 1, 2021
-    private stable var YEAR_1_ALLOCATION: Nat = 50000000000; // 50M POLY
-    private stable var YEAR_IN_NANOSECONDS: Int = 31536000000000000; // 1 year
-    private stable var daoApprovedReleases: [(Int, Nat)] = [];
-    private stable var totalReleased: Nat = 0;
+    // DAO-related variables (for compatibility with live canister)
+    private var _LAUNCH_TIME: Int = 1625097600000000000; // July 1, 2021
+    private var _YEAR_1_ALLOCATION: Nat = 50000000000; // 50M POLY
+    private var _YEAR_IN_NANOSECONDS: Int = 31536000000000000; // 1 year
+    private var _daoApprovedReleases: [(Int, Nat)] = [];
+    private var _totalReleased: Nat = 0;
 
     public query func getProfitsPrincipal() : async Principal {
         return profits_principal;
     };
 
     // DAO Release function (required for compatibility)
-    public shared(msg) func daoReleaseTokens(amount: Nat) : async Result.Result<Nat, Text> {
+    public shared(_msg) func daoReleaseTokens(_amount: Nat) : async Result.Result<Nat, Text> {
         // Legacy function - kept for compatibility
         // Returns error since DAO releases are no longer active
         #err("DAO token releases have been discontinued")
@@ -60,19 +59,19 @@ persistent actor PolyToken {
     };
 
     // Token metadata
-    private stable let TOKEN_NAME = "Polyglot.fi Token";
-    private stable let TOKEN_SYMBOL = "POLY";
-    private stable let DECIMALS : Nat8 = 8;
-    private stable let FEE : Nat = 4000; // 0.04% fee
-    private stable let TOTAL_SUPPLY : Nat = 535_000_000_00000000; // 535M POLY
+    private let TOKEN_NAME = "Polyglot.fi Token";
+    private let TOKEN_SYMBOL = "POLY";
+    private let DECIMALS : Nat8 = 8;
+    private let FEE : Nat = 4000; // 0.04% fee
+    private let TOTAL_SUPPLY : Nat = 535_000_000_00000000; // 535M POLY
     
     // Token metadata
-    private stable let _name: Text = "Polyglot.fi Token";
-    private stable let _symbol: Text = "POLY";
-    private stable let _decimals: Nat8 = 8;
+    private let _name: Text = "Polyglot.fi Token";
+    private let _symbol: Text = "POLY";
+    private let _decimals: Nat8 = 8;
 
     // Account balances
-    private stable var balances_entries: [(Account, Nat)] = [];
+    private var balances_entries: [(Account, Nat)] = [];
     private transient var balances = Map.fromIter<Account, Nat>(
         balances_entries.vals(), 
         10, 
@@ -85,11 +84,11 @@ persistent actor PolyToken {
     );
 
     // Transaction counter
-    private stable var next_tx_id: Nat = 0;
+    private var next_tx_id: Nat = 0;
 
     // Minting schedule tracking
-    private stable var _lastMintTime : Time.Time = 0;
-    private stable var _yearlyMintAmount : Nat = 100_000_00000000; // 100,000 POLY
+    private var _lastMintTime : Time.Time = 0;
+    private var _yearlyMintAmount : Nat = 100_000_00000000; // 100,000 POLY
 
     // Initialize with profits allocation
     private func init() {

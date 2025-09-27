@@ -1,0 +1,37 @@
+{
+  "name": "AI Parrot Solana #002",
+  "description": "A futuristic AI parrot with Solana's high-speed blockchain technology. Features purple-blue gradient feathers with lightning-fast transaction trails.",
+  "image": "assets/images/nfts/nexus-ordinals/ai-parrot-solana.png",
+  "external_url": "https://marketplace.btc/nexus-ordinals/ai-parrot-solana",
+  "attributes": [
+    {
+      "trait_type": "Character",
+      "value": "AI Parrot"
+    },
+    {
+      "trait_type": "Blockchain",
+      "value": "Solana"
+    },
+    {
+      "trait_type": "Color Scheme",
+      "value": "Purple Gradient"
+    },
+    {
+      "trait_type": "Special Effect",
+      "value": "Lightning Speed Trails"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Epic"
+    },
+    {
+      "trait_type": "AI Intelligence",
+      "value": "Quantum"
+    }
+  ],
+  "collection": "Nexus Ordinals",
+  "edition": 2,
+  "total_supply": 10,
+  "blockchain": "Internet Computer",
+  "creator": "Polyglot Revolutionary Labs"
+}

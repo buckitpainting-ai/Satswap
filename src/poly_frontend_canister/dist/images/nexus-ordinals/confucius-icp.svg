@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="960" viewBox="0 0 960 960">
+  <defs>
+    <!-- ICP Infinity Gradient -->
+    <linearGradient id="icpGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3b00b9;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#7c4dff;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#9c27b0;stop-opacity:1" />
+    </linearGradient>
+    
+    <!-- Quantum Glow -->
+    <filter id="quantumGlow">
+      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+      <feMerge> 
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    
+    <!-- Infinity Pattern -->
+    <pattern id="infinityPattern" patternUnits="userSpaceOnUse" width="80" height="40">
+      <rect width="80" height="40" fill="#3b00b9" opacity="0.1"/>
+      <path d="M20,20 Q40,5 60,20 Q40,35 20,20 Q40,5 60,20" stroke="#7c4dff" stroke-width="2" fill="none" opacity="0.2"/>
+    </pattern>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="960" height="960" fill="url(#icpGradient)"/>
+  <rect width="960" height="960" fill="url(#infinityPattern)"/>
+  
+  <!-- Quantum Particles -->
+  <g opacity="0.4">
+    <circle cx="150" cy="150" r="3" fill="#ffffff" filter="url(#quantumGlow)"/>
+    <circle cx="810" cy="200" r="2" fill="#7c4dff" filter="url(#quantumGlow)"/>
+    <circle cx="200" cy="750" r="4" fill="#9c27b0" filter="url(#quantumGlow)"/>
+    <circle cx="750" cy="800" r="2" fill="#ffffff" filter="url(#quantumGlow)"/>
+  </g>
+  
+  <!-- Confucius (Quantum Version) -->
+  <g transform="translate(480,360)">
+    <!-- Quantum Robes -->
+    <ellipse cx="0" cy="40" rx="90" ry="130" fill="#673ab7" opacity="0.9" filter="url(#quantumGlow)"/>
+    <path d="M-70,15 Q0,-15 70,15 L50,160 L-50,160 Z" fill="#3f51b5" filter="url(#quantumGlow)"/>
+    
+    <!-- Head -->
+    <circle cx="0" cy="-50" r="45" fill="#ffdbcb"/>
+    
+    <!-- Quantum Beard (Flowing) -->
+    <path d="M-20,-10 Q0,30 20,-10 Q0,50 -20,-10" fill="#e8eaf6" filter="url(#quantumGlow)"/>
+    
+    <!-- Wise Eyes -->
+    <path d="M-18,-60 Q-13,-55 -8,-60" stroke="#333" stroke-width="3" fill="none"/>
+    <path d="M8,-60 Q13,-55 18,-60" stroke="#333" stroke-width="3" fill="none"/>
+    
+    <!-- Third Eye (Quantum Insight) -->
+    <circle cx="0" cy="-75" r="6" fill="#7c4dff" filter="url(#quantumGlow)"/>
+    <circle cx="0" cy="-75" r="3" fill="#ffffff"/>
+    
+    <!-- Infinity Crown -->
+    <g transform="translate(0,-90)">
+      <path d="M-25,0 Q0,-15 25,0 Q0,15 -25,0" stroke="#7c4dff" stroke-width="4" fill="none" filter="url(#quantumGlow)"/>
+    </g>
+    
+    <!-- Quantum Scroll -->
+    <rect x="-110" y="-30" width="35" height="70" fill="#fff8e1" stroke="#7c4dff" stroke-width="2"/>
+    <g stroke="#3b00b9" stroke-width="1" opacity="0.8">
+      <path d="M-105,-20 Q-95,-15 -85,-20"/>
+      <path d="M-105,-10 Q-95,-5 -85,-10"/>
+      <path d="M-105,0 Q-95,5 -85,0"/>
+      <text x="-95" y="20" text-anchor="middle" font-size="8" fill="#3b00b9">∞</text>
+    </g>
+  </g>
+  
+  <!-- ICP Canister (Quantum) -->
+  <g transform="translate(480,720)">
+    <!-- Canister Body -->
+    <rect x="-50" y="-70" width="100" height="140" rx="15" fill="#1a1a2e" stroke="#7c4dff" stroke-width="3"/>
+    
+    <!-- Infinity Symbol -->
+    <g transform="translate(0,-20)">
+      <path d="M-20,0 Q0,-15 20,0 Q0,15 -20,0" stroke="#7c4dff" stroke-width="6" fill="none" filter="url(#quantumGlow)"/>
+      <path d="M-20,0 Q0,15 20,0 Q0,-15 -20,0" stroke="#9c27b0" stroke-width="4" fill="none" filter="url(#quantumGlow)"/>
+    </g>
+    
+    <!-- Quantum Field Lines -->
+    <g stroke="#7c4dff" stroke-width="1" opacity="0.6">
+      <ellipse cx="0" cy="0" rx="35" ry="20" fill="none"/>
+      <ellipse cx="0" cy="0" rx="45" ry="25" fill="none"/>
+      <ellipse cx="0" cy="0" rx="55" ry="30" fill="none"/>
+    </g>
+    
+    <!-- ICP Text -->
+    <text x="0" y="35" text-anchor="middle" font-family="Orbitron" font-size="16" fill="#7c4dff" font-weight="bold">ICP</text>
+    <text x="0" y="50" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#9c27b0">INFINITE</text>
+    
+    <!-- Canister Top -->
+    <ellipse cx="0" cy="-70" rx="50" ry="12" fill="#f5f5f5" stroke="#7c4dff" stroke-width="2"/>
+  </g>
+  
+  <!-- Title -->
+  <text x="480" y="110" text-anchor="middle" font-family="Orbitron" font-size="36" fill="#ffffff" font-weight="bold" filter="url(#quantumGlow)">NEXUS ORDINALS</text>
+  <text x="480" y="150" text-anchor="middle" font-family="serif" font-size="24" fill="#e1bee7" opacity="0.9">CONFUCIUS • ICP CANISTER</text>
+  
+  <!-- Quantum Quote -->
+  <text x="480" y="190" text-anchor="middle" font-family="serif" font-size="16" fill="#f3e5f5" opacity="0.8">"The infinite computer of wisdom"</text>
+  
+  <!-- Serial Number -->
+  <text x="50" y="920" font-family="JetBrains Mono" font-size="18" fill="#ffffff" opacity="0.7">#004</text>
+  <text x="910" y="920" text-anchor="end" font-family="JetBrains Mono" font-size="18" fill="#ffffff" opacity="0.7">MYTHIC</text>
+</svg>

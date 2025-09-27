@@ -1,0 +1,339 @@
+// ========== POLYGLOT.FI NFT MARKETPLACE - ICP BRANDED ========== 
+// Professional, gallery-quality NFT marketplace with Internet Computer branding
+// Color Scheme: ICP Blue (#00A7D4), Dark Canvas (#111111), Card Gray (#2A2A2A), Gold Accent (#FFD700)
+
+function NFTMarketplaceICP() {
+  // Ensure NFTs are loaded
+  if (!state.nfts || state.nfts.length === 0) {
+    loadNFTs();
+    state.nfts = state.nfts || [];
+  }
+
+  const limitedEditionInfo = {
+    total: 500,
+    minted: state.nfts.length || 24,
+    remaining: 500 - (state.nfts.length || 24),
+    price: '0.05 ckBTC',
+    floorPrice: '0.05',
+    volume24h: '2.4',
+    owners: 156,
+    royalty: '4%'
+  };
+
+  return `
+    <!-- 🎨 PROFESSIONAL NFT MARKETPLACE - ICP BRANDED -->
+    <div class="nft-marketplace-icp">
+      
+      <!-- HERO COLLECTION SECTION -->
+      <section class="hero-collection">
+        <div class="collection-header">
+          <div class="collection-avatar">
+            <span class="bitcoin-icon">₿</span>
+          </div>
+          <div class="collection-info">
+            <h1 class="collection-title">Bitcoin Ordinal Collection</h1>
+            <p class="collection-description">
+              Exclusive 500-piece collection with Internet Computer utility features and cross-chain benefits
+            </p>
+            <div class="collection-stats">
+              <div class="stat-item">
+                <i class="icon-trending-up"></i>
+                <span class="stat-label">Floor:</span>
+                <span class="stat-value icp-blue">${limitedEditionInfo.floorPrice} ckBTC</span>
+              </div>
+              <div class="stat-item">
+                <i class="icon-bar-chart"></i>
+                <span class="stat-label">Volume:</span>
+                <span class="stat-value blue-accent">${limitedEditionInfo.volume24h} ckBTC</span>
+              </div>
+              <div class="stat-item">
+                <i class="icon-users"></i>
+                <span class="stat-label">Owners:</span>
+                <span class="stat-value purple-accent">${limitedEditionInfo.owners}</span>
+              </div>
+              <div class="stat-item">
+                <i class="icon-percent"></i>
+                <span class="stat-label">Royalty:</span>
+                <span class="stat-value gold-accent">${limitedEditionInfo.royalty}</span>
+              </div>
+            </div>
+          </div>
+          <div class="collection-metrics">
+            <div class="metrics-grid">
+              <div class="metric-card">
+                <div class="metric-value icp-blue">${limitedEditionInfo.total}</div>
+                <div class="metric-label">Total Supply</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-value gold-accent">${limitedEditionInfo.minted}</div>
+                <div class="metric-label">Minted</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-value cyan-accent">${limitedEditionInfo.remaining}</div>
+                <div class="metric-label">Remaining</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-value green-accent">${Math.round((limitedEditionInfo.minted / limitedEditionInfo.total) * 100)}%</div>
+                <div class="metric-label">Progress</div>
+              </div>
+            </div>
+            <div class="utility-features">
+              <div class="feature-label">
+                <i class="icon-zap"></i>
+                <span>Utility Features</span>
+              </div>
+              <div class="feature-badges">
+                <span class="feature-badge dao">DAO Voting</span>
+                <span class="feature-badge gaming">Gaming Boost</span>
+                <span class="feature-badge staking">Staking Rewards</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- HORIZONTAL 500 COLLECTION SCROLL -->
+        <div class="collection-showcase">
+          <div class="showcase-header">
+            <h3>Featured Collection Items</h3>
+            <div class="showcase-controls">
+              <button class="scroll-btn prev" onclick="scrollCollection(-1)">‹</button>
+              <button class="scroll-btn next" onclick="scrollCollection(1)">›</button>
+            </div>
+          </div>
+          <div class="horizontal-scroll" id="collection-scroll">
+            ${generateCollectionItems()}
+          </div>
+        </div>
+      </section>
+
+      <!-- MARKETPLACE NAVIGATION -->
+      <section class="marketplace-nav">
+        <div class="nav-filters">
+          <button class="filter-btn active" data-filter="all">All Items</button>
+          <button class="filter-btn" data-filter="collection">500 Collection</button>
+          <button class="filter-btn" data-filter="single">Individual NFTs</button>
+          <button class="filter-btn" data-filter="auction">Live Auctions</button>
+        </div>
+        <div class="search-container">
+          <input type="text" class="search-input" placeholder="Search NFTs, creators, collections..." />
+          <i class="search-icon">🔍</i>
+        </div>
+      </section>
+
+      <!-- MAIN NFT GRID -->
+      <section class="main-grid">
+        <div class="grid-controls">
+          <div class="view-options">
+            <button class="view-btn active" data-view="grid">⋮⋮⋮</button>
+            <button class="view-btn" data-view="list">☰</button>
+          </div>
+          <div class="sort-options">
+            <select class="sort-select">
+              <option value="recent">Recently Listed</option>
+              <option value="price-low">Price: Low to High</option>
+              <option value="price-high">Price: High to Low</option>
+              <option value="rarity">Rarity</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="nft-grid" id="main-nft-grid">
+          ${generateNFTGrid()}
+        </div>
+        
+        <div class="load-more-container">
+          <button class="load-more-btn" onclick="loadMoreNFTs()">Load More NFTs</button>
+        </div>
+      </section>
+
+      <!-- CREATOR TOOLS SECTION -->
+      <section class="creator-tools">
+        <div class="tools-header">
+          <h2>Creator Tools</h2>
+          <p>Mint and list your digital masterpieces</p>
+        </div>
+        <div class="tools-grid">
+          <!-- Single NFT Upload -->
+          <div class="tool-card single-upload" onclick="openSingleUpload()">
+            <div class="tool-icon">🎨</div>
+            <h3>Single NFT</h3>
+            <p>Create and mint individual NFTs</p>
+            <div class="tool-features">
+              <span>• Custom metadata</span>
+              <span>• Instant preview</span>
+              <span>• Set royalties</span>
+            </div>
+            <button class="tool-btn">Start Creating</button>
+          </div>
+
+          <!-- Bulk Collection Upload -->
+          <div class="tool-card bulk-upload" onclick="openBulkUpload()">
+            <div class="tool-icon">📦</div>
+            <h3>Bulk Collection</h3>
+            <p>Deploy entire NFT collections</p>
+            <div class="tool-features">
+              <span>• Up to 10,000 items</span>
+              <span>• CSV metadata import</span>
+              <span>• Batch processing</span>
+            </div>
+            <button class="tool-btn">Upload Collection</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- MARKETPLACE ANALYTICS -->
+      <section class="marketplace-analytics">
+        <div class="analytics-grid">
+          <div class="analytics-card">
+            <div class="analytics-value">2.4 ckBTC</div>
+            <div class="analytics-label">24h Volume</div>
+            <div class="analytics-change positive">+12.5%</div>
+          </div>
+          <div class="analytics-card">
+            <div class="analytics-value">${limitedEditionInfo.floorPrice} ckBTC</div>
+            <div class="analytics-label">Floor Price</div>
+            <div class="analytics-change negative">-2.1%</div>
+          </div>
+          <div class="analytics-card">
+            <div class="analytics-value">${limitedEditionInfo.owners}</div>
+            <div class="analytics-label">Unique Owners</div>
+            <div class="analytics-change positive">+8.3%</div>
+          </div>
+          <div class="analytics-card">
+            <div class="analytics-value">47</div>
+            <div class="analytics-label">Sales (24h)</div>
+            <div class="analytics-change positive">+18.2%</div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  `;
+}
+
+// ========== COMPONENT GENERATORS ==========
+
+function generateCollectionItems() {
+  const items = [];
+  for (let i = 1; i <= 12; i++) {
+    const rarities = ['Legendary', 'Epic', 'Rare', 'Common'];
+    const rarity = rarities[Math.floor(Math.random() * rarities.length)];
+    const price = (0.01 + Math.random() * 0.1).toFixed(3);
+    
+    items.push(`
+      <div class="collection-item" data-id="${i}">
+        <div class="item-image">
+          <div class="nft-placeholder">
+            <span class="ordinal-number">#${String(i).padStart(3, '0')}</span>
+          </div>
+          <div class="item-overlay">
+            <button class="quick-view-btn">👁</button>
+            <button class="favorite-btn">♡</button>
+          </div>
+        </div>
+        <div class="item-info">
+          <h4 class="item-name">Ordinal #${i}</h4>
+          <div class="item-rarity ${rarity.toLowerCase()}">${rarity}</div>
+          <div class="item-price">
+            <span class="price-label">Price</span>
+            <span class="price-value">${price} ckBTC</span>
+          </div>
+          <button class="buy-now-btn">Buy Now</button>
+        </div>
+      </div>
+    `);
+  }
+  return items.join('');
+}
+
+function generateNFTGrid() {
+  if (!state.nfts || state.nfts.length === 0) {
+    return `
+      <div class="empty-state">
+        <div class="empty-icon">🎨</div>
+        <h3>No NFTs Found</h3>
+        <p>Try adjusting your filters or check back later</p>
+      </div>
+    `;
+  }
+
+  return state.nfts.slice(0, 24).map(nft => `
+    <div class="nft-card" data-id="${nft.id}">
+      <div class="card-image">
+        <img src="${nft.image || generateNFTImage(nft.name, nft.id)}" alt="${nft.name}" loading="lazy" />
+        <div class="card-overlay">
+          <div class="overlay-actions">
+            <button class="action-btn view" onclick="viewNFT(${nft.id})">👁</button>
+            <button class="action-btn favorite">♡</button>
+            <button class="action-btn share">🔗</button>
+          </div>
+        </div>
+      </div>
+      <div class="card-content">
+        <h3 class="nft-title">${nft.name}</h3>
+        <p class="nft-creator">by ${nft.artist || 'Unknown'}</p>
+        <div class="nft-meta">
+          <span class="rarity-badge ${(nft.rarity || 'Common').toLowerCase()}">${nft.rarity || 'Common'}</span>
+          <span class="chain-badge">ICP</span>
+        </div>
+        <div class="nft-pricing">
+          <div class="current-price">
+            <span class="price-label">Price</span>
+            <span class="price-value">${nft.price || '0.05'} ckBTC</span>
+          </div>
+          <button class="buy-btn" onclick="buyNFT(${nft.id})">Buy Now</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ========== INTERACTION FUNCTIONS ==========
+
+function scrollCollection(direction) {
+  const container = document.getElementById('collection-scroll');
+  const scrollAmount = 300;
+  container.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
+}
+
+function loadMoreNFTs() {
+  const currentCount = state.nfts ? state.nfts.length : 0;
+  loadNFTs(currentCount + 24);
+  document.getElementById('main-nft-grid').innerHTML = generateNFTGrid();
+}
+
+function viewNFT(id) {
+  console.log('Viewing NFT:', id);
+  // Open NFT detail modal
+}
+
+function buyNFT(id) {
+  console.log('Buying NFT:', id);
+  // Open purchase flow
+}
+
+function openSingleUpload() {
+  console.log('Opening single NFT upload');
+  // Open minting interface
+}
+
+function openBulkUpload() {
+  console.log('Opening bulk collection upload');
+  // Open bulk upload interface
+}
+
+// ========== AUTO-INITIALIZATION ==========
+document.addEventListener('DOMContentLoaded', function() {
+  // Add event listeners for filter buttons
+  document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('filter-btn')) {
+      document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+      e.target.classList.add('active');
+    }
+    
+    if (e.target.classList.contains('view-btn')) {
+      document.querySelectorAll('.view-btn').forEach(btn => btn.classList.remove('active'));
+      e.target.classList.add('active');
+    }
+  });
+});

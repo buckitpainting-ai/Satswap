@@ -8,7 +8,7 @@ import Nat "mo:base/Nat";
 import Nat8 "mo:base/Nat8";
 import Buffer "mo:base/Buffer";
 
-actor TokenIndexer {
+persistent actor TokenIndexer {
     
     public type TokenInfo = {
         symbol: Text;
@@ -22,9 +22,9 @@ actor TokenIndexer {
         tokenType: Text;
     };
     
-    private var discoveredTokens = HashMap.HashMap<Principal, TokenInfo>(10, Principal.equal, Principal.hash);
-    private var lastFullScan: Int = 0;
-    private var scanInProgress: Bool = false;
+    private transient var discoveredTokens = HashMap.HashMap<Principal, TokenInfo>(10, Principal.equal, Principal.hash);
+    private transient var lastFullScan: Int = 0;
+    private transient var scanInProgress: Bool = false;
     
     private stable var discoveredTokensEntries: [(Principal, TokenInfo)] = [];
     

@@ -113,10 +113,10 @@ persistent actor PolyFlow {
   private stable var totalRewardsDistributed: Nat = 0;       // Total rewards paid
   private stable var platformLaunchTime: Int = Time.now();   // Platform start time
   
-  // Revenue sharing configuration
-  private transient let STAKER_SHARE: Nat = 70;                        // 70% to stakers
-  private transient let BULLS_BEARS_SHARE: Nat = 20;                   // 20% to Bulls & Bears holders  
-  private transient let PLATFORM_SHARE: Nat = 10;                      // 10% platform development
+  // Revenue sharing configuration - STAKER FOCUSED PLATFORM!
+  private transient let STAKER_SHARE: Nat = 95;                        // 95% to stakers - MAXIMUM STAKER REWARDS!
+  private transient let BULLS_BEARS_SHARE: Nat = 1;                    // 1% minimal to Bulls & Bears holders  
+  private transient let PLATFORM_SHARE: Nat = 4;                       // 4% platform development
   
   // Risk management parameters
   private transient let MAX_POSITION_SIZE: Nat = 10_000_000_000_000;   // Max 100,000 POLY per position

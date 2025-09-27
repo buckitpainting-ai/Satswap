@@ -1,26 +1,117 @@
 export const idlFactory = ({ IDL }) => {
-  const Result_1 = IDL.Variant({ 'ok' : IDL.Text, 'err' : IDL.Text });
-  const Result = IDL.Variant({
+  const Result = IDL.Variant({ 'ok' : IDL.Text, 'err' : IDL.Text });
+  const SubscriptionInfo = IDL.Record({
+    'status' : IDL.Text,
+    'nextBillingDate' : IDL.Int,
+    'expiresAt' : IDL.Int,
+    'plan' : IDL.Text,
+    'lastPaymentTx' : IDL.Opt(IDL.Text),
+    'autoRenew' : IDL.Bool,
+  });
+  const Result_4 = IDL.Variant({ 'ok' : SubscriptionInfo, 'err' : IDL.Text });
+  const Template = IDL.Record({
+    'id' : IDL.Text,
+    'js' : IDL.Text,
+    'css' : IDL.Text,
+    'thumbnail' : IDL.Text,
+    'isPremium' : IDL.Bool,
+    'html' : IDL.Text,
+    'name' : IDL.Text,
+    'category' : IDL.Text,
+    'web3Features' : IDL.Vec(IDL.Text),
+  });
+  const Asset = IDL.Record({
+    'id' : IDL.Text,
+    'contentType' : IDL.Text,
+    'data' : IDL.Vec(IDL.Nat8),
+    'size' : IDL.Nat,
+    'filename' : IDL.Text,
+  });
+  const WebsiteContent = IDL.Record({
+    'js' : IDL.Text,
+    'css' : IDL.Text,
+    'html' : IDL.Text,
+    'assets' : IDL.Vec(Asset),
+  });
+  const WebsiteSettings = IDL.Record({
+    'seoTitle' : IDL.Text,
+    'favicon' : IDL.Text,
+    'customCode' : IDL.Text,
+    'seoDescription' : IDL.Text,
+  });
+  const PerformanceStats = IDL.Record({
+    'bandwidth24hMB' : IDL.Nat,
+    'lastAccessed' : IDL.Int,
+    'cyclesConsumed' : IDL.Nat,
+    'peakConcurrentUsers' : IDL.Nat,
+    'uptimePercentage' : IDL.Float64,
+    'averageResponseTimeMs' : IDL.Nat,
+    'requests24h' : IDL.Nat,
+  });
+  const VPSFeature = IDL.Variant({
+    'SSLCertificate' : IDL.Null,
+    'PrioritySupport' : IDL.Null,
+    'DatabaseStorage' : IDL.Null,
+    'StaticHosting' : IDL.Null,
+    'BackupStorage' : IDL.Null,
+    'APIHosting' : IDL.Null,
+    'WhiteLabel' : IDL.Null,
+    'RealTimeAnalytics' : IDL.Null,
+    'CustomDomain' : IDL.Null,
+    'GlobalCDN' : IDL.Null,
+  });
+  const VPSPlan = IDL.Variant({
+    'Starter' : IDL.Null,
+    'Enterprise' : IDL.Null,
+    'Professional' : IDL.Null,
+  });
+  const ICVPSConfig = IDL.Record({
+    'features' : IDL.Vec(VPSFeature),
+    'customDomainEnabled' : IDL.Bool,
+    'corsEnabled' : IDL.Bool,
+    'cyclesPerSecond' : IDL.Nat,
+    'cacheEnabled' : IDL.Bool,
+    'plan' : VPSPlan,
+    'databaseEnabled' : IDL.Bool,
+    'bandwidthGB' : IDL.Nat,
+    'storageMB' : IDL.Nat,
+    'memoryMB' : IDL.Nat,
+    'apiHostingEnabled' : IDL.Bool,
+    'cdnEnabled' : IDL.Bool,
+    'httpsOnly' : IDL.Bool,
+    'compressionEnabled' : IDL.Bool,
+    'rateLimitRPS' : IDL.Opt(IDL.Nat),
+  });
+  const Website = IDL.Record({
+    'id' : IDL.Text,
+    'content' : WebsiteContent,
+    'isPublished' : IDL.Bool,
+    'domain' : IDL.Text,
+    'subscription' : SubscriptionInfo,
+    'owner' : IDL.Principal,
+    'createdAt' : IDL.Int,
+    'updatedAt' : IDL.Int,
+    'settings' : WebsiteSettings,
+    'performance' : PerformanceStats,
+    'template' : IDL.Text,
+    'vpsConfig' : ICVPSConfig,
+  });
+  const Result_3 = IDL.Variant({ 'ok' : Website, 'err' : IDL.Text });
+  const Result_2 = IDL.Variant({
     'ok' : IDL.Record({
       'vpsId' : IDL.Text,
-      'price' : IDL.Text,
+      'price' : IDL.Nat,
       'transactionId' : IDL.Text,
     }),
     'err' : IDL.Text,
   });
-  const Website = IDL.Record({
-    'id' : IDL.Text,
-    'domain' : IDL.Text,
-    'owner' : IDL.Principal,
-    'html' : IDL.Text,
-    'name' : IDL.Text,
-    'createdAt' : IDL.Int,
-    'updatedAt' : IDL.Int,
-  });
+  const Result_1 = IDL.Variant({ 'ok' : IDL.Bool, 'err' : IDL.Text });
   return IDL.Service({
-    'createWebsite' : IDL.Func([IDL.Text, IDL.Text, IDL.Text], [Result_1], []),
-    'deployWebsite' : IDL.Func([IDL.Text, IDL.Text], [Result], []),
-    'getWebsite' : IDL.Func([IDL.Text], [IDL.Opt(Website)], ['query']),
+    'createWebsite' : IDL.Func([IDL.Text, IDL.Text], [Result], []),
+    'getSubscriptionStatus' : IDL.Func([], [Result_4], []),
+    'getTemplates' : IDL.Func([], [IDL.Vec(Template)], []),
+    'getUserWebsites' : IDL.Func([], [IDL.Vec(Website)], []),
+    'getWebsite' : IDL.Func([IDL.Text], [Result_3], []),
     'http_request' : IDL.Func(
         [
           IDL.Record({
@@ -40,9 +131,17 @@ export const idlFactory = ({ IDL }) => {
             'status_code' : IDL.Nat16,
           }),
         ],
-        ['query'],
+        [],
       ),
-    'listWebsites' : IDL.Func([], [IDL.Vec(Website)], ['query']),
+    'publishWebsite' : IDL.Func([IDL.Text], [Result], []),
+    'purchaseICVPS' : IDL.Func([IDL.Text, IDL.Text, IDL.Text], [Result_2], []),
+    'purchaseSubscription' : IDL.Func([IDL.Text, IDL.Text], [Result], []),
+    'updateWebsite' : IDL.Func([IDL.Text, WebsiteContent], [Result_1], []),
+    'uploadAsset' : IDL.Func(
+        [IDL.Text, IDL.Text, IDL.Text, IDL.Vec(IDL.Nat8)],
+        [Result],
+        [],
+      ),
   });
 };
 export const init = ({ IDL }) => { return []; };

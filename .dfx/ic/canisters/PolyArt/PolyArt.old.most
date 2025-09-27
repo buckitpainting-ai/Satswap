@@ -1,4 +1,42 @@
 // Version: 1.0.0
+type AIMarketAnalysis__72759898 =
+  {
+    confidenceScore : Float;
+    crossChainArbitrage : [ArbitrageOpportunity__201837059];
+    liquidityOptimization : LiquidityStrategy__907206438;
+    marketVolatility : Float;
+    optimalPegAdjustment : Float;
+    predictedDirection : MarketDirection__318817259;
+    riskMitigation : [RiskFactor__217438669];
+    timestamp : Int
+  };
+type AINetworkConfig__211400434 =
+  {
+    crossChainAnalysis : Bool;
+    learningRate : Float;
+    marketSentimentWeight : Float;
+    neuralLayers : Nat;
+    predictionHorizon : Nat;
+    realTimeOptimization : Bool;
+    riskAssessmentLevel : Nat
+  };
+type AIStabilizationLevel__516807785 =
+  {
+    #Aggressive : Float;
+    #Balanced : Float;
+    #Conservative : Float;
+    #NeuralNetwork : AINetworkConfig__211400434;
+    #QuantumAI : QuantumAIConfig__206123435;
+    #UltraPrecise : Float
+  };
+type ArbitrageOpportunity__201837059 =
+  {
+    executionTimeMs : Nat;
+    profitPercent : Float;
+    riskLevel : Float;
+    sourceChain : UniversalChain__422373467;
+    targetChain : UniversalChain__422373467
+  };
 type CanisterCreature__22183555 =
   {
     accumulated_revenue : Nat;
@@ -16,7 +54,29 @@ type CanisterCreature__22183555 =
     staking_multiplier : Nat;
     trading_fee_discount : Nat
   };
+type ChainOptimization__710054386 =
+  {
+    aiModelVersion : Text;
+    enabled : Bool;
+    rebalanceFrequency : Nat;
+    slippageTolerance : Float
+  };
+type CollateralStrategy__882649534 =
+  {
+    #Algorithmic;
+    #Fractional : Float;
+    #Hybrid : Float;
+    #OverCollateralized : Float
+  };
 type CreatureType__793507598 = {#Bear; #Bull};
+type CrossChainAI__666553545 =
+  {
+    arbitrageDetection : Bool;
+    bridgeOptimization : Bool;
+    chainsMonitored : [UniversalChain__422373467];
+    gasPriceOptimization : Bool;
+    liquidityOptimization : Bool
+  };
 type DomainNFT__528756014 =
   {
     dns_records : [(Text, Text)];
@@ -36,6 +96,23 @@ type DomainNFT__528756014 =
   };
 type DomainPayment__1064456831 =
   {domain_id : Nat; payment_token : Text; transaction_id : ?Text};
+type EmergencyProtocol__144774711 =
+  {
+    action : Text;
+    autoExecute : Bool;
+    protocolName : Text;
+    severity : Nat;
+    triggerCondition : Text
+  };
+type LiquidityStrategy__907206438 =
+  {
+    emergencyReserves : Float;
+    optimalPoolDistribution : [(UniversalChain__422373467, Float)];
+    rebalanceThreshold : Float;
+    yieldOptimization : Bool
+  };
+type MarketDirection__318817259 =
+  {#Bearish : Float; #Bullish : Float; #Sideways : Float; #Volatile : Float};
 type NFT__1072039469 =
   {
     artist : Principal;
@@ -47,19 +124,258 @@ type NFT__1072039469 =
     owner : Principal;
     royalty : Nat
   };
+type NexusOrdinal__283939344 =
+  {
+    animationUrl : ?Text;
+    attributes : [(Text, Text)];
+    autoOptimize : Bool;
+    availableChains : [UniversalChain__422373467];
+    baseValue : Nat;
+    collateralAssets : [UniversalAsset__921917996];
+    collectionId : ?Text;
+    contentHash : Text;
+    createdAt : Int;
+    creationChain : UniversalChain__422373467;
+    creator : Principal;
+    crossChainMoves : Nat;
+    currentChain : UniversalChain__422373467;
+    defiPositions : [Text];
+    description : Text;
+    domainBindings : [UniversalDomainBinding__236525535];
+    dynamicValue : Nat;
+    exclusiveAccess : [Text];
+    externalUrl : ?Text;
+    id : Nat;
+    imageUrl : Text;
+    lastRevenueDistribution : Int;
+    lastUpdated : Int;
+    name : Text;
+    nexusManaged : Bool;
+    owner : Principal;
+    primaryDomain : ?Text;
+    revenueShare : Float;
+    riskProfile : Float;
+    stakingBonus : Float;
+    stakingPositions : [Text];
+    stakingPower : Nat;
+    totalRevenueEarned : Nat;
+    tradingFeeDiscount : Float;
+    transferCount : Nat;
+    yieldGenerated : Nat
+  };
+type NexusStablecoin__218007787 =
+  {
+    aiAccuracy : Float;
+    aiGovernanceAssistance : Bool;
+    aiNetworkConfig : ?AINetworkConfig__211400434;
+    aiStabilizationLevel : AIStabilizationLevel__516807785;
+    aiTradingSignals : [TradingSignal__986553742];
+    autoArbitrageEnabled : Bool;
+    chainContracts : [(UniversalChain__422373467, Text)];
+    chainOptimization :
+      [(UniversalChain__422373467, ChainOptimization__710054386)];
+    collateralStrategy : CollateralStrategy__882649534;
+    createdAt : Int;
+    creator : Principal;
+    crossChainIntelligence : CrossChainAI__666553545;
+    currentPrice : Float;
+    daoControlled : Bool;
+    defiIntegrations : [Text];
+    domainBinding : ?UniversalDomainBinding__236525535;
+    emergencyProtocols : [EmergencyProtocol__144774711];
+    governanceToken : ?Text;
+    id : Nat;
+    intelligenceLevel : Nat;
+    isActive : Bool;
+    isLive : Bool;
+    lastRebalance : Int;
+    liquidityPools : [(Text, Nat)];
+    maxSupply : Nat;
+    name : Text;
+    neuralNetworkVersion : Text;
+    nexusAIEnabled : Bool;
+    pegDeviation : Float;
+    pegTarget : StablecoinPeg__133756019;
+    predictiveModeling : PredictiveModel__1068760082;
+    profitFromAI : Nat;
+    quantumAIConfig : ?QuantumAIConfig__206123435;
+    realTimeAnalysis : AIMarketAnalysis__72759898;
+    rebalanceCount : Nat;
+    revenueGenerated : Nat;
+    riskManagement : RiskManagementAI__264004041;
+    sentimentAnalysis : SentimentData__208257905;
+    stabilizationSuccess : Float;
+    supportedChains : [UniversalChain__422373467];
+    symbol : Text;
+    totalSupply : Nat;
+    tradingFeeStructure : Text;
+    tradingPairs : [Text];
+    zenswapIntegrated : Bool
+  };
+type PredictiveModel__1068760082 =
+  {
+    accuracyScores : [Float];
+    lastUpdated : Int;
+    modelVersion : Text;
+    timeHorizons : [Nat];
+    trainingDataSize : Nat
+  };
+type QuantumAIConfig__206123435 =
+  {
+    entanglementFactors : [Float];
+    parallelUniverseModeling : Bool;
+    quantumErrorCorrection : Bool;
+    quantumProcessors : Nat;
+    superpositionOptimization : Bool
+  };
 type RarityTier__510330758 = {#Common; #Epic; #Legendary; #Rare};
 type Result__615207661<Ok, Err> = {#err : Err; #ok : Ok};
+type RiskFactor__217438669 =
+  {autoExecute : Bool; mitigation : Text; riskType : Text; severity : Float};
+type RiskManagementAI__264004041 =
+  {
+    activeRisks : [RiskFactor__217438669];
+    autoMitigation : Bool;
+    emergencyThresholds : [Float];
+    historicalPerformance : [Float];
+    riskScore : Float
+  };
+type SentimentData__208257905 =
+  {
+    institutionalSentiment : Float;
+    newsAnalysis : [Text];
+    overallSentiment : Float;
+    socialMediaScore : Float;
+    whaleActivityScore : Float
+  };
+type StablecoinPeg__133756019 = {#BTC; #CUSTOM : Text; #EUR; #GOLD; #USD};
+type TradingSignal__986553742 =
+  {
+    confidence : Float;
+    expectedProfit : Float;
+    riskLevel : Float;
+    signal : Text;
+    timeframe : Nat;
+    timestamp : Int
+  };
+type UniversalAsset__921917996 =
+  {
+    chain : UniversalChain__422373467;
+    contractAddress : ?Text;
+    decimals : Nat;
+    isNative : Bool;
+    nexusSupported : Bool;
+    symbol : Text
+  };
+type UniversalChain__422373467 = Text;
+type UniversalDomainBinding__236525535 =
+  {
+    bindingBenefits : [Text];
+    bindingType : Text;
+    chainAffinity : ?UniversalChain__422373467;
+    domain : Text;
+    expiryTime : ?Int;
+    fullDomain : Text;
+    nexusOptimized : Bool;
+    tld : UniversalTLD__266529577
+  };
+type UniversalTLD__266529577 = Text;
+type WisemanBatchResult__285080842<T> =
+  {failed : [(Text, Text)]; successful : [T]};
+type WisemanDomainInfo__937620220 =
+  {
+    domain : Text;
+    expiresAt : ?Int;
+    isLifetime : Bool;
+    metadata : WisemanDomainMetadata__7849387;
+    owner : Principal;
+    registeredAt : Int;
+    tld : Text;
+    transferHistory : [WisemanTransferRecord__307107371]
+  };
+type WisemanDomainMetadata__7849387 =
+  {
+    description : Text;
+    image_url : Text;
+    market_value : ?Nat;
+    name : Text;
+    purchase_price : Nat;
+    social_links : [(Text, Text)];
+    tags : [Text];
+    website_url : ?Text
+  };
+type WisemanPortfolioStats__406169 =
+  {
+    expiringDomains : Nat;
+    lifetimeDomains : Nat;
+    recentActivity : [WisemanTransferRecord__307107371];
+    topTLDs : [(Text, Nat)];
+    totalDomains : Nat;
+    totalValue : Nat
+  };
+type WisemanTransferRecord__307107371 =
+  {
+    fromOwner : Principal;
+    timestamp : Int;
+    toOwner : Principal;
+    transferType : WisemanTransferType__254164657;
+    txHash : ?Text
+  };
+type WisemanTransferType__254164657 =
+  {#Gift; #Inheritance; #Sale : Nat; #Transfer};
 actor {
-  stable SUPPORTED_TLDS : [Text];
   stable var canister_creatures_entries : [(Nat, CanisterCreature__22183555)];
   stable var domain_nfts_entries : [(Nat, DomainNFT__528756014)];
   stable var domain_nfts_entries_v2 : [(Nat, DomainNFT__528756014)];
   stable var domain_owners_entries : [(Text, Principal)];
   stable var domain_payments_entries : [(Nat, DomainPayment__1064456831)];
+  stable var lastPriceUpdate : Int;
   stable var last_revenue_distribution : Int;
+  stable var nextNexusOrdinalId : Nat;
+  stable var nextNexusStablecoinId : Nat;
   stable var nextTokenId : Nat;
+  stable var nexusAIBalancesEntries : [(Principal, Nat)];
+  stable var nexusAIPriceUSD : Float;
+  stable var nexusAITotalSupply : Nat;
+  stable var nexusOrdinalsEntries : [(Nat, NexusOrdinal__283939344)];
+  stable var nexusStableBalancesEntries : [(Principal, Nat)];
+  stable var nexusStableTotalSupply : Nat;
+  stable var nexusStablecoinsEntries : [(Nat, NexusStablecoin__218007787)];
   stable var nfts_entries : [(Nat, NFT__1072039469)];
+  stable var priceUpdateAuthority : Principal;
+  stable var synapsesBalancesEntries : [(Principal, Nat)];
+  stable var synapsesTotalSupply : Nat;
   stable var total_ecosystem_revenue : Nat;
+  stable var transactionCounter : Nat;
+  stable wisemanGovernCanister :
+    actor {
+      batchDomainCheck : shared [Text] -> async [(Text, ?Principal)];
+      batchRegisterDomains :
+        shared [WisemanDomainInfo__937620220] ->
+          async WisemanBatchResult__285080842<Text>;
+      getAllDomainsBy :
+        shared Principal -> async [WisemanDomainInfo__937620220];
+      getDomainCount : shared Principal -> async Nat;
+      getDomainCountText : shared () -> async Text;
+      getDomainInfo : shared Text -> async ?WisemanDomainInfo__937620220;
+      getDomainNFTInfo : shared (Text, Text) -> async ?DomainNFT__528756014;
+      getDomainOwner : shared Text -> async ?Principal;
+      getDomainsOwnedBy : shared Principal -> async [Text];
+      getPortfolioStats :
+        shared Principal -> async WisemanPortfolioStats__406169;
+      getTotalDomains : shared () -> async Nat;
+      isDomainAvailable : shared (Text, Text) -> async Bool;
+      registerDomain :
+        shared WisemanDomainInfo__937620220 ->
+          async Result__615207661<(), Text>;
+      registerSingleDomain :
+        shared (Text, Text, Nat, Bool, Text, Text) ->
+          async Result__615207661<Nat, Text>;
+      transferDomain :
+        shared (Text, Principal, WisemanTransferType__254164657) ->
+          async Result__615207661<(), Text>;
+      verifyDomainOwnership : shared (Text, Principal) -> async Bool
+    };
   stable zenswapCanister :
     actor {
       executeSwap :

@@ -1,0 +1,56 @@
+type StakingTier = 
+ variant {
+   Aggressive;
+   Balanced;
+   Conservative;
+ };
+type StakingPosition = 
+ record {
+   lastRewardCalculation: int;
+   originalAmount: nat;
+   originalToken: text;
+   polyEquivalent: nat;
+   stakingStartTime: int;
+   stakingTier: StakingTier;
+   totalRewards: nat;
+   user: principal;
+ };
+type Result_3 = 
+ variant {
+   err: text;
+   ok: vec record {
+             text;
+             nat;
+           };
+ };
+type Result_2 = 
+ variant {
+   err: text;
+   ok;
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok: vec text;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok: nat;
+ };
+service : {
+  calculateRewards: () -> (Result_3);
+  emergencyPause: () -> (Result_2);
+  getPlatformRevenue: () -> (Result);
+  getPlatformStats: () ->
+   (record {
+      platformAge: int;
+      totalRewardsDistributed: nat;
+      totalUsers: nat;
+      totalValueLocked: nat;
+    }) query;
+  getSupportedTokens: () -> (Result_1);
+  getUserPositions: () -> (vec StakingPosition) query;
+  stakeToken: (tokenSymbol: text, amount: nat, tier: StakingTier) -> (Result);
+  unstakeToken: (tokenSymbol: text, positionIndex: nat) -> (Result);
+}

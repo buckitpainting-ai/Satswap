@@ -8,12 +8,14 @@ import Time "mo:base/Time";
 import Principal "mo:base/Principal";
 import Result "mo:base/Result";
 import Array "mo:base/Array";
+import Nat "mo:base/Nat";
+import Int "mo:base/Int";
+import Buffer "mo:base/Buffer";
 import Iter "mo:base/Iter";
 import Debug "mo:base/Debug";
 import Option "mo:base/Option";
-import Buffer "mo:base/Buffer";
 
-actor WisemanGovernEnhanced {
+persistent actor WisemanGovernEnhanced {
     
     // ===== TYPE DEFINITIONS =====
     
@@ -70,14 +72,14 @@ actor WisemanGovernEnhanced {
     
     // ===== STABLE STORAGE =====
     
-    private stable var domainsEntries: [(Text, DomainInfo)] = [];
-    private stable var ownerDomainsEntries: [(Principal, [Text])] = [];
-    private stable var nextDomainId: Nat = 1;
+    private var domainsEntries: [(Text, DomainInfo)] = [];
+    private var ownerDomainsEntries: [(Principal, [Text])] = [];
+    private var _nextDomainId: Nat = 1;
     
     // ===== RUNTIME STORAGE =====
     
-    private var domains = Map.HashMap<Text, DomainInfo>(0, Text.equal, Text.hash);
-    private var ownerDomains = Map.HashMap<Principal, [Text]>(0, Principal.equal, Principal.hash);
+    private transient var domains = Map.HashMap<Text, DomainInfo>(0, Text.equal, Text.hash);
+    private transient var ownerDomains = Map.HashMap<Principal, [Text]>(0, Principal.equal, Principal.hash);
     
     // ===== SYSTEM FUNCTIONS =====
     
@@ -171,7 +173,7 @@ actor WisemanGovernEnhanced {
     public func registerDomain(domainInfo: DomainInfo): async Result.Result<(), Text> {
         // Check if domain already exists
         switch (domains.get(domainInfo.domain)) {
-            case (?existing) { 
+            case (?_existing) { 
                 #err("Domain already registered: " # domainInfo.domain);
             };
             case null {
@@ -259,9 +261,17 @@ actor WisemanGovernEnhanced {
     
     // ===== PORTFOLIO MANAGEMENT =====
     
-    public query func getPortfolioStats(owner: Principal): async PortfolioStats {
-        let userDomains = await getAllDomainsBy(owner);
-        let totalDomains = userDomains.size();
+    public func getPortfolioStats(owner: Principal): async PortfolioStats {
+        let userDomainsList = switch (ownerDomains.get(owner)) {
+            case (?domainNames) {
+                Array.mapFilter<Text, DomainInfo>(domainNames, func(name) {
+                    domains.get(name)
+                })
+            };
+            case null { [] };
+        };
+        
+        let totalDomains = userDomainsList.size();
         
         var lifetimeDomains = 0;
         var expiringDomains = 0;
@@ -272,7 +282,7 @@ actor WisemanGovernEnhanced {
         let currentTime = Time.now();
         let thirtyDaysInNanos = 30 * 24 * 60 * 60 * 1_000_000_000;
         
-        for (domainInfo in userDomains.vals()) {
+        for (domainInfo in userDomainsList.vals()) {
             // Count lifetime domains
             if (domainInfo.isLifetime) {
                 lifetimeDomains += 1;
@@ -371,7 +381,258 @@ actor WisemanGovernEnhanced {
         let newDomains = Array.append<Text>(currentDomains, [domain]);
         ownerDomains.put(owner, newDomains);
     };
+
+    // ===== ENHANCED SEARCH FUNCTIONS =====
     
+    // Revolutionary search function with proper SLD/TLD separation
+    public query func searchDomains(searchTerm: Text, searchType: Text): async [{domain: Text; tld: Text; owner: Principal}] {
+        let allDomains = domains.entries() |> Iter.toArray(_);
+        let searchLower = Text.toLowercase(searchTerm);
+        let typeUpper = Text.toUppercase(searchType);
+        
+        let matchedDomains = Array.mapFilter<(Text, DomainInfo), {domain: Text; tld: Text; owner: Principal}>(
+            allDomains,
+            func((_, domainInfo)) {
+                let domainLower = Text.toLowercase(domainInfo.domain);
+                let tldLower = Text.toLowercase(domainInfo.tld);
+                let fullDomain = domainLower # "." # tldLower;
+                
+                // Handle different search types
+                if (typeUpper == "EXACT") {
+                    // Exact match for full domain
+                    if (fullDomain == searchLower) {
+                        ?{domain = domainInfo.domain; tld = domainInfo.tld; owner = domainInfo.owner}
+                    } else { null }
+                } else if (typeUpper == "SLD") {
+                    // Second-level domain only
+                    if (domainLower == searchLower) {
+                        ?{domain = domainInfo.domain; tld = domainInfo.tld; owner = domainInfo.owner}
+                    } else { null }
+                } else if (typeUpper == "TLD") {
+                    // Top-level domain only
+                    if (tldLower == searchLower) {
+                        ?{domain = domainInfo.domain; tld = domainInfo.tld; owner = domainInfo.owner}
+                    } else { null }
+                } else {
+                    // Default: search both domain and tld (partial match)
+                    if (Text.contains(domainLower, #text(searchLower)) or 
+                        Text.contains(tldLower, #text(searchLower)) or
+                        Text.contains(fullDomain, #text(searchLower))) {
+                        ?{domain = domainInfo.domain; tld = domainInfo.tld; owner = domainInfo.owner}
+                    } else { null }
+                }
+            }
+        );
+        
+        // Return up to 50 matches
+        let maxResults = if (matchedDomains.size() > 50) { 50 } else { matchedDomains.size() };
+        Array.tabulate<{domain: Text; tld: Text; owner: Principal}>(maxResults, func(i) { matchedDomains[i] })
+    };
+    
+    // Find exact domain match
+    public query func findExactDomain(fullDomain: Text): async ?{domain: Text; tld: Text; owner: Principal} {
+        // Parse the full domain (e.g., "polyglot.btc" -> "polyglot", "btc")
+        let parsed = _parseFullDomain(fullDomain);
+        switch (parsed) {
+            case (?{sld; tld}) {
+                let domainKey = sld # "." # tld;
+                switch (domains.get(domainKey)) {
+                    case (?domainInfo) {
+                        ?{domain = domainInfo.domain; tld = domainInfo.tld; owner = domainInfo.owner}
+                    };
+                    case null { null };
+                };
+            };
+            case null { null };
+        };
+    };
+    
+    // Find all domains by SLD (e.g., "polyglot" finds polyglot.btc, polyglot.com, etc.)
+    public query func findDomainsBySLD(sld: Text): async [{domain: Text; tld: Text; owner: Principal}] {
+        let sldLower = Text.toLowercase(sld);
+        let allDomains = domains.entries() |> Iter.toArray(_);
+        
+        let matchedDomains = Array.mapFilter<(Text, DomainInfo), {domain: Text; tld: Text; owner: Principal}>(
+            allDomains,
+            func((_, domainInfo)) {
+                let domainLower = Text.toLowercase(domainInfo.domain);
+                if (domainLower == sldLower) {
+                    ?{domain = domainInfo.domain; tld = domainInfo.tld; owner = domainInfo.owner}
+                } else { null }
+            }
+        );
+        matchedDomains
+    };
+    
+    // Find all domains by TLD (e.g., "btc" finds all *.btc domains)
+    public query func findDomainsByTLD(tld: Text): async [{domain: Text; tld: Text; owner: Principal}] {
+        let tldLower = Text.toLowercase(tld);
+        let allDomains = domains.entries() |> Iter.toArray(_);
+        
+        let matchedDomains = Array.mapFilter<(Text, DomainInfo), {domain: Text; tld: Text; owner: Principal}>(
+            allDomains,
+            func((_, domainInfo)) {
+                let domainTldLower = Text.toLowercase(domainInfo.tld);
+                if (domainTldLower == tldLower) {
+                    ?{domain = domainInfo.domain; tld = domainInfo.tld; owner = domainInfo.owner}
+                } else { null }
+            }
+        );
+        matchedDomains
+    };
+    
+    // Helper function to parse full domain into SLD and TLD
+    private func _parseFullDomain(fullDomain: Text): ?{sld: Text; tld: Text} {
+        let chars = Text.toArray(fullDomain);
+        var dotIndex = -1;
+        var i = 0;
+        
+        // Find the last dot
+        for (char in chars.vals()) {
+            if (char == '.') {
+                dotIndex := i;
+            };
+            i := i + 1;
+        };
+        
+        if (dotIndex > 0 and dotIndex < chars.size() - 1 and chars.size() > 0) {
+            let sld = Text.fromArray(Array.subArray(chars, 0, Int.abs(dotIndex)));
+            let startIndex = Int.abs(dotIndex + 1);
+            let remainingSize = Int.abs(Int.max(0, chars.size() - startIndex));
+            let tld = Text.fromArray(Array.subArray(chars, startIndex, remainingSize));
+            ?{sld = sld; tld = tld}
+        } else {
+            null
+        }
+    };
+    
+    // Parse traditional DNS format (subdomain.domain.tld) for coexistence with traditional systems
+    private func _parseTraditionalDNS(input: Text) : ?{subdomain: Text; domain: Text; tld: Text} {
+        let parts = Text.split(input, #char('.')) |> Iter.toArray(_);
+        
+        if (parts.size() >= 3) {
+            // Has subdomain: www.polyglot.btc -> subdomain="www", domain="polyglot", tld="btc"
+            let lastIndex = Int.abs(Int.max(0, parts.size() - 1));
+            let tld = parts[lastIndex];
+            let domain = parts[Int.abs(Int.max(0, lastIndex - 1))];
+            let subdomainParts = Array.subArray(parts, 0, Int.abs(lastIndex - 1));
+            let subdomain = Text.join(".", subdomainParts.vals());
+            
+            ?{subdomain = subdomain; domain = domain; tld = tld}
+        } else if (parts.size() == 2) {
+            // No subdomain: polyglot.btc -> subdomain="", domain="polyglot", tld="btc"
+            ?{subdomain = ""; domain = parts[0]; tld = parts[1]}
+        } else {
+            null
+        }
+    };
+    
+    // ===== COMPREHENSIVE SEARCH FUNCTION =====
+    
+    // Revolutionary search function with full traditional DNS support
+    public query func searchDomainsAdvanced(searchTerm: Text): async [{domain: Text; tld: Text; owner: Principal; matchType: Text}] {
+        let allDomains = domains.entries() |> Iter.toArray(_);
+        let searchLower = Text.toLowercase(searchTerm);
+        
+        let matchedDomains = Array.mapFilter<(Text, DomainInfo), {domain: Text; tld: Text; owner: Principal; matchType: Text}>(
+            allDomains,
+            func((_, domainInfo)) {
+                let domainLower = Text.toLowercase(domainInfo.domain);
+                let tldLower = Text.toLowercase(domainInfo.tld);
+                let fullDomainLower = domainLower # "." # tldLower;
+                
+                // 1. EXACT FULL DOMAIN MATCH (highest priority)
+                if (fullDomainLower == searchLower or 
+                    fullDomainLower == Text.trimStart(searchLower, #char('.'))) {
+                    return ?{
+                        domain = domainInfo.domain;
+                        tld = domainInfo.tld;
+                        owner = domainInfo.owner;
+                        matchType = "exact_full_domain";
+                    };
+                };
+                
+                // 2. TRADITIONAL DNS FORMAT (www.domain.tld, subdomain.domain.tld)
+                if (Text.contains(searchLower, #text("."))) {
+                    switch(_parseTraditionalDNS(searchTerm)) {
+                        case(?{subdomain; domain; tld}) {
+                            if (domainLower == Text.toLowercase(domain) and tldLower == Text.toLowercase(tld)) {
+                                return ?{
+                                    domain = domainInfo.domain;
+                                    tld = domainInfo.tld;
+                                    owner = domainInfo.owner;
+                                    matchType = "traditional_dns_" # subdomain;
+                                };
+                            };
+                        };
+                        case(null) {};
+                    };
+                };
+                
+                // 3. TLD-ONLY SEARCH (.btc, .com, etc.)
+                if (Text.startsWith(searchLower, #text(".")) and searchLower.size() > 1) {
+                    let searchTLD = Text.trimStart(searchLower, #char('.'));
+                    if (tldLower == searchTLD) {
+                        return ?{
+                            domain = domainInfo.domain;
+                            tld = domainInfo.tld;
+                            owner = domainInfo.owner;
+                            matchType = "tld_only";
+                        };
+                    };
+                };
+                
+                // 4. SLD-ONLY SEARCH (polyglot, google, etc.)
+                if (not Text.contains(searchLower, #text(".")) and domainLower == searchLower) {
+                    return ?{
+                        domain = domainInfo.domain;
+                        tld = domainInfo.tld;
+                        owner = domainInfo.owner;
+                        matchType = "sld_only";
+                    };
+                };
+                
+                // 5. PARTIAL MATCH (fallback for user-friendly search)
+                if (Text.contains(domainLower, #text(searchLower)) and searchLower.size() >= 3) {
+                    return ?{
+                        domain = domainInfo.domain;
+                        tld = domainInfo.tld;
+                        owner = domainInfo.owner;
+                        matchType = "partial_sld";
+                    };
+                };
+                
+                return null;
+            }
+        );
+        
+        // Sort by priority: exact > traditional DNS > TLD > SLD > partial
+        let priorityOrder = func(matchType: Text) : Nat {
+            if (matchType == "exact_full_domain") {
+                0
+            } else if (Text.startsWith(matchType, #text("traditional_dns_"))) {
+                1
+            } else if (matchType == "tld_only") {
+                2
+            } else if (matchType == "sld_only") {
+                3
+            } else if (matchType == "partial_sld") {
+                4
+            } else {
+                5
+            }
+        };
+        
+        let sortedDomains = Array.sort<{domain: Text; tld: Text; owner: Principal; matchType: Text}>(
+            matchedDomains,
+            func(a, b) = Nat.compare(priorityOrder(a.matchType), priorityOrder(b.matchType))
+        );
+        
+        // Return first 50 matches
+        let maxResults = if (sortedDomains.size() > 50) { 50 } else { sortedDomains.size() };
+        Array.tabulate<{domain: Text; tld: Text; owner: Principal; matchType: Text}>(maxResults, func(i) { sortedDomains[i] })
+    };
+
     // ===== EMERGENCY FUNCTIONS =====
     
     public query func getSystemHealth(): async Text {

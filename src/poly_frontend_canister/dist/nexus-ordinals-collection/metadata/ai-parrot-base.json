@@ -1,0 +1,37 @@
+{
+  "name": "AI Parrot Base #004",
+  "description": "An innovative AI parrot built on Base blockchain. Features clean white-blue feathers with Coinbase's signature simplicity and security patterns.",
+  "image": "assets/images/nfts/nexus-ordinals/ai-parrot-base.png",
+  "external_url": "https://marketplace.btc/nexus-ordinals/ai-parrot-base",
+  "attributes": [
+    {
+      "trait_type": "Character",
+      "value": "AI Parrot"
+    },
+    {
+      "trait_type": "Blockchain",
+      "value": "Base"
+    },
+    {
+      "trait_type": "Color Scheme",
+      "value": "Clean Blue-White"
+    },
+    {
+      "trait_type": "Special Effect",
+      "value": "Security Patterns"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Uncommon"
+    },
+    {
+      "trait_type": "AI Intelligence",
+      "value": "Streamlined"
+    }
+  ],
+  "collection": "Nexus Ordinals",
+  "edition": 4,
+  "total_supply": 10,
+  "blockchain": "Internet Computer",
+  "creator": "Polyglot Revolutionary Labs"
+}

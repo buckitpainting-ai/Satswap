@@ -1,0 +1,25 @@
+type AIRoutingResult = record {
+  recommendedCanister: principal;
+  confidence: float64;
+  loadFactor: float64;
+};
+
+service : {
+  // Existing AI Functions
+  processAIRequest: (record { /* AI request structure */ }) -> (variant { ok: record { /* AI response */ }; err: text });
+  storeEmbedding: (record { /* embedding structure */ }) -> (variant { ok: text; err: text });
+  findSimilarEmbeddings: (vec float64, text, nat) -> (vec record { /* embedding structure */ }) query;
+  
+  // New IC-Native Routing Function
+  analyzeRoutingRequest: (text, text, vec principal) -> (variant { ok: AIRoutingResult; err: text });
+  
+  // System Functions
+  healthCheck: () -> (bool) query;
+  getAISystemStatus: () -> (record {
+    isActive: bool;
+    modulesOnline: nat;
+    totalModules: nat;
+    uptime: int;
+    systemHealth: text;
+  }) query;
+}

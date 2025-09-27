@@ -1,0 +1,207 @@
+/* 🔗 UNIVERSAL WALLET INTEGRATION STYLES */
+/* Add this CSS to the <style> section of each page */
+
+/* WALLET CONNECT BUTTON */
+.nav-links {
+  align-items: center; /* Ensure proper alignment with button */
+}
+
+.wallet-connect-btn {
+  background: linear-gradient(45deg, #F7931A, #FF8445) !important;
+  color: #000000 !important;
+  font-weight: bold;
+  padding: 0.7rem 1.5rem !important;
+  border-radius: 50px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 0.9rem;
+  min-width: 140px;
+  text-align: center;
+}
+
+.wallet-connect-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(247, 147, 26, 0.4);
+  background: linear-gradient(45deg, #FF8445, #FFA500) !important;
+}
+
+.wallet-connect-btn.connected {
+  background: linear-gradient(45deg, #00C851, #00A041) !important;
+  color: #FFFFFF !important;
+}
+
+/* WALLET MODAL STYLES */
+.wallet-modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.9);
+  z-index: 10000;
+  backdrop-filter: blur(10px);
+}
+
+.wallet-modal.show {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wallet-modal-content {
+  background: linear-gradient(135deg, #1A1A2E, #16213E);
+  border: 2px solid #F7931A;
+  border-radius: 20px;
+  padding: 2rem;
+  max-width: 500px;
+  width: 90%;
+  position: relative;
+  animation: modalSlideIn 0.3s ease;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+@keyframes modalSlideIn {
+  from { transform: scale(0.9) translateY(-50px); opacity: 0; }
+  to { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.wallet-modal-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.wallet-modal-title {
+  color: #F7931A;
+  font-size: 1.8rem;
+  font-weight: bold;
+  margin-bottom: 0.5rem;
+}
+
+.wallet-modal-subtitle {
+  color: #CCCCCC;
+  font-size: 0.9rem;
+}
+
+.wallet-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.wallet-option {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(247, 147, 26, 0.3);
+  border-radius: 12px;
+  padding: 1rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.wallet-option:hover {
+  background: rgba(247, 147, 26, 0.1);
+  border-color: #F7931A;
+  transform: translateY(-2px);
+}
+
+.wallet-option.recommended {
+  border-color: #00C851;
+  background: rgba(0, 200, 81, 0.1);
+}
+
+.wallet-option.coming-soon {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.wallet-icon {
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 0.5rem;
+  background: #F7931A;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+}
+
+.wallet-name {
+  color: #FFFFFF;
+  font-weight: bold;
+  margin-bottom: 0.3rem;
+  font-size: 0.9rem;
+}
+
+.wallet-description {
+  color: #CCCCCC;
+  font-size: 0.8rem;
+}
+
+.modal-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: none;
+  border: none;
+  color: #CCCCCC;
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: color 0.3s;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-close:hover {
+  color: #F7931A;
+}
+
+.wallet-status {
+  text-align: center;
+  padding: 1rem;
+  border-radius: 8px;
+  margin-top: 1rem;
+  display: none;
+}
+
+.wallet-status.success {
+  background: rgba(0, 200, 81, 0.2);
+  color: #00C851;
+  border: 1px solid rgba(0, 200, 81, 0.3);
+}
+
+.wallet-status.error {
+  background: rgba(255, 0, 80, 0.2);
+  color: #FF0050;
+  border: 1px solid rgba(255, 0, 80, 0.3);
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 768px) {
+  .wallet-modal-content {
+    padding: 1.5rem;
+    margin: 1rem;
+  }
+  
+  .wallet-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.8rem;
+  }
+  
+  .wallet-connect-btn {
+    padding: 0.5rem 1rem !important;
+    font-size: 0.8rem;
+    min-width: 120px;
+  }
+  
+  .wallet-modal-title {
+    font-size: 1.5rem;
+  }
+}

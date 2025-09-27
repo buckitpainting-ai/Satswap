@@ -1,0 +1,10 @@
+/* FORCE HORIZONTAL SCROLL - CACHE BUSTER */
+.nft-grid, #nft-grid, .nft-grid-container .nft-grid {
+  display: flex !important;
+  flex-direction: row !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  gap: 16px !important;
+  grid-template-columns: none !important;
+  flex-wrap: nowrap !important;
+}

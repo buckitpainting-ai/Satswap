@@ -1,0 +1,86 @@
+<!-- 🎯 REUSABLE WALLET CONNECT MODAL TEMPLATE -->
+<!-- Copy this HTML before closing </body> tag on each page -->
+
+<div id="walletModal" class="wallet-modal">
+  <div class="wallet-modal-content">
+    <button class="modal-close" onclick="closeWalletModal()">×</button>
+    
+    <div class="wallet-modal-header">
+      <h2 class="wallet-modal-title">🔗 Connect Your Wallet</h2>
+      <p class="wallet-modal-subtitle">Choose your preferred wallet to access Bitcoin Layer 2 DeFi</p>
+    </div>
+
+    <div class="wallet-grid">
+      <!-- Internet Identity (Recommended) -->
+      <div class="wallet-option recommended" onclick="connectWallet('internetIdentity')">
+        <div class="wallet-icon">🛡️</div>
+        <div class="wallet-name">Internet Identity</div>
+        <div class="wallet-description">Recommended • Zero-knowledge</div>
+      </div>
+
+      <!-- Plug Wallet -->
+      <div class="wallet-option" onclick="connectWallet('plug')">
+        <div class="wallet-icon">🔌</div>
+        <div class="wallet-name">Plug</div>
+        <div class="wallet-description">ICP Native</div>
+      </div>
+
+      <!-- Stoic Wallet -->
+      <div class="wallet-option" onclick="connectWallet('stoic')">
+        <div class="wallet-icon">🏛️</div>
+        <div class="wallet-name">Stoic</div>
+        <div class="wallet-description">Web-based</div>
+      </div>
+
+      <!-- Bitfinity -->
+      <div class="wallet-option" onclick="connectWallet('bitfinity')">
+        <div class="wallet-icon">♾️</div>
+        <div class="wallet-name">Bitfinity</div>
+        <div class="wallet-description">Multi-chain</div>
+      </div>
+
+      <!-- NFID -->
+      <div class="wallet-option" onclick="connectWallet('nfid')">
+        <div class="wallet-icon">🎭</div>
+        <div class="wallet-name">NFID</div>
+        <div class="wallet-description">Social Login</div>
+      </div>
+
+      <!-- AstroX ME -->
+      <div class="wallet-option" onclick="connectWallet('astrox')">
+        <div class="wallet-icon">🚀</div>
+        <div class="wallet-name">AstroX ME</div>
+        <div class="wallet-description">Mobile First</div>
+      </div>
+
+      <!-- MetaMask -->
+      <div class="wallet-option" onclick="connectWallet('metamask')">
+        <div class="wallet-icon">🦊</div>
+        <div class="wallet-name">MetaMask</div>
+        <div class="wallet-description">Ethereum</div>
+      </div>
+
+      <!-- Phantom -->
+      <div class="wallet-option" onclick="connectWallet('phantom')">
+        <div class="wallet-icon">👻</div>
+        <div class="wallet-name">Phantom</div>
+        <div class="wallet-description">Solana</div>
+      </div>
+
+      <!-- WalletConnect -->
+      <div class="wallet-option" onclick="connectWallet('walletconnect')">
+        <div class="wallet-icon">🔗</div>
+        <div class="wallet-name">WalletConnect</div>
+        <div class="wallet-description">Mobile Bridge</div>
+      </div>
+    </div>
+
+    <div id="walletStatus" class="wallet-status">
+      <span id="walletStatusMessage"></span>
+    </div>
+  </div>
+</div>
+
+<!-- Required Scripts -->
+<script src="./assets/services/walletService.js"></script>
+<script src="./assets/scripts/wallet-integration.js"></script>

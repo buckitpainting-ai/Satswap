@@ -19,9 +19,23 @@
           throw new Error('AI Voice system not connected. Please connect wallet first.');
         }
         
+        // Check for wallet connection (both IC and cross-chain wallets)
+        const isICWallet = global.state?.principal && !global.state.principal.includes('mock-');
+        const isCrossChainWallet = global.state?.principal && global.state.principal.includes('mock-');
+        
+        if (!global.state?.principal) {
+          throw new Error('Please connect your wallet first to use voice deployment.');
+        }
+        
+        // Get user ID (works for both IC and cross-chain wallets)
+        const userId = isICWallet ? 
+          global.state.principal : 
+          `crosschain-${global.state.principal}`;
+        
+        console.log(`🎙️ Voice deployment for user: ${userId} (${isICWallet ? 'IC Wallet' : 'Cross-Chain Wallet'})`);
+        
         // Convert transcript to audio data format expected by canister
         const audioData = btoa(transcript); // Base64 encode
-        const userId = global.state?.principal?.toString() || 'anonymous';
         
         // Call AI canister voice processing
         const deploymentPlan = await global.actors.ai_canister.processVoiceDeploymentCommand(

@@ -1,0 +1,11 @@
+// Version: 1.0.0
+type Account__768395257 = {owner : Principal; subaccount : ?Blob};
+actor {
+  stable DECIMALS : Nat8;
+  stable FEE : Nat;
+  stable TOKEN_NAME : Text;
+  stable TOKEN_SYMBOL : Text;
+  stable TOTAL_SUPPLY : Nat;
+  stable var balances_entries : [(Account__768395257, Nat)];
+  stable var next_tx_id : Nat
+};

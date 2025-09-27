@@ -1,0 +1,5 @@
+[
+  {"id":"demo-1","kind":"ic-token","spec":{"name":"Poly Token","symbol":"POLY"},"ts":1700000000000},
+  {"id":"demo-2","kind":"nft-collection","spec":{"name":"Canister Creatures","symbol":"CC"},"ts":1701000000000},
+  {"id":"demo-3","kind":"bitcoin-rune","spec":{"name":"POLYRUNE","symbol":"PRUNE"},"ts":1702000000000}
+]

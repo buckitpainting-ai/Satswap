@@ -24,7 +24,7 @@ export const idlFactory = ({ IDL }) => {
     'symbol' : IDL.Text,
     'liquidityPools' : IDL.Vec(IDL.Text),
   });
-  const Result_16 = IDL.Variant({
+  const Result_17 = IDL.Variant({
     'ok' : CrossChainTokenInfo,
     'err' : IDL.Text,
   });
@@ -42,8 +42,8 @@ export const idlFactory = ({ IDL }) => {
     'standard' : IDL.Text,
     'symbol' : IDL.Text,
   });
-  const Result_15 = IDL.Variant({ 'ok' : TokenInfo, 'err' : IDL.Text });
-  const Result_14 = IDL.Variant({
+  const Result_16 = IDL.Variant({ 'ok' : TokenInfo, 'err' : IDL.Text });
+  const Result_15 = IDL.Variant({
     'ok' : IDL.Record({
       'polyReceived' : IDL.Nat,
       'txId' : IDL.Nat,
@@ -53,7 +53,7 @@ export const idlFactory = ({ IDL }) => {
     'err' : IDL.Text,
   });
   const Result_1 = IDL.Variant({ 'ok' : IDL.Text, 'err' : IDL.Text });
-  const Result_13 = IDL.Variant({
+  const Result_14 = IDL.Variant({
     'ok' : IDL.Record({
       'fee' : IDL.Nat,
       'txId' : IDL.Nat,
@@ -70,7 +70,7 @@ export const idlFactory = ({ IDL }) => {
     'amountOut' : IDL.Nat,
     'route' : IDL.Vec(IDL.Text),
   });
-  const Result_12 = IDL.Variant({ 'ok' : SwapResult, 'err' : IDL.Text });
+  const Result_13 = IDL.Variant({ 'ok' : SwapResult, 'err' : IDL.Text });
   const TradeResult = IDL.Record({
     'dex' : IDL.Text,
     'transaction_hash' : IDL.Text,
@@ -79,7 +79,7 @@ export const idlFactory = ({ IDL }) => {
     'price_impact' : IDL.Float64,
     'amount_in' : IDL.Nat,
   });
-  const Result_11 = IDL.Variant({ 'ok' : TradeResult, 'err' : IDL.Text });
+  const Result_12 = IDL.Variant({ 'ok' : TradeResult, 'err' : IDL.Text });
   const SwapQuote = IDL.Record({
     'dex' : IDL.Text,
     'priceImpact' : IDL.Float64,
@@ -87,13 +87,13 @@ export const idlFactory = ({ IDL }) => {
     'amountOut' : IDL.Nat,
     'route' : IDL.Vec(IDL.Text),
   });
-  const Result_5 = IDL.Variant({ 'ok' : SwapQuote, 'err' : IDL.Text });
+  const Result_6 = IDL.Variant({ 'ok' : SwapQuote, 'err' : IDL.Text });
   const Result_3 = IDL.Variant({
     'ok' : IDL.Vec(CrossChainTokenInfo),
     'err' : IDL.Text,
   });
   const Result_2 = IDL.Variant({ 'ok' : IDL.Vec(TokenInfo), 'err' : IDL.Text });
-  const Result_10 = IDL.Variant({
+  const Result_11 = IDL.Variant({
     'ok' : IDL.Record({
       'bestQuote' : SwapQuote,
       'savingsPercent' : IDL.Float64,
@@ -101,7 +101,7 @@ export const idlFactory = ({ IDL }) => {
     }),
     'err' : IDL.Text,
   });
-  const Result_9 = IDL.Variant({
+  const Result_10 = IDL.Variant({
     'ok' : IDL.Record({
       'estimatedOutput' : IDL.Nat,
       'swapFee' : IDL.Nat,
@@ -110,7 +110,16 @@ export const idlFactory = ({ IDL }) => {
     }),
     'err' : IDL.Text,
   });
-  const Result_8 = IDL.Variant({
+  const EcosystemMetrics = IDL.Record({
+    'revenueGrowthRate' : IDL.Float64,
+    'averageTransactionTime' : IDL.Float64,
+    'marketShare' : IDL.Float64,
+    'systemUptime' : IDL.Float64,
+    'totalValueLocked' : IDL.Nat,
+    'dailyActiveUsers' : IDL.Nat,
+    'userRetentionRate' : IDL.Float64,
+  });
+  const Result_9 = IDL.Variant({
     'ok' : IDL.Record({
       'estimatedOutput' : IDL.Nat,
       'swapFee' : IDL.Nat,
@@ -120,32 +129,81 @@ export const idlFactory = ({ IDL }) => {
     }),
     'err' : IDL.Text,
   });
-  const Result_7 = IDL.Variant({
+  const OptimizationImpact = IDL.Record({
+    'totalGasSaved' : IDL.Nat,
+    'totalUsdSaved' : IDL.Float64,
+    'environmentalImpact' : IDL.Nat,
+    'nexusSuccessRate' : IDL.Float64,
+    'userSatisfactionScore' : IDL.Float64,
+    'traditionalFallbackRate' : IDL.Float64,
+  });
+  const Result_8 = IDL.Variant({
     'ok' : IDL.Record({
       'ckbtcToTreasury' : IDL.Nat,
       'expectedPoly' : IDL.Nat,
     }),
     'err' : IDL.Text,
   });
-  const Result_6 = IDL.Variant({
+  const RevenueStats = IDL.Record({
+    'nexusRoutingSuccessRate' : IDL.Float64,
+    'totalVolume' : IDL.Nat,
+    'averageFeePerTx' : IDL.Float64,
+    'gasOptimizationSavings' : IDL.Nat,
+    'period' : IDL.Text,
+    'totalFees' : IDL.Nat,
+    'topTokenPairs' : IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text, IDL.Nat)),
+    'profitMargin' : IDL.Float64,
+    'totalTransactions' : IDL.Nat,
+  });
+  const Result_7 = IDL.Variant({
     'ok' : IDL.Vec(IDL.Tuple(ChainType, ChainType)),
     'err' : IDL.Text,
   });
   const Result = IDL.Variant({ 'ok' : IDL.Nat, 'err' : IDL.Text });
-  const Result_4 = IDL.Variant({
+  const UserStats = IDL.Record({
+    'totalVolume' : IDL.Nat,
+    'averageTransactionSize' : IDL.Nat,
+    'userId' : IDL.Principal,
+    'preferredTokenPairs' : IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)),
+    'lifetimeValue' : IDL.Float64,
+    'totalSavingsDelivered' : IDL.Float64,
+    'firstTransactionDate' : IDL.Int,
+    'lastTransactionDate' : IDL.Int,
+    'loyaltyTier' : IDL.Text,
+    'totalTransactions' : IDL.Nat,
+  });
+  const Result_5 = IDL.Variant({
     'ok' : IDL.Vec(IDL.Tuple(CrossChainTokenInfo, CrossChainTokenInfo)),
+    'err' : IDL.Text,
+  });
+  const NexusRouteType = IDL.Variant({
+    'NexusOptimized' : IDL.Null,
+    'TraditionalFallback' : IDL.Null,
+  });
+  const IntelligentSwapResult = IDL.Record({
+    'fee' : IDL.Nat,
+    'txId' : IDL.Nat,
+    'costSavings' : IDL.Float64,
+    'amountIn' : IDL.Nat,
+    'routeType' : NexusRouteType,
+    'amountOut' : IDL.Nat,
+    'executionTime' : IDL.Nat,
+    'route' : IDL.Vec(IDL.Text),
+  });
+  const Result_4 = IDL.Variant({
+    'ok' : IntelligentSwapResult,
     'err' : IDL.Text,
   });
   return IDL.Service({
     'addCustomCrossChainToken' : IDL.Func(
         [ChainType, IDL.Text],
-        [Result_16],
+        [Result_17],
         [],
       ),
-    'addCustomTokenViaIndexer' : IDL.Func([IDL.Principal], [Result_15], []),
+    'addCustomTokenViaIndexer' : IDL.Func([IDL.Principal], [Result_16], []),
     'buyPolyHere' : IDL.Func(
         [IDL.Principal, IDL.Nat, IDL.Nat],
-        [Result_14],
+        [Result_15],
         [],
       ),
     'enhancedCrossChainSwap' : IDL.Func(
@@ -155,20 +213,20 @@ export const idlFactory = ({ IDL }) => {
       ),
     'executeAIOptimizedBitcoinSwap' : IDL.Func(
         [IDL.Nat, IDL.Text, IDL.Text, IDL.Principal, IDL.Text],
-        [Result_13],
+        [Result_14],
         [],
       ),
     'executeSwap' : IDL.Func(
         [IDL.Nat, IDL.Text, IDL.Text, IDL.Principal],
-        [Result_12],
+        [Result_13],
         [],
       ),
     'executeSwapOnDEX' : IDL.Func(
         [IDL.Text, IDL.Text, IDL.Nat, IDL.Text],
-        [Result_11],
+        [Result_12],
         [],
       ),
-    'get1inchQuote' : IDL.Func([IDL.Text, IDL.Text, IDL.Nat], [Result_5], []),
+    'get1inchQuote' : IDL.Func([IDL.Text, IDL.Text, IDL.Nat], [Result_6], []),
     'getAggregatedLiquidity' : IDL.Func(
         [IDL.Text],
         [
@@ -191,7 +249,7 @@ export const idlFactory = ({ IDL }) => {
     'getAvailableTokensFromIndexer' : IDL.Func([], [Result_2], []),
     'getBestQuoteFromAllDEXs' : IDL.Func(
         [IDL.Text, IDL.Text, IDL.Nat],
-        [Result_10],
+        [Result_11],
         [],
       ),
     'getBitcoinL2Status' : IDL.Func(
@@ -206,63 +264,68 @@ export const idlFactory = ({ IDL }) => {
         ['query'],
       ),
     'getBridgeableTokens' : IDL.Func([], [Result_3], []),
-    'getCamelotQuote' : IDL.Func([IDL.Text, IDL.Text, IDL.Nat], [Result_5], []),
-    'getCetusQuote' : IDL.Func([IDL.Text, IDL.Text, IDL.Nat], [Result_5], []),
+    'getCamelotQuote' : IDL.Func([IDL.Text, IDL.Text, IDL.Nat], [Result_6], []),
+    'getCetusQuote' : IDL.Func([IDL.Text, IDL.Text, IDL.Nat], [Result_6], []),
     'getCrossChainSwapEstimate' : IDL.Func(
+        [ChainType, IDL.Text, ChainType, IDL.Text, IDL.Nat],
+        [Result_10],
+        [],
+      ),
+    'getCrossChainSwapStatus' : IDL.Func([IDL.Text], [Result_1], []),
+    'getEcosystemMetrics' : IDL.Func([], [EcosystemMetrics], ['query']),
+    'getEnhancedCrossChainSwapEstimate' : IDL.Func(
         [ChainType, IDL.Text, ChainType, IDL.Text, IDL.Nat],
         [Result_9],
         [],
       ),
-    'getCrossChainSwapStatus' : IDL.Func([IDL.Text], [Result_1], []),
-    'getEnhancedCrossChainSwapEstimate' : IDL.Func(
-        [ChainType, IDL.Text, ChainType, IDL.Text, IDL.Nat],
-        [Result_8],
-        [],
-      ),
     'getFeeBalance' : IDL.Func([], [IDL.Nat], ['query']),
-    'getICDexQuote' : IDL.Func([IDL.Text, IDL.Text, IDL.Nat], [Result_5], []),
-    'getICPSwapQuote' : IDL.Func([IDL.Text, IDL.Text, IDL.Nat], [Result_5], []),
+    'getICDexQuote' : IDL.Func([IDL.Text, IDL.Text, IDL.Nat], [Result_6], []),
+    'getICPSwapQuote' : IDL.Func([IDL.Text, IDL.Text, IDL.Nat], [Result_6], []),
     'getInfinitySwapQuote' : IDL.Func(
         [IDL.Text, IDL.Text, IDL.Nat],
-        [Result_5],
+        [Result_6],
         [],
       ),
-    'getJupiterQuote' : IDL.Func([IDL.Text, IDL.Text, IDL.Nat], [Result_5], []),
+    'getJupiterQuote' : IDL.Func([IDL.Text, IDL.Text, IDL.Nat], [Result_6], []),
     'getKongSwapQuote' : IDL.Func(
         [IDL.Text, IDL.Text, IDL.Nat],
-        [Result_5],
+        [Result_6],
         [],
       ),
-    'getPancakeSwapQuote' : IDL.Func(
-        [IDL.Text, IDL.Text, IDL.Nat],
-        [Result_5],
-        [],
-      ),
-    'getPolyQuote' : IDL.Func([IDL.Principal, IDL.Nat], [Result_7], []),
-    'getPrice' : IDL.Func([IDL.Principal], [IDL.Nat], ['query']),
-    'getQuickSwapQuote' : IDL.Func(
-        [IDL.Text, IDL.Text, IDL.Nat],
-        [Result_5],
-        [],
-      ),
-    'getRaydiumQuote' : IDL.Func([IDL.Text, IDL.Text, IDL.Nat], [Result_5], []),
-    'getRevenueStats' : IDL.Func(
+    'getLiveMetrics' : IDL.Func(
         [],
         [
           IDL.Record({
-            'totalFeesCollected' : IDL.Nat,
-            'profitsReserve' : IDL.Nat,
-            'totalProfitsDistributed' : IDL.Nat,
+            'nexusOptimizationRate' : IDL.Float64,
+            'transactionsToday' : IDL.Nat,
+            'activeUsersToday' : IDL.Nat,
+            'averageSavingsDelivered' : IDL.Float64,
+            'systemStatus' : IDL.Text,
           }),
         ],
         ['query'],
       ),
-    'getSonicQuote' : IDL.Func([IDL.Text, IDL.Text, IDL.Nat], [Result_5], []),
-    'getSupportedCrossChainRoutes' : IDL.Func([], [Result_6], []),
+    'getOptimizationImpact' : IDL.Func([], [OptimizationImpact], ['query']),
+    'getPancakeSwapQuote' : IDL.Func(
+        [IDL.Text, IDL.Text, IDL.Nat],
+        [Result_6],
+        [],
+      ),
+    'getPolyQuote' : IDL.Func([IDL.Principal, IDL.Nat], [Result_8], []),
+    'getPrice' : IDL.Func([IDL.Principal], [IDL.Nat], ['query']),
+    'getQuickSwapQuote' : IDL.Func(
+        [IDL.Text, IDL.Text, IDL.Nat],
+        [Result_6],
+        [],
+      ),
+    'getRaydiumQuote' : IDL.Func([IDL.Text, IDL.Text, IDL.Nat], [Result_6], []),
+    'getRevenueStats' : IDL.Func([IDL.Text], [RevenueStats], ['query']),
+    'getSonicQuote' : IDL.Func([IDL.Text, IDL.Text, IDL.Nat], [Result_6], []),
+    'getSupportedCrossChainRoutes' : IDL.Func([], [Result_7], []),
     'getSupportedTokens' : IDL.Func([], [IDL.Vec(IDL.Principal)], ['query']),
     'getSushiSwapQuote' : IDL.Func(
         [IDL.Text, IDL.Text, IDL.Nat],
-        [Result_5],
+        [Result_6],
         [],
       ),
     'getSwapEstimate' : IDL.Func(
@@ -278,13 +341,50 @@ export const idlFactory = ({ IDL }) => {
     'getTokenCountFromIndexer' : IDL.Func([], [Result], []),
     'getTokenPrice' : IDL.Func([IDL.Text, IDL.Text], [Result], []),
     'getTokensByChain' : IDL.Func([ChainType], [Result_3], []),
-    'getUniswapV3Quote' : IDL.Func(
-        [IDL.Text, IDL.Text, IDL.Nat],
-        [Result_5],
+    'getTotalRevenue' : IDL.Func(
+        [],
+        [
+          IDL.Record({
+            'gasSavingsDelivered' : IDL.Nat,
+            'dailyRevenue' : IDL.Nat,
+            'totalFees' : IDL.Nat,
+            'weeklyRevenue' : IDL.Nat,
+            'monthlyRevenue' : IDL.Nat,
+            'userCount' : IDL.Nat,
+            'transactionCount' : IDL.Nat,
+          }),
+        ],
         [],
       ),
+    'getTotalRevenueStats' : IDL.Func(
+        [],
+        [
+          IDL.Record({
+            'totalFeesCollected' : IDL.Nat,
+            'profitsReserve' : IDL.Nat,
+            'totalProfitsDistributed' : IDL.Nat,
+          }),
+        ],
+        ['query'],
+      ),
+    'getUniswapV3Quote' : IDL.Func(
+        [IDL.Text, IDL.Text, IDL.Nat],
+        [Result_6],
+        [],
+      ),
+    'getUserStats' : IDL.Func([IDL.Principal], [IDL.Opt(UserStats)], ['query']),
     'getVerifiedTokensForSwap' : IDL.Func([], [Result_2], []),
-    'getWrappedTokenPairs' : IDL.Func([], [Result_4], []),
+    'getWrappedTokenPairs' : IDL.Func([], [Result_5], []),
+    'intelligentSwap' : IDL.Func(
+        [IDL.Principal, IDL.Principal, IDL.Nat],
+        [Result_4],
+        [],
+      ),
+    'intelligentSwapBySymbol' : IDL.Func(
+        [IDL.Text, IDL.Text, IDL.Nat],
+        [Result_4],
+        [],
+      ),
     'searchCrossChainTokens' : IDL.Func([IDL.Text], [Result_3], []),
     'searchTokensViaIndexer' : IDL.Func([IDL.Text], [Result_2], []),
     'swap' : IDL.Func([IDL.Principal, IDL.Principal, IDL.Nat], [Result_1], []),

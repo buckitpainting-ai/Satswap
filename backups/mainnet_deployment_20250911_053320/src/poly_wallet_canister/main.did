@@ -1,0 +1,17 @@
+type Result = variant { ok : text; err : text };
+type Balance = record {
+  token : text;
+  amount : nat;
+};
+
+service : {
+  getBalance: (principal, text) -> (nat) query;
+  setBalance: (principal, text, nat) -> (bool);
+  cashOut: (principal, nat, text, text) -> (Result);
+  getPrice: (principal) -> (nat) query;
+  getWalletInfo: () -> (record {
+    owner: principal;
+    profits: principal;
+    name: text;
+  }) query;
+}

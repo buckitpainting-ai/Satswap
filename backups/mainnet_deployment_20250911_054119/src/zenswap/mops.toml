@@ -1,0 +1,10 @@
+[package]
+name = "zenswap_dex"
+version = "3.0.0"
+description = "Multi-chain DEX with oracle integration for Polyglot.fi"
+authors = ["Polyglot.fi Team <team@polyglot.fi>"]
+
+[dependencies]
+icrc1-mo = "0.0.16"
+icrc2-mo = "0.0.17"
+account = "1.0.1"

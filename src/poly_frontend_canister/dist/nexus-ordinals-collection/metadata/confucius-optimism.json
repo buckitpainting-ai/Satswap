@@ -1,0 +1,37 @@
+{
+  "name": "Confucius Optimism #010",
+  "description": "Philosophical optimism meets blockchain optimism. Confucius enhanced with Optimistic Rollup technology, featuring bright red robes with positive energy patterns.",
+  "image": "assets/images/nfts/nexus-ordinals/confucius-optimism.png",
+  "external_url": "https://marketplace.btc/nexus-ordinals/confucius-optimism",
+  "attributes": [
+    {
+      "trait_type": "Character",
+      "value": "Confucius"
+    },
+    {
+      "trait_type": "Blockchain",
+      "value": "Optimism"
+    },
+    {
+      "trait_type": "Color Scheme",
+      "value": "Optimistic Red"
+    },
+    {
+      "trait_type": "Special Effect",
+      "value": "Positive Energy Patterns"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Legendary"
+    },
+    {
+      "trait_type": "Wisdom Level",
+      "value": "Optimistic Rollup Enhanced"
+    }
+  ],
+  "collection": "Nexus Ordinals",
+  "edition": 10,
+  "total_supply": 10,
+  "blockchain": "Internet Computer",
+  "creator": "Polyglot Revolutionary Labs"
+}

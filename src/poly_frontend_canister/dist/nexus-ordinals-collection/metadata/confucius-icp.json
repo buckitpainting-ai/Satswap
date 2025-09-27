@@ -1,0 +1,37 @@
+{
+  "name": "Confucius ICP #007",
+  "description": "Philosophical enlightenment powered by Internet Computer Protocol. Confucius with ICP's infinite scalability, featuring rainbow gradient robes with canister integration patterns.",
+  "image": "assets/images/nfts/nexus-ordinals/confucius-icp.png",
+  "external_url": "https://marketplace.btc/nexus-ordinals/confucius-icp",
+  "attributes": [
+    {
+      "trait_type": "Character",
+      "value": "Confucius"
+    },
+    {
+      "trait_type": "Blockchain",
+      "value": "Internet Computer"
+    },
+    {
+      "trait_type": "Color Scheme",
+      "value": "Rainbow Gradient"
+    },
+    {
+      "trait_type": "Special Effect",
+      "value": "Canister Integration Patterns"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Mythical"
+    },
+    {
+      "trait_type": "Wisdom Level",
+      "value": "Infinite Scalability"
+    }
+  ],
+  "collection": "Nexus Ordinals",
+  "edition": 7,
+  "total_supply": 10,
+  "blockchain": "Internet Computer",
+  "creator": "Polyglot Revolutionary Labs"
+}

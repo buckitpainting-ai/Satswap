@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-hashes'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://icp0.io https://*.icp0.io;" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Polyglot.fi • ICP NFT Marketplace</title>
+  <meta name="theme-color" content="#0A0A0F" />
+  <meta name="description" content="Polyglot.fi – Premium NFT Marketplace and Complete DeFi ecosystem on Internet Computer Protocol" />
+  
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2300A7D4'/%3E%3Cstop offset='100%25' stop-color='%230066FF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='45' fill='url(%23g)'/%3E%3Ctext x='50' y='65' font-family='Orbitron,Arial,sans-serif' font-size='35' font-weight='bold' text-anchor='middle' fill='white'%3EP%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body class="cosmic-bg">
+  
+  <!-- Loading Screen -->
+  <div id="loading-screen" class="loading-screen">
+    <div class="loading-content">
+      <div class="icp-logo-pulse"></div>
+      <h2 class="loading-title">Loading Polyglot.fi</h2>
+      <div class="loading-bar">
+        <div class="loading-progress"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App Container -->
+  <div id="app" class="app-container">
+    
+    <!-- Header Navigation - HORIZONTAL ONLY -->
+    <header class="main-header">
+      <nav class="navbar">
+        <div class="nav-left">
+          <div class="logo-container">
+            <div class="logo-icon">🌟</div>
+            <span class="logo-text">Polyglot.fi</span>
+          </div>
+        </div>
+        
+        <!-- HORIZONTAL NAVIGATION TABS -->
+        <div class="nav-center">
+          <ul class="nav-tabs">
+            <li><a href="#home" class="nav-link active" data-page="home">
+              <span class="nav-icon">🏠</span>
+              <span class="nav-text">Home</span>
+            </a></li>
+            <li><a href="#nft-marketplace" class="nav-link" data-page="nft-marketplace">
+              <span class="nav-icon">🎨</span>
+              <span class="nav-text">NFT Marketplace</span>
+            </a></li>
+            <li><a href="#trading" class="nav-link" data-page="trading">
+              <span class="nav-icon">📈</span>
+              <span class="nav-text">Trading</span>
+            </a></li>
+            <li><a href="#gaming" class="nav-link" data-page="gaming">
+              <span class="nav-icon">🎮</span>
+              <span class="nav-text">Gaming</span>
+            </a></li>
+            <li><a href="#launchpad" class="nav-link" data-page="launchpad">
+              <span class="nav-icon">🚀</span>
+              <span class="nav-text">Launchpad</span>
+            </a></li>
+          </ul>
+        </div>
+        
+        <div class="nav-right">
+          <div class="wallet-section">
+            <button id="connect-wallet" class="connect-wallet-btn">
+              <span class="wallet-icon">👛</span>
+              <span class="wallet-text">Connect Wallet</span>
+            </button>
+            <div id="wallet-info" class="wallet-info hidden">
+              <div class="wallet-balance">
+                <span id="poly-balance" class="balance-amount">0 POLY</span>
+              </div>
+              <div class="wallet-address" id="wallet-address"></div>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Home Page -->
+      <section id="home-page" class="page-section active">
+        <div class="hero-section">
+          <div class="hero-content">
+            <h1 class="hero-title">
+              <span class="gradient-text">Polyglot.fi</span>
+            </h1>
+            <h2 class="hero-subtitle">Complete DeFi Ecosystem on ICP</h2>
+            <p class="hero-description">
+              Trade, Create, Game, and Govern in the most comprehensive 
+              decentralized platform on the Internet Computer Protocol.
+            </p>
+            <div class="hero-stats">
+              <div class="stat-item">
+                <div class="stat-number" id="total-volume">2.4</div>
+                <div class="stat-label">ckBTC Volume</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-number" id="total-users">156</div>
+                <div class="stat-label">Active Users</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-number">18</div>
+                <div class="stat-label">Canisters</div>
+              </div>
+            </div>
+            <div class="hero-actions">
+              <button class="primary-btn" onclick="navigateToPage('nft-marketplace')">
+                🎨 Explore NFTs
+              </button>
+              <button class="secondary-btn" onclick="navigateToPage('trading')">
+                📈 Start Trading
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- NFT Marketplace Page -->
+      <section id="nft-marketplace-page" class="page-section">
+        <div class="marketplace-header">
+          <div class="page-title-section">
+            <h1 class="page-title">
+              <span class="title-icon">🎨</span>
+              NFT Marketplace
+            </h1>
+            <p class="page-subtitle">Discover and trade premium Bitcoin Ordinals on ICP</p>
+          </div>
+          
+          <!-- Collection Stats -->
+          <div class="collection-stats">
+            <div class="stat-card">
+              <div class="stat-icon">💎</div>
+              <div class="stat-info">
+                <div class="stat-value" id="floor-price">0.05</div>
+                <div class="stat-label">Floor Price (ckBTC)</div>
+                <div class="stat-change positive">↗️ +12%</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">📊</div>
+              <div class="stat-info">
+                <div class="stat-value" id="volume-24h">2.4</div>
+                <div class="stat-label">24h Volume (ckBTC)</div>
+                <div class="stat-change positive">↗️ +34%</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">👥</div>
+              <div class="stat-info">
+                <div class="stat-value" id="unique-owners">156</div>
+                <div class="stat-label">Unique Owners</div>
+                <div class="stat-change positive">↗️ +8%</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">🏆</div>
+              <div class="stat-info">
+                <div class="stat-value">4%</div>
+                <div class="stat-label">Artist Royalty</div>
+                <div class="stat-change neutral">Fixed</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search and Filters -->
+        <div class="marketplace-controls">
+          <div class="collection-info-bar">
+            <div class="collection-summary">
+              <h2 class="collection-title">
+                <span class="collection-icon">🎨</span>
+                Bitcoin Ordinal Collection
+                <span class="collection-count">(500 pieces)</span>
+              </h2>
+              <p class="scroll-hint">← Scroll horizontally to explore the full collection →</p>
+            </div>
+          </div>
+          
+          <div class="search-section">
+            <div class="search-container">
+              <input type="text" id="nft-search" placeholder="Search NFTs by name, ID, or trait..." class="search-input">
+              <button class="search-btn">🔍</button>
+            </div>
+          </div>
+          
+          <div class="filter-section">
+            <div class="filter-group">
+              <label class="filter-label">Rarity:</label>
+              <select id="rarity-filter" class="filter-select">
+                <option value="">All Rarities</option>
+                <option value="legendary">💎 Legendary</option>
+                <option value="epic">⚡ Epic</option>
+                <option value="rare">🔥 Rare</option>
+                <option value="common">✨ Common</option>
+              </select>
+            </div>
+            
+            <div class="filter-group">
+              <label class="filter-label">Price:</label>
+              <select id="price-filter" class="filter-select">
+                <option value="">All Prices</option>
+                <option value="0-0.05">0 - 0.05 ckBTC</option>
+                <option value="0.05-0.1">0.05 - 0.1 ckBTC</option>
+                <option value="0.1-0.5">0.1 - 0.5 ckBTC</option>
+                <option value="0.5+">0.5+ ckBTC</option>
+              </select>
+            </div>
+            
+            <div class="filter-group">
+              <label class="filter-label">Sort:</label>
+              <select id="sort-filter" class="filter-select">
+                <option value="newest">Newest First</option>
+                <option value="price-low">Price: Low to High</option>
+                <option value="price-high">Price: High to Low</option>
+                <option value="rarity">By Rarity</option>
+              </select>
+            </div>
+            
+            <button id="clear-filters" class="clear-filters-btn">Clear All</button>
+          </div>
+        </div>
+
+        <!-- NFT Grid -->
+        <div class="nft-grid-container">
+          <!-- Horizontal Scroll Navigation -->
+          <div class="scroll-navigation">
+            <button id="scroll-left" class="scroll-btn scroll-left" onclick="scrollNFTGrid('left')">
+              ‹
+            </button>
+            <button id="scroll-right" class="scroll-btn scroll-right" onclick="scrollNFTGrid('right')">
+              ›
+            </button>
+          </div>
+          
+          <div id="nft-grid" class="nft-grid" style="display: flex !important; overflow-x: auto; gap: 16px;">
+            <!-- NFTs will be dynamically loaded here -->
+          </div>
+          
+          <!-- Loading State -->
+          <div id="nft-loading" class="nft-loading hidden">
+            <div class="loading-spinner"></div>
+            <p>Loading NFTs...</p>
+          </div>
+          
+          <!-- Empty State -->
+          <div id="nft-empty" class="nft-empty hidden">
+            <div class="empty-icon">🎨</div>
+            <h3>No NFTs Found</h3>
+            <p>Try adjusting your search or filters</p>
+          </div>
+        </div>
+
+        <!-- Load More -->
+        <div class="load-more-section">
+          <button id="load-more-nfts" class="load-more-btn hidden">
+            Load More NFTs
+          </button>
+        </div>
+      </section>
+
+      <!-- Other Pages -->
+      <section id="trading-page" class="page-section">
+        <div class="page-title-section">
+          <h1 class="page-title">�� Zenswap Trading</h1>
+          <p class="page-subtitle">Trade tokens on the most advanced DEX on ICP</p>
+        </div>
+      </section>
+
+      <section id="gaming-page" class="page-section">
+        <div class="page-title-section">
+          <h1 class="page-title">🎮 Gaming Platform</h1>
+          <p class="page-subtitle">Play and earn with Zenslots and Jackpot Nest</p>
+        </div>
+      </section>
+
+      <section id="launchpad-page" class="page-section">
+        <div class="page-title-section">
+          <h1 class="page-title">🚀 Zenlaunch Platform</h1>
+          <p class="page-subtitle">Launch and discover new tokens on ICP</p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- NFT Modal -->
+  <div id="nft-modal" class="modal hidden">
+    <div class="modal-overlay" onclick="closeNftModal()"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-nft-title">NFT Details</h3>
+        <button class="modal-close" onclick="closeNftModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-left">
+          <img id="modal-nft-image" src="" alt="NFT" class="modal-nft-image">
+        </div>
+        <div class="modal-right">
+          <div class="nft-details">
+            <div class="detail-row">
+              <span class="detail-label">Token ID:</span>
+              <span id="modal-token-id" class="detail-value"></span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Price:</span>
+              <span id="modal-price" class="detail-value"></span>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button id="buy-nft-btn" class="primary-btn">Buy NFT</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ICP Agent Libraries -->
+  <script src="https://unpkg.com/@dfinity/agent@0.19.2/lib/cjs/index.js"></script>
+  <script src="https://unpkg.com/@dfinity/candid@0.19.2/lib/cjs/index.js"></script>
+  <script src="https://unpkg.com/@dfinity/principal@0.19.2/lib/cjs/index.js"></script>
+  
+  <!-- Application Scripts -->
+  <script src="./assets/app.js"></script>
+  <script src="./assets/nft-marketplace.js"></script>
+</body>
+</html>

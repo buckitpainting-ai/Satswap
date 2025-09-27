@@ -1,0 +1,72 @@
+// Version: 1.0.0
+type DeploymentPlan__975478981 =
+  {
+    contractCode : Text;
+    deploymentSteps : [DeploymentStep__360180693];
+    estimatedCost : Float;
+    estimatedGas : Nat;
+    generatedAt : Int;
+    planId : Text;
+    securityAnalysis : SecurityAnalysis__100839378;
+    targetChain : Text;
+    timeEstimate : Float;
+    userId : Text;
+    voiceCommandId : Text
+  };
+type DeploymentStep__360180693 =
+  {
+    action : Text;
+    automatable : Bool;
+    dependencies : [Nat];
+    description : Text;
+    estimatedTime : Float;
+    requiresApproval : Bool;
+    stepNumber : Nat
+  };
+type ParsedVoiceIntent__19426805 =
+  {
+    complexityScore : Float;
+    confidence : Float;
+    contractType : Text;
+    intentId : Text;
+    language : Text;
+    parameters : [(Text, Text)];
+    primaryAction : Text;
+    requiresConfirmation : Bool
+  };
+type SecurityAnalysis__100839378 =
+  {
+    auditRequired : Bool;
+    overallScore : Float;
+    recommendations : [Text];
+    riskLevel : Text;
+    vulnerabilities : [Text]
+  };
+type VoiceCommand__943511031 =
+  {
+    audioData : Text;
+    commandId : Text;
+    duration : Float;
+    language : Text;
+    processed : Bool;
+    timestamp : Int;
+    userId : Text
+  };
+type VoiceDeploymentResult__669673483 =
+  {
+    actualGasUsed : ?Nat;
+    contractAddress : ?Text;
+    deployedAt : Int;
+    deploymentId : Text;
+    deploymentPlan : DeploymentPlan__975478981;
+    errorMessage : ?Text;
+    executionTime : Float;
+    success : Bool;
+    transactionHash : ?Text
+  };
+actor {
+  stable var deploymentPlans : [(Text, DeploymentPlan__975478981)];
+  stable var deploymentResults : [(Text, VoiceDeploymentResult__669673483)];
+  stable var parsedIntents : [(Text, ParsedVoiceIntent__19426805)];
+  stable var voiceCommands : [(Text, VoiceCommand__943511031)]
+};

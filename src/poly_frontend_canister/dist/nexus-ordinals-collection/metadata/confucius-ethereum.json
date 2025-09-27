@@ -1,0 +1,37 @@
+{
+  "name": "Confucius Ethereum #006",
+  "description": "Ancient wisdom meets modern blockchain. Confucius enhanced with Ethereum smart contract intelligence, featuring wise blue robes with flowing smart contract code patterns.",
+  "image": "assets/images/nfts/nexus-ordinals/confucius-ethereum.png",
+  "external_url": "https://marketplace.btc/nexus-ordinals/confucius-ethereum",
+  "attributes": [
+    {
+      "trait_type": "Character",
+      "value": "Confucius"
+    },
+    {
+      "trait_type": "Blockchain",
+      "value": "Ethereum"
+    },
+    {
+      "trait_type": "Color Scheme",
+      "value": "Wise Blue"
+    },
+    {
+      "trait_type": "Special Effect",
+      "value": "Smart Contract Patterns"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Legendary"
+    },
+    {
+      "trait_type": "Wisdom Level",
+      "value": "Ancient + Smart Contracts"
+    }
+  ],
+  "collection": "Nexus Ordinals",
+  "edition": 6,
+  "total_supply": 10,
+  "blockchain": "Internet Computer",
+  "creator": "Polyglot Revolutionary Labs"
+}

@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PolyFlow - AI-Powered Multi-Token Staking | Polyglot.fi</title>
+  
+  <!-- Meta Tags for SEO -->
+  <meta name="description" content="PolyFlow: Revolutionary AI-powered staking platform. Stake ANY token, earn POLY rewards through advanced AI trading strategies.">
+  <meta name="keywords" content="staking, AI trading, POLY token, multi-token, DeFi, yield farming, Polyglot.fi">
+  
+  <!-- Open Graph Meta Tags -->
+  <meta property="og:title" content="PolyFlow - AI-Powered Multi-Token Staking">
+  <meta property="og:description" content="Revolutionary staking platform accepting any token with AI-optimized returns">
+  <meta property="og:image" content="/screenshot-desktop.png">
+  <meta property="og:type" content="website">
+  
+  <!-- Progressive Web App -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#1a1a1a">
+  <link rel="icon" href="/icons/icon-192x192.png">
+  
+  <!-- CSS Dependencies -->
+  <link rel="stylesheet" href="/assets/polyflow-styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+    
+    .header {
+      background: rgba(26, 26, 26, 0.95);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 1rem 0;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+    }
+    
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+    
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      background: linear-gradient(45deg, #00d4ff, #ff6b6b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-decoration: none;
+    }
+    
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+    
+    .nav-links a {
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.3s ease;
+    }
+    
+    .nav-links a:hover {
+      color: #00d4ff;
+    }
+    
+    .main-content {
+      margin-top: 80px;
+      padding: 2rem;
+      max-width: 1400px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    
+    .polyflow-hero {
+      text-align: center;
+      padding: 4rem 0;
+      background: linear-gradient(135deg, rgba(0, 212, 255, 0.1) 0%, rgba(255, 107, 107, 0.1) 100%);
+      border-radius: 24px;
+      margin-bottom: 3rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .polyflow-hero h1 {
+      font-size: 3.5rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      background: linear-gradient(45deg, #00d4ff, #ff6b6b, #50fa7b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .polyflow-hero p {
+      font-size: 1.25rem;
+      opacity: 0.9;
+      max-width: 600px;
+      margin: 0 auto 2rem;
+    }
+    
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+    
+    .stat-card {
+      background: rgba(26, 26, 26, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+    }
+    
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #00d4ff;
+      margin-bottom: 0.5rem;
+    }
+    
+    .stat-label {
+      opacity: 0.7;
+      font-size: 0.9rem;
+    }
+    
+    .staking-interface {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      margin-bottom: 3rem;
+    }
+    
+    .staking-card {
+      background: rgba(26, 26, 26, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 2.5rem;
+      backdrop-filter: blur(20px);
+    }
+    
+    .card-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      color: #00d4ff;
+    }
+    
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+    
+    .form-label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      opacity: 0.9;
+    }
+    
+    .form-input, .form-select {
+      width: 100%;
+      padding: 1rem;
+      background: rgba(15, 15, 15, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      color: #ffffff;
+      font-size: 1rem;
+      transition: border-color 0.3s ease;
+    }
+    
+    .form-input:focus, .form-select:focus {
+      outline: none;
+      border-color: #00d4ff;
+      box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+    }
+    
+    .btn {
+      padding: 1rem 2rem;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(45deg, #00d4ff, #0099cc);
+      color: #ffffff;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0, 212, 255, 0.3);
+    }
+    
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+    
+    .positions-list {
+      margin-top: 2rem;
+    }
+    
+    .position-item {
+      background: rgba(15, 15, 15, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .position-details {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    
+    .position-amount {
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+    
+    .position-tier {
+      opacity: 0.7;
+      font-size: 0.9rem;
+    }
+    
+    .position-rewards {
+      color: #50fa7b;
+      font-weight: 600;
+    }
+    
+    .ai-insights {
+      background: linear-gradient(135deg, rgba(80, 250, 123, 0.1) 0%, rgba(0, 212, 255, 0.1) 100%);
+      border: 1px solid rgba(80, 250, 123, 0.3);
+      border-radius: 20px;
+      padding: 2rem;
+      margin-bottom: 3rem;
+    }
+    
+    .ai-insights h3 {
+      color: #50fa7b;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .loading {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+    
+    .success-message, .error-message {
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+    
+    .success-message {
+      background: rgba(80, 250, 123, 0.1);
+      border: 1px solid rgba(80, 250, 123, 0.3);
+      color: #50fa7b;
+    }
+    
+    .error-message {
+      background: rgba(255, 107, 107, 0.1);
+      border: 1px solid rgba(255, 107, 107, 0.3);
+      color: #ff6b6b;
+    }
+    
+    @media (max-width: 768px) {
+      .staking-interface {
+        grid-template-columns: 1fr;
+      }
+      
+      .nav-links {
+        display: none;
+      }
+      
+      .polyflow-hero h1 {
+        font-size: 2.5rem;
+      }
+      
+      .main-content {
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header Navigation -->
+  <header class="header">
+    <nav class="nav">
+      <a href="/" class="logo">Polyglot.fi</a>
+      <ul class="nav-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/trading.html">Trading</a></li>
+        <li><a href="/polyflow.html" style="color: #00d4ff;">PolyFlow</a></li>
+        <li><a href="/gaming.html">Gaming</a></li>
+        <li><a href="/marketplace.html">NFTs</a></li>
+        <li><a href="/wallet.html">Wallet</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Hero Section -->
+    <section class="polyflow-hero">
+      <h1>PolyFlow Staking</h1>
+      <p>Revolutionary AI-powered staking platform. Stake ANY token, earn optimized returns through advanced trading algorithms.</p>
+      
+      <!-- Platform Stats -->
+      <div class="stats-bar">
+        <div class="stat-card">
+          <div class="stat-value" id="total-value-locked">$0</div>
+          <div class="stat-label">Total Value Locked</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="total-users">0</div>
+          <div class="stat-label">Active Stakers</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="avg-apy">0%</div>
+          <div class="stat-label">Average APY</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="total-rewards">$0</div>
+          <div class="stat-label">Total Rewards Paid</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI Insights Panel -->
+    <section class="ai-insights">
+      <h3>🤖 AI Market Insights</h3>
+      <div id="ai-insights-content">
+        <p>Loading AI analysis...</p>
+      </div>
+    </section>
+
+    <!-- Staking Interface -->
+    <div class="staking-interface">
+      <!-- Stake Section -->
+      <div class="staking-card">
+        <h2 class="card-title">🚀 Stake Tokens</h2>
+        
+        <div id="stake-messages"></div>
+        
+        <form id="stake-form">
+          <div class="form-group">
+            <label class="form-label" for="stake-token-select">Select Token</label>
+            <select id="stake-token-select" class="form-select" required>
+              <option value="">Choose a token to stake...</option>
+              <option value="ICP">ICP - Internet Computer</option>
+              <option value="ckBTC">ckBTC - Chain-Key Bitcoin</option>
+              <option value="ckETH">ckETH - Chain-Key Ethereum</option>
+              <option value="ckUSDC">ckUSDC - Chain-Key USDC</option>
+              <option value="POLY">POLY - Polyglot Token</option>
+              <option value="CHAT">CHAT - OpenChat Token</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label" for="stake-amount">Amount</label>
+            <input type="number" id="stake-amount" class="form-input" 
+                   placeholder="Enter amount to stake" min="0" step="any" required>
+            <small style="opacity: 0.7;">Balance: <span id="token-balance">0</span></small>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label" for="stake-tier">Staking Tier</label>
+            <select id="stake-tier" class="form-select" required>
+              <option value="Bronze">Bronze (1-999 POLY) - 8% APY</option>
+              <option value="Silver">Silver (1,000-9,999 POLY) - 12% APY</option>
+              <option value="Gold">Gold (10,000-99,999 POLY) - 18% APY</option>
+              <option value="Diamond">Diamond (100,000+ POLY) - 25% APY</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label" for="stake-duration">Duration (days)</label>
+            <input type="number" id="stake-duration" class="form-input" 
+                   value="30" min="1" max="365" required>
+            <small style="opacity: 0.7;">Minimum 1 day, maximum 365 days</small>
+          </div>
+          
+          <button type="submit" class="btn btn-primary" style="width: 100%;" id="stake-btn">
+            🔥 Stake & Start Earning
+          </button>
+        </form>
+      </div>
+
+      <!-- Manage Stakes Section -->
+      <div class="staking-card">
+        <h2 class="card-title">📊 Your Staking Positions</h2>
+        
+        <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+          <button class="btn btn-secondary" id="polyflow-refresh-btn">
+            🔄 Refresh Positions
+          </button>
+          <button class="btn btn-secondary" id="polyflow-unstake-btn">
+            💰 Unstake Selected
+          </button>
+        </div>
+        
+        <div id="positions-container">
+          <div class="positions-list" id="user-positions">
+            <div style="text-align: center; opacity: 0.6; padding: 2rem;">
+              <p>Connect your wallet to view staking positions</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Connection Status -->
+    <div style="text-align: center; margin-top: 2rem;">
+      <div id="connection-status" style="padding: 1rem; border-radius: 8px; background: rgba(255, 255, 255, 0.05);">
+        <p id="connection-text">🔌 Connect your wallet to start staking</p>
+        <button id="connect-wallet-btn" class="btn btn-primary" style="margin-top: 1rem;">
+          Connect Internet Identity
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- JavaScript Dependencies -->
+  <script src="/assets/polyflow-integration.js"></script>
+  <script>
+    // Initialize PolyFlow when page loads
+    document.addEventListener('DOMContentLoaded', () => {
+      console.log('🚀 PolyFlow page loaded, initializing...');
+      
+      // Initialize the PolyFlow integration
+      if (typeof PolyFlowIntegration !== 'undefined') {
+        window.polyflow = new PolyFlowIntegration();
+      } else {
+        console.error('PolyFlow integration script not loaded');
+      }
+    });
+  </script>
+</body>
+</html>

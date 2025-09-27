@@ -1,0 +1,21 @@
+// Version: 1.0.0
+type StakingPosition__192598721 =
+  {
+    lastRewardCalculation : Int;
+    originalAmount : Nat;
+    originalToken : Text;
+    polyEquivalent : Nat;
+    stakingStartTime : Int;
+    stakingTier : StakingTier__868352174;
+    totalRewards : Nat;
+    user : Principal
+  };
+type StakingTier__868352174 = {#Aggressive; #Balanced; #Conservative};
+actor {
+  stable var platformLaunchTime : Int;
+  stable var stakingPositionsEntries :
+    [(Principal, [StakingPosition__192598721])];
+  stable var totalRewardsDistributed : Nat;
+  stable var totalUsersServed : Nat;
+  stable var totalValueLocked : Nat
+};

@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZenDomains • First Decentralized Multi-TLD Registry</title>
+  <meta name="theme-color" content="#0A0A0F" />
+  <meta name="description" content="Create and own decentralized blockchain domains (.zen, .btc, .eth, .sol). First multi-TLD registry in crypto history!" />
+  
+  <!-- SEO Meta Tags -->
+  <meta property="og:title" content="ZenDomains - Revolutionary Blockchain Domain Registry" />
+  <meta property="og:description" content="Own bitcoin.btc, ethereum.eth, solana.sol and more! First decentralized multi-TLD registry." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="./assets/zendomains-og.png" />
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Core Styles -->
+  <link rel="stylesheet" href="../assets/core.css" />
+  <link rel="stylesheet" href="../assets/styles.css" />
+  
+  <!-- Universal Domain Navigation -->
+  <style>
+    .universal-nav {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 1rem 0;
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 2rem;
+    }
+    
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 2rem;
+    }
+    
+    .nav-brand {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #F7931A;
+      text-decoration: none;
+    }
+    
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+    }
+    
+    .nav-link {
+      color: white;
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      transition: all 0.3s ease;
+    }
+    
+    .nav-link:hover, .nav-link.active {
+      background: rgba(247, 147, 26, 0.2);
+      color: #F7931A;
+    }
+    
+    .nav-actions {
+      display: flex;
+      gap: 1rem;
+    }
+    
+    .nav-btn {
+      background: linear-gradient(45deg, #F7931A, #FFD700);
+      color: #000;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    
+    .nav-btn:hover {
+      transform: translateY(-2px);
+    }
+    
+    .nav-btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .domain-hero {
+      background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #16213e 100%);
+      padding: 60px 20px;
+      text-align: center;
+      border-radius: 24px;
+      margin-bottom: 40px;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .domain-hero::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="%23ffffff" stroke-width="0.1" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+      pointer-events: none;
+    }
+    
+    .revolutionary-badge {
+      background: linear-gradient(135deg, #ff6b6b, #ffd93d);
+      color: #000;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      display: inline-block;
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    .domain-hero h1 {
+      font-size: 3.5rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #00a7d4, #0066ff, #8b5cf6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 20px;
+      line-height: 1.2;
+    }
+    
+    .domain-hero p {
+      font-size: 1.3rem;
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 30px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    
+    .tld-selector {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      margin-bottom: 40px;
+      flex-wrap: wrap;
+    }
+    
+    .tld-option {
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      min-width: 140px;
+      text-align: center;
+    }
+    
+    .tld-option:hover {
+      transform: translateY(-4px);
+      border-color: rgba(0, 167, 212, 0.5);
+      background: rgba(0, 167, 212, 0.1);
+    }
+    
+    .tld-option.active {
+      border-color: #00a7d4;
+      background: linear-gradient(135deg, rgba(0, 167, 212, 0.2), rgba(0, 102, 255, 0.1));
+    }
+    
+    .tld-icon {
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+    
+    .tld-name {
+      font-weight: 600;
+      color: white;
+      margin-bottom: 4px;
+    }
+    
+    .tld-price {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+    
+    .domain-search-section {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+      padding: 40px;
+      margin-bottom: 40px;
+    }
+    
+    .search-container {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 30px;
+      align-items: center;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    
+    .domain-input {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 16px 20px;
+      color: white;
+      font-size: 1.1rem;
+      font-weight: 500;
+    }
+    
+    .domain-input:focus {
+      outline: none;
+      border-color: #00a7d4;
+      background: rgba(255, 255, 255, 0.15);
+    }
+    
+    .tld-display {
+      background: linear-gradient(135deg, #00a7d4, #0066ff);
+      color: white;
+      padding: 16px 24px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 1.1rem;
+      min-width: 80px;
+      text-align: center;
+    }
+    
+    .search-btn {
+      background: linear-gradient(135deg, #8b5cf6, #06d6a0);
+      border: none;
+      border-radius: 12px;
+      padding: 16px 32px;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .search-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(139, 92, 246, 0.4);
+    }
+    
+    .search-results {
+      margin-top: 30px;
+    }
+    
+    .result-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .result-info h3 {
+      color: white;
+      margin: 0 0 8px 0;
+      font-size: 1.3rem;
+    }
+    
+    .result-status {
+      font-size: 0.9rem;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+    
+    .result-status.available {
+      background: rgba(6, 214, 160, 0.2);
+      color: #06d6a0;
+    }
+    
+    .result-status.unavailable {
+      background: rgba(255, 107, 107, 0.2);
+      color: #ff6b6b;
+    }
+    
+    .result-price {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #00a7d4;
+      margin-bottom: 8px;
+    }
+    
+    .register-btn {
+      background: linear-gradient(135deg, #06d6a0, #00a7d4);
+      border: none;
+      border-radius: 12px;
+      padding: 12px 24px;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .register-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(6, 214, 160, 0.4);
+    }
+    
+    .register-btn:disabled {
+      background: rgba(255, 255, 255, 0.1);
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    
+    .premium-auctions {
+      margin-top: 60px;
+    }
+    
+    .section-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 40px;
+      background: linear-gradient(135deg, #00a7d4, #8b5cf6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .auction-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+    
+    .auction-card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 24px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .auction-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0, 167, 212, 0.2);
+    }
+    
+    .auction-tier {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    
+    .auction-tier.legendary {
+      background: linear-gradient(135deg, #ffd700, #ffed4e);
+      color: #000;
+    }
+    
+    .auction-tier.ultra-premium {
+      background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+      color: white;
+    }
+    
+    .auction-tier.premium {
+      background: linear-gradient(135deg, #8b5cf6, #a78bfa);
+      color: white;
+    }
+    
+    .auction-domain {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 12px;
+    }
+    
+    .auction-price {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #00a7d4;
+      margin-bottom: 16px;
+    }
+    
+    .auction-info {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+    }
+    
+    .auction-info div {
+      color: rgba(255, 255, 255, 0.7);
+    }
+    
+    .auction-info .value {
+      color: white;
+      font-weight: 600;
+    }
+    
+    .bid-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #ff6b6b, #ffd93d);
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      color: #000;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .bid-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(255, 107, 107, 0.4);
+    }
+    
+    .stats-section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 24px;
+      margin-top: 60px;
+    }
+    
+    .stat-card {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+    }
+    
+    .stat-number {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #00a7d4;
+      margin-bottom: 8px;
+    }
+    
+    .stat-label {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 0.9rem;
+    }
+    
+    @media (max-width: 768px) {
+      .domain-hero h1 {
+        font-size: 2.5rem;
+      }
+      
+      .search-container {
+        flex-direction: column;
+      }
+      
+      .tld-selector {
+        gap: 12px;
+      }
+      
+      .tld-option {
+        min-width: 120px;
+        padding: 16px;
+      }
+    }
+  </style>
+  
+  <!-- Scripts -->
+  <script src="../assets/config.js"></script>
+  <script src="./assets/domain-config.js"></script>
+  <script src="./assets/services/domainRegistryService.js"></script>
+</head>
+<body class="cosmic-bg">
+  <!-- Universal Domain Navigation -->
+  <nav class="universal-nav">
+    <div class="nav-container">
+      <a href="/domains/domain-registry.html" class="nav-brand">🌐 Polyglot Domains</a>
+      
+      <div class="nav-links">
+        <a href="/domains/domain-registry.html" class="nav-link active">🏠 Registry</a>
+        <a href="/domains/universal-domain-creator.html" class="nav-link">➕ Create Domain</a>
+        <a href="/domains/domain-management.html" class="nav-link">📊 Manage</a>
+        <a href="/domains/migration-status.html" class="nav-link">🔄 Migrations</a>
+      </div>
+      
+      <div class="nav-actions">
+        <a href="/domains/domain-management.html" class="nav-btn nav-btn-secondary">My Domains</a>
+        <a href="/domains/universal-domain-creator.html" class="nav-btn">Get Started</a>
+      </div>
+    </div>
+  </nav>
+
+  <div id="site-header"></div>
+  
+  <main class="main-content">
+    <!-- Hero Section -->
+    <section class="domain-hero">
+      <div class="revolutionary-badge">🌐 WORLD'S FIRST MULTI-TLD BLOCKCHAIN REGISTRY</div>
+      <h1>ZenDomains</h1>
+      <p>Own the future of web3. Create and trade decentralized domains across Bitcoin, Ethereum, Solana, and more!</p>
+      
+      <!-- Live Stats -->
+      <div style="display: flex; gap: 40px; justify-content: center; margin-top: 30px; flex-wrap: wrap;">
+        <div style="text-align: center;">
+          <div style="font-size: 2rem; font-weight: 700; color: #00a7d4;" id="total-domains">1,247</div>
+          <div style="font-size: 0.9rem; color: rgba(255,255,255,0.7);">Domains Created</div>
+        </div>
+        <div style="text-align: center;">
+          <div style="font-size: 2rem; font-weight: 700; color: #06d6a0;" id="auction-value">$2.4M</div>
+          <div style="font-size: 0.9rem; color: rgba(255,255,255,0.7);">Auction Volume</div>
+        </div>
+        <div style="text-align: center;">
+          <div style="font-size: 2rem; font-weight: 700; color: #8b5cf6;" id="active-auctions">23</div>
+          <div style="font-size: 0.9rem; color: rgba(255,255,255,0.7);">Active Auctions</div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- Universal Domain Revolution -->
+    <section style="background: rgba(255, 255, 255, 0.05); border-radius: 20px; padding: 40px; margin: 40px 0; text-align: center;">
+      <h2 style="color: #F7931A; font-size: 2.5rem; margin-bottom: 1rem;">🚀 Revolutionary Universal Domain System</h2>
+      <p style="font-size: 1.2rem; color: rgba(255,255,255,0.8); margin-bottom: 2rem; max-width: 800px; margin-left: auto; margin-right: auto;">
+        Break free from limitations! Our revolutionary system supports <strong>ANY TLD</strong> - from traditional .com domains to cutting-edge crypto domains. 
+        <br>Migrate existing domains or create new ones across the entire Internet infrastructure.
+      </p>
+      
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin: 3rem 0;">
+        <div style="background: rgba(76, 175, 80, 0.1); border: 1px solid rgba(76, 175, 80, 0.3); border-radius: 15px; padding: 2rem;">
+          <div style="font-size: 2.5rem; margin-bottom: 1rem;">🌐</div>
+          <h3 style="color: #4CAF50; margin-bottom: 0.5rem;">Traditional Domains</h3>
+          <p style="opacity: 0.8; font-size: 0.9rem;">Migrate .com, .org, .gov, .edu domains to our revolutionary system</p>
+        </div>
+        
+        <div style="background: rgba(247, 147, 26, 0.1); border: 1px solid rgba(247, 147, 26, 0.3); border-radius: 15px; padding: 2rem;">
+          <div style="font-size: 2.5rem; margin-bottom: 1rem;">₿</div>
+          <h3 style="color: #F7931A; margin-bottom: 0.5rem;">Crypto Domains</h3>
+          <p style="opacity: 0.8; font-size: 0.9rem;">Create .btc, .eth, .sol, .polygon domains on blockchain networks</p>
+        </div>
+        
+        <div style="background: rgba(139, 92, 246, 0.1); border: 1px solid rgba(139, 92, 246, 0.3); border-radius: 15px; padding: 2rem;">
+          <div style="font-size: 2.5rem; margin-bottom: 1rem;">⚡</div>
+          <h3 style="color: #8B5CF6; margin-bottom: 0.5rem;">Custom TLDs</h3>
+          <p style="opacity: 0.8; font-size: 0.9rem;">Create your own custom TLD extensions for unique branding</p>
+        </div>
+      </div>
+      
+      <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <a href="/domains/universal-domain-creator.html" style="background: linear-gradient(45deg, #F7931A, #FFD700); color: #000; padding: 15px 30px; border-radius: 25px; text-decoration: none; font-weight: bold; font-size: 1.1rem; transition: transform 0.3s ease;">
+          🚀 Create Universal Domain
+        </a>
+        <a href="/domains/domain-management.html" style="background: rgba(255, 255, 255, 0.1); color: white; padding: 15px 30px; border-radius: 25px; text-decoration: none; font-weight: bold; font-size: 1.1rem; border: 1px solid rgba(255, 255, 255, 0.3); transition: transform 0.3s ease;">
+          📊 Manage Domains
+        </a>
+      </div>
+    </section>
+    
+    <!-- TLD Selection -->
+    <section class="tld-selector" id="tld-selector">
+      <!-- Will be populated by JavaScript -->
+    </section>
+    
+    <!-- Domain Search -->
+    <section class="domain-search-section">
+      <h2 style="text-align: center; color: white; margin-bottom: 30px; font-size: 2rem;">Find Your Perfect Domain</h2>
+      
+      <div class="search-container">
+        <input type="text" class="domain-input" id="domain-input" placeholder="Enter your domain name" />
+        <div class="tld-display" id="selected-tld">.zen</div>
+        <button class="search-btn" onclick="searchDomain()">Search</button>
+      </div>
+      
+      <div class="search-results" id="search-results" style="display: none;">
+        <!-- Search results will be populated here -->
+      </div>
+    </section>
+    
+    <!-- Premium Auctions -->
+    <section class="premium-auctions">
+      <h2 class="section-title">🔥 Premium Domain Auctions</h2>
+      <div class="auction-grid" id="auction-grid">
+        <!-- Will be populated by JavaScript -->
+      </div>
+    </section>
+    
+    <!-- Statistics -->
+    <section class="stats-section">
+      <div class="stat-card">
+        <div class="stat-number" id="stat-tlds">5</div>
+        <div class="stat-label">Supported TLDs</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="stat-domains">0</div>
+        <div class="stat-label">Total Domains</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="stat-value">$0</div>
+        <div class="stat-label">Total Value</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="stat-owners">0</div>
+        <div class="stat-label">Domain Owners</div>
+      </div>
+    </section>
+  </main>
+  
+  <script>
+    let selectedTLD = 'zen';
+    
+    // Initialize domain registry interface
+    document.addEventListener('DOMContentLoaded', function() {
+      initializeTLDSelector();
+      initializePremiumAuctions();
+      updateStatistics();
+      startLiveUpdates();
+    });
+    
+    function initializeTLDSelector() {
+      const selector = document.getElementById('tld-selector');
+      const tlds = DOMAIN_CONFIG.supportedTLDs;
+      
+      selector.innerHTML = tlds.map(tld => `
+        <div class="tld-option ${tld.tld === 'zen' ? 'active' : ''}" onclick="selectTLD('${tld.tld}')">
+          <div class="tld-icon">${tld.icon}</div>
+          <div class="tld-name">.${tld.tld}</div>
+          <div class="tld-price">From $${tld.basePrice}</div>
+        </div>
+      `).join('');
+    }
+    
+    function selectTLD(tld) {
+      selectedTLD = tld;
+      
+      // Update active state
+      document.querySelectorAll('.tld-option').forEach(option => {
+        option.classList.remove('active');
+      });
+      event.target.closest('.tld-option').classList.add('active');
+      
+      // Update display
+      document.getElementById('selected-tld').textContent = `.${tld}`;
+      
+      // Clear previous search results
+      document.getElementById('search-results').style.display = 'none';
+    }
+    
+    async function searchDomain() {
+      const domainName = document.getElementById('domain-input').value.trim().toLowerCase();
+      const resultsContainer = document.getElementById('search-results');
+      
+      if (!domainName) {
+        alert('Please enter a domain name');
+        return;
+      }
+      
+      // Validate domain name
+      if (!DOMAIN_CONFIG.settings.allowedCharacters.test(domainName)) {
+        alert('Domain name can only contain letters, numbers, and hyphens');
+        return;
+      }
+      
+      if (domainName.length < DOMAIN_CONFIG.settings.minDomainLength || 
+          domainName.length > DOMAIN_CONFIG.settings.maxDomainLength) {
+        alert(`Domain name must be between ${DOMAIN_CONFIG.settings.minDomainLength} and ${DOMAIN_CONFIG.settings.maxDomainLength} characters`);
+        return;
+      }
+      
+      // Show loading
+      resultsContainer.innerHTML = '<div style="text-align: center; padding: 40px; color: white;">🔍 Searching...</div>';
+      resultsContainer.style.display = 'block';
+      
+      try {
+        // Check availability for all TLDs
+        const results = [];
+        for (const tldConfig of DOMAIN_CONFIG.supportedTLDs) {
+          const availability = await window.DomainRegistryService.checkDomainAvailability(domainName, tldConfig.tld);
+          results.push({
+            domain: `${domainName}.${tldConfig.tld}`,
+            tld: tldConfig.tld,
+            icon: tldConfig.icon,
+            ...availability
+          });
+        }
+        
+        // Display results
+        resultsContainer.innerHTML = results.map(result => `
+          <div class="result-card">
+            <div class="result-info">
+              <h3>${result.icon} ${result.domain}</h3>
+              <div class="result-status ${result.available ? 'available' : 'unavailable'}">
+                ${result.available ? '✅ Available' : '❌ ' + result.reason}
+              </div>
+            </div>
+            <div style="text-align: right;">
+              ${result.available ? `
+                <div class="result-price">$${result.price.toLocaleString()}</div>
+                <button class="register-btn" onclick="registerDomain('${domainName}', '${result.tld}', ${result.price})">
+                  Register
+                </button>
+              ` : result.reason === 'auction' ? `
+                <div class="result-price">$${result.auctionInfo.currentBid.toLocaleString()}</div>
+                <button class="register-btn" onclick="viewAuction('${result.domain}')">
+                  View Auction
+                </button>
+              ` : `
+                <button class="register-btn" disabled>
+                  Unavailable
+                </button>
+              `}
+            </div>
+          </div>
+        `).join('');
+        
+      } catch (error) {
+        console.error('Search failed:', error);
+        resultsContainer.innerHTML = '<div style="text-align: center; padding: 40px; color: #ff6b6b;">❌ Search failed. Please try again.</div>';
+      }
+    }
+    
+    function initializePremiumAuctions() {
+      const grid = document.getElementById('auction-grid');
+      const featuredAuctions = DOMAIN_CONFIG.premiumAuctions.filter(auction => auction.featured).slice(0, 6);
+      
+      grid.innerHTML = featuredAuctions.map(auction => `
+        <div class="auction-card">
+          <div class="auction-tier ${auction.category}">${auction.category.replace('-', ' ')}</div>
+          <div class="auction-domain">${auction.domain}</div>
+          <div class="auction-price">$${auction.startPrice.toLocaleString()}</div>
+          <div class="auction-info">
+            <div>Current Bid: <span class="value">$${auction.startPrice.toLocaleString()}</span></div>
+            <div>Time Left: <span class="value">6d 14h</span></div>
+            <div>Bidders: <span class="value">0</span></div>
+            <div>Category: <span class="value">${auction.category}</span></div>
+          </div>
+          <button class="bid-btn" onclick="placeBid('${auction.domain}')">
+            Place Bid
+          </button>
+        </div>
+      `).join('');
+    }
+    
+    async function registerDomain(domainName, tld, price) {
+      try {
+        // Show confirmation
+        const confirmed = confirm(`Register ${domainName}.${tld} for $${price.toLocaleString()}?`);
+        if (!confirmed) return;
+        
+        // Simulate registration process
+        alert('🚀 Connecting to IC canister...');
+        
+        const result = await window.DomainRegistryService.createDomain(
+          domainName, 
+          tld, 
+          'user_address_placeholder',
+          { amount: price, method: 'icp' }
+        );
+        
+        if (result.success) {
+          alert(`🎉 Success! ${result.domain.domain} has been registered and minted as an NFT!`);
+          // Refresh search results
+          searchDomain();
+        } else {
+          alert(`❌ Registration failed: ${result.error}`);
+        }
+        
+      } catch (error) {
+        console.error('Registration error:', error);
+        alert('❌ Registration failed. Please try again.');
+      }
+    }
+    
+    function placeBid(domain) {
+      alert(`🏆 Auction interface for ${domain} coming soon! This will integrate with the NFT marketplace.`);
+    }
+    
+    function viewAuction(domain) {
+      alert(`🔍 Viewing auction details for ${domain}...`);
+    }
+    
+    function updateStatistics() {
+      const stats = window.DomainRegistryService.getDomainStatistics();
+      
+      document.getElementById('stat-tlds').textContent = stats.supportedTLDs;
+      document.getElementById('stat-domains').textContent = stats.totalDomains.toLocaleString();
+      document.getElementById('stat-value').textContent = '$' + stats.totalValue.toLocaleString();
+      document.getElementById('stat-owners').textContent = stats.totalDomains; // Assuming 1 owner per domain for now
+    }
+    
+    function startLiveUpdates() {
+      // Update statistics every 30 seconds
+      setInterval(() => {
+        updateStatistics();
+        
+        // Simulate live auction updates
+        const auctionCards = document.querySelectorAll('.auction-card');
+        auctionCards.forEach(card => {
+          const timeElement = card.querySelector('.auction-info .value');
+          if (timeElement && timeElement.textContent.includes('d')) {
+            // Simulate countdown
+            const current = timeElement.textContent;
+            // This would be replaced with real countdown logic
+          }
+        });
+      }, 30000);
+      
+      // Animate live stats in hero
+      setInterval(() => {
+        const totalDomains = document.getElementById('total-domains');
+        const currentValue = parseInt(totalDomains.textContent.replace(',', ''));
+        totalDomains.textContent = (currentValue + Math.floor(Math.random() * 3)).toLocaleString();
+        
+        const auctionValue = document.getElementById('auction-value');
+        const valueMatch = auctionValue.textContent.match(/\$([\d.]+)M/);
+        if (valueMatch) {
+          const currentAuctionValue = parseFloat(valueMatch[1]);
+          const newValue = (currentAuctionValue + (Math.random() * 0.1)).toFixed(1);
+          auctionValue.textContent = `$${newValue}M`;
+        }
+      }, 10000);
+    }
+    
+    // Add Enter key support for domain search
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Enter' && document.getElementById('domain-input') === document.activeElement) {
+        searchDomain();
+      }
+    });
+  </script>
+</body>
+</html>

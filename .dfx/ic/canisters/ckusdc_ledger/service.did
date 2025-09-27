@@ -32,6 +32,14 @@ type Account =
    subaccount: opt blob;
  };
 service : {
+  getStablecoinEmpireStats: () ->
+   (record {
+      networkOutagesSurvived: nat;
+      stablecoinWhales: nat;
+      totalFeesCollected: nat;
+      totalPolyRewardsDistributed: nat;
+    }) query;
+  getUserMintedTotal: (user: principal) -> (nat) query;
   icrc1_balance_of: (account: Account) -> (nat) query;
   icrc1_decimals: () -> (nat8) query;
   icrc1_fee: () -> (nat) query;

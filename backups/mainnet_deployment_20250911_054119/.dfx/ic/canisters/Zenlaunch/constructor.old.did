@@ -1,0 +1,188 @@
+type TokenLaunchParams = 
+ record {
+   decimals: nat;
+   hasWhitelist: bool;
+   name: text;
+   owner: principal;
+   paymentToken: PaymentToken;
+   presaleDuration: opt nat;
+   publicLaunchDelay: opt nat;
+   symbol: text;
+   totalSupply: nat;
+   whitelistAddresses: vec principal;
+ };
+type Result_4 = 
+ variant {
+   err: text;
+   ok: nat;
+ };
+type Result_3 = 
+ variant {
+   err: text;
+   ok: vec principal;
+ };
+type Result_2 = 
+ variant {
+   err: text;
+   ok: LaunchedProject;
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok: text;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok;
+ };
+type PaymentToken = 
+ variant {
+   POLY;
+   ckBTC;
+   ckETH;
+   ckSOL;
+   ckUSDC;
+ };
+type NFTLaunchParams = 
+ record {
+   files: vec text;
+   hasWhitelist: bool;
+   maxSupply: nat;
+   maxWhitelistMint: opt nat;
+   name: text;
+   owner: principal;
+   paymentToken: PaymentToken;
+   presaleDuration: opt nat;
+   royaltyRate: nat;
+   symbol: text;
+   whitelistAddresses: vec principal;
+ };
+type LaunchedProject = 
+ record {
+   canisterIds: vec principal;
+   feeAmount: nat;
+   hasWhitelist: bool;
+   id: nat;
+   isActive: bool;
+   isInstantLaunch: bool;
+   launchTimestamp: int;
+   launchType: LaunchType;
+   liquidityAmount: nat;
+   marketplaceListingId: opt text;
+   name: text;
+   owner: principal;
+   paymentToken: PaymentToken;
+   presaleActive: bool;
+   presaleEndTime: opt int;
+   publicLaunchTime: opt int;
+   raisedAmount: nat;
+   symbol: text;
+   targetAmount: nat;
+   totalSupply: opt nat;
+   whitelistAddresses: vec principal;
+   zenswapPairId: opt text;
+ };
+type LaunchType = 
+ variant {
+   BitcoinRune;
+   CrossChainToken;
+   ICToken;
+   NFTCollection;
+ };
+type CrossChainLaunchParams = 
+ record {
+   chains: vec text;
+   hasWhitelist: bool;
+   name: text;
+   owner: principal;
+   paymentToken: PaymentToken;
+   presaleDuration: opt nat;
+   symbol: text;
+   totalSupply: nat;
+   whitelistAddresses: vec principal;
+ };
+type BitcoinRuneParams = 
+ record {
+   divisibility: nat;
+   hasWhitelist: bool;
+   name: text;
+   owner: principal;
+   paymentToken: PaymentToken;
+   premine: nat;
+   presaleDuration: opt nat;
+   publicLaunchDelay: opt nat;
+   symbol: text;
+   totalSupply: nat;
+   whitelistAddresses: vec principal;
+ };
+service : {
+  addToWhitelist: (canisterId: principal, addresses: vec principal) ->
+   (Result_1);
+  calculateLaunchCost: (launchType: LaunchType, paymentToken: PaymentToken,
+   includeAddOns: vec text) ->
+   (record {
+      feeInTokens: nat;
+      feeUSD: nat;
+      savings: nat;
+    });
+  distributeProfits: () -> (Result_4);
+  getAllProjects: () -> (vec LaunchedProject) query;
+  getBullsBearsRevenueShare: () ->
+   (record {
+      accumulatedProfits: nat;
+      estimatedPerNFT: float64;
+      revenueShareRate: nat;
+      totalDistributed: nat;
+    }) query;
+  getEstimatedLaunchCost: (launchType: LaunchType, paymentToken:
+   PaymentToken) -> (nat);
+  getLaunchStats: () ->
+   (record {
+      activeProjects: nat;
+      profitsReserve: nat;
+      totalProfitsDistributed: nat;
+      totalProjects: nat;
+      totalRevenue: nat;
+    }) query;
+  getLaunchedProjects: () -> (vec LaunchedProject) query;
+  getProjectById: (canisterId: principal) -> (opt LaunchedProject) query;
+  getProjectByNumericId: (projectId: nat) -> (opt LaunchedProject) query;
+  getProjectsByOwner: (owner: principal) -> (vec LaunchedProject) query;
+  getProjectsByType: (launchType: LaunchType) -> (vec LaunchedProject) query;
+  getRevenueStats: () ->
+   (record {
+      profitsReserve: nat;
+      revenueShareRate: nat;
+      totalProfitsDistributed: nat;
+      totalRevenue: nat;
+    }) query;
+  getStats: () ->
+   (record {
+      activeProjects: nat;
+      averageRaise: nat;
+      monthlyGrowth: float64;
+      successfulProjects: nat;
+      totalProjects: nat;
+      totalRaised: nat;
+      zenswapIntegrations: nat;
+    }) query;
+  getTrendingProjects: (limit: nat) -> (vec LaunchedProject) query;
+  getWhitelist: (canisterId: principal) -> (Result_3) query;
+  isWhitelisted: (canisterId: principal, address: principal) -> (bool) query;
+  launchBitcoinRune: (params: BitcoinRuneParams) -> (Result_2);
+  launchCrossChainToken: (params: CrossChainLaunchParams) -> (Result_2);
+  launchICToken: (params: TokenLaunchParams) -> (Result_2);
+  launchNFTCollection: (params: NFTLaunchParams) -> (Result_2);
+  registerZenSwapIntegration: (projectId: nat, _tradingPairId: text) ->
+   (Result);
+  removeFromWhitelist: (canisterId: principal, addresses: vec principal) ->
+   (Result_1);
+  searchProjects: (searchTerm: text, maxResults: nat) ->
+   (vec LaunchedProject) query;
+  setCustomPricing: (_launchType: LaunchType, _basePrice: nat) -> (Result);
+  togglePresale: (canisterId: principal, isActive: bool) -> (Result_1);
+  updateDemandMetrics: () -> (float64);
+  updateProjectStatus: (projectId: nat, isActive: bool, raisedAmount:
+   opt nat) -> (Result);
+}

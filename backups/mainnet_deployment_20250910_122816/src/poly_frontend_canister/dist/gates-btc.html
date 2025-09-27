@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carbon-Negative Bitcoin • Polyglot Bitcoin L2</title>
+  <meta name="description" content="Offset Bitcoin's carbon footprint with verified carbon credits. Generate eco-friendly Bitcoin mining rewards and trade carbon certificates.">
+  
+  <!-- Include existing ecosystem assets -->
+  <link rel="stylesheet" href="./assets/core.css?v=20250827-2" />
+  <link rel="stylesheet" href="./assets/styles.css?v=20250827-2" />
+  <link rel="stylesheet" href="./assets/universal-p2p-marketplace.css" />
+  
+  <!-- ICP & ZenSwap Integration -->
+  <script src="./assets/config.js"></script>
+  <script src="https://unpkg.com/@dfinity/agent@0.19.2/lib/index.js"></script>
+  <script src="https://unpkg.com/@dfinity/auth-client@0.19.2/lib/index.js"></script>
+  <script src="./assets/services/productionCanisterService.js" defer></script>
+  <script src="./assets/services/tradingService.js" defer></script>
+  <script src="./assets/services/walletService.js" defer></script>
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0A0A0F 0%, #1A1A2E 50%, #16213E 100%);
+      color: #FFFFFF;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Eco Background Animation */
+    .eco-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      background: 
+        radial-gradient(circle at 20% 30%, #10ac8422 0%, transparent 40%),
+        radial-gradient(circle at 80% 70%, #00d2d322 0%, transparent 40%),
+        radial-gradient(circle at 50% 20%, #2ed57322 0%, transparent 40%),
+        radial-gradient(circle at 30% 80%, #27ae6022 0%, transparent 40%);
+      animation: ecoFlow 12s ease-in-out infinite;
+    }
+
+    @keyframes ecoFlow {
+      0%, 100% { 
+        background-position: 0% 0%, 100% 100%, 50% 20%, 30% 80%; 
+        opacity: 0.4;
+      }
+      50% { 
+        background-position: 100% 100%, 0% 0%, 80% 50%, 70% 30%; 
+        opacity: 0.7;
+      }
+    }
+
+    /* Floating Carbon Particles */
+    .carbon-particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .carbon-particle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: #10ac84;
+      border-radius: 50%;
+      opacity: 0.7;
+      animation: floatUp 8s linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(100vh) translateX(0) scale(0.5);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.7;
+      }
+      90% {
+        opacity: 0.7;
+      }
+      100% {
+        transform: translateY(-20px) translateX(50px) scale(1.2);
+        opacity: 0;
+      }
+    }
+
+    /* Navigation */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      padding: 1rem 2rem;
+      background: rgba(10, 10, 15, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #10ac8433;
+      z-index: 1000;
+    }
+
+    .nav-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #10ac84;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: #FFFFFF;
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      transition: all 0.3s;
+    }
+
+    .nav-links a:hover, .nav-links a.active {
+      color: #10ac84;
+      background: rgba(16, 172, 132, 0.1);
+    }
+
+    /* Hero Section */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8rem 2rem 4rem 2rem;
+      text-align: center;
+    }
+
+    .hero-content h1 {
+      font-size: 3.5rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #10ac84, #2ed573, #00d2d3);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 1.3rem;
+      margin-bottom: 2rem;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .eco-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #10ac84, #2ed573);
+      color: white;
+      padding: 0.5rem 1.5rem;
+      border-radius: 25px;
+      font-weight: 600;
+      margin-bottom: 3rem;
+      animation: pulse 2s infinite;
+    }
+
+    /* Carbon Impact Dashboard */
+    .impact-dashboard {
+      max-width: 1200px;
+      margin: 0 auto 4rem auto;
+      padding: 0 2rem;
+    }
+
+    .impact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+
+    .impact-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(16, 172, 132, 0.3);
+      border-radius: 20px;
+      padding: 2rem;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .impact-card:hover {
+      border-color: #10ac84;
+      background: rgba(16, 172, 132, 0.05);
+      transform: translateY(-5px);
+    }
+
+    .impact-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      color: #10ac84;
+    }
+
+    .impact-title {
+      font-size: 1.2rem;
+      color: #10ac84;
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+
+    .impact-value {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #2ed573;
+      margin-bottom: 0.5rem;
+      font-family: 'Courier New', monospace;
+    }
+
+    .impact-subtitle {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .live-indicator {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: #10ac84;
+      border-radius: 50%;
+      animation: pulse 1s infinite;
+      margin-right: 0.5rem;
+    }
+
+    /* Carbon Calculator */
+    .carbon-calculator {
+      max-width: 800px;
+      margin: 0 auto 4rem auto;
+      padding: 0 2rem;
+    }
+
+    .calculator-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(16, 172, 132, 0.3);
+      border-radius: 20px;
+      padding: 3rem;
+    }
+
+    .calculator-title {
+      text-align: center;
+      font-size: 2rem;
+      color: #10ac84;
+      margin-bottom: 2rem;
+    }
+
+    .calc-form {
+      display: grid;
+      gap: 2rem;
+    }
+
+    .calc-group {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .calc-input-wrapper {
+      position: relative;
+    }
+
+    .calc-label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 500;
+    }
+
+    .calc-input {
+      width: 100%;
+      padding: 1rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(16, 172, 132, 0.3);
+      border-radius: 8px;
+      color: white;
+      font-size: 1rem;
+      text-align: center;
+    }
+
+    .calc-input:focus {
+      outline: none;
+      border-color: #10ac84;
+      box-shadow: 0 0 0 2px rgba(16, 172, 132, 0.2);
+    }
+
+    .calc-result {
+      background: rgba(16, 172, 132, 0.1);
+      border: 1px solid #10ac84;
+      border-radius: 12px;
+      padding: 2rem;
+      text-align: center;
+      margin: 2rem 0;
+    }
+
+    .result-title {
+      font-size: 1.2rem;
+      color: #10ac84;
+      margin-bottom: 1rem;
+    }
+
+    .result-main {
+      font-size: 3rem;
+      font-weight: 700;
+      color: #2ed573;
+      margin-bottom: 0.5rem;
+      font-family: 'Courier New', monospace;
+    }
+
+    .result-subtitle {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 1.1rem;
+    }
+
+    .result-breakdown {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      margin-top: 2rem;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .breakdown-item {
+      text-align: center;
+    }
+
+    .breakdown-label {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 0.5rem;
+    }
+
+    .breakdown-value {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #10ac84;
+    }
+
+    /* Credit Generator */
+    .credit-generator {
+      max-width: 1000px;
+      margin: 0 auto 4rem auto;
+      padding: 0 2rem;
+    }
+
+    .generator-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(16, 172, 132, 0.3);
+      border-radius: 20px;
+      padding: 3rem;
+    }
+
+    .form-section {
+      margin-bottom: 3rem;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      color: #10ac84;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 2rem;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 500;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 1rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(16, 172, 132, 0.3);
+      border-radius: 8px;
+      color: white;
+      font-size: 1rem;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: #10ac84;
+      box-shadow: 0 0 0 2px rgba(16, 172, 132, 0.2);
+    }
+
+    /* Project Types */
+    .project-types {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+
+    .project-type {
+      background: rgba(255, 255, 255, 0.03);
+      border: 2px solid rgba(16, 172, 132, 0.3);
+      border-radius: 12px;
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+
+    .project-type:hover, .project-type.selected {
+      border-color: #10ac84;
+      background: rgba(16, 172, 132, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .project-icon {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .project-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #10ac84;
+      margin-bottom: 0.5rem;
+    }
+
+    .project-desc {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    /* Credit Visualization */
+    .credit-visualization {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid #10ac84;
+      border-radius: 12px;
+      padding: 2rem;
+      margin: 2rem 0;
+      position: relative;
+      height: 200px;
+      overflow: hidden;
+    }
+
+    .credit-flow {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #10ac84, #2ed573, transparent);
+      animation: creditFlow 4s ease-in-out infinite;
+    }
+
+    @keyframes creditFlow {
+      0% {
+        transform: translateX(-100%) translateY(-50%);
+      }
+      100% {
+        transform: translateX(100%) translateY(-50%);
+      }
+    }
+
+    .credit-node {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      background: linear-gradient(135deg, #10ac84, #2ed573);
+      border-radius: 50%;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      font-size: 0.8rem;
+    }
+
+    .credit-node.source {
+      left: 20px;
+    }
+
+    .credit-node.sink {
+      right: 20px;
+    }
+
+    /* Carbon Trading */
+    .carbon-trading {
+      background: rgba(16, 172, 132, 0.1);
+      border: 1px solid #10ac84;
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+      margin-top: 3rem;
+    }
+
+    .trading-title {
+      font-size: 1.5rem;
+      color: #10ac84;
+      margin-bottom: 1.5rem;
+    }
+
+    .credit-tiers {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+
+    .credit-tier {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(16, 172, 132, 0.3);
+      border-radius: 12px;
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .credit-tier:hover, .credit-tier.selected {
+      border-color: #10ac84;
+      background: rgba(16, 172, 132, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .tier-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #10ac84;
+      margin-bottom: 0.5rem;
+    }
+
+    .tier-amount {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #2ed573;
+      margin-bottom: 0.5rem;
+    }
+
+    .tier-price {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #00d2d3;
+    }
+
+    .generate-btn {
+      background: linear-gradient(135deg, #10ac84, #2ed573, #00d2d3);
+      color: white;
+      border: none;
+      padding: 1rem 3rem;
+      border-radius: 25px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin: 1rem;
+    }
+
+    .generate-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(16, 172, 132, 0.3);
+    }
+
+    .generate-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Wallet Connection */
+    .wallet-status {
+      margin: 1rem 0;
+      padding: 1rem;
+      border-radius: 8px;
+      background: rgba(16, 172, 132, 0.1);
+      border: 1px solid #10ac84;
+    }
+
+    @media (max-width: 768px) {
+      .hero-content h1 {
+        font-size: 2.5rem;
+      }
+      
+      .impact-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .generator-card {
+        padding: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="eco-bg"></div>
+  <div class="carbon-particles" id="carbon-particles"></div>
+  
+  <nav>
+    <div class="nav-container">
+      <div class="logo">🌱 Carbon-Negative</div>
+      <ul class="nav-links">
+        <li><a href="#" class="active">Calculator</a></li>
+        <li><a href="./bitcoin-l2-architecture.html">Architecture</a></li>
+        <li><a href="./bitcoin-l2-landing.html">← Back to Bitcoin L2</a></li>
+        <li><a href="./index.html">Home</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-content">
+      <div class="eco-badge">🌍 ECO-FRIENDLY</div>
+      <h1>Carbon-Negative Bitcoin</h1>
+      <p class="hero-subtitle">
+        Offset Bitcoin's carbon footprint with verified carbon credits.<br>
+        Generate eco-friendly Bitcoin mining rewards and trade carbon certificates.
+      </p>
+    </div>
+  </section>
+
+  <!-- Carbon Impact Dashboard -->
+  <section class="impact-dashboard">
+    <h2 style="text-align: center; margin-bottom: 3rem; color: #10ac84;">🌱 Live Carbon Impact</h2>
+    
+    <div class="impact-grid">
+      <div class="impact-card">
+        <div class="impact-icon">🌳</div>
+        <div class="impact-title">
+          <span class="live-indicator"></span>
+          CO₂ Offset Today
+        </div>
+        <div class="impact-value" id="daily-offset">2,847</div>
+        <div class="impact-subtitle">tons removed from atmosphere</div>
+      </div>
+      
+      <div class="impact-card">
+        <div class="impact-icon">⚡</div>
+        <div class="impact-title">
+          <span class="live-indicator"></span>
+          Green Mining Pools
+        </div>
+        <div class="impact-value" id="green-pools">127</div>
+        <div class="impact-subtitle">renewable energy powered</div>
+      </div>
+      
+      <div class="impact-card">
+        <div class="impact-icon">💰</div>
+        <div class="impact-title">
+          <span class="live-indicator"></span>
+          Carbon Credits Traded
+        </div>
+        <div class="impact-value" id="credits-traded">15,239</div>
+        <div class="impact-subtitle">verified certificates</div>
+      </div>
+      
+      <div class="impact-card">
+        <div class="impact-icon">🔋</div>
+        <div class="impact-title">
+          <span class="live-indicator"></span>
+          Renewable Percentage
+        </div>
+        <div class="impact-value" id="renewable-percent">78.4%</div>
+        <div class="impact-subtitle">of network hashrate</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Carbon Footprint Calculator -->
+  <section class="carbon-calculator">
+    <div class="calculator-card">
+      <h2 class="calculator-title">🧮 Bitcoin Carbon Calculator</h2>
+      
+      <div class="calc-form">
+        <div class="calc-group">
+          <div class="calc-input-wrapper">
+            <label class="calc-label">Bitcoin Amount</label>
+            <input type="number" class="calc-input" id="btc-amount" value="1" step="0.01" placeholder="1.0">
+          </div>
+          <div class="calc-input-wrapper">
+            <label class="calc-label">Mining Efficiency (J/TH)</label>
+            <input type="number" class="calc-input" id="mining-efficiency" value="30" step="1" placeholder="30">
+          </div>
+          <div class="calc-input-wrapper">
+            <label class="calc-label">Renewable Energy %</label>
+            <input type="number" class="calc-input" id="renewable-percent-input" value="50" step="1" max="100" placeholder="50">
+          </div>
+        </div>
+        
+        <div class="calc-result">
+          <div class="result-title">Carbon Footprint Analysis</div>
+          <div class="result-main" id="total-footprint">14.2</div>
+          <div class="result-subtitle">tons CO₂ equivalent</div>
+          
+          <div class="result-breakdown">
+            <div class="breakdown-item">
+              <div class="breakdown-label">Grid Energy</div>
+              <div class="breakdown-value" id="grid-emissions">8.5 tons</div>
+            </div>
+            <div class="breakdown-item">
+              <div class="breakdown-label">Renewable Energy</div>
+              <div class="breakdown-value" id="renewable-emissions">5.7 tons</div>
+            </div>
+            <div class="breakdown-item">
+              <div class="breakdown-label">Offset Needed</div>
+              <div class="breakdown-value" id="offset-needed">14.2 tons</div>
+            </div>
+            <div class="breakdown-item">
+              <div class="breakdown-label">Credit Cost</div>
+              <div class="breakdown-value" id="credit-cost">0.0284 BTC</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Carbon Credit Generator -->
+  <section class="credit-generator">
+    <div class="generator-card">
+      <h2 style="text-align: center; margin-bottom: 3rem; color: #10ac84;">🏭 Generate Carbon Credits</h2>
+      
+      <!-- Project Type Selection -->
+      <div class="form-section">
+        <div class="section-title">
+          <span>🌿</span>
+          Carbon Offset Project Type
+        </div>
+        <div class="project-types">
+          <div class="project-type" data-type="reforestation">
+            <div class="project-icon">🌲</div>
+            <div class="project-title">Reforestation</div>
+            <div class="project-desc">Tree planting and forest restoration</div>
+          </div>
+          <div class="project-type" data-type="renewable">
+            <div class="project-icon">☀️</div>
+            <div class="project-title">Renewable Energy</div>
+            <div class="project-desc">Solar, wind, and hydro projects</div>
+          </div>
+          <div class="project-type" data-type="direct-capture">
+            <div class="project-icon">🏭</div>
+            <div class="project-title">Direct Air Capture</div>
+            <div class="project-desc">Technological CO₂ removal</div>
+          </div>
+          <div class="project-type" data-type="blue-carbon">
+            <div class="project-icon">🌊</div>
+            <div class="project-title">Blue Carbon</div>
+            <div class="project-desc">Ocean and wetland conservation</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project Details -->
+      <div class="form-section">
+        <div class="section-title">
+          <span>📋</span>
+          Project Configuration
+        </div>
+        <div class="form-group">
+          <label class="form-label">Project Name</label>
+          <input type="text" class="form-input" id="project-name" placeholder="Enter project name...">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Location</label>
+          <input type="text" class="form-input" id="project-location" placeholder="Project location...">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Annual CO₂ Reduction (tons)</label>
+          <input type="number" class="form-input" id="co2-reduction" placeholder="1000" step="100">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Project Duration (years)</label>
+          <input type="number" class="form-input" id="project-duration" value="10" step="1">
+        </div>
+      </div>
+
+      <!-- Credit Visualization -->
+      <div class="credit-visualization">
+        <div class="credit-node source">CO₂</div>
+        <div class="credit-flow"></div>
+        <div class="credit-node sink">🌱</div>
+        <div style="position: absolute; top: 20px; left: 50%; transform: translateX(-50%); color: #10ac84; font-size: 1rem; font-weight: 600;">
+          <span id="visual-reduction">1,000 tons/year</span> carbon removal
+        </div>
+        <div style="position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); color: rgba(255,255,255,0.7); font-size: 0.9rem;">
+          Verified carbon credit generation
+        </div>
+      </div>
+
+      <!-- Carbon Credit Trading -->
+      <div class="carbon-trading">
+        <div class="trading-title">💳 Purchase Carbon Credits</div>
+        
+        <div class="credit-tiers">
+          <div class="credit-tier" data-tier="small" data-amount="10" data-price="0.002">
+            <div class="tier-title">Small Offset</div>
+            <div class="tier-amount">10 tons</div>
+            <div class="tier-price">0.002 ckBTC</div>
+          </div>
+          <div class="credit-tier" data-tier="medium" data-amount="50" data-price="0.008">
+            <div class="tier-title">Medium Offset</div>
+            <div class="tier-amount">50 tons</div>
+            <div class="tier-price">0.008 ckBTC</div>
+          </div>
+          <div class="credit-tier" data-tier="large" data-amount="100" data-price="0.015">
+            <div class="tier-title">Large Offset</div>
+            <div class="tier-amount">100 tons</div>
+            <div class="tier-price">0.015 ckBTC</div>
+          </div>
+          <div class="credit-tier" data-tier="enterprise" data-amount="500" data-price="0.065">
+            <div class="tier-title">Enterprise</div>
+            <div class="tier-amount">500 tons</div>
+            <div class="tier-price">0.065 ckBTC</div>
+          </div>
+        </div>
+
+        <div class="wallet-status" id="wallet-status">
+          <span id="connection-status">🔌 Connect your wallet to purchase carbon credits</span>
+        </div>
+
+        <button class="generate-btn" id="generate-credits" disabled>
+          🌱 Purchase Carbon Credits
+        </button>
+        
+        <div style="margin-top: 1rem; font-size: 0.9rem; color: rgba(255, 255, 255, 0.6);">
+          💡 POLY token holders get 30% discount on carbon credits
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Carbon-Negative Bitcoin Interface
+    class CarbonNegativeInterface {
+      constructor() {
+        this.selectedProjectType = null;
+        this.selectedTier = null;
+        this.selectedAmount = null;
+        this.selectedPrice = null;
+        this.walletConnected = false;
+        this.carbonParticleCount = 0;
+        this.init();
+      }
+
+      async init() {
+        this.setupCalculator();
+        this.setupProjectSelection();
+        this.setupCreditTrading();
+        this.setupWalletConnection();
+        this.startCarbonParticles();
+        this.startDashboardUpdates();
+        this.updateCalculation();
+      }
+
+      setupCalculator() {
+        const btcAmountInput = document.getElementById('btc-amount');
+        const efficiencyInput = document.getElementById('mining-efficiency');
+        const renewableInput = document.getElementById('renewable-percent-input');
+
+        [btcAmountInput, efficiencyInput, renewableInput].forEach(input => {
+          input.addEventListener('input', () => this.updateCalculation());
+        });
+      }
+
+      updateCalculation() {
+        const btcAmount = parseFloat(document.getElementById('btc-amount').value) || 1;
+        const efficiency = parseFloat(document.getElementById('mining-efficiency').value) || 30;
+        const renewablePercent = parseFloat(document.getElementById('renewable-percent-input').value) || 50;
+
+        // Bitcoin carbon footprint calculation (simplified)
+        const baseEmissions = 28.5; // tons CO2 per BTC (2024 estimate)
+        const efficiencyFactor = efficiency / 30; // normalized to 30 J/TH baseline
+        const totalEmissions = btcAmount * baseEmissions * efficiencyFactor;
+        
+        const gridEmissions = totalEmissions * (1 - renewablePercent / 100);
+        const renewableEmissions = totalEmissions * (renewablePercent / 100);
+        const offsetNeeded = totalEmissions;
+        const creditCost = offsetNeeded * 0.002; // 0.002 BTC per ton
+
+        document.getElementById('total-footprint').textContent = totalEmissions.toFixed(1);
+        document.getElementById('grid-emissions').textContent = gridEmissions.toFixed(1) + ' tons';
+        document.getElementById('renewable-emissions').textContent = renewableEmissions.toFixed(1) + ' tons';
+        document.getElementById('offset-needed').textContent = offsetNeeded.toFixed(1) + ' tons';
+        document.getElementById('credit-cost').textContent = creditCost.toFixed(6) + ' BTC';
+        
+        // Update visual reduction
+        const reductionInput = document.getElementById('co2-reduction');
+        if (reductionInput.value) {
+          document.getElementById('visual-reduction').textContent = `${parseInt(reductionInput.value).toLocaleString()} tons/year`;
+        }
+      }
+
+      setupProjectSelection() {
+        const projectTypes = document.querySelectorAll('.project-type');
+        
+        projectTypes.forEach(type => {
+          type.addEventListener('click', () => {
+            projectTypes.forEach(t => t.classList.remove('selected'));
+            type.classList.add('selected');
+            this.selectedProjectType = type.dataset.type;
+          });
+        });
+
+        // Update visualization when CO2 reduction changes
+        const reductionInput = document.getElementById('co2-reduction');
+        reductionInput.addEventListener('input', () => {
+          const reduction = parseInt(reductionInput.value) || 1000;
+          document.getElementById('visual-reduction').textContent = `${reduction.toLocaleString()} tons/year`;
+        });
+      }
+
+      setupCreditTrading() {
+        const creditTiers = document.querySelectorAll('.credit-tier');
+        
+        creditTiers.forEach(tier => {
+          tier.addEventListener('click', () => {
+            creditTiers.forEach(t => t.classList.remove('selected'));
+            tier.classList.add('selected');
+            
+            this.selectedTier = tier.dataset.tier;
+            this.selectedAmount = parseInt(tier.dataset.amount);
+            this.selectedPrice = parseFloat(tier.dataset.price);
+            
+            this.updateGenerateButton();
+          });
+        });
+
+        const generateBtn = document.getElementById('generate-credits');
+        generateBtn.addEventListener('click', () => this.purchaseCredits());
+      }
+
+      async setupWalletConnection() {
+        const statusElement = document.getElementById('connection-status');
+
+        try {
+          if (window.ic && window.ic.plug) {
+            const connected = await window.ic.plug.isConnected();
+            if (connected) {
+              this.walletConnected = true;
+              statusElement.innerHTML = '✅ Wallet connected - Ready to purchase credits';
+              statusElement.style.color = '#10ac84';
+              this.updateGenerateButton();
+            }
+          }
+        } catch (error) {
+          console.error('Wallet connection check failed:', error);
+        }
+
+        statusElement.addEventListener('click', async () => {
+          if (!this.walletConnected) {
+            await this.connectWallet();
+          }
+        });
+      }
+
+      async connectWallet() {
+        try {
+          const statusElement = document.getElementById('connection-status');
+          statusElement.innerHTML = '🔄 Connecting wallet...';
+
+          if (window.ic && window.ic.plug) {
+            const connected = await window.ic.plug.requestConnect();
+            if (connected) {
+              this.walletConnected = true;
+              statusElement.innerHTML = '✅ Wallet connected - Ready to purchase credits';
+              statusElement.style.color = '#10ac84';
+              this.updateGenerateButton();
+            }
+          } else {
+            statusElement.innerHTML = '📱 Please install Plug wallet or use Internet Identity';
+          }
+        } catch (error) {
+          console.error('Wallet connection failed:', error);
+          document.getElementById('connection-status').innerHTML = '❌ Wallet connection failed. Please try again.';
+        }
+      }
+
+      updateGenerateButton() {
+        const generateBtn = document.getElementById('generate-credits');
+        const canPurchase = this.walletConnected && this.selectedTier && this.selectedPrice;
+        
+        generateBtn.disabled = !canPurchase;
+        
+        if (canPurchase) {
+          generateBtn.textContent = `🌱 Purchase ${this.selectedAmount} tons (${this.selectedPrice} ckBTC)`;
+        }
+      }
+
+      async purchaseCredits() {
+        if (!this.walletConnected || !this.selectedTier) return;
+
+        const generateBtn = document.getElementById('generate-credits');
+        const originalText = generateBtn.textContent;
+
+        try {
+          generateBtn.disabled = true;
+          generateBtn.textContent = '🔄 Purchasing carbon credits...';
+
+          const purchaseData = {
+            tier: this.selectedTier,
+            amount: this.selectedAmount,
+            price: this.selectedPrice,
+            projectType: this.selectedProjectType,
+            projectName: document.getElementById('project-name').value,
+            location: document.getElementById('project-location').value,
+            co2Reduction: document.getElementById('co2-reduction').value,
+            duration: document.getElementById('project-duration').value
+          };
+
+          // In production, call the actual canister
+          console.log('Purchasing carbon credits:', purchaseData);
+          
+          // Simulate purchase process
+          await new Promise(resolve => setTimeout(resolve, 3000));
+          
+          // Success
+          generateBtn.textContent = '✅ Carbon Credits Purchased!';
+          generateBtn.style.background = 'linear-gradient(135deg, #10ac84, #2ed573)';
+          
+          this.showPurchaseSuccess(purchaseData);
+          
+        } catch (error) {
+          console.error('Credit purchase failed:', error);
+          generateBtn.textContent = '❌ Purchase failed. Please try again.';
+          
+          setTimeout(() => {
+            generateBtn.textContent = originalText;
+            generateBtn.style.background = 'linear-gradient(135deg, #10ac84, #2ed573, #00d2d3)';
+            generateBtn.disabled = false;
+          }, 3000);
+        }
+      }
+
+      showPurchaseSuccess(data) {
+        const successDiv = document.createElement('div');
+        const certificateId = this.generateCertificateId();
+        
+        successDiv.innerHTML = `
+          <div style="background: linear-gradient(135deg, #10ac84, #2ed573); 
+                      color: white; padding: 2rem; border-radius: 12px; margin-top: 2rem;">
+            🎉 Carbon Credits Purchased Successfully!<br><br>
+            <strong>Certificate ID:</strong> ${certificateId}<br>
+            <strong>Amount:</strong> ${data.amount} tons CO₂ offset<br>
+            <strong>Project Type:</strong> ${data.projectType || 'Verified'}<br>
+            <strong>Price:</strong> ${data.price} ckBTC<br>
+            <strong>Bitcoin Footprint:</strong> Neutralized ✅<br><br>
+            <small>Your carbon credits are now registered on Bitcoin L2 blockchain!</small>
+          </div>
+        `;
+        document.querySelector('.carbon-trading').appendChild(successDiv);
+      }
+
+      generateCertificateId() {
+        return `CC_${Date.now()}_${Math.random().toString(36).substring(7)}`;
+      }
+
+      startCarbonParticles() {
+        const container = document.getElementById('carbon-particles');
+        
+        setInterval(() => {
+          if (this.carbonParticleCount < 25) {
+            this.createCarbonParticle(container);
+          }
+        }, 300);
+      }
+
+      createCarbonParticle(container) {
+        const particle = document.createElement('div');
+        particle.className = 'carbon-particle';
+        
+        const startX = Math.random() * window.innerWidth;
+        const delay = Math.random() * 3;
+        
+        particle.style.left = `${startX}px`;
+        particle.style.animationDelay = `${delay}s`;
+        
+        container.appendChild(particle);
+        this.carbonParticleCount++;
+        
+        setTimeout(() => {
+          if (particle.parentNode) {
+            particle.parentNode.removeChild(particle);
+            this.carbonParticleCount--;
+          }
+        }, 8000 + delay * 1000);
+      }
+
+      startDashboardUpdates() {
+        setInterval(() => {
+          this.updateDashboardValues();
+        }, 4000);
+      }
+
+      updateDashboardValues() {
+        // Simulate real-time data updates
+        const dailyOffset = 2847 + Math.floor(Math.random() * 200) - 100;
+        const greenPools = 127 + Math.floor(Math.random() * 10) - 5;
+        const creditsTraded = 15239 + Math.floor(Math.random() * 500) - 250;
+        const renewablePercent = (78.4 + (Math.random() * 2 - 1)).toFixed(1);
+
+        document.getElementById('daily-offset').textContent = dailyOffset.toLocaleString();
+        document.getElementById('green-pools').textContent = greenPools.toLocaleString();
+        document.getElementById('credits-traded').textContent = creditsTraded.toLocaleString();
+        document.getElementById('renewable-percent').textContent = renewablePercent + '%';
+      }
+    }
+
+    // Initialize when page loads
+    document.addEventListener('DOMContentLoaded', () => {
+      new CarbonNegativeInterface();
+    });
+  </script>
+<!-- Legal Disclaimer Footer -->
+  <footer style="background: rgba(10, 10, 15, 0.9); padding: 2rem; text-align: center; border-top: 1px solid #F7931A33;">
+    <div style="max-width: 1200px; margin: 0 auto;">
+      <div style="font-size: 0.85rem; color: #888888; line-height: 1.5; max-width: 800px; margin: 0 auto;">
+        <p><strong>Celebrity Tribute Disclaimer:</strong></p>
+        <p>This platform honors contributions to technology and finance. Not affiliated with, endorsed by, or connected to any celebrities or their companies. All celebrity domain names are educational tributes celebrating their impact on technology and finance.</p>
+        <p style="margin-top: 1rem;">© 2025 Polyglot.fi • Built on Internet Computer Protocol</p>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

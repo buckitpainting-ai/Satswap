@@ -68,17 +68,17 @@ persistent actor PolyWallet {
   // PRODUCTION STABLE STORAGE
   // ============================================================================
 
-  private stable var paymentRequestsArray: [PaymentRequest] = [];
-  private stable var requestCounter: Nat = 0;
-  private stable var totalVolume: Nat = 0;
-  private stable var totalFees: Nat = 0;
-  private stable var validatorCount: Nat = 0;
+  private var paymentRequestsArray: [PaymentRequest] = [];
+  private var requestCounter: Nat = 0;
+  private var totalVolume: Nat = 0;
+  private var totalFees: Nat = 0;
+  private var validatorCount: Nat = 0;
 
   // ============================================================================
   // ZENSWAP INTEGRATION - PRODUCTION READY
   // ============================================================================
 
-  private transient let ZENSWAP_CANISTER = Principal.fromText("gy7ul-cyaaa-aaaan-qz5sq-cai");
+  private transient let _ZENSWAP_CANISTER = Principal.fromText("gy7ul-cyaaa-aaaan-qz5sq-cai");
 
   // Get all tokens supported by ZenSwap DEX for P2P marketplace
   public query func getSupportedTokens() : async [Principal] {

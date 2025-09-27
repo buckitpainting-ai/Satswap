@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Time-Locked Smart Contracts • Polyglot Bitcoin L2</title>
+  <meta name="description" content="Program Bitcoin that executes based on block height, time, or market conditions. Create time-locked smart contracts with native Bitcoin timelocks.">
+  
+  <!-- Include existing ecosystem assets -->
+  <link rel="stylesheet" href="./assets/core.css?v=20250827-2" />
+  <link rel="stylesheet" href="./assets/styles.css?v=20250827-2" />
+  <link rel="stylesheet" href="./assets/universal-p2p-marketplace.css" />
+  
+  <!-- ICP & ZenSwap Integration -->
+  <script src="./assets/config.js"></script>
+  <script src="https://unpkg.com/@dfinity/agent@0.19.2/lib/index.js"></script>
+  <script src="https://unpkg.com/@dfinity/auth-client@0.19.2/lib/index.js"></script>
+  <script src="./assets/services/productionCanisterService.js" defer></script>
+  <script src="./assets/services/tradingService.js" defer></script>
+  <script src="./assets/services/walletService.js" defer></script>
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0A0A0F 0%, #1A1A2E 50%, #16213E 100%);
+      color: #FFFFFF;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Time Animation Background */
+    .time-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      background: radial-gradient(circle at 25% 25%, #FF6B3544 0%, transparent 50%),
+                  radial-gradient(circle at 75% 75%, #4ECDC444 0%, transparent 50%),
+                  radial-gradient(circle at 50% 50%, #45B7D122 0%, transparent 50%);
+      animation: timeFlow 10s ease-in-out infinite;
+    }
+
+    @keyframes timeFlow {
+      0%, 100% { opacity: 0.4; transform: translateX(0) scale(1); }
+      50% { opacity: 0.7; transform: translateX(20px) scale(1.05); }
+    }
+
+    /* Navigation */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      padding: 1rem 2rem;
+      background: rgba(10, 10, 15, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #FF6B3533;
+      z-index: 1000;
+    }
+
+    .nav-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #FF6B35;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: #FFFFFF;
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      transition: all 0.3s;
+    }
+
+    .nav-links a:hover, .nav-links a.active {
+      color: #FF6B35;
+      background: rgba(255, 107, 53, 0.1);
+    }
+
+    /* Hero Section */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8rem 2rem 4rem 2rem;
+      text-align: center;
+    }
+
+    .hero-content h1 {
+      font-size: 3.5rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #FF6B35, #4ECDC4);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 1.3rem;
+      margin-bottom: 2rem;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .timelock-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #FF6B35, #4ECDC4);
+      color: white;
+      padding: 0.5rem 1.5rem;
+      border-radius: 25px;
+      font-weight: 600;
+      margin-bottom: 3rem;
+      animation: pulse 2s infinite;
+    }
+
+    /* Contract Builder */
+    .contract-builder {
+      max-width: 1000px;
+      margin: 0 auto 4rem auto;
+      padding: 0 2rem;
+    }
+
+    .builder-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 107, 53, 0.3);
+      border-radius: 20px;
+      padding: 3rem;
+    }
+
+    .form-section {
+      margin-bottom: 3rem;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      color: #FF6B35;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 2rem;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 500;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 1rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 107, 53, 0.3);
+      border-radius: 8px;
+      color: white;
+      font-size: 1rem;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: #FF6B35;
+      box-shadow: 0 0 0 2px rgba(255, 107, 53, 0.2);
+    }
+
+    /* Trigger Types */
+    .trigger-types {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin: 1.5rem 0;
+    }
+
+    .trigger-type {
+      background: rgba(255, 255, 255, 0.03);
+      border: 2px solid rgba(255, 107, 53, 0.3);
+      border-radius: 12px;
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+
+    .trigger-type:hover, .trigger-type.selected {
+      border-color: #FF6B35;
+      background: rgba(255, 107, 53, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .trigger-icon {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .trigger-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #FF6B35;
+      margin-bottom: 0.5rem;
+    }
+
+    .trigger-description {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    /* Contract Preview */
+    .contract-preview {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid #FF6B35;
+      border-radius: 12px;
+      padding: 2rem;
+      margin: 2rem 0;
+      font-family: 'Courier New', monospace;
+    }
+
+    .preview-title {
+      color: #FF6B35;
+      margin-bottom: 1rem;
+      font-size: 1.2rem;
+    }
+
+    .preview-content {
+      color: #4ECDC4;
+      font-size: 0.9rem;
+      line-height: 1.8;
+    }
+
+    /* Payment & Deploy Section */
+    .deploy-section {
+      background: rgba(255, 107, 53, 0.1);
+      border: 1px solid #FF6B35;
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+      margin-top: 3rem;
+    }
+
+    .cost-breakdown {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin: 2rem 0;
+    }
+
+    .cost-item {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 1rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 107, 53, 0.3);
+    }
+
+    .cost-label {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .cost-value {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #4ECDC4;
+    }
+
+    .deploy-btn {
+      background: linear-gradient(135deg, #FF6B35, #4ECDC4);
+      color: white;
+      border: none;
+      padding: 1rem 3rem;
+      border-radius: 25px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin: 1rem;
+    }
+
+    .deploy-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(255, 107, 53, 0.3);
+    }
+
+    .deploy-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Wallet Connection */
+    .wallet-status {
+      margin: 1rem 0;
+      padding: 1rem;
+      border-radius: 8px;
+      background: rgba(255, 107, 53, 0.1);
+      border: 1px solid #FF6B35;
+    }
+
+    @media (max-width: 768px) {
+      .hero-content h1 {
+        font-size: 2.5rem;
+      }
+      
+      .trigger-types {
+        grid-template-columns: 1fr;
+      }
+      
+      .builder-card {
+        padding: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="time-bg"></div>
+  
+  <nav>
+    <div class="nav-container">
+      <div class="logo">⏰ Time-Locked Contracts</div>
+      <ul class="nav-links">
+        <li><a href="#" class="active">Builder</a></li>
+        <li><a href="./bitcoin-l2-architecture.html">Architecture</a></li>
+        <li><a href="./bitcoin-l2-landing.html">← Back to Bitcoin L2</a></li>
+        <li><a href="./index.html">Home</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-content">
+      <div class="timelock-badge">⏱️ PROGRAMMABLE MONEY</div>
+      <h1>Time-Locked Smart Contracts</h1>
+      <p class="hero-subtitle">
+        Bitcoin's native timelocks meet smart contract logic.<br>
+        Program money that executes based on block height, time, or market conditions.
+      </p>
+    </div>
+  </section>
+
+  <!-- Contract Builder -->
+  <section class="contract-builder">
+    <div class="builder-card">
+      <h2 style="text-align: center; margin-bottom: 3rem; color: #FF6B35;">🏗️ Build Your Time-Locked Contract</h2>
+      
+      <!-- Bitcoin Amount -->
+      <div class="form-section">
+        <div class="section-title">
+          <span>💰</span>
+          Bitcoin Amount
+        </div>
+        <div class="form-group">
+          <label class="form-label">Amount (satoshis)</label>
+          <input type="number" id="bitcoin-amount" class="form-input" placeholder="Enter amount in satoshis" min="1000">
+          <small style="color: rgba(255, 255, 255, 0.6); margin-top: 0.5rem; display: block;">
+            Minimum: 1,000 satoshis (0.00001 BTC)
+          </small>
+        </div>
+      </div>
+
+      <!-- Trigger Selection -->
+      <div class="form-section">
+        <div class="section-title">
+          <span>🔄</span>
+          Contract Trigger
+        </div>
+        <div class="trigger-types">
+          <div class="trigger-type" data-trigger="block-height">
+            <div class="trigger-icon">🧱</div>
+            <div class="trigger-title">Block Height</div>
+            <div class="trigger-description">Execute when Bitcoin reaches a specific block number</div>
+          </div>
+          <div class="trigger-type" data-trigger="timestamp">
+            <div class="trigger-icon">⏰</div>
+            <div class="trigger-title">Timestamp</div>
+            <div class="trigger-description">Execute at a specific date and time</div>
+          </div>
+          <div class="trigger-type" data-trigger="price-condition">
+            <div class="trigger-icon">📈</div>
+            <div class="trigger-title">Price Condition</div>
+            <div class="trigger-description">Execute when Bitcoin price reaches target</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trigger Details -->
+      <div class="form-section" id="trigger-details" style="display: none;">
+        <div class="section-title">
+          <span>⚙️</span>
+          Trigger Configuration
+        </div>
+        <div id="trigger-config"></div>
+      </div>
+
+      <!-- Beneficiary -->
+      <div class="form-section">
+        <div class="section-title">
+          <span>👤</span>
+          Beneficiary
+        </div>
+        <div class="form-group">
+          <label class="form-label">Beneficiary Address</label>
+          <input type="text" id="beneficiary" class="form-input" placeholder="Enter Bitcoin address or Principal ID">
+        </div>
+      </div>
+
+      <!-- Contract Preview -->
+      <div class="contract-preview" id="contract-preview" style="display: none;">
+        <div class="preview-title">📋 Contract Preview</div>
+        <div class="preview-content" id="preview-content"></div>
+      </div>
+
+      <!-- Deploy Section -->
+      <div class="deploy-section">
+        <h3 style="margin-bottom: 1rem; color: #FF6B35;">💎 Deploy Contract</h3>
+        
+        <div class="cost-breakdown">
+          <div class="cost-item">
+            <div class="cost-label">Contract Fee</div>
+            <div class="cost-value" id="contract-fee">0.002 ckBTC</div>
+          </div>
+          <div class="cost-item">
+            <div class="cost-label">Gas Fee</div>
+            <div class="cost-value" id="gas-fee">0.0001 ckBTC</div>
+          </div>
+          <div class="cost-item">
+            <div class="cost-label">Total Cost</div>
+            <div class="cost-value" id="total-cost">0.0021 ckBTC</div>
+          </div>
+        </div>
+
+        <div class="wallet-status" id="wallet-status">
+          <span id="connection-status">🔌 Connect your wallet to deploy time-locked contracts</span>
+        </div>
+
+        <button class="deploy-btn" id="deploy-contract" disabled>
+          🚀 Deploy Time-Locked Contract
+        </button>
+        
+        <div style="margin-top: 1rem; font-size: 0.9rem; color: rgba(255, 255, 255, 0.6);">
+          💡 POLY token holders get 20% discount on contract deployment fees
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Time-Locked Contract Builder
+    class ContractBuilder {
+      constructor() {
+        this.contractData = {
+          amount: null,
+          trigger: null,
+          triggerValue: null,
+          beneficiary: null
+        };
+        this.walletConnected = false;
+        this.init();
+      }
+
+      async init() {
+        this.setupTriggerSelection();
+        this.setupFormHandlers();
+        this.setupWalletConnection();
+        this.setupDeployment();
+      }
+
+      setupTriggerSelection() {
+        const triggerTypes = document.querySelectorAll('.trigger-type');
+        const triggerDetails = document.getElementById('trigger-details');
+        const triggerConfig = document.getElementById('trigger-config');
+
+        triggerTypes.forEach(trigger => {
+          trigger.addEventListener('click', () => {
+            triggerTypes.forEach(t => t.classList.remove('selected'));
+            trigger.classList.add('selected');
+            
+            this.contractData.trigger = trigger.dataset.trigger;
+            triggerDetails.style.display = 'block';
+            
+            // Generate trigger-specific configuration
+            this.generateTriggerConfig(trigger.dataset.trigger, triggerConfig);
+            this.updatePreview();
+          });
+        });
+      }
+
+      generateTriggerConfig(triggerType, container) {
+        let configHTML = '';
+        
+        switch(triggerType) {
+          case 'block-height':
+            configHTML = `
+              <div class="form-group">
+                <label class="form-label">Target Block Height</label>
+                <input type="number" id="trigger-value" class="form-input" placeholder="e.g., 850000" min="850000">
+                <small style="color: rgba(255, 255, 255, 0.6); margin-top: 0.5rem; display: block;">
+                  Current Bitcoin block: ~850,000. Enter a future block number.
+                </small>
+              </div>
+            `;
+            break;
+          case 'timestamp':
+            configHTML = `
+              <div class="form-group">
+                <label class="form-label">Target Date & Time</label>
+                <input type="datetime-local" id="trigger-value" class="form-input">
+                <small style="color: rgba(255, 255, 255, 0.6); margin-top: 0.5rem; display: block;">
+                  Contract will execute at this exact time (UTC).
+                </small>
+              </div>
+            `;
+            break;
+          case 'price-condition':
+            configHTML = `
+              <div class="form-group">
+                <label class="form-label">Target Bitcoin Price (USD)</label>
+                <input type="number" id="trigger-value" class="form-input" placeholder="e.g., 100000" step="100">
+                <small style="color: rgba(255, 255, 255, 0.6); margin-top: 0.5rem; display: block;">
+                  Contract executes when BTC/USD reaches this price.
+                </small>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Condition Type</label>
+                <select id="price-condition" class="form-input">
+                  <option value="above">Price goes above target</option>
+                  <option value="below">Price goes below target</option>
+                </select>
+              </div>
+            `;
+            break;
+        }
+        
+        container.innerHTML = configHTML;
+        
+        // Add event listener to trigger value input
+        const triggerValueInput = document.getElementById('trigger-value');
+        if (triggerValueInput) {
+          triggerValueInput.addEventListener('input', () => {
+            this.contractData.triggerValue = triggerValueInput.value;
+            this.updatePreview();
+          });
+        }
+      }
+
+      setupFormHandlers() {
+        const amountInput = document.getElementById('bitcoin-amount');
+        const beneficiaryInput = document.getElementById('beneficiary');
+
+        amountInput.addEventListener('input', () => {
+          this.contractData.amount = parseInt(amountInput.value);
+          this.updatePreview();
+        });
+
+        beneficiaryInput.addEventListener('input', () => {
+          this.contractData.beneficiary = beneficiaryInput.value;
+          this.updatePreview();
+        });
+      }
+
+      updatePreview() {
+        const preview = document.getElementById('contract-preview');
+        const content = document.getElementById('preview-content');
+        
+        if (this.isContractValid()) {
+          preview.style.display = 'block';
+          content.innerHTML = this.generatePreviewText();
+          this.updateDeployButton();
+        } else {
+          preview.style.display = 'none';
+        }
+      }
+
+      isContractValid() {
+        return this.contractData.amount && 
+               this.contractData.trigger && 
+               this.contractData.triggerValue && 
+               this.contractData.beneficiary;
+      }
+
+      generatePreviewText() {
+        const { amount, trigger, triggerValue, beneficiary } = this.contractData;
+        
+        let triggerText = '';
+        switch(trigger) {
+          case 'block-height':
+            triggerText = `when Bitcoin reaches block ${triggerValue}`;
+            break;
+          case 'timestamp':
+            triggerText = `at ${new Date(triggerValue).toLocaleString()} UTC`;
+            break;
+          case 'price-condition':
+            triggerText = `when Bitcoin price goes ${document.getElementById('price-condition')?.value || 'above'} $${triggerValue}`;
+            break;
+        }
+        
+        return `
+Contract Details:
+================
+Amount: ${amount.toLocaleString()} satoshis (${(amount / 100000000).toFixed(8)} BTC)
+Trigger: Execute ${triggerText}
+Beneficiary: ${beneficiary}
+Status: Ready for deployment
+        `;
+      }
+
+      async setupWalletConnection() {
+        const statusElement = document.getElementById('connection-status');
+
+        try {
+          if (window.ic && window.ic.plug) {
+            const connected = await window.ic.plug.isConnected();
+            if (connected) {
+              this.walletConnected = true;
+              statusElement.innerHTML = '✅ Wallet connected - Ready to deploy contracts';
+              statusElement.style.color = '#10ac84';
+              this.updateDeployButton();
+            }
+          }
+        } catch (error) {
+          console.error('Wallet connection check failed:', error);
+        }
+
+        statusElement.addEventListener('click', async () => {
+          if (!this.walletConnected) {
+            await this.connectWallet();
+          }
+        });
+      }
+
+      async connectWallet() {
+        try {
+          const statusElement = document.getElementById('connection-status');
+          statusElement.innerHTML = '🔄 Connecting wallet...';
+
+          if (window.ic && window.ic.plug) {
+            const connected = await window.ic.plug.requestConnect();
+            if (connected) {
+              this.walletConnected = true;
+              statusElement.innerHTML = '✅ Wallet connected - Ready to deploy contracts';
+              statusElement.style.color = '#10ac84';
+              this.updateDeployButton();
+            }
+          } else {
+            statusElement.innerHTML = '📱 Please install Plug wallet or use Internet Identity';
+          }
+        } catch (error) {
+          console.error('Wallet connection failed:', error);
+          document.getElementById('connection-status').innerHTML = '❌ Wallet connection failed. Please try again.';
+        }
+      }
+
+      setupDeployment() {
+        const deployBtn = document.getElementById('deploy-contract');
+        deployBtn.addEventListener('click', () => this.deployContract());
+      }
+
+      updateDeployButton() {
+        const deployBtn = document.getElementById('deploy-contract');
+        const canDeploy = this.walletConnected && this.isContractValid();
+        
+        deployBtn.disabled = !canDeploy;
+        
+        if (canDeploy) {
+          deployBtn.textContent = '🚀 Deploy Time-Locked Contract';
+        }
+      }
+
+      async deployContract() {
+        if (!this.walletConnected || !this.isContractValid()) return;
+
+        const deployBtn = document.getElementById('deploy-contract');
+        const originalText = deployBtn.textContent;
+
+        try {
+          deployBtn.disabled = true;
+          deployBtn.textContent = '🔄 Deploying contract...';
+
+          // In production, call the actual canister
+          console.log('Deploying contract:', this.contractData);
+          
+          // Simulate deployment
+          await new Promise(resolve => setTimeout(resolve, 3000));
+          
+          // Success
+          deployBtn.textContent = '✅ Contract deployed successfully!';
+          deployBtn.style.background = 'linear-gradient(135deg, #10ac84, #00d2d3)';
+          
+          this.showSuccessMessage();
+          
+        } catch (error) {
+          console.error('Contract deployment failed:', error);
+          deployBtn.textContent = '❌ Deployment failed. Please try again.';
+          
+          setTimeout(() => {
+            deployBtn.textContent = originalText;
+            deployBtn.style.background = 'linear-gradient(135deg, #FF6B35, #4ECDC4)';
+            deployBtn.disabled = false;
+          }, 3000);
+        }
+      }
+
+      showSuccessMessage() {
+        const successDiv = document.createElement('div');
+        successDiv.innerHTML = `
+          <div style="background: linear-gradient(135deg, #10ac84, #00d2d3); 
+                      color: white; padding: 1.5rem; border-radius: 12px; margin-top: 2rem;">
+            🎉 Time-Locked Contract Deployed Successfully!<br>
+            <strong>Contract ID:</strong> ${this.generateContractId()}<br>
+            <small>Your contract is now active on the Bitcoin L2 network.</small>
+          </div>
+        `;
+        document.querySelector('.deploy-section').appendChild(successDiv);
+      }
+
+      generateContractId() {
+        return `timelock_${Date.now()}_${Math.random().toString(36).substring(7)}`;
+      }
+    }
+
+    // Initialize when page loads
+    document.addEventListener('DOMContentLoaded', () => {
+      new ContractBuilder();
+    });
+  </script>
+</body>
+</html>

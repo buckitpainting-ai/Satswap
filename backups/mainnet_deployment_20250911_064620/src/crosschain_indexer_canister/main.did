@@ -1,0 +1,96 @@
+type ChainType = variant {
+  ICP;
+  Ethereum;
+  Solana;
+};
+
+type BridgeStatus = variant {
+  Pending;
+  Processing;
+  Completed;
+  Failed: text;
+};
+
+type BridgeOperation = record {
+  id: text;
+  fromChain: ChainType;
+  toChain: ChainType;
+  fromToken: text;
+  toToken: text;
+  fromAddress: text;
+  toAddress: text;
+  amount: nat;
+  status: BridgeStatus;
+  timestamp: int;
+  txHash: opt text;
+  fee: nat;
+};
+
+type CrossChainTokenInfo = record {
+  symbol: text;
+  name: text;
+  decimals: nat8;
+  totalSupply: nat;
+  fee: nat;
+  lastUpdated: int;
+  isActive: bool;
+  isVerified: bool;
+  logoUrl: opt text;
+  chain: ChainType;
+  nativeAddress: text;
+  icpWrappedPrincipal: opt principal;
+  bridgeSupported: bool;
+  liquidityPools: vec text;
+  marketCap: opt nat;
+  volume24h: opt nat;
+  tokenStandard: text;
+  metadata: vec record { text; text };
+};
+
+type Result = variant {
+  Ok: CrossChainTokenInfo;
+  Err: text;
+};
+
+type Result_1 = variant {
+  Ok: text;
+  Err: text;
+};
+
+type Result_2 = variant {
+  Ok: BridgeOperation;
+  Err: text;
+};
+
+service : {
+  addCustomToken: (ChainType, text) -> (Result);
+  bootstrapCrossChainTokens: () -> (nat);
+  discoverTokenWithMetadata: (ChainType, text) -> (Result);
+  getAllCrossChainTokens: () -> (vec CrossChainTokenInfo) query;
+  getBridgeStatus: (text) -> (Result_2);
+  getBridgeableTokens: () -> (vec CrossChainTokenInfo) query;
+  getStats: () -> (record {
+    totalTokens: nat;
+    icpTokens: nat;
+    ethereumTokens: nat;
+    solanaTokens: nat;
+    bridgeableTokens: nat;
+    lastEthereumScan: int;
+    lastSolanaScan: int;
+    scanInProgress: bool;
+  }) query;
+  getSupportedBridgeRoutes: () -> (vec record { ChainType; ChainType });
+  getTokenByAddress: (ChainType, text) -> (opt CrossChainTokenInfo) query;
+  getTokensByChain: (ChainType) -> (vec CrossChainTokenInfo) query;
+  getWrappedTokenPairs: () -> (vec record { CrossChainTokenInfo; CrossChainTokenInfo }) query;
+  health: () -> (record {
+    status: text;
+    version: text;
+    totalTokens: nat;
+    lastActivity: int;
+  }) query;
+  initiateCrossChainSwap: (ChainType, text, ChainType, text, text, text, nat) -> (Result_2);
+  searchCrossChainTokens: (text) -> (vec CrossChainTokenInfo) query;
+  startEthereumScan: () -> (text);
+  startSolanaScan: () -> (text);
+}

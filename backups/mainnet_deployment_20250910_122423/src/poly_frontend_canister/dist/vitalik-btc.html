@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cross-Reality Integration • Polyglot Bitcoin L2</title>
+  <meta name="description" content="Bitcoin that exists simultaneously in virtual worlds, as NFTs, and in DeFi protocols. Create cross-reality Bitcoin ordinals with VR metadata.">
+  
+  <!-- Include existing ecosystem assets -->
+  <link rel="stylesheet" href="./assets/core.css?v=20250827-2" />
+  <link rel="stylesheet" href="./assets/styles.css?v=20250827-2" />
+  <link rel="stylesheet" href="./assets/universal-p2p-marketplace.css" />
+  
+  <!-- ICP & ZenSwap Integration -->
+  <script src="./assets/config.js"></script>
+  <script src="https://unpkg.com/@dfinity/agent@0.19.2/lib/index.js"></script>
+  <script src="https://unpkg.com/@dfinity/auth-client@0.19.2/lib/index.js"></script>
+  <script src="./assets/services/productionCanisterService.js" defer></script>
+  <script src="./assets/services/tradingService.js" defer></script>
+  <script src="./assets/services/walletService.js" defer></script>
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0A0A0F 0%, #1A1A2E 50%, #16213E 100%);
+      color: #FFFFFF;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Metaverse Background Animation */
+    .metaverse-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      background: 
+        radial-gradient(circle at 20% 20%, #FF006E44 0%, transparent 40%),
+        radial-gradient(circle at 80% 40%, #8338EC44 0%, transparent 40%),
+        radial-gradient(circle at 40% 80%, #3A86FF44 0%, transparent 40%),
+        radial-gradient(circle at 60% 20%, #06FFA544 0%, transparent 40%);
+      animation: metaversePulse 12s ease-in-out infinite;
+    }
+
+    @keyframes metaversePulse {
+      0%, 100% { opacity: 0.3; transform: scale(1) rotate(0deg); }
+      33% { opacity: 0.6; transform: scale(1.1) rotate(120deg); }
+      66% { opacity: 0.4; transform: scale(0.9) rotate(240deg); }
+    }
+
+    /* Navigation */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      padding: 1rem 2rem;
+      background: rgba(10, 10, 15, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #FF006E33;
+      z-index: 1000;
+    }
+
+    .nav-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #FF006E;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: #FFFFFF;
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      transition: all 0.3s;
+    }
+
+    .nav-links a:hover, .nav-links a.active {
+      color: #FF006E;
+      background: rgba(255, 0, 110, 0.1);
+    }
+
+    /* Hero Section */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8rem 2rem 4rem 2rem;
+      text-align: center;
+    }
+
+    .hero-content h1 {
+      font-size: 3.5rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #FF006E, #8338EC, #3A86FF);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 1.3rem;
+      margin-bottom: 2rem;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .reality-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #FF006E, #8338EC);
+      color: white;
+      padding: 0.5rem 1.5rem;
+      border-radius: 25px;
+      font-weight: 600;
+      margin-bottom: 3rem;
+      animation: pulse 2s infinite;
+    }
+
+    /* 3D Coordinate System */
+    .coordinate-system {
+      max-width: 1000px;
+      margin: 0 auto 4rem auto;
+      padding: 0 2rem;
+    }
+
+    .coordinate-canvas {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 0, 110, 0.3);
+      border-radius: 20px;
+      padding: 2rem;
+      position: relative;
+      height: 400px;
+      overflow: hidden;
+    }
+
+    .canvas-3d {
+      width: 100%;
+      height: 100%;
+      background: 
+        linear-gradient(45deg, transparent 49%, rgba(255, 0, 110, 0.2) 50%, transparent 51%),
+        linear-gradient(-45deg, transparent 49%, rgba(131, 56, 236, 0.2) 50%, transparent 51%);
+      background-size: 20px 20px;
+      position: relative;
+      border-radius: 12px;
+    }
+
+    .coordinate-point {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #06FFA5, #3A86FF);
+      border: 2px solid white;
+      cursor: pointer;
+      animation: pointPulse 2s ease-in-out infinite;
+      transition: all 0.3s ease;
+    }
+
+    .coordinate-point:hover {
+      transform: scale(1.5);
+      box-shadow: 0 0 20px #06FFA5;
+    }
+
+    @keyframes pointPulse {
+      0%, 100% { opacity: 0.8; }
+      50% { opacity: 1; }
+    }
+
+    .coordinate-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .coord-input {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 0, 110, 0.3);
+      border-radius: 8px;
+      padding: 0.8rem;
+      color: white;
+      text-align: center;
+      font-size: 1rem;
+    }
+
+    .coord-input:focus {
+      outline: none;
+      border-color: #FF006E;
+      box-shadow: 0 0 0 2px rgba(255, 0, 110, 0.2);
+    }
+
+    /* Ordinal Creator */
+    .ordinal-creator {
+      max-width: 1000px;
+      margin: 0 auto 4rem auto;
+      padding: 0 2rem;
+    }
+
+    .creator-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 0, 110, 0.3);
+      border-radius: 20px;
+      padding: 3rem;
+    }
+
+    .form-section {
+      margin-bottom: 3rem;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      color: #FF006E;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 2rem;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 500;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 1rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 0, 110, 0.3);
+      border-radius: 8px;
+      color: white;
+      font-size: 1rem;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: #FF006E;
+      box-shadow: 0 0 0 2px rgba(255, 0, 110, 0.2);
+    }
+
+    /* Utility Functions */
+    .utility-functions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+
+    .utility-function {
+      background: rgba(255, 255, 255, 0.03);
+      border: 2px solid rgba(255, 0, 110, 0.3);
+      border-radius: 12px;
+      padding: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+
+    .utility-function:hover, .utility-function.selected {
+      border-color: #FF006E;
+      background: rgba(255, 0, 110, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .utility-icon {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .utility-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #FF006E;
+      margin-bottom: 0.3rem;
+    }
+
+    .utility-desc {
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    /* File Upload */
+    .file-upload {
+      border: 2px dashed rgba(255, 0, 110, 0.5);
+      border-radius: 12px;
+      padding: 3rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .file-upload:hover {
+      border-color: #FF006E;
+      background: rgba(255, 0, 110, 0.05);
+    }
+
+    .file-upload.dragover {
+      border-color: #06FFA5;
+      background: rgba(6, 255, 165, 0.1);
+    }
+
+    .upload-icon {
+      font-size: 3rem;
+      color: #FF006E;
+      margin-bottom: 1rem;
+    }
+
+    /* Ordinal Preview */
+    .ordinal-preview {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid #FF006E;
+      border-radius: 12px;
+      padding: 2rem;
+      margin: 2rem 0;
+      text-align: center;
+    }
+
+    .preview-content {
+      color: #06FFA5;
+      font-family: 'Courier New', monospace;
+      font-size: 0.9rem;
+      line-height: 1.8;
+    }
+
+    /* Payment Section */
+    .payment-section {
+      background: rgba(255, 0, 110, 0.1);
+      border: 1px solid #FF006E;
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+      margin-top: 3rem;
+    }
+
+    .pricing-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+
+    .price-option {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 0, 110, 0.3);
+      border-radius: 12px;
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .price-option:hover, .price-option.selected {
+      border-color: #FF006E;
+      background: rgba(255, 0, 110, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .price-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #FF006E;
+      margin-bottom: 0.5rem;
+    }
+
+    .price-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #06FFA5;
+      margin-bottom: 0.5rem;
+    }
+
+    .price-features {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .create-btn {
+      background: linear-gradient(135deg, #FF006E, #8338EC, #3A86FF);
+      color: white;
+      border: none;
+      padding: 1rem 3rem;
+      border-radius: 25px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin: 1rem;
+    }
+
+    .create-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(255, 0, 110, 0.3);
+    }
+
+    .create-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Wallet Connection */
+    .wallet-status {
+      margin: 1rem 0;
+      padding: 1rem;
+      border-radius: 8px;
+      background: rgba(255, 0, 110, 0.1);
+      border: 1px solid #FF006E;
+    }
+
+    @media (max-width: 768px) {
+      .hero-content h1 {
+        font-size: 2.5rem;
+      }
+      
+      .coordinate-canvas {
+        height: 300px;
+      }
+      
+      .creator-card {
+        padding: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="metaverse-bg"></div>
+  
+  <nav>
+    <div class="nav-container">
+      <div class="logo">🌐 Cross-Reality</div>
+      <ul class="nav-links">
+        <li><a href="#" class="active">Creator</a></li>
+        <li><a href="./bitcoin-l2-architecture.html">Architecture</a></li>
+        <li><a href="./bitcoin-l2-landing.html">← Back to Bitcoin L2</a></li>
+        <li><a href="./index.html">Home</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-content">
+      <div class="reality-badge">🔮 METAVERSE READY</div>
+      <h1>Cross-Reality Integration</h1>
+      <p class="hero-subtitle">
+        Bitcoin that exists simultaneously in virtual worlds, as NFTs, and in DeFi protocols.<br>
+        The metaverse economy backed by real Bitcoin.
+      </p>
+    </div>
+  </section>
+
+  <!-- 3D Coordinate System -->
+  <section class="coordinate-system">
+    <h2 style="text-align: center; margin-bottom: 2rem; color: #FF006E;">🎯 3D Virtual Coordinates</h2>
+    <div class="coordinate-canvas">
+      <div class="canvas-3d" id="canvas-3d">
+        <!-- Coordinate points will be dynamically added here -->
+      </div>
+      <div class="coordinate-controls">
+        <input type="number" class="coord-input" id="coord-x" placeholder="X" step="0.1" value="0">
+        <input type="number" class="coord-input" id="coord-y" placeholder="Y" step="0.1" value="0">
+        <input type="number" class="coord-input" id="coord-z" placeholder="Z" step="0.1" value="0">
+        <button class="create-btn" id="add-coordinate" style="padding: 0.8rem;">📍 Add Point</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cross-Reality Ordinal Creator -->
+  <section class="ordinal-creator">
+    <div class="creator-card">
+      <h2 style="text-align: center; margin-bottom: 3rem; color: #FF006E;">🏗️ Create Cross-Reality Bitcoin Ordinal</h2>
+      
+      <!-- Content Upload -->
+      <div class="form-section">
+        <div class="section-title">
+          <span>🎨</span>
+          Ordinal Content
+        </div>
+        <div class="file-upload" id="file-upload">
+          <div class="upload-icon">📁</div>
+          <h3>Upload Content</h3>
+          <p>Drag & drop files or click to browse</p>
+          <small style="color: rgba(255, 255, 255, 0.6);">
+            Supports: Images, 3D Models, Audio, Video (Max 10MB)
+          </small>
+          <input type="file" id="file-input" style="display: none;" accept="image/*,audio/*,video/*,.obj,.fbx,.gltf">
+        </div>
+      </div>
+
+      <!-- VR Metadata -->
+      <div class="form-section">
+        <div class="section-title">
+          <span>🥽</span>
+          Virtual Reality Metadata
+        </div>
+        <div class="form-group">
+          <label class="form-label">VR World/Platform</label>
+          <select class="form-input" id="vr-platform">
+            <option value="">Select Platform</option>
+            <option value="decentraland">Decentraland</option>
+            <option value="sandbox">The Sandbox</option>
+            <option value="cryptovoxels">Cryptovoxels</option>
+            <option value="somnium">Somnium Space</option>
+            <option value="horizon">Horizon Worlds</option>
+            <option value="custom">Custom Platform</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Asset Description</label>
+          <textarea class="form-input" id="asset-description" rows="3" placeholder="Describe your cross-reality asset..."></textarea>
+        </div>
+      </div>
+
+      <!-- Utility Functions -->
+      <div class="form-section">
+        <div class="section-title">
+          <span>⚡</span>
+          Utility Functions
+        </div>
+        <div class="utility-functions">
+          <div class="utility-function" data-utility="tradeable">
+            <div class="utility-icon">💱</div>
+            <div class="utility-title">Tradeable</div>
+            <div class="utility-desc">Can be traded on marketplaces</div>
+          </div>
+          <div class="utility-function" data-utility="avatar-wearable">
+            <div class="utility-icon">👔</div>
+            <div class="utility-title">Avatar Wearable</div>
+            <div class="utility-desc">Equippable avatar item</div>
+          </div>
+          <div class="utility-function" data-utility="land-decoration">
+            <div class="utility-icon">🏠</div>
+            <div class="utility-title">Land Decoration</div>
+            <div class="utility-desc">Virtual world decoration</div>
+          </div>
+          <div class="utility-function" data-utility="interactive">
+            <div class="utility-icon">🎮</div>
+            <div class="utility-title">Interactive</div>
+            <div class="utility-desc">Has interactive features</div>
+          </div>
+          <div class="utility-function" data-utility="yield-bearing">
+            <div class="utility-icon">💰</div>
+            <div class="utility-title">Yield Bearing</div>
+            <div class="utility-desc">Generates passive income</div>
+          </div>
+          <div class="utility-function" data-utility="cross-platform">
+            <div class="utility-icon">🌍</div>
+            <div class="utility-title">Cross-Platform</div>
+            <div class="utility-desc">Works across multiple worlds</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ordinal Preview -->
+      <div class="ordinal-preview" id="ordinal-preview" style="display: none;">
+        <h3 style="color: #FF006E; margin-bottom: 1rem;">📋 Cross-Reality Ordinal Preview</h3>
+        <div class="preview-content" id="preview-content"></div>
+      </div>
+
+      <!-- Payment & Creation -->
+      <div class="payment-section">
+        <h3 style="margin-bottom: 1rem; color: #FF006E;">💎 Create & Deploy</h3>
+        
+        <div class="pricing-options">
+          <div class="price-option" data-tier="basic" data-price="0.005">
+            <div class="price-title">Basic Ordinal</div>
+            <div class="price-value">0.005 ckBTC</div>
+            <div class="price-features">Single world, basic utilities</div>
+          </div>
+          <div class="price-option" data-tier="premium" data-price="0.015">
+            <div class="price-title">Premium Ordinal</div>
+            <div class="price-value">0.015 ckBTC</div>
+            <div class="price-features">Multi-world, advanced utilities</div>
+          </div>
+          <div class="price-option" data-tier="enterprise" data-price="0.05">
+            <div class="price-title">Enterprise Ordinal</div>
+            <div class="price-value">0.05 ckBTC</div>
+            <div class="price-features">All features, custom integration</div>
+          </div>
+        </div>
+
+        <div class="wallet-status" id="wallet-status">
+          <span id="connection-status">🔌 Connect your wallet to create cross-reality ordinals</span>
+        </div>
+
+        <button class="create-btn" id="create-ordinal" disabled>
+          🚀 Create Cross-Reality Ordinal
+        </button>
+        
+        <div style="margin-top: 1rem; font-size: 0.9rem; color: rgba(255, 255, 255, 0.6);">
+          💡 POLY token holders get 25% discount on ordinal creation
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Cross-Reality Integration Interface
+    class CrossRealityInterface {
+      constructor() {
+        this.coordinates = [];
+        this.selectedUtilities = [];
+        this.selectedTier = null;
+        this.selectedPrice = null;
+        this.uploadedFile = null;
+        this.walletConnected = false;
+        this.init();
+      }
+
+      async init() {
+        this.setup3DCanvas();
+        this.setupFileUpload();
+        this.setupUtilitySelection();
+        this.setupPricing();
+        this.setupWalletConnection();
+        this.setupOrdinalCreation();
+      }
+
+      setup3DCanvas() {
+        const canvas = document.getElementById('canvas-3d');
+        const addBtn = document.getElementById('add-coordinate');
+        const xInput = document.getElementById('coord-x');
+        const yInput = document.getElementById('coord-y');
+        const zInput = document.getElementById('coord-z');
+
+        addBtn.addEventListener('click', () => {
+          const x = parseFloat(xInput.value) || 0;
+          const y = parseFloat(yInput.value) || 0;
+          const z = parseFloat(zInput.value) || 0;
+          
+          this.addCoordinatePoint(x, y, z);
+          this.updatePreview();
+        });
+
+        // Add some default points for demonstration
+        this.addCoordinatePoint(0.2, 0.3, 0.1);
+        this.addCoordinatePoint(0.7, 0.6, 0.4);
+        this.addCoordinatePoint(0.5, 0.8, 0.2);
+      }
+
+      addCoordinatePoint(x, y, z) {
+        const canvas = document.getElementById('canvas-3d');
+        const point = document.createElement('div');
+        point.className = 'coordinate-point';
+        
+        // Convert 3D coordinates to 2D canvas position (simplified projection)
+        const canvasWidth = canvas.offsetWidth;
+        const canvasHeight = canvas.offsetHeight;
+        
+        const screenX = (x * 0.8 + 0.1) * canvasWidth;
+        const screenY = (1 - (y * 0.8 + 0.1)) * canvasHeight;
+        
+        point.style.left = `${screenX}px`;
+        point.style.top = `${screenY}px`;
+        point.style.transform = `scale(${1 + z * 0.5})`; // Z affects size
+        
+        point.title = `(${x.toFixed(2)}, ${y.toFixed(2)}, ${z.toFixed(2)})`;
+        
+        canvas.appendChild(point);
+        this.coordinates.push({ x, y, z });
+      }
+
+      setupFileUpload() {
+        const fileUpload = document.getElementById('file-upload');
+        const fileInput = document.getElementById('file-input');
+
+        fileUpload.addEventListener('click', () => fileInput.click());
+        
+        fileUpload.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          fileUpload.classList.add('dragover');
+        });
+        
+        fileUpload.addEventListener('dragleave', () => {
+          fileUpload.classList.remove('dragover');
+        });
+        
+        fileUpload.addEventListener('drop', (e) => {
+          e.preventDefault();
+          fileUpload.classList.remove('dragover');
+          this.handleFileUpload(e.dataTransfer.files[0]);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+          this.handleFileUpload(e.target.files[0]);
+        });
+      }
+
+      handleFileUpload(file) {
+        if (!file) return;
+        
+        this.uploadedFile = file;
+        const fileUpload = document.getElementById('file-upload');
+        
+        fileUpload.innerHTML = `
+          <div class="upload-icon">✅</div>
+          <h3>File Uploaded</h3>
+          <p><strong>${file.name}</strong></p>
+          <small>${(file.size / 1024 / 1024).toFixed(2)} MB</small>
+        `;
+        
+        this.updatePreview();
+      }
+
+      setupUtilitySelection() {
+        const utilities = document.querySelectorAll('.utility-function');
+        
+        utilities.forEach(utility => {
+          utility.addEventListener('click', () => {
+            utility.classList.toggle('selected');
+            
+            const utilityName = utility.dataset.utility;
+            if (utility.classList.contains('selected')) {
+              this.selectedUtilities.push(utilityName);
+            } else {
+              this.selectedUtilities = this.selectedUtilities.filter(u => u !== utilityName);
+            }
+            
+            this.updatePreview();
+          });
+        });
+      }
+
+      setupPricing() {
+        const priceOptions = document.querySelectorAll('.price-option');
+        
+        priceOptions.forEach(option => {
+          option.addEventListener('click', () => {
+            priceOptions.forEach(opt => opt.classList.remove('selected'));
+            option.classList.add('selected');
+            
+            this.selectedTier = option.dataset.tier;
+            this.selectedPrice = parseFloat(option.dataset.price);
+            
+            this.updateCreateButton();
+          });
+        });
+      }
+
+      updatePreview() {
+        const preview = document.getElementById('ordinal-preview');
+        const content = document.getElementById('preview-content');
+        
+        if (this.uploadedFile || this.coordinates.length > 0 || this.selectedUtilities.length > 0) {
+          preview.style.display = 'block';
+          content.innerHTML = this.generatePreviewText();
+        }
+      }
+
+      generatePreviewText() {
+        let previewText = 'Cross-Reality Bitcoin Ordinal\n';
+        previewText += '==============================\n\n';
+        
+        if (this.uploadedFile) {
+          previewText += `Content: ${this.uploadedFile.name}\n`;
+          previewText += `Type: ${this.uploadedFile.type}\n`;
+          previewText += `Size: ${(this.uploadedFile.size / 1024 / 1024).toFixed(2)} MB\n\n`;
+        }
+        
+        if (this.coordinates.length > 0) {
+          previewText += 'VR Coordinates:\n';
+          this.coordinates.forEach((coord, index) => {
+            previewText += `  Point ${index + 1}: (${coord.x.toFixed(2)}, ${coord.y.toFixed(2)}, ${coord.z.toFixed(2)})\n`;
+          });
+          previewText += '\n';
+        }
+        
+        if (this.selectedUtilities.length > 0) {
+          previewText += 'Utility Functions:\n';
+          this.selectedUtilities.forEach(utility => {
+            previewText += `  • ${utility.replace('-', ' ').toUpperCase()}\n`;
+          });
+          previewText += '\n';
+        }
+        
+        const platform = document.getElementById('vr-platform').value;
+        if (platform) {
+          previewText += `Target Platform: ${platform}\n`;
+        }
+        
+        const description = document.getElementById('asset-description').value;
+        if (description) {
+          previewText += `Description: ${description}\n`;
+        }
+        
+        previewText += '\nStatus: Ready for deployment to Bitcoin L2';
+        
+        return previewText;
+      }
+
+      async setupWalletConnection() {
+        const statusElement = document.getElementById('connection-status');
+
+        try {
+          if (window.ic && window.ic.plug) {
+            const connected = await window.ic.plug.isConnected();
+            if (connected) {
+              this.walletConnected = true;
+              statusElement.innerHTML = '✅ Wallet connected - Ready to create ordinals';
+              statusElement.style.color = '#10ac84';
+              this.updateCreateButton();
+            }
+          }
+        } catch (error) {
+          console.error('Wallet connection check failed:', error);
+        }
+
+        statusElement.addEventListener('click', async () => {
+          if (!this.walletConnected) {
+            await this.connectWallet();
+          }
+        });
+      }
+
+      async connectWallet() {
+        try {
+          const statusElement = document.getElementById('connection-status');
+          statusElement.innerHTML = '🔄 Connecting wallet...';
+
+          if (window.ic && window.ic.plug) {
+            const connected = await window.ic.plug.requestConnect();
+            if (connected) {
+              this.walletConnected = true;
+              statusElement.innerHTML = '✅ Wallet connected - Ready to create ordinals';
+              statusElement.style.color = '#10ac84';
+              this.updateCreateButton();
+            }
+          } else {
+            statusElement.innerHTML = '📱 Please install Plug wallet or use Internet Identity';
+          }
+        } catch (error) {
+          console.error('Wallet connection failed:', error);
+          document.getElementById('connection-status').innerHTML = '❌ Wallet connection failed. Please try again.';
+        }
+      }
+
+      setupOrdinalCreation() {
+        const createBtn = document.getElementById('create-ordinal');
+        createBtn.addEventListener('click', () => this.createOrdinal());
+      }
+
+      updateCreateButton() {
+        const createBtn = document.getElementById('create-ordinal');
+        const canCreate = this.walletConnected && this.selectedTier && this.selectedPrice;
+        
+        createBtn.disabled = !canCreate;
+        
+        if (canCreate) {
+          createBtn.textContent = `🚀 Create ${this.selectedTier.toUpperCase()} Ordinal (${this.selectedPrice} ckBTC)`;
+        }
+      }
+
+      async createOrdinal() {
+        if (!this.walletConnected || !this.selectedTier) return;
+
+        const createBtn = document.getElementById('create-ordinal');
+        const originalText = createBtn.textContent;
+
+        try {
+          createBtn.disabled = true;
+          createBtn.textContent = '🔄 Creating cross-reality ordinal...';
+
+          // In production, call the actual canister
+          console.log('Creating ordinal:', {
+            file: this.uploadedFile,
+            coordinates: this.coordinates,
+            utilities: this.selectedUtilities,
+            tier: this.selectedTier,
+            price: this.selectedPrice
+          });
+          
+          // Simulate creation process
+          await new Promise(resolve => setTimeout(resolve, 4000));
+          
+          // Success
+          createBtn.textContent = '✅ Cross-Reality Ordinal Created!';
+          createBtn.style.background = 'linear-gradient(135deg, #10ac84, #00d2d3)';
+          
+          this.showSuccessMessage();
+          
+        } catch (error) {
+          console.error('Ordinal creation failed:', error);
+          createBtn.textContent = '❌ Creation failed. Please try again.';
+          
+          setTimeout(() => {
+            createBtn.textContent = originalText;
+            createBtn.style.background = 'linear-gradient(135deg, #FF006E, #8338EC, #3A86FF)';
+            createBtn.disabled = false;
+          }, 3000);
+        }
+      }
+
+      showSuccessMessage() {
+        const successDiv = document.createElement('div');
+        const ordinalId = this.generateOrdinalId();
+        
+        successDiv.innerHTML = `
+          <div style="background: linear-gradient(135deg, #10ac84, #00d2d3); 
+                      color: white; padding: 2rem; border-radius: 12px; margin-top: 2rem;">
+            🎉 Cross-Reality Bitcoin Ordinal Created Successfully!<br><br>
+            <strong>Ordinal ID:</strong> ${ordinalId}<br>
+            <strong>Coordinates:</strong> ${this.coordinates.length} VR points mapped<br>
+            <strong>Utilities:</strong> ${this.selectedUtilities.length} functions enabled<br>
+            <strong>Platform:</strong> ${document.getElementById('vr-platform').value || 'Universal'}<br><br>
+            <small>Your ordinal is now live on Bitcoin L2 and ready for metaverse integration!</small>
+          </div>
+        `;
+        document.querySelector('.payment-section').appendChild(successDiv);
+      }
+
+      generateOrdinalId() {
+        return `xr_ordinal_${Date.now()}_${Math.random().toString(36).substring(7)}`;
+      }
+    }
+
+    // Initialize when page loads
+    document.addEventListener('DOMContentLoaded', () => {
+      new CrossRealityInterface();
+    });
+  </script>
+</body>
+</html>

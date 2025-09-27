@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+  <defs>
+    <linearGradient id="bgm" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1f1147"/>
+      <stop offset="100%" stop-color="#0a0a0a"/>
+    </linearGradient>
+    <linearGradient id="accentm" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#667eea"/>
+      <stop offset="100%" stop-color="#764ba2"/>
+    </linearGradient>
+    <linearGradient id="parrotm" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <rect width="390" height="844" fill="url(#bgm)"/>
+  <circle cx="60" cy="120" r="160" fill="#8b5cf6" opacity="0.2"/>
+  <circle cx="340" cy="740" r="200" fill="#3b82f6" opacity="0.15"/>
+
+  <!-- Header -->
+  <g transform="translate(16,24)">
+    <rect width="358" height="56" rx="16" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+    <text x="20" y="36" font-family="Inter, Arial" font-size="20" font-weight="800" fill="url(#accentm)">Polyglot.fi</text>
+    <rect x="250" y="10" width="96" height="36" rx="12" fill="rgba(34,197,94,0.35)"/>
+    <text x="270" y="34" font-size="14" fill="#fff">Connect</text>
+  </g>
+
+  <!-- Hero -->
+  <g transform="translate(16,112)">
+    <text x="0" y="0" font-family="Inter, Arial" font-size="28" font-weight="800" fill="url(#accentm)">Future of DeFi</text>
+    <text x="0" y="24" font-family="Inter, Arial" font-size="12" fill="rgba(255,255,255,0.75)">Trading • NFTs • Gaming</text>
+  </g>
+
+  <!-- Parrot emblem -->
+  <g transform="translate(260,150)">
+    <circle cx="36" cy="36" r="28" fill="url(#parrotm)"/>
+    <path d="M48 30 C 64 22, 70 22, 72 38 C 68 40, 60 42, 54 38 Z" fill="#34d399"/>
+    <circle cx="44" cy="32" r="3" fill="#fff"/>
+    <circle cx="45" cy="32" r="1.6" fill="#111"/>
+    <path d="M48 42 L55 45 L48 48 Z" fill="#fb923c"/>
+  </g>
+
+  <!-- Cards -->
+  <g transform="translate(16,180)">
+    <g>
+      <rect width="358" height="96" rx="16" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.1)"/>
+      <text x="16" y="36" font-size="16" fill="#fff">Smart Wallet</text>
+      <rect x="16" y="48" width="200" height="12" rx="6" fill="rgba(255,255,255,0.08)"/>
+      <rect x="16" y="64" width="140" height="12" rx="6" fill="rgba(255,255,255,0.08)"/>
+    </g>
+    <g transform="translate(0,112)">
+      <rect width="358" height="96" rx="16" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.1)"/>
+      <text x="16" y="36" font-size="16" fill="#fff">Premium NFTs</text>
+      <rect x="16" y="48" width="200" height="12" rx="6" fill="rgba(255,255,255,0.08)"/>
+      <rect x="16" y="64" width="140" height="12" rx="6" fill="rgba(255,255,255,0.08)"/>
+    </g>
+    <g transform="translate(0,224)">
+      <rect width="358" height="96" rx="16" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.1)"/>
+      <text x="16" y="36" font-size="16" fill="#fff">Zenswap DEX</text>
+      <rect x="16" y="48" width="200" height="12" rx="6" fill="rgba(255,255,255,0.08)"/>
+      <rect x="16" y="64" width="140" height="12" rx="6" fill="rgba(255,255,255,0.08)"/>
+    </g>
+  </g>
+</svg>

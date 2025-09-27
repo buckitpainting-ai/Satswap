@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "canisters": {
+    "ic_dns_resolver": {
+      "type": "motoko",
+      "main": "main.mo"
+    }
+  },
+  "networks": {
+    "local": {
+      "bind": "127.0.0.1:8000",
+      "type": "ephemeral"
+    },
+    "ic": {
+      "providers": ["https://icp0.io"],
+      "type": "persistent"
+    }
+  }
+}

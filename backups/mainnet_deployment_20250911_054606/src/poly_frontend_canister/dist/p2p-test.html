@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal P2P Marketplace Test</title>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            padding: 20px;
+            min-height: 100vh;
+            margin: 0;
+        }
+        
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        
+        .test-header {
+            margin-bottom: 40px;
+        }
+        
+        .test-btn {
+            background: linear-gradient(90deg, #4a9eff, #00d4ff);
+            border: none;
+            border-radius: 15px;
+            padding: 20px 40px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px;
+            transition: transform 0.2s;
+        }
+        
+        .test-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .status {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(74, 158, 255, 0.1);
+        }
+        
+        .success { background: rgba(0, 255, 136, 0.2); }
+        .error { background: rgba(255, 107, 107, 0.2); }
+        .warning { background: rgba(255, 193, 7, 0.2); }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <div class="test-header">
+            <h1>🚀 Universal P2P Marketplace Test</h1>
+            <p>Test the complete P2P integration with ZenSwap DEX support</p>
+        </div>
+        
+        <div class="test-buttons">
+            <button class="test-btn" onclick="testP2PModalOpen()">
+                🚀 Test Universal P2P Modal
+            </button>
+            
+            <button class="test-btn" onclick="testTokenSupport()">
+                💎 Test Token Support
+            </button>
+            
+            <button class="test-btn" onclick="testZenSwapIntegration()">
+                🔄 Test ZenSwap Integration
+            </button>
+            
+            <button class="test-btn" onclick="simulateTransaction()">
+                💰 Simulate P2P Transaction
+            </button>
+        </div>
+        
+        <div id="test-status" class="status">
+            Ready to test Universal P2P Marketplace...
+        </div>
+        
+        <div id="test-results">
+            <!-- Test results will appear here -->
+        </div>
+    </div>
+
+    <script>
+        // Mock P2P integration for testing
+        const mockP2PIntegration = {
+            canisterService: {
+                walletActor: {
+                    getSupportedTokens: async () => {
+                        return [
+                            'gw5zd-ziaaa-aaaan-qz5tq-cai', // ckBTC
+                            'h3t5n-waaaa-aaaan-qz5ua-cai', // ckETH
+                            'h4s3z-3yaaa-aaaan-qz5uq-cai', // ckSOL
+                            'hvrqf-nqaaa-aaaan-qz5va-cai', // ckUSDC
+                            'xn3rq-diaaa-aaaao-a4owa-cai', // POLY
+                            'hhxh4-baaaa-aaaan-qz5wa-cai'  // FunnAI
+                        ];
+                    },
+                    
+                    postBuyRequest: async (tokenId, cryptoAmount, fiatAmount, currency, paymentMethods, location, maxFeePercent, timeout, metadata) => {
+                        updateStatus('🔄 Processing universal buy request...', 'warning');
+                        
+                        await new Promise(resolve => setTimeout(resolve, 2000));
+                        
+                        const requestId = 'univ_' + Date.now();
+                        updateStatus(`✅ Universal buy request created! ID: ${requestId}`, 'success');
+                        
+                        return { id: requestId };
+                    },
+                    
+                    getSwapQuote: async (fromToken, toToken, amount) => {
+                        return {
+                            outputAmount: amount * 0.998, // Mock 0.2% fee
+                            priceImpact: 0.1,
+                            route: [fromToken, toToken]
+                        };
+                    }
+                }
+            }
+        };
+        
+        // Set up mock window objects
+        window.p2pIntegration = mockP2PIntegration;
+        
+        function updateStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('test-status');
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${type}`;
+        }
+        
+        function addResult(title, result, type = 'success') {
+            const resultsDiv = document.getElementById('test-results');
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `status ${type}`;
+            resultDiv.innerHTML = `<strong>${title}:</strong> ${result}`;
+            resultsDiv.appendChild(resultDiv);
+        }
+        
+        async function testP2PModalOpen() {
+            try {
+                updateStatus('🧪 Testing P2P modal creation...', 'warning');
+                
+                // Load the Universal P2P Marketplace class
+                const script = document.createElement('script');
+                script.src = 'https://houma-xiaaa-aaaan-qz5xq-cai.icp0.io/assets/universal-p2p-marketplace.js';
+                document.head.appendChild(script);
+                
+                script.onload = async () => {
+                    // Wait for class to initialize
+                    setTimeout(async () => {
+                        if (typeof UniversalP2PMarketplace !== 'undefined') {
+                            const marketplace = new UniversalP2PMarketplace();
+                            await marketplace.loadSupportedTokens();
+                            
+                            updateStatus('✅ P2P Modal test passed!', 'success');
+                            addResult('Modal Creation', 'Successfully created and initialized Universal P2P modal');
+                        } else {
+                            updateStatus('❌ P2P Modal test failed!', 'error');
+                            addResult('Modal Creation', 'Failed to load UniversalP2PMarketplace class', 'error');
+                        }
+                    }, 1000);
+                };
+                
+                script.onerror = () => {
+                    updateStatus('❌ Failed to load P2P marketplace script!', 'error');
+                    addResult('Script Loading', 'Failed to load universal-p2p-marketplace.js', 'error');
+                };
+                
+            } catch (error) {
+                updateStatus(`❌ Test failed: ${error.message}`, 'error');
+                addResult('Modal Test', error.message, 'error');
+            }
+        }
+        
+        async function testTokenSupport() {
+            try {
+                updateStatus('🧪 Testing token support...', 'warning');
+                
+                const supportedTokens = await mockP2PIntegration.canisterService.walletActor.getSupportedTokens();
+                
+                updateStatus(`✅ Found ${supportedTokens.length} supported tokens!`, 'success');
+                addResult('Token Support', `${supportedTokens.length} tokens: ckBTC, ckETH, ckSOL, ckUSDC, POLY, FunnAI`);
+                
+            } catch (error) {
+                updateStatus(`❌ Token test failed: ${error.message}`, 'error');
+                addResult('Token Support', error.message, 'error');
+            }
+        }
+        
+        async function testZenSwapIntegration() {
+            try {
+                updateStatus('🧪 Testing ZenSwap integration...', 'warning');
+                
+                const quote = await mockP2PIntegration.canisterService.walletActor.getSwapQuote(
+                    'ckUSDC', 'ckBTC', 1000
+                );
+                
+                updateStatus('✅ ZenSwap integration working!', 'success');
+                addResult('ZenSwap Integration', `Swap quote: ${quote.outputAmount} with ${quote.priceImpact}% price impact`);
+                
+            } catch (error) {
+                updateStatus(`❌ ZenSwap test failed: ${error.message}`, 'error');
+                addResult('ZenSwap Integration', error.message, 'error');
+            }
+        }
+        
+        async function simulateTransaction() {
+            try {
+                updateStatus('🧪 Simulating P2P transaction...', 'warning');
+                
+                const result = await mockP2PIntegration.canisterService.walletActor.postBuyRequest(
+                    'gw5zd-ziaaa-aaaan-qz5tq-cai', // ckBTC
+                    100000000, // 1 ckBTC (8 decimals)
+                    6500000, // $65,000 in cents
+                    'USD',
+                    ['Venmo', 'CashApp'],
+                    { country: 'USA', region: 'CA', city: 'San Francisco' },
+                    100, // 1% max fee
+                    3600, // 1 hour timeout
+                    [['type', 'universal']]
+                );
+                
+                addResult('Transaction Simulation', `Request ID: ${result.id} - Universal P2P transaction completed successfully!`);
+                
+            } catch (error) {
+                updateStatus(`❌ Transaction test failed: ${error.message}`, 'error');
+                addResult('Transaction Simulation', error.message, 'error');
+            }
+        }
+        
+        // Initialize test environment
+        document.addEventListener('DOMContentLoaded', () => {
+            updateStatus('✅ Test environment ready! Click buttons to test P2P features.', 'success');
+        });
+    </script>
+</body>
+</html>

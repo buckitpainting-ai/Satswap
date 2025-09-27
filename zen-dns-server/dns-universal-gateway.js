@@ -1,7 +1,18 @@
 #!/usr/bin/env node
 
 const dns = require('dns-packet');
-const dgram = require('dgram');
+cons    'social': {
+        primary: 'vzfue-giaaa-aaaao-a4oya-cai',  // PolyArt social features
+        backup: 'qb76e-niaaa-aaaan-qz6lq-cai'
+    },
+    'game': {
+        primary: 'vzfue-giaaa-aaaao-a4oya-cai',  // PolyArt gaming
+        backup: 'qb76e-niaaa-aaaan-qz6lq-cai'
+    },
+    'dns': {
+        primary: 'hhxh4-baaaa-aaaan-qz5wa-cai',  // FunnAI DNS Resolver
+        backup: 'vzfue-giaaa-aaaao-a4oya-cai'    // PolyArt fallback
+    },= require('dgram');
 const { LRUCache } = require('lru-cache');
 const EventEmitter = require('events');
 const fetch = require('node-fetch');

@@ -1,4 +1,77 @@
 // Version: 1.0.0
+type Account__508725632 = {owner : Principal; subaccount : ?Blob};
+type Result__615207661<Ok, Err> = {#err : Err; #ok : Ok};
+type TransferArgs__300467412 =
+  {
+    amount : Nat;
+    created_at_time : ?Nat64;
+    fee : ?Nat;
+    from_subaccount : ?Blob;
+    memo : ?Blob;
+    to : Account__508725632
+  };
+type TransferFromArgs__1063421953 =
+  {
+    amount : Nat;
+    created_at_time : ?Nat64;
+    fee : ?Nat;
+    from : Account__508725632;
+    memo : ?Blob;
+    spender_subaccount : ?Blob;
+    to : Account__508725632
+  };
+type TransferFromResult__291450667 = Result__615207661<Nat, Text>;
+type TransferResult__889418671 = Result__615207661<Nat, Text>;
 actor {
-  stable var randomSeed : Nat
+  stable CREATOR_FEE_RATE : Nat;
+  stable REVENUE_SHARE_RATE : Nat;
+  stable ckbtcLedger :
+    actor {
+      icrc1_balance_of : shared Account__508725632 -> async Nat;
+      icrc1_transfer :
+        shared TransferArgs__300467412 -> async TransferResult__889418671;
+      icrc2_transfer_from :
+        shared TransferFromArgs__1063421953 ->
+          async TransferFromResult__291450667
+    };
+  stable funnaiTokenLedger :
+    actor {
+      icrc1_balance_of : shared Account__508725632 -> async Nat;
+      icrc1_transfer :
+        shared TransferArgs__300467412 -> async TransferResult__889418671;
+      icrc2_transfer_from :
+        shared TransferFromArgs__1063421953 ->
+          async TransferFromResult__291450667
+    };
+  stable jackpotPayout : Nat;
+  stable ownerPrincipal : Principal;
+  stable payoutPercentage : Nat;
+  stable polyPurchaseSystem :
+    actor {
+      buyPolyHere :
+        shared (Principal, Nat, Nat) ->
+          async
+            Result__615207661<{
+                                ckbtcToTreasury : Nat;
+                                message : Text;
+                                polyReceived : Nat;
+                                txId : Nat
+                              }, Text>;
+      getPolyQuote :
+        shared (Principal, Nat) ->
+          async
+            Result__615207661<{ckbtcToTreasury : Nat; expectedPoly : Nat},
+                               Text>
+    };
+  stable polyTokenCanister :
+    actor {
+      icrc1_balance_of : shared Account__508725632 -> async Nat;
+      icrc1_transfer :
+        shared TransferArgs__300467412 -> async TransferResult__889418671
+    };
+  stable profitsPrincipal : Principal;
+  stable var profitsReserve : Nat;
+  stable var randomSeed : Nat;
+  stable var totalHouseWinnings : Nat;
+  stable var totalProfitsDistributed : Nat
 };

@@ -1,0 +1,102 @@
+service : {
+    // Website management
+    createWebsite: (text, text) -> (variant { ok : text; err : text });
+    updateWebsite: (text, record {
+        html: text;
+        css: text; 
+        js: text;
+        assets: vec record {
+            id: text;
+            filename: text;
+            contentType: text;
+            size: nat;
+            data: blob;
+        };
+    }) -> (variant { ok : bool; err : text });
+    publishWebsite: (text) -> (variant { ok : text; err : text });
+    getUserWebsites: () -> (vec record {
+        id: text;
+        owner: principal;
+        domain: text;
+        template: text;
+        content: record {
+            html: text;
+            css: text;
+            js: text;
+            assets: vec record {
+                id: text;
+                filename: text;
+                contentType: text;
+                size: nat;
+                data: blob;
+            };
+        };
+        settings: record {
+            seoTitle: text;
+            seoDescription: text;
+            favicon: text;
+            customCode: text;
+        };
+        subscription: record {
+            plan: text;
+            status: text;
+            expiresAt: int;
+            autoRenew: bool;
+        };
+        isPublished: bool;
+        createdAt: int;
+        updatedAt: int;
+    });
+    getWebsite: (text) -> (variant { 
+        ok : record {
+            id: text;
+            owner: principal;
+            domain: text;
+            template: text;
+            content: record {
+                html: text;
+                css: text;
+                js: text;
+                assets: vec record {
+                    id: text;
+                    filename: text;
+                    contentType: text;
+                    size: nat;
+                    data: blob;
+                };
+            };
+            settings: record {
+                seoTitle: text;
+                seoDescription: text;
+                favicon: text;
+                customCode: text;
+            };
+            subscription: record {
+                plan: text;
+                status: text;
+                expiresAt: int;
+                autoRenew: bool;
+            };
+            isPublished: bool;
+            createdAt: int;
+            updatedAt: int;
+        }; 
+        err : text 
+    });
+    
+    // Template management
+    getTemplates: () -> (vec record {
+        id: text;
+        name: text;
+        category: text;
+        thumbnail: text;
+        html: text;
+        css: text;
+        js: text;
+        web3Features: vec text;
+        isPremium: bool;
+    });
+    
+    // Asset management
+    uploadAsset: (text, text, text, blob) -> (variant { ok : text; err : text });
+}

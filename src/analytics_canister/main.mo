@@ -9,7 +9,7 @@ import Iter "mo:base/Iter";
 import Principal "mo:base/Principal";
 import Buffer "mo:base/Buffer";
 
-actor AnalyticsCanister {
+persistent actor AnalyticsCanister {
   
   // =========================================================================
   // TYPES AND DATA STRUCTURES
@@ -97,11 +97,11 @@ actor AnalyticsCanister {
   private stable var crossChainFlows : [CrossChainFlow] = [];
   private stable var tradingSignals : [TradingSignal] = [];
   
-  private var priceData = HashMap.HashMap<Text, Buffer.Buffer<TokenPrice>>(0, Text.equal, Text.hash);
-  private var userPortfolios = HashMap.HashMap<Principal, [PortfolioPosition]>(0, Principal.equal, Principal.hash);
+  private transient var priceData = HashMap.HashMap<Text, Buffer.Buffer<TokenPrice>>(0, Text.equal, Text.hash);
+  private transient var userPortfolios = HashMap.HashMap<Principal, [PortfolioPosition]>(0, Principal.equal, Principal.hash);
   
   // Cross-chain indexer reference
-  private let crossChainIndexer = Principal.fromText("uxrrr-q7777-77774-qaaaq-cai");
+  private transient let crossChainIndexer = Principal.fromText("uxrrr-q7777-77774-qaaaq-cai");
   
   // =========================================================================
   // PRICE TRACKING & AGGREGATION

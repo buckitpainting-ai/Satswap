@@ -10,14 +10,14 @@
         for (let i = 1; i <= 500; i++) {
           const id = i.toString().padStart(3, '0');
           try {
-            const metadataResponse = await fetch(`/authentic-ordinal-collection/metadata/ordinal-${id}.json`);
+            const metadataResponse = await fetch(`./authentic-ordinal-collection/metadata/ordinal-${id}.json`);
             if (metadataResponse.ok) {
               const metadata = await metadataResponse.json();
               collection.push({
                 id: id,
                 name: metadata.name,
                 description: metadata.description,
-                image: `/authentic-ordinal-collection/generated-variations/${metadata.image}`,
+                image: `./authentic-ordinal-collection/generated-variations/${metadata.image}`,
                 attributes: metadata.attributes,
                 ordinalNumber: metadata.ordinalNumber,
                 iscanister: metadata.iscanister,

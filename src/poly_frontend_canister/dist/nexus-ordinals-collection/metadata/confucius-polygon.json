@@ -1,0 +1,37 @@
+{
+  "name": "Confucius Polygon #008",
+  "description": "Ancient wisdom optimized for modern scaling. Confucius enhanced with Polygon's layer 2 efficiency, featuring purple robes with geometric scaling patterns.",
+  "image": "assets/images/nfts/nexus-ordinals/confucius-polygon.png",
+  "external_url": "https://marketplace.btc/nexus-ordinals/confucius-polygon",
+  "attributes": [
+    {
+      "trait_type": "Character",
+      "value": "Confucius"
+    },
+    {
+      "trait_type": "Blockchain",
+      "value": "Polygon"
+    },
+    {
+      "trait_type": "Color Scheme",
+      "value": "Royal Purple"
+    },
+    {
+      "trait_type": "Special Effect",
+      "value": "Geometric Scaling Patterns"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Epic"
+    },
+    {
+      "trait_type": "Wisdom Level",
+      "value": "Scaling Optimized"
+    }
+  ],
+  "collection": "Nexus Ordinals",
+  "edition": 8,
+  "total_supply": 10,
+  "blockchain": "Internet Computer",
+  "creator": "Polyglot Revolutionary Labs"
+}

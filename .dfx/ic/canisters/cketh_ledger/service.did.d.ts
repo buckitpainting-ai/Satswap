@@ -27,6 +27,16 @@ export type TransferError = {
 export type TransferResult = { 'ok' : bigint } |
   { 'err' : TransferError };
 export interface _SERVICE {
+  'getEthereumEmpireStats' : ActorMethod<
+    [],
+    {
+      'totalFeesCollected' : bigint,
+      'totalPolyRewardsDistributed' : bigint,
+      'networkOutagesSurvived' : bigint,
+      'ethereumWhales' : bigint,
+    }
+  >,
+  'getUserMintedTotal' : ActorMethod<[Principal], bigint>,
   'icrc1_balance_of' : ActorMethod<[Account], bigint>,
   'icrc1_decimals' : ActorMethod<[], number>,
   'icrc1_fee' : ActorMethod<[], bigint>,

@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 Universal Domain Creator - Polyglot.btc Revolutionary System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0A0A0F 0%, #1A1A2E 25%, #F7931A 50%, #16213E 75%, #2A1810 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            color: #FFFFFF;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 3rem 0;
+            margin-bottom: 3rem;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, #F7931A, #FFD700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 8px rgba(247, 147, 26, 0.3);
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .creator-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .creator-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 2.5rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .creator-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(247, 147, 26, 0.3);
+        }
+
+        .creator-card h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: #F7931A;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: #FFD700;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #F7931A;
+            box-shadow: 0 0 10px rgba(247, 147, 26, 0.3);
+        }
+
+        .form-group input::placeholder, .form-group textarea::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .domain-preview {
+            background: rgba(247, 147, 26, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 1rem 0;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #FFD700;
+            border: 2px solid #F7931A;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #F7931A, #FFD700);
+            color: #000;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(247, 147, 26, 0.5);
+        }
+
+        .custom-tld-input {
+            display: none;
+        }
+
+        .custom-tld-input.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .feature-list {
+            list-style: none;
+            margin: 1rem 0;
+        }
+
+        .feature-list li {
+            padding: 0.5rem 0;
+            color: #FFD700;
+        }
+
+        .feature-list li:before {
+            content: "✅ ";
+            color: #4CAF50;
+            font-weight: bold;
+        }
+
+        .migration-steps {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+
+        .migration-steps h4 {
+            color: #F7931A;
+            margin-bottom: 1rem;
+        }
+
+        .migration-steps ol {
+            margin-left: 1.5rem;
+            color: #FFD700;
+        }
+
+        .migration-steps ol li {
+            margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .creator-container {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="hero">
+            <h1>🚀 Universal Domain Creator</h1>
+            <p>The world's first domain system that supports ANY TLD - .com, .org, .gov, .btc, .eth, .yourcompany - EVERYTHING!</p>
+        </div>
+
+        <div class="creator-container">
+            <!-- NEW DOMAIN CREATOR -->
+            <div class="creator-card">
+                <h2>🆕 Create New Domain</h2>
+                <p>Register any domain with any TLD you can imagine!</p>
+                
+                <form id="newDomainForm">
+                    <div class="form-group">
+                        <label>Domain Name:</label>
+                        <input type="text" id="domainName" placeholder="myawesome" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>TLD (Top Level Domain):</label>
+                        <select id="tldSelect" onchange="handleTLDChange()">
+                            <option value="">-- Choose TLD --</option>
+                            <optgroup label="🌐 Traditional Internet">
+                                <option value="com">.com - Commercial</option>
+                                <option value="org">.org - Organization</option>
+                                <option value="net">.net - Network</option>
+                                <option value="edu">.edu - Education</option>
+                                <option value="gov">.gov - Government</option>
+                                <option value="mil">.mil - Military</option>
+                            </optgroup>
+                            <optgroup label="🪙 Crypto Domains">
+                                <option value="btc">.btc - Bitcoin</option>
+                                <option value="eth">.eth - Ethereum</option>
+                                <option value="sol">.sol - Solana</option>
+                                <option value="icp">.icp - Internet Computer</option>
+                                <option value="crypto">.crypto - Crypto</option>
+                                <option value="defi">.defi - DeFi</option>
+                                <option value="nft">.nft - NFT</option>
+                                <option value="dao">.dao - DAO</option>
+                            </optgroup>
+                            <optgroup label="🎨 Creative & Business">
+                                <option value="art">.art - Art</option>
+                                <option value="music">.music - Music</option>
+                                <option value="game">.game - Gaming</option>
+                                <option value="store">.store - Store</option>
+                                <option value="shop">.shop - Shop</option>
+                                <option value="app">.app - Application</option>
+                            </optgroup>
+                            <optgroup label="🔧 Custom">
+                                <option value="custom">Custom TLD...</option>
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <div class="form-group custom-tld-input" id="customTldGroup">
+                        <label>Custom TLD:</label>
+                        <input type="text" id="customTld" placeholder="yourcompany">
+                        <small style="opacity: 0.7;">Enter any TLD without the dot (e.g., "yourcompany", "startup", "innovation")</small>
+                    </div>
+
+                    <div class="domain-preview" id="domainPreview">
+                        your-domain.tld
+                    </div>
+
+                    <div class="form-group">
+                        <label>Registration Type:</label>
+                        <select id="registrationType">
+                            <option value="lifetime">💎 Lifetime Ownership - $99</option>
+                            <option value="annual">📅 Annual Registration - $19/year</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Domain Description:</label>
+                        <textarea id="domainDescription" placeholder="Describe your domain's purpose..." rows="3"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn">🚀 Create Domain</button>
+                </form>
+
+                <ul class="feature-list">
+                    <li>Instant activation</li>
+                    <li>Full DNS control</li>
+                    <li>Subdomain support</li>
+                    <li>Universal compatibility</li>
+                </ul>
+            </div>
+
+            <!-- EXISTING DOMAIN MIGRATOR -->
+            <div class="creator-card">
+                <h2>🔄 Migrate Existing Domain</h2>
+                <p>Switch your existing .com, .org, .gov domain to our revolutionary system!</p>
+                
+                <form id="migrateDomainForm">
+                    <div class="form-group">
+                        <label>Existing Domain:</label>
+                        <input type="text" id="existingDomain" placeholder="mywebsite.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Domain Verification:</label>
+                        <select id="verificationMethod">
+                            <option value="dns">DNS Record Verification</option>
+                            <option value="file">File Upload Verification</option>
+                            <option value="whois">WHOIS Contact Verification</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Current Website URL:</label>
+                        <input type="url" id="currentWebsite" placeholder="https://mywebsite.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Migration Type:</label>
+                        <select id="migrationType">
+                            <option value="dns-only">DNS Only - Keep existing hosting</option>
+                            <option value="full-migration">Full Migration - Move to our servers</option>
+                        </select>
+                    </div>
+
+                    <div class="migration-steps">
+                        <h4>🔧 Migration Process:</h4>
+                        <ol>
+                            <li>Verify domain ownership</li>
+                            <li>Set up DNS routing</li>
+                            <li>Test connectivity</li>
+                            <li>Switch traffic to our system</li>
+                            <li>Monitor performance</li>
+                        </ol>
+                    </div>
+
+                    <button type="submit" class="btn">🔄 Start Migration</button>
+                </form>
+
+                <ul class="feature-list">
+                    <li>Zero downtime migration</li>
+                    <li>Keep existing SEO ranking</li>
+                    <li>Advanced analytics</li>
+                    <li>24/7 support</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Domain preview update
+        function updateDomainPreview() {
+            const domainName = document.getElementById('domainName').value || 'your-domain';
+            const tldSelect = document.getElementById('tldSelect');
+            const customTld = document.getElementById('customTld').value;
+            
+            let tld = 'tld';
+            if (tldSelect.value && tldSelect.value !== 'custom') {
+                tld = tldSelect.value;
+            } else if (tldSelect.value === 'custom' && customTld) {
+                tld = customTld;
+            }
+            
+            document.getElementById('domainPreview').textContent = `${domainName}.${tld}`;
+        }
+
+        // Handle TLD selection
+        function handleTLDChange() {
+            const tldSelect = document.getElementById('tldSelect');
+            const customTldGroup = document.getElementById('customTldGroup');
+            
+            if (tldSelect.value === 'custom') {
+                customTldGroup.classList.add('show');
+            } else {
+                customTldGroup.classList.remove('show');
+            }
+            
+            updateDomainPreview();
+        }
+
+        // Event listeners
+        document.getElementById('domainName').addEventListener('input', updateDomainPreview);
+        document.getElementById('customTld').addEventListener('input', updateDomainPreview);
+
+        // Form submission handlers
+        document.getElementById('newDomainForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const domainName = document.getElementById('domainName').value;
+            const tldSelect = document.getElementById('tldSelect');
+            const customTld = document.getElementById('customTld').value;
+            const registrationType = document.getElementById('registrationType').value;
+            const description = document.getElementById('domainDescription').value;
+            
+            let tld = tldSelect.value;
+            if (tld === 'custom') {
+                tld = customTld;
+            }
+            
+            const domainData = {
+                domain: domainName,
+                tld: tld,
+                isLifetime: registrationType === 'lifetime',
+                description: description,
+                price: registrationType === 'lifetime' ? 9900 : 1900, // in cents
+            };
+            
+            console.log('Creating domain:', domainData);
+            
+            try {
+                // Call the universal domain creation API
+                const response = await createUniversalDomain(domainData);
+                if (response.success) {
+                    alert(`🎉 Success! Your domain ${domainName}.${tld} has been created!`);
+                    window.location.href = `/domains/manage.html?domain=${domainName}.${tld}`;
+                } else {
+                    alert(`❌ Error: ${response.error}`);
+                }
+            } catch (error) {
+                console.error('Domain creation error:', error);
+                alert('❌ Failed to create domain. Please try again.');
+            }
+        });
+
+        document.getElementById('migrateDomainForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const existingDomain = document.getElementById('existingDomain').value;
+            const verificationMethod = document.getElementById('verificationMethod').value;
+            const currentWebsite = document.getElementById('currentWebsite').value;
+            const migrationType = document.getElementById('migrationType').value;
+            
+            const migrationData = {
+                domain: existingDomain,
+                verification: verificationMethod,
+                currentWebsite: currentWebsite,
+                migrationType: migrationType
+            };
+            
+            console.log('Starting migration:', migrationData);
+            
+            try {
+                // Call the domain migration API
+                const response = await migrateDomain(migrationData);
+                if (response.success) {
+                    alert(`🎉 Migration started for ${existingDomain}! Check your email for verification instructions.`);
+                    window.location.href = `/domains/migration-status.html?domain=${existingDomain}`;
+                } else {
+                    alert(`❌ Error: ${response.error}`);
+                }
+            } catch (error) {
+                console.error('Migration error:', error);
+                alert('❌ Failed to start migration. Please try again.');
+            }
+        });
+
+        // API functions (to be implemented)
+        async function createUniversalDomain(domainData) {
+            // This will call your PolyArt canister's mintDomain function
+            // with universal TLD support
+            return { success: true }; // Placeholder
+        }
+
+        async function migrateDomain(migrationData) {
+            // This will handle existing domain migration
+            // including verification and DNS setup
+            return { success: true }; // Placeholder
+        }
+
+        // Initialize
+        updateDomainPreview();
+    </script>
+</body>
+</html>

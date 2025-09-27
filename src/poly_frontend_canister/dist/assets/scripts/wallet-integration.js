@@ -45,60 +45,84 @@ async function connectWallet(walletType) {
     let result;
     switch(walletType) {
       case 'internetIdentity':
-        result = await WalletService.connectInternetIdentity();
+        result = await WalletService.connect('internet-identity');
         break;
       case 'plug':
-        result = await WalletService.connectPlug();
+        result = await WalletService.connect('plug');
         break;
       case 'stoic':
-        result = await WalletService.connectStoic();
+        result = await WalletService.connect('stoic');
         break;
       case 'bitfinity':
-        result = await WalletService.connectBitfinity();
+        result = await WalletService.connect('bitfinity');
         break;
       case 'nfid':
-        result = await WalletService.connectNFID();
+        result = await WalletService.connect('nfid');
         break;
       case 'astrox':
-        result = await WalletService.connectAstroX();
-        break;
-      case 'metamask':
-        result = await WalletService.connectMetaMask();
+        result = await WalletService.connect('astrox');
         break;
       case 'phantom':
-        result = await WalletService.connectPhantom();
+        result = await WalletService.connect('phantom');
+        break;
+      case 'metamask':
+        result = await WalletService.connect('metamask');
         break;
       case 'walletconnect':
-        result = await WalletService.connectWalletConnect();
+        result = await WalletService.connect('walletconnect');
         break;
       default:
-        throw new Error('Unsupported wallet type');
+        throw new Error(`Unsupported wallet type: ${walletType}`);
     }
 
-    if (result.success) {
-      statusEl.className = 'wallet-status success';
-      messageEl.textContent = `✅ Connected to ${walletType}! Address: ${result.address?.substring(0, 10)}...`;
+    if (result.ok) {
+      messageEl.textContent = `✅ Connected to ${result.walletType}`;
+      statusEl.classList.add('success');
       
-      // Update connect button
-      updateConnectButton(connectBtn, true, result.address);
+      // Save wallet state
+      saveWalletState(result.walletType, result.principal);
       
-      // Save connection state
-      saveWalletState(walletType, result.address);
+      // Update UI
+      const connectBtn = document.getElementById('connect-wallet');
+      if (connectBtn) {
+        connectBtn.innerHTML = `<span class="wallet-icon">✅</span><span class="wallet-text">Connected</span>`;
+        connectBtn.classList.add('connected');
+      }
       
-      // Close modal after 2 seconds
+      // Update wallet info display
+      const walletInfo = document.getElementById('wallet-info');
+      if (walletInfo) {
+        walletInfo.innerHTML = `
+          <div class="wallet-balance">Principal: ${result.principal.substring(0, 8)}...</div>
+          <button onclick="disconnectWallet()" class="disconnect-btn">Disconnect</button>
+        `;
+        walletInfo.classList.remove('hidden');
+      }
+      
+      // Close modal after success
       setTimeout(() => {
         closeWalletModal();
+        statusEl.style.display = 'none';
       }, 2000);
-
+      
+      // Set global state for blockchain functions
+      if (!window.global) window.global = {};
+      if (!window.global.state) window.global.state = {};
+      window.global.state.principal = result.principal;
+      
     } else {
       throw new Error(result.error || 'Connection failed');
     }
-
   } catch (error) {
     console.error('Wallet connection error:', error);
-    statusEl.className = 'wallet-status error';
+    statusEl.classList.add('error');
     messageEl.textContent = `❌ ${error.message}`;
   }
+}
+
+// 🎯 SELECT WALLET FUNCTION (Called by header modal buttons)
+function selectWallet(walletType) {
+  connectWallet(walletType);
 }
 
 // 🚀 CHECK EXISTING CONNECTION ON LOAD

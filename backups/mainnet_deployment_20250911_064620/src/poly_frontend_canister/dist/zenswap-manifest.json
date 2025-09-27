@@ -1,0 +1,128 @@
+{
+  "name": "ZenSwap",
+  "short_name": "ZenSwap",
+  "description": "Professional DeFi aggregator trading across 14 DEXs on 8 blockchains",
+  "start_url": "/trading.html",
+  "display": "standalone",
+  "background_color": "#0A0A0F",
+  "theme_color": "#00A7D4",
+  "orientation": "any",
+  "categories": ["finance", "productivity", "utilities"],
+  "lang": "en",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/assets/icons/zenswap-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/icons/zenswap-512.png", 
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/icons/zenswap-72.png",
+      "sizes": "72x72",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/icons/zenswap-96.png",
+      "sizes": "96x96", 
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/icons/zenswap-128.png",
+      "sizes": "128x128",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/icons/zenswap-144.png",
+      "sizes": "144x144",
+      "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Quick Swap",
+      "short_name": "Swap",
+      "description": "Start trading immediately", 
+      "url": "/trading.html#swap",
+      "icons": [
+        {
+          "src": "/assets/icons/swap-96.png",
+          "sizes": "96x96"
+        }
+      ]
+    },
+    {
+      "name": "Portfolio",
+      "short_name": "Portfolio",
+      "description": "View your holdings and analytics",
+      "url": "/trading.html#portfolio", 
+      "icons": [
+        {
+          "src": "/assets/icons/portfolio-96.png",
+          "sizes": "96x96"
+        }
+      ]
+    },
+    {
+      "name": "Liquidity Pools",
+      "short_name": "Pools",
+      "description": "Manage liquidity positions",
+      "url": "/trading.html#pools",
+      "icons": [
+        {
+          "src": "/assets/icons/pools-96.png", 
+          "sizes": "96x96"
+        }
+      ]
+    },
+    {
+      "name": "Price Charts",
+      "short_name": "Charts",
+      "description": "Advanced trading charts and analysis",
+      "url": "/trading.html#charts",
+      "icons": [
+        {
+          "src": "/assets/icons/charts-96.png",
+          "sizes": "96x96"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/assets/screenshots/zenswap-desktop-wide.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "ZenSwap trading interface on desktop"
+    },
+    {
+      "src": "/assets/screenshots/zenswap-mobile.png", 
+      "sizes": "540x720",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "ZenSwap mobile trading experience"
+    }
+  ],
+  "features": [
+    "Cross-platform trading across 14 DEXs",
+    "Real-time price aggregation and routing",
+    "Advanced analytics and portfolio tracking", 
+    "Multi-chain liquidity management",
+    "Professional trading interface",
+    "Offline capability for viewing data"
+  ],
+  "prefer_related_applications": false,
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://polyglot.fi/zenswap-embed.html"
+    }
+  ]
+}

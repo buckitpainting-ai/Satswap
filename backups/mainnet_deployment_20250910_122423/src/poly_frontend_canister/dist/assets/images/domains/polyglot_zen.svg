@@ -1,0 +1,49 @@
+<svg width="400" height="400" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="polyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FF6B6B;stop-opacity:1" />
+      <stop offset="25%" style="stop-color:#4ECDC4;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#45B7D1;stop-opacity:1" />
+      <stop offset="75%" style="stop-color:#96CEB4;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#FFEAA7;stop-opacity:1" />
+    </linearGradient>
+    <filter id="polyGlow">
+      <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="400" height="400" fill="#2D3436"/>
+  
+  <!-- Multi-sided polygon representing "poly" -->
+  <polygon points="200,60 280,120 320,200 280,280 200,340 120,280 80,200 120,120" 
+           fill="url(#polyGrad)" opacity="0.8" filter="url(#polyGlow)"/>
+  
+  <!-- Inner polygon -->
+  <polygon points="200,100 250,140 280,200 250,260 200,300 150,260 120,200 150,140" 
+           fill="#FFFFFF" opacity="0.2"/>
+  
+  <!-- Central "P" for Polyglot -->
+  <path d="M180 160 L180 240 M180 160 L210 160 Q230 160 230 180 Q230 200 210 200 L180 200" 
+        stroke="#2D3436" stroke-width="6" fill="none" stroke-linecap="round"/>
+  
+  <!-- Zen circle overlay -->
+  <circle cx="200" cy="200" r="80" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.6"/>
+  <circle cx="200" cy="200" r="60" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.4"/>
+  
+  <!-- Domain text -->
+  <text x="200" y="370" font-family="Arial, sans-serif" font-size="26" font-weight="bold" fill="url(#polyGrad)" text-anchor="middle">POLYGLOT.ZEN</text>
+  
+  <!-- Subtitle -->
+  <text x="200" y="390" font-family="Arial, sans-serif" font-size="12" fill="#4ECDC4" text-anchor="middle" opacity="0.9">MAIN DEFI PLATFORM</text>
+  
+  <!-- Floating language symbols -->
+  <text x="120" y="80" font-family="serif" font-size="16" fill="#FF6B6B" opacity="0.7">多</text>
+  <text x="300" y="90" font-family="serif" font-size="16" fill="#4ECDC4" opacity="0.7">語</text>
+  <text x="80" y="320" font-family="serif" font-size="16" fill="#45B7D1" opacity="0.7">言</text>
+  <text x="320" y="310" font-family="serif" font-size="16" fill="#FFEAA7" opacity="0.7">ポ</text>
+</svg>

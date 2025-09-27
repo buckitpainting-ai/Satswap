@@ -1,0 +1,22 @@
+[
+  {
+    "listingId": "mock-1",
+    "collection": "CanisterCreatures",
+    "tokenId": "1",
+    "name": "Canister Creature #1",
+    "price": 12.5,
+    "currency": "ICP",
+    "rarity": "Legendary",
+    "image": "./assets/images/placeholder-nft.png"
+  },
+  {
+    "listingId": "mock-2",
+    "collection": "CanisterCreatures",
+    "tokenId": "2",
+    "name": "Canister Creature #2",
+    "price": 4.2,
+    "currency": "ICP",
+    "rarity": "Common",
+    "image": "./assets/images/placeholder-nft.png"
+  }
+]

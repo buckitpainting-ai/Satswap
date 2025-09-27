@@ -25,11 +25,49 @@ export interface CrossChainTokenInfo {
   'symbol' : string,
   'liquidityPools' : Array<string>,
 }
+export interface EcosystemMetrics {
+  'revenueGrowthRate' : number,
+  'averageTransactionTime' : number,
+  'marketShare' : number,
+  'systemUptime' : number,
+  'totalValueLocked' : bigint,
+  'dailyActiveUsers' : bigint,
+  'userRetentionRate' : number,
+}
+export interface IntelligentSwapResult {
+  'fee' : bigint,
+  'txId' : bigint,
+  'costSavings' : number,
+  'amountIn' : bigint,
+  'routeType' : NexusRouteType,
+  'amountOut' : bigint,
+  'executionTime' : bigint,
+  'route' : Array<string>,
+}
+export type NexusRouteType = { 'NexusOptimized' : null } |
+  { 'TraditionalFallback' : null };
+export interface OptimizationImpact {
+  'totalGasSaved' : bigint,
+  'totalUsdSaved' : number,
+  'environmentalImpact' : bigint,
+  'nexusSuccessRate' : number,
+  'userSatisfactionScore' : number,
+  'traditionalFallbackRate' : number,
+}
 export type Result = { 'ok' : bigint } |
   { 'err' : string };
 export type Result_1 = { 'ok' : string } |
   { 'err' : string };
 export type Result_10 = {
+    'ok' : {
+      'estimatedOutput' : bigint,
+      'swapFee' : bigint,
+      'bridgeFee' : bigint,
+      'route' : Array<string>,
+    }
+  } |
+  { 'err' : string };
+export type Result_11 = {
     'ok' : {
       'bestQuote' : SwapQuote,
       'savingsPercent' : number,
@@ -37,11 +75,11 @@ export type Result_10 = {
     }
   } |
   { 'err' : string };
-export type Result_11 = { 'ok' : TradeResult } |
+export type Result_12 = { 'ok' : TradeResult } |
   { 'err' : string };
-export type Result_12 = { 'ok' : SwapResult } |
+export type Result_13 = { 'ok' : SwapResult } |
   { 'err' : string };
-export type Result_13 = {
+export type Result_14 = {
     'ok' : {
       'fee' : bigint,
       'txId' : bigint,
@@ -51,7 +89,7 @@ export type Result_13 = {
     }
   } |
   { 'err' : string };
-export type Result_14 = {
+export type Result_15 = {
     'ok' : {
       'polyReceived' : bigint,
       'txId' : bigint,
@@ -60,27 +98,29 @@ export type Result_14 = {
     }
   } |
   { 'err' : string };
-export type Result_15 = { 'ok' : TokenInfo } |
+export type Result_16 = { 'ok' : TokenInfo } |
   { 'err' : string };
-export type Result_16 = { 'ok' : CrossChainTokenInfo } |
+export type Result_17 = { 'ok' : CrossChainTokenInfo } |
   { 'err' : string };
 export type Result_2 = { 'ok' : Array<TokenInfo> } |
   { 'err' : string };
 export type Result_3 = { 'ok' : Array<CrossChainTokenInfo> } |
   { 'err' : string };
-export type Result_4 = {
+export type Result_4 = { 'ok' : IntelligentSwapResult } |
+  { 'err' : string };
+export type Result_5 = {
     'ok' : Array<[CrossChainTokenInfo, CrossChainTokenInfo]>
   } |
   { 'err' : string };
-export type Result_5 = { 'ok' : SwapQuote } |
+export type Result_6 = { 'ok' : SwapQuote } |
   { 'err' : string };
-export type Result_6 = { 'ok' : Array<[ChainType, ChainType]> } |
+export type Result_7 = { 'ok' : Array<[ChainType, ChainType]> } |
   { 'err' : string };
-export type Result_7 = {
+export type Result_8 = {
     'ok' : { 'ckbtcToTreasury' : bigint, 'expectedPoly' : bigint }
   } |
   { 'err' : string };
-export type Result_8 = {
+export type Result_9 = {
     'ok' : {
       'estimatedOutput' : bigint,
       'swapFee' : bigint,
@@ -90,15 +130,17 @@ export type Result_8 = {
     }
   } |
   { 'err' : string };
-export type Result_9 = {
-    'ok' : {
-      'estimatedOutput' : bigint,
-      'swapFee' : bigint,
-      'bridgeFee' : bigint,
-      'route' : Array<string>,
-    }
-  } |
-  { 'err' : string };
+export interface RevenueStats {
+  'nexusRoutingSuccessRate' : number,
+  'totalVolume' : bigint,
+  'averageFeePerTx' : number,
+  'gasOptimizationSavings' : bigint,
+  'period' : string,
+  'totalFees' : bigint,
+  'topTokenPairs' : Array<[string, string, bigint]>,
+  'profitMargin' : number,
+  'totalTransactions' : bigint,
+}
 export interface SwapQuote {
   'dex' : string,
   'priceImpact' : number,
@@ -135,21 +177,33 @@ export interface TradeResult {
   'price_impact' : number,
   'amount_in' : bigint,
 }
+export interface UserStats {
+  'totalVolume' : bigint,
+  'averageTransactionSize' : bigint,
+  'userId' : Principal,
+  'preferredTokenPairs' : Array<[string, string]>,
+  'lifetimeValue' : number,
+  'totalSavingsDelivered' : number,
+  'firstTransactionDate' : bigint,
+  'lastTransactionDate' : bigint,
+  'loyaltyTier' : string,
+  'totalTransactions' : bigint,
+}
 export interface _SERVICE {
-  'addCustomCrossChainToken' : ActorMethod<[ChainType, string], Result_16>,
-  'addCustomTokenViaIndexer' : ActorMethod<[Principal], Result_15>,
-  'buyPolyHere' : ActorMethod<[Principal, bigint, bigint], Result_14>,
+  'addCustomCrossChainToken' : ActorMethod<[ChainType, string], Result_17>,
+  'addCustomTokenViaIndexer' : ActorMethod<[Principal], Result_16>,
+  'buyPolyHere' : ActorMethod<[Principal, bigint, bigint], Result_15>,
   'enhancedCrossChainSwap' : ActorMethod<
     [ChainType, string, ChainType, string, bigint],
     Result_1
   >,
   'executeAIOptimizedBitcoinSwap' : ActorMethod<
     [bigint, string, string, Principal, string],
-    Result_13
+    Result_14
   >,
-  'executeSwap' : ActorMethod<[bigint, string, string, Principal], Result_12>,
-  'executeSwapOnDEX' : ActorMethod<[string, string, bigint, string], Result_11>,
-  'get1inchQuote' : ActorMethod<[string, string, bigint], Result_5>,
+  'executeSwap' : ActorMethod<[bigint, string, string, Principal], Result_13>,
+  'executeSwapOnDEX' : ActorMethod<[string, string, bigint, string], Result_12>,
+  'get1inchQuote' : ActorMethod<[string, string, bigint], Result_6>,
   'getAggregatedLiquidity' : ActorMethod<
     [string],
     {
@@ -163,7 +217,7 @@ export interface _SERVICE {
   'getAllCrossChainTokens' : ActorMethod<[], Result_3>,
   'getAllSupportedDexs' : ActorMethod<[], Array<string>>,
   'getAvailableTokensFromIndexer' : ActorMethod<[], Result_2>,
-  'getBestQuoteFromAllDEXs' : ActorMethod<[string, string, bigint], Result_10>,
+  'getBestQuoteFromAllDEXs' : ActorMethod<[string, string, bigint], Result_11>,
   'getBitcoinL2Status' : ActorMethod<
     [],
     {
@@ -173,40 +227,45 @@ export interface _SERVICE {
     }
   >,
   'getBridgeableTokens' : ActorMethod<[], Result_3>,
-  'getCamelotQuote' : ActorMethod<[string, string, bigint], Result_5>,
-  'getCetusQuote' : ActorMethod<[string, string, bigint], Result_5>,
+  'getCamelotQuote' : ActorMethod<[string, string, bigint], Result_6>,
+  'getCetusQuote' : ActorMethod<[string, string, bigint], Result_6>,
   'getCrossChainSwapEstimate' : ActorMethod<
+    [ChainType, string, ChainType, string, bigint],
+    Result_10
+  >,
+  'getCrossChainSwapStatus' : ActorMethod<[string], Result_1>,
+  'getEcosystemMetrics' : ActorMethod<[], EcosystemMetrics>,
+  'getEnhancedCrossChainSwapEstimate' : ActorMethod<
     [ChainType, string, ChainType, string, bigint],
     Result_9
   >,
-  'getCrossChainSwapStatus' : ActorMethod<[string], Result_1>,
-  'getEnhancedCrossChainSwapEstimate' : ActorMethod<
-    [ChainType, string, ChainType, string, bigint],
-    Result_8
-  >,
   'getFeeBalance' : ActorMethod<[], bigint>,
-  'getICDexQuote' : ActorMethod<[string, string, bigint], Result_5>,
-  'getICPSwapQuote' : ActorMethod<[string, string, bigint], Result_5>,
-  'getInfinitySwapQuote' : ActorMethod<[string, string, bigint], Result_5>,
-  'getJupiterQuote' : ActorMethod<[string, string, bigint], Result_5>,
-  'getKongSwapQuote' : ActorMethod<[string, string, bigint], Result_5>,
-  'getPancakeSwapQuote' : ActorMethod<[string, string, bigint], Result_5>,
-  'getPolyQuote' : ActorMethod<[Principal, bigint], Result_7>,
-  'getPrice' : ActorMethod<[Principal], bigint>,
-  'getQuickSwapQuote' : ActorMethod<[string, string, bigint], Result_5>,
-  'getRaydiumQuote' : ActorMethod<[string, string, bigint], Result_5>,
-  'getRevenueStats' : ActorMethod<
+  'getICDexQuote' : ActorMethod<[string, string, bigint], Result_6>,
+  'getICPSwapQuote' : ActorMethod<[string, string, bigint], Result_6>,
+  'getInfinitySwapQuote' : ActorMethod<[string, string, bigint], Result_6>,
+  'getJupiterQuote' : ActorMethod<[string, string, bigint], Result_6>,
+  'getKongSwapQuote' : ActorMethod<[string, string, bigint], Result_6>,
+  'getLiveMetrics' : ActorMethod<
     [],
     {
-      'totalFeesCollected' : bigint,
-      'profitsReserve' : bigint,
-      'totalProfitsDistributed' : bigint,
+      'nexusOptimizationRate' : number,
+      'transactionsToday' : bigint,
+      'activeUsersToday' : bigint,
+      'averageSavingsDelivered' : number,
+      'systemStatus' : string,
     }
   >,
-  'getSonicQuote' : ActorMethod<[string, string, bigint], Result_5>,
-  'getSupportedCrossChainRoutes' : ActorMethod<[], Result_6>,
+  'getOptimizationImpact' : ActorMethod<[], OptimizationImpact>,
+  'getPancakeSwapQuote' : ActorMethod<[string, string, bigint], Result_6>,
+  'getPolyQuote' : ActorMethod<[Principal, bigint], Result_8>,
+  'getPrice' : ActorMethod<[Principal], bigint>,
+  'getQuickSwapQuote' : ActorMethod<[string, string, bigint], Result_6>,
+  'getRaydiumQuote' : ActorMethod<[string, string, bigint], Result_6>,
+  'getRevenueStats' : ActorMethod<[string], RevenueStats>,
+  'getSonicQuote' : ActorMethod<[string, string, bigint], Result_6>,
+  'getSupportedCrossChainRoutes' : ActorMethod<[], Result_7>,
   'getSupportedTokens' : ActorMethod<[], Array<Principal>>,
-  'getSushiSwapQuote' : ActorMethod<[string, string, bigint], Result_5>,
+  'getSushiSwapQuote' : ActorMethod<[string, string, bigint], Result_6>,
   'getSwapEstimate' : ActorMethod<[Principal, Principal, bigint], Result>,
   'getSwapEstimateWithIndexer' : ActorMethod<
     [Principal, Principal, bigint],
@@ -215,9 +274,32 @@ export interface _SERVICE {
   'getTokenCountFromIndexer' : ActorMethod<[], Result>,
   'getTokenPrice' : ActorMethod<[string, string], Result>,
   'getTokensByChain' : ActorMethod<[ChainType], Result_3>,
-  'getUniswapV3Quote' : ActorMethod<[string, string, bigint], Result_5>,
+  'getTotalRevenue' : ActorMethod<
+    [],
+    {
+      'gasSavingsDelivered' : bigint,
+      'dailyRevenue' : bigint,
+      'totalFees' : bigint,
+      'weeklyRevenue' : bigint,
+      'monthlyRevenue' : bigint,
+      'userCount' : bigint,
+      'transactionCount' : bigint,
+    }
+  >,
+  'getTotalRevenueStats' : ActorMethod<
+    [],
+    {
+      'totalFeesCollected' : bigint,
+      'profitsReserve' : bigint,
+      'totalProfitsDistributed' : bigint,
+    }
+  >,
+  'getUniswapV3Quote' : ActorMethod<[string, string, bigint], Result_6>,
+  'getUserStats' : ActorMethod<[Principal], [] | [UserStats]>,
   'getVerifiedTokensForSwap' : ActorMethod<[], Result_2>,
-  'getWrappedTokenPairs' : ActorMethod<[], Result_4>,
+  'getWrappedTokenPairs' : ActorMethod<[], Result_5>,
+  'intelligentSwap' : ActorMethod<[Principal, Principal, bigint], Result_4>,
+  'intelligentSwapBySymbol' : ActorMethod<[string, string, bigint], Result_4>,
   'searchCrossChainTokens' : ActorMethod<[string], Result_3>,
   'searchTokensViaIndexer' : ActorMethod<[string], Result_2>,
   'swap' : ActorMethod<[Principal, Principal, bigint], Result_1>,

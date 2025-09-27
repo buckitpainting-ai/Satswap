@@ -1,6 +1,30 @@
 // 🌐 REVOLUTIONARY DOMAIN REGISTRY SERVICE
-// Multi-TLD Blockchain Domain System (.zen, .btc, .eth, .sol)
+// Universal TLD Blockchain Domain System (.com, .btc, .eth, .zen, .org, ANY TLD)
 // First Decentralized Domain Registry in Crypto History
+
+// IC Agent imports for blockchain connectivity
+import { Actor, HttpAgent } from '@dfinity/agent';
+import { Principal } from '@dfinity/principal';
+
+// PolyArt canister interface for domain registration
+const polyartCanisterId = 'vzfue-giaaa-aaaao-a4oya-cai';
+
+const polyartIdl = ({ IDL }) => {
+    return IDL.Service({
+        'isDomainAvailable': IDL.Func([IDL.Text, IDL.Text], [IDL.Bool], ['query']),
+        'registerSingleDomain': IDL.Func([IDL.Text, IDL.Text, IDL.Nat64, IDL.Bool, IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)), IDL.Opt(IDL.Text)], [IDL.Variant({ 'Ok': IDL.Nat, 'Err': IDL.Text })], []),
+    });
+};
+
+// Initialize IC agent and PolyArt canister connection
+const agent = new HttpAgent({
+    host: window.location.hostname === 'localhost' ? 'http://localhost:4943' : 'https://ic0.app'
+});
+
+const polyartCanister = Actor.createActor(polyartIdl, {
+    agent,
+    canisterId: polyartCanisterId,
+});
 
 class DomainRegistryService {
     constructor() {
@@ -167,16 +191,21 @@ class DomainRegistryService {
             };
         }
         
-        // Check if already owned (simulate with random for demo)
-        const isOwned = Math.random() < 0.1; // 10% chance already owned
-        
-        if (isOwned) {
-            return {
-                available: false,
-                reason: 'owned',
-                message: 'Domain already owned',
-                owner: this.generateMockOwner()
-            };
+        // Check if already owned (blockchain query)
+        try {
+            const isAvailable = await polyartCanister.isDomainAvailable(domainName, tld);
+            
+            if (!isAvailable) {
+                return {
+                    available: false,
+                    reason: 'owned',
+                    message: 'Domain already registered on blockchain',
+                    owner: 'Registered on IC blockchain'
+                };
+            }
+        } catch (error) {
+            console.warn('Blockchain query failed, falling back to local check:', error);
+            // Fallback to allow registration if blockchain query fails
         }
         
         return {
@@ -275,12 +304,6 @@ class DomainRegistryService {
             }
         };
     }
-        
-        const basePrice = 25; // $25 base price
-        const multiplier = tldMultipliers[tld] || 1.0;
-        
-        return Math.round(basePrice * multiplier);
-    }
 
     getDomainTier(domainName, tld) {
         const length = domainName.length;
@@ -307,21 +330,43 @@ class DomainRegistryService {
                 throw new Error(`Domain not available: ${availability.message}`);
             }
             
-            // Simulate payment processing
-            const paymentResult = await this.processPayment(availability.price, paymentInfo);
-            if (!paymentResult.success) {
-                throw new Error('Payment failed');
+            // Calculate price in cycles for blockchain call
+            const priceInCycles = BigInt(availability.price * 1_000_000_000_000); // Convert to cycles
+            const isLifetime = paymentInfo.isLifetime || false;
+            
+            // Prepare metadata for blockchain registration
+            const metadata = [
+                ['name', fullDomain],
+                ['description', `Decentralized blockchain domain: ${fullDomain}`],
+                ['tier', availability.tier],
+                ['owner', ownerAddress],
+                ['created_at', new Date().toISOString()]
+            ];
+            
+            // Register domain on blockchain via PolyArt canister
+            const registrationResult = await polyartCanister.registerSingleDomain(
+                domainName,
+                tld,
+                priceInCycles,
+                isLifetime,
+                metadata,
+                null // Optional image URL
+            );
+            
+            if ('Err' in registrationResult) {
+                throw new Error(`Blockchain registration failed: ${registrationResult.Err}`);
             }
             
-            // Create domain NFT
+            // Create local domain NFT record for UI
             const domainNFT = {
-                id: this.generateDomainId(),
+                id: registrationResult.Ok.toString(),
                 domain: fullDomain,
                 owner: ownerAddress,
                 createdAt: Date.now(),
-                expiresAt: Date.now() + (365 * 24 * 60 * 60 * 1000), // 1 year
+                expiresAt: isLifetime ? null : Date.now() + (365 * 24 * 60 * 60 * 1000),
                 price: availability.price,
                 tier: availability.tier,
+                blockchainId: registrationResult.Ok,
                 metadata: {
                     name: fullDomain,
                     description: `Decentralized blockchain domain: ${fullDomain}`,
@@ -330,28 +375,27 @@ class DomainRegistryService {
                         { trait_type: 'TLD', value: tld },
                         { trait_type: 'Length', value: domainName.length },
                         { trait_type: 'Tier', value: availability.tier },
+                        { trait_type: 'Blockchain ID', value: registrationResult.Ok.toString() },
                         { trait_type: 'Creation Date', value: new Date().toISOString() }
                     ]
                 }
             };
             
-            // Store domain NFT
+            // Store domain NFT locally for fast UI access
             this.domainNFTs.set(fullDomain, domainNFT);
             
-            // Integrate with NFT marketplace
-            await this.addToMarketplace(domainNFT);
-            
-            console.log('✅ Domain created successfully:', fullDomain);
+            console.log('✅ Domain registered on blockchain:', fullDomain, 'ID:', registrationResult.Ok);
             
             return {
                 success: true,
                 domain: domainNFT,
-                transactionId: paymentResult.transactionId,
-                message: `Successfully created ${fullDomain}!`
+                blockchainId: registrationResult.Ok,
+                transactionId: registrationResult.Ok.toString(),
+                message: `Successfully registered ${fullDomain} on blockchain!`
             };
             
         } catch (error) {
-            console.error('❌ Domain creation failed:', error);
+            console.error('❌ Domain registration failed:', error);
             return {
                 success: false,
                 error: error.message

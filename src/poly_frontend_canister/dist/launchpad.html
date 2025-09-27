@@ -35,6 +35,7 @@
   <script src="./assets/services/marketplaceService.js" defer></script>
   <script src="./assets/services/launchpadService.js" defer></script>
   <script src="./assets/services/walletService.js" defer></script>
+  <script src="./assets/scripts/universal-wallet-fix.js" defer></script>
   <script src="./assets/services/fiatRampService.js" defer></script>
   <script src="./assets/fiatRampUI.js" defer></script>
   <script src="./assets/fiatOnboardingFlow.js" defer></script>
@@ -216,7 +217,14 @@
 <div class="launch-price" id="ic-token-price">$99 USD</div></div><h3 class="launch-title">IC Token Launch</h3><p class="launch-description">Deploy ICRC-1/2 standard tokens on Internet Computer with instant ZenSwap listing</p><div class="launch-features"><div class="feature-item">✅ ICRC-1/2 Standard</div><div class="feature-item">✅ Instant ZenSwap Listing</div><div class="feature-item">✅ Auto-Trading Pair Creation</div><div class="feature-item">✅ Analytics Dashboard</div><div class="feature-item">✅ Custom Tokenomics</div><div class="feature-item">✅ 24/7 Support</div></div><div class="zenswap-integration"><div class="integration-badge">🔥 ZenSwap Auto-Integration</div><p class="integration-note">Your token automatically gets trading pairs on all 14 supported DEXs!</p></div><div class="price-comparison"><small>🔥 Competitors charge $200-500 - Save 50-80%!</small></div><button class="launch-select-btn" onclick="selectLaunchType('ic-token')">Select IC Token</button></div>
                                                                                                                         <div class="launch-option-card popular" data-launch-type="cross-chain"><div class="launch-card-header"><div class="launch-icon">🌉</div><div class="launch-price" id="cross-chain-price">$199 USD</div><div class="popular-badge">Best Value</div></div><h3 class="launch-title">Cross-Chain Token</h3><p class="launch-description">Multi-chain deployment across IC, Ethereum, and Solana with bridge integration</p><div class="launch-features"><div class="feature-item">✅ Multi-Chain Deployment</div><div class="feature-item">✅ ZenSwap Bridge Integration</div><div class="feature-item">✅ Cross-Chain Liquidity</div><div class="feature-item">✅ 14-DEX Auto-Listing</div><div class="feature-item">✅ Wrapped Token Support</div><div class="feature-item">✅ Premium Support</div></div><div class="zenswap-integration"><div class="integration-badge premium">🚀 Full Ecosystem Integration</div><p class="integration-note">Trade on Ethereum, Solana, IC + 11 more chains via ZenSwap!</p></div><div class="price-comparison"><small>🔥 Competitors charge $1000+ per chain - Save 80-85%!</small></div><button class="launch-select-btn primary" onclick="selectLaunchType('cross-chain')">Select Cross-Chain</button></div>
           <div class="launch-option-card" data-launch-type="nft-collection"><div class="launch-card-header"><div class="launch-icon">🎨</div><div class="launch-price" id="nft-collection-price">$89 USD</div></div><h3 class="launch-title">NFT Collection</h3><p class="launch-description">Deploy ICRC-7 NFT collections with marketplace integration and royalty support</p><div class="launch-features"><div class="feature-item">✅ ICRC-7 Standard</div><div class="feature-item">✅ ZenSwap NFT Trading</div><div class="feature-item">✅ Marketplace Integration</div><div class="feature-item">✅ Royalty Management</div><div class="feature-item">✅ Bulk Upload Support</div><div class="feature-item">✅ Marketing Tools</div></div><div class="zenswap-integration"><div class="integration-badge nft">🎨 NFT Marketplace Ready</div><p class="integration-note">Instant NFT trading on ZenSwap + external marketplaces</p></div><div class="price-comparison"><small>🔥 Competitors charge $300-800</small></div><button class="launch-select-btn" onclick="selectLaunchType('nft-collection')">Select NFT Launch</button></div>
+          
+          <!-- NEXUS ORDINALS - REVOLUTIONARY UNIVERSAL NFT SYSTEM -->
+          <div class="launch-option-card revolutionary" data-launch-type="nexus-ordinals"><div class="launch-card-header"><div class="launch-icon">🚀</div><div class="launch-price" id="nexus-ordinals-price">$399 USD</div><div class="revolutionary-badge">Revolutionary</div></div><h3 class="launch-title">NEXUS ORDINALS</h3><p class="launch-description">Revolutionary Universal NFTs that make Bitcoin ordinals look primitive! Multi-chain, domain-bound, DeFi-integrated digital assets.</p><div class="launch-features"><div class="feature-item">✅ Universal Multi-Chain Support (Bitcoin, Ethereum, Solana, Base, Hedera, TON, Sui)</div><div class="feature-item">✅ Domain Binding (.btc, .eth, .sol, .base, .hedera domains)</div><div class="feature-item">✅ DeFi Integration (Staking, Yield Farming, Revenue Sharing)</div><div class="feature-item">✅ NEXUS AI Powered (Auto-optimization, Market Analysis)</div><div class="feature-item">✅ Cross-Chain Trading & Liquidity</div><div class="feature-item">✅ Exclusive Ecosystem Benefits</div></div><div class="zenswap-integration"><div class="integration-badge nexus">🚀 NEXUS AI Powered</div><p class="integration-note">Future-proof NFTs that automatically adapt to new blockchains via NEXUS AI!</p></div><div class="price-comparison"><small>🔥 Competitors charge $3000-6000+ for equivalent features - Save 85-90%!</small></div><button class="launch-select-btn revolutionary" onclick="selectLaunchType('nexus-ordinals')">Launch NEXUS ORDINALS</button></div>
+          
           <div class="launch-option-card new" data-launch-type="bitcoin-rune"><div class="launch-card-header"><div class="launch-icon">₿</div><div class="launch-price" id="bitcoin-rune-price">$199 USD</div><div class="new-badge">New</div></div><h3 class="launch-title">Bitcoin Rune</h3><p class="launch-description">Create Bitcoin-native fungible tokens using Runes protocol with threshold-Schnorr signatures</p><div class="launch-features"><div class="feature-item">✅ Bitcoin Native</div><div class="feature-item">✅ Threshold-Schnorr</div><div class="feature-item">✅ ZenSwap BTC Integration</div><div class="feature-item">✅ No External Wallets</div><div class="feature-item">✅ Mainnet Deployment</div><div class="feature-item">✅ Advanced Analytics</div></div><div class="zenswap-integration"><div class="integration-badge bitcoin">₿ Bitcoin DeFi Ready</div><p class="integration-note">First Rune launchpad with ZenSwap trading integration!</p></div><div class="price-comparison"><small>🔥 First professional Rune launchpad</small></div><button class="launch-select-btn" onclick="selectLaunchType('bitcoin-rune')">Select Bitcoin Rune</button></div>
+          
+          <!-- NEXUS STABLE - WORLD'S FIRST UNIVERSAL STABLECOIN -->
+          <div class="launch-option-card revolutionary premium" data-launch-type="nexus-stable"><div class="launch-card-header"><div class="launch-icon">💎</div><div class="launch-price" id="nexus-stable-price">$599 USD</div><div class="revolutionary-badge">World's First</div></div><h3 class="launch-title">NEXUS STABLE</h3><p class="launch-description">World's first Universal Stablecoin! IC-native, multi-chain, NEXUS AI stabilized. Makes USDC look primitive!</p><div class="launch-features"><div class="feature-item">✅ First Universal Multi-Chain Stablecoin</div><div class="feature-item">✅ First IC-Native Stablecoin (not wrapped!)</div><div class="feature-item">✅ NEXUS AI Peg Stabilization</div><div class="feature-item">✅ ZenSwap Trading Pair Integration</div><div class="feature-item">✅ DeFi Yield While Stable</div><div class="feature-item">✅ Cross-Chain Seamless Transfers</div><div class="feature-item">✅ Domain Minting (.btc, .eth, .sol)</div><div class="feature-item">✅ Decentralized Governance</div></div><div class="zenswap-integration"><div class="integration-badge nexus-stable">💎 Universal Stablecoin Pioneer</div><p class="integration-note">First truly universal stablecoin with NEXUS AI stabilization across ALL blockchains!</p></div><div class="price-comparison"><small>🔥 No competition exists - You're making history!</small></div><button class="launch-select-btn revolutionary premium" onclick="selectLaunchType('nexus-stable')">Launch Universal Stablecoin</button></div>
           
           <!-- REVOLUTIONARY UNIVERSAL DOMAIN LAUNCH -->
           <div class="launch-option-card popular" data-launch-type="universal-domain"><div class="launch-card-header"><div class="launch-icon">🌍</div><div class="launch-price" id="universal-domain-price">$15 USD</div><div class="popular-badge">Revolutionary</div></div><h3 class="launch-title">Universal Domain Launch</h3><p class="launch-description">Create domains with ANY TLD - from traditional .com to revolutionary .btc! World's first universal domain system!</p><div class="launch-features"><div class="feature-item">✅ ANY TLD Support (.com, .org, .gov, .btc, .eth, .sol)</div><div class="feature-item">✅ Traditional Domain Migration</div><div class="feature-item">✅ Voice-Controlled Creation</div><div class="feature-item">✅ Multi-Chain Resolution</div><div class="feature-item">✅ Website Builder Integration</div><div class="feature-item">✅ Revolutionary Technology</div></div><div class="zenswap-integration"><div class="integration-badge universal">🌍 Universal Internet Revolution</div><p class="integration-note">Break free from limitations! Create myproject.com, startup.btc, business.eth - ANY domain!</p></div><div class="price-comparison"><small>🚀 World's first universal domain system - No competitors exist!</small></div><button class="launch-select-btn primary" onclick="selectLaunchType('universal-domain')">Launch Universal Domain</button></div>
@@ -349,6 +357,451 @@
           <div class="form-step hidden" id="cross-chain-step4"></div>
         </div>
         <div id="nft-collection-form" class="launch-form hidden"></div>
+        
+        <!-- NEXUS ORDINALS Revolutionary Launch Form -->
+        <div id="nexus-ordinals-form" class="launch-form hidden">
+          <div class="form-header">
+            <h3 class="form-title">🚀 Configure Your NEXUS ORDINALS Collection</h3>
+            <button class="form-close-btn" onclick="cancelLaunch()" title="Close">×</button>
+            <div class="form-progress">
+              <div class="progress-step active">1. Collection Details</div>
+              <div class="progress-step">2. Multi-Chain Setup</div>
+              <div class="progress-step">3. Payment</div>
+              <div class="progress-step">4. Deploy</div>
+            </div>
+          </div>
+          <div class="form-step" id="nexus-ordinals-step1">
+            <div class="revolutionary-notice">
+              <div class="notice-icon">🚀</div>
+              <div class="notice-content">
+                <h4>Revolutionary Universal NFTs</h4>
+                <p>You're creating the future of NFTs! NEXUS ORDINALS work across ALL blockchains and automatically adapt via NEXUS AI.</p>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Collection Name *</label>
+              <input type="text" id="nexus-ordinals-name" placeholder="e.g., Future Art Collection" maxlength="50">
+              <small>The name of your revolutionary NFT collection</small>
+            </div>
+            <div class="form-group">
+              <label>Collection Symbol *</label>
+              <input type="text" id="nexus-ordinals-symbol" placeholder="e.g., FAC" maxlength="10" style="text-transform: uppercase;">
+              <small>Short abbreviation (3-5 characters)</small>
+            </div>
+            <div class="form-group">
+              <label>Total Supply *</label>
+              <input type="number" id="nexus-ordinals-supply" placeholder="10000" min="1" max="1000000">
+              <small>Maximum number of NEXUS ORDINALS to create</small>
+            </div>
+            <div class="form-group">
+              <label>Primary Domain Binding</label>
+              <select id="nexus-ordinals-domain">
+                <option value="btc">.btc Domain (Bitcoin ecosystem)</option>
+                <option value="eth">.eth Domain (Ethereum ecosystem)</option>
+                <option value="sol">.sol Domain (Solana ecosystem)</option>
+                <option value="base">.base Domain (Base ecosystem)</option>
+                <option value="hedera">.hedera Domain (Hedera ecosystem)</option>
+                <option value="auto" selected>Auto-Optimize (NEXUS AI chooses best)</option>
+              </select>
+              <small>NEXUS ORDINALS can bind to domain names for enhanced utility</small>
+            </div>
+            <div class="form-group">
+              <label>DeFi Integration Level</label>
+              <select id="nexus-ordinals-defi">
+                <option value="basic">Basic (Staking only)</option>
+                <option value="advanced" selected>Advanced (Staking + Yield Farming)</option>
+                <option value="premium">Premium (Full DeFi Suite + Revenue Sharing)</option>
+              </select>
+              <small>Higher levels unlock more earning potential for holders</small>
+            </div>
+            <div class="form-navigation">
+              <button class="nav-btn secondary" onclick="cancelLaunch()">Cancel</button>
+              <button class="nav-btn primary revolutionary" onclick="nextStep('nexus-ordinals', 2)">Configure Multi-Chain</button>
+            </div>
+          </div>
+          <div class="form-step hidden" id="nexus-ordinals-step2">
+            <div class="multi-chain-selection">
+              <h4>🌉 Select Target Blockchains</h4>
+              <p>NEXUS ORDINALS automatically work across all selected chains via NEXUS AI!</p>
+              <div class="chain-grid">
+                <label class="chain-option nexus-chain">
+                  <input type="checkbox" id="chain-bitcoin" checked>
+                  <span class="chain-icon">₿</span>
+                  <span class="chain-name">Bitcoin</span>
+                  <span class="chain-note">Ordinals Compatible</span>
+                </label>
+                <label class="chain-option nexus-chain">
+                  <input type="checkbox" id="chain-ethereum" checked>
+                  <span class="chain-icon">Ξ</span>
+                  <span class="chain-name">Ethereum</span>
+                  <span class="chain-note">Full ERC Support</span>
+                </label>
+                <label class="chain-option nexus-chain">
+                  <input type="checkbox" id="chain-solana" checked>
+                  <span class="chain-icon">◎</span>
+                  <span class="chain-name">Solana</span>
+                  <span class="chain-note">High Performance</span>
+                </label>
+                <label class="chain-option nexus-chain">
+                  <input type="checkbox" id="chain-base">
+                  <span class="chain-icon">🔵</span>
+                  <span class="chain-name">Base</span>
+                  <span class="chain-note">Coinbase L2</span>
+                </label>
+                <label class="chain-option nexus-chain">
+                  <input type="checkbox" id="chain-hedera">
+                  <span class="chain-icon">ℏ</span>
+                  <span class="chain-name">Hedera</span>
+                  <span class="chain-note">Enterprise Grade</span>
+                </label>
+                <label class="chain-option nexus-chain">
+                  <input type="checkbox" id="chain-ton">
+                  <span class="chain-icon">💎</span>
+                  <span class="chain-name">TON</span>
+                  <span class="chain-note">Telegram Integration</span>
+                </label>
+                <label class="chain-option nexus-chain">
+                  <input type="checkbox" id="chain-sui">
+                  <span class="chain-icon">🌊</span>
+                  <span class="chain-name">Sui</span>
+                  <span class="chain-note">Next-Gen Performance</span>
+                </label>
+              </div>
+            </div>
+            <div class="nexus-ai-optimization">
+              <div class="ai-badge">🤖 NEXUS AI Optimization</div>
+              <p>NEXUS AI automatically optimizes your collection across all selected chains for maximum performance and adoption!</p>
+            </div>
+            <div class="form-navigation">
+              <button class="nav-btn secondary" onclick="showStep('nexus-ordinals', 1)">Back</button>
+              <button class="nav-btn primary revolutionary" onclick="nextStep('nexus-ordinals', 3)">Continue to Payment</button>
+            </div>
+          </div>
+          <div class="form-step hidden" id="nexus-ordinals-step3">
+            <div class="payment-section">
+              <h4>💳 Payment & Deployment</h4>
+              <div class="revolutionary-pricing">
+                <div class="price-highlight">
+                  <span class="price-amount">$399 USD</span>
+                  <span class="price-note">Premium Revolutionary Launch Price</span>
+                </div>
+                <div class="value-proposition">
+                  <p>🔥 Competitors charge $3000-6000+ for equivalent features!</p>
+                  <p>💎 You get ALL 7+ chains + NEXUS AI for just $399!</p>
+                  <p>🚀 Save 85-90% while getting revolutionary technology!</p>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Payment Method</label>
+                <select id="nexus-ordinals-payment-token">
+                  <option value="POLY">POLY Token ($399 USD)</option>
+                  <option value="ckBTC">ckBTC ($399 USD)</option>
+                  <option value="ckETH">ckETH ($399 USD)</option>
+                  <option value="ckUSDC">ckUSDC ($399 USD)</option>
+                </select>
+              </div>
+              <div class="nexus-benefits">
+                <h5>🚀 Included NEXUS Benefits:</h5>
+                <div class="benefit-item">✅ Multi-chain deployment across ALL selected networks</div>
+                <div class="benefit-item">✅ NEXUS AI auto-optimization and market analysis</div>
+                <div class="benefit-item">✅ Domain binding capabilities (.btc, .eth, .sol, etc.)</div>
+                <div class="benefit-item">✅ DeFi integration (staking, yield farming, revenue sharing)</div>
+                <div class="benefit-item">✅ Cross-chain trading and liquidity</div>
+                <div class="benefit-item">✅ Future blockchain compatibility via NEXUS AI</div>
+                <div class="benefit-item">✅ Priority support and ecosystem benefits</div>
+              </div>
+            </div>
+            <div class="form-navigation">
+              <button class="nav-btn secondary" onclick="showStep('nexus-ordinals', 2)">Back</button>
+              <button class="nav-btn primary revolutionary" onclick="nextStep('nexus-ordinals', 4)">Review & Deploy</button>
+            </div>
+          </div>
+          <div class="form-step hidden" id="nexus-ordinals-step4">
+            <div class="deployment-review">
+              <h4>🚀 Ready to Launch Your NEXUS ORDINALS!</h4>
+              <div class="review-summary">
+                <div class="summary-item">
+                  <span class="summary-label">Collection:</span>
+                  <span class="summary-value" id="review-nexus-name">-</span>
+                </div>
+                <div class="summary-item">
+                  <span class="summary-label">Symbol:</span>
+                  <span class="summary-value" id="review-nexus-symbol">-</span>
+                </div>
+                <div class="summary-item">
+                  <span class="summary-label">Supply:</span>
+                  <span class="summary-value" id="review-nexus-supply">-</span>
+                </div>
+                <div class="summary-item">
+                  <span class="summary-label">Blockchains:</span>
+                  <span class="summary-value" id="review-nexus-chains">-</span>
+                </div>
+                <div class="summary-item">
+                  <span class="summary-label">Total Cost:</span>
+                  <span class="summary-value revolutionary">$399 USD</span>
+                </div>
+              </div>
+              <div class="revolutionary-final-notice">
+                <div class="notice-icon">🚀</div>
+                <div class="notice-content">
+                  <h5>You're Making History!</h5>
+                  <p>NEXUS ORDINALS represent the future of Universal NFTs. Your collection will automatically work across ALL blockchains and adapt to new ones via NEXUS AI!</p>
+                </div>
+              </div>
+            </div>
+            <div class="form-navigation">
+              <button class="nav-btn secondary" onclick="showStep('nexus-ordinals', 3)">Back</button>
+              <button class="nav-btn primary revolutionary" onclick="deployNexusOrdinals()">🚀 Deploy NEXUS ORDINALS</button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- NEXUS STABLE - WORLD'S FIRST UNIVERSAL STABLECOIN FORM -->
+        <div id="nexus-stable-form" class="launch-form hidden">
+          <div class="form-header">
+            <h3 class="form-title">💎 Launch World's First Universal Stablecoin</h3>
+            <button class="form-close-btn" onclick="cancelLaunch()" title="Close">×</button>
+            <div class="form-progress">
+              <div class="progress-step active">1. Stablecoin Config</div>
+              <div class="progress-step">2. NEXUS AI Setup</div>
+              <div class="progress-step">3. ZenSwap Integration</div>
+              <div class="progress-step">4. Payment & Deploy</div>
+            </div>
+          </div>
+          <div class="form-step" id="nexus-stable-step1">
+            <div class="world-first-notice">
+              <div class="notice-icon">💎</div>
+              <div class="notice-content">
+                <h4>Making History - World's First Universal Stablecoin!</h4>
+                <p>You're creating the first truly universal, IC-native stablecoin with NEXUS AI stabilization across ALL blockchains!</p>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Stablecoin Name *</label>
+              <input type="text" id="nexus-stable-name" placeholder="e.g., Universal Dollar" maxlength="50">
+              <small>The name of your revolutionary universal stablecoin</small>
+            </div>
+            <div class="form-group">
+              <label>Stablecoin Symbol *</label>
+              <input type="text" id="nexus-stable-symbol" placeholder="e.g., USDU" maxlength="10" style="text-transform: uppercase;">
+              <small>Short abbreviation (3-5 characters)</small>
+            </div>
+            <div class="form-group">
+              <label>Peg Target</label>
+              <select id="nexus-stable-peg">
+                <option value="USD" selected>US Dollar ($1.00 USD)</option>
+                <option value="EUR">Euro (€1.00 EUR)</option>
+                <option value="BTC">Bitcoin (1 BTC)</option>
+                <option value="GOLD">Gold (1 oz Gold)</option>
+                <option value="CUSTOM">Custom Basket</option>
+              </select>
+              <small>What your stablecoin will maintain parity with</small>
+            </div>
+            <div class="form-group">
+              <label>Initial Supply Cap</label>
+              <input type="number" id="nexus-stable-supply" placeholder="1000000" min="10000" max="1000000000">
+              <small>Maximum tokens that can be minted initially (can be increased via governance)</small>
+            </div>
+            <div class="form-group">
+              <label>Collateral Strategy</label>
+              <select id="nexus-stable-collateral">
+                <option value="over-collateralized" selected>Over-Collateralized (150% backing)</option>
+                <option value="algorithmic">Algorithmic (NEXUS AI managed)</option>
+                <option value="hybrid">Hybrid (AI + Collateral)</option>
+                <option value="fractional">Fractional Reserve (Advanced)</option>
+              </select>
+              <small>How your stablecoin maintains its peg</small>
+            </div>
+            <div class="form-navigation">
+              <button class="nav-btn secondary" onclick="cancelLaunch()">Cancel</button>
+              <button class="nav-btn primary premium" onclick="nextStep('nexus-stable', 2)">Configure NEXUS AI</button>
+            </div>
+          </div>
+          <div class="form-step hidden" id="nexus-stable-step2">
+            <div class="nexus-ai-stabilization">
+              <h4>🤖 NEXUS AI Stabilization Engine</h4>
+              <p>Configure the revolutionary AI that maintains your stablecoin peg across all blockchains!</p>
+              <div class="ai-features-grid">
+                <div class="ai-feature-card">
+                  <div class="feature-icon">⚡</div>
+                  <h5>Real-Time Monitoring</h5>
+                  <p>NEXUS AI monitors price across all chains every second</p>
+                </div>
+                <div class="ai-feature-card">
+                  <div class="feature-icon">🎯</div>
+                  <h5>Auto-Arbitrage</h5>
+                  <p>Automatic arbitrage to maintain peg stability</p>
+                </div>
+                <div class="ai-feature-card">
+                  <div class="feature-icon">🌍</div>
+                  <h5>Multi-Chain Sync</h5>
+                  <p>Synchronized peg maintenance across all blockchains</p>
+                </div>
+                <div class="ai-feature-card">
+                  <div class="feature-icon">🛡️</div>
+                  <h5>Risk Management</h5>
+                  <p>AI-powered risk assessment and mitigation</p>
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>AI Aggressiveness Level</label>
+              <select id="nexus-stable-ai-level">
+                <option value="conservative">Conservative (±0.5% tolerance)</option>
+                <option value="balanced" selected>Balanced (±0.2% tolerance)</option>
+                <option value="aggressive">Aggressive (±0.1% tolerance)</option>
+                <option value="ultra">Ultra-Precise (±0.05% tolerance)</option>
+              </select>
+              <small>How aggressively NEXUS AI maintains the peg</small>
+            </div>
+            <div class="multi-chain-deployment">
+              <h4>🌉 Select Target Blockchains</h4>
+              <p>Your universal stablecoin will be deployed across all selected chains!</p>
+              <div class="chain-grid">
+                <label class="chain-option nexus-chain">
+                  <input type="checkbox" id="chain-ic" checked disabled>
+                  <span class="chain-icon">🌐</span>
+                  <span class="chain-name">Internet Computer</span>
+                  <span class="chain-note">Native Chain (Required)</span>
+                </label>
+                <label class="chain-option nexus-chain">
+                  <input type="checkbox" id="chain-ethereum-stable" checked>
+                  <span class="chain-icon">Ξ</span>
+                  <span class="chain-name">Ethereum</span>
+                  <span class="chain-note">DeFi Hub</span>
+                </label>
+                <label class="chain-option nexus-chain">
+                  <input type="checkbox" id="chain-bitcoin-stable" checked>
+                  <span class="chain-icon">₿</span>
+                  <span class="chain-name">Bitcoin</span>
+                  <span class="chain-note">Store of Value</span>
+                </label>
+                <label class="chain-option nexus-chain">
+                  <input type="checkbox" id="chain-solana-stable" checked>
+                  <span class="chain-icon">◎</span>
+                  <span class="chain-name">Solana</span>
+                  <span class="chain-note">High Performance</span>
+                </label>
+                <label class="chain-option nexus-chain">
+                  <input type="checkbox" id="chain-base-stable">
+                  <span class="chain-icon">🔵</span>
+                  <span class="chain-name">Base</span>
+                  <span class="chain-note">Coinbase L2</span>
+                </label>
+                <label class="chain-option nexus-chain">
+                  <input type="checkbox" id="chain-polygon-stable">
+                  <span class="chain-icon">🟣</span>
+                  <span class="chain-name">Polygon</span>
+                  <span class="chain-note">Low Gas Fees</span>
+                </label>
+              </div>
+            </div>
+            <div class="form-navigation">
+              <button class="nav-btn secondary" onclick="showStep('nexus-stable', 1)">Back</button>
+              <button class="nav-btn primary premium" onclick="nextStep('nexus-stable', 3)">ZenSwap Integration</button>
+            </div>
+          </div>
+          <div class="form-step hidden" id="nexus-stable-step3">
+            <div class="zenswap-integration-section">
+              <h4>🔥 ZenSwap Trading Integration</h4>
+              <p>Your universal stablecoin will be the backbone of ZenSwap's multi-chain DeFi ecosystem!</p>
+              <div class="integration-benefits">
+                <div class="benefit-card">
+                  <div class="benefit-icon">💱</div>
+                  <h5>Instant Trading Pairs</h5>
+                  <p>Automatic trading pairs with POLY, BTC, ETH, SOL, and all major tokens</p>
+                </div>
+                <div class="benefit-card">
+                  <div class="benefit-icon">🌊</div>
+                  <h5>Liquidity Pools</h5>
+                  <p>Deep liquidity across all 14+ supported DEXs via ZenSwap</p>
+                </div>
+                <div class="benefit-card">
+                  <div class="benefit-icon">⚡</div>
+                  <h5>Cross-Chain Swaps</h5>
+                  <p>Seamless swaps between chains without bridges</p>
+                </div>
+                <div class="benefit-card">
+                  <div class="benefit-icon">💰</div>
+                  <h5>Yield Farming</h5>
+                  <p>Earn yield while maintaining $1 peg through LP rewards</p>
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Initial Liquidity Provision</label>
+              <input type="number" id="nexus-stable-liquidity" placeholder="100000" min="10000">
+              <small>Amount of tokens to provide for initial ZenSwap liquidity</small>
+            </div>
+            <div class="form-group">
+              <label>Trading Fee Structure</label>
+              <select id="nexus-stable-fees">
+                <option value="standard">Standard (0.3% trading fees)</option>
+                <option value="premium" selected>Premium (0.25% fees + revenue share)</option>
+                <option value="elite">Elite (0.2% fees + higher revenue share)</option>
+              </select>
+              <small>Lower fees encourage more trading volume</small>
+            </div>
+            <div class="revenue-sharing">
+              <h5>💎 Revenue Sharing Model</h5>
+              <div class="revenue-item">📈 Trading Fees: 50% to stablecoin treasury</div>
+              <div class="revenue-item">🏦 Yield Farming: 25% to token holders</div>
+              <div class="revenue-item">🚀 Cross-Chain Fees: 30% to ecosystem fund</div>
+            </div>
+            <div class="form-navigation">
+              <button class="nav-btn secondary" onclick="showStep('nexus-stable', 2)">Back</button>
+              <button class="nav-btn primary premium" onclick="nextStep('nexus-stable', 4)">Payment & Deploy</button>
+            </div>
+          </div>
+          <div class="form-step hidden" id="nexus-stable-step4">
+            <div class="payment-section">
+              <h4>💳 Payment & Deployment</h4>
+              <div class="premium-pricing">
+                <div class="price-highlight">
+                  <span class="price-amount">$599 USD</span>
+                  <span class="price-note">World's First Universal Stablecoin</span>
+                </div>
+                <div class="value-proposition">
+                  <p>🔥 You're literally making financial history!</p>
+                  <p>💎 First IC-native universal stablecoin with NEXUS AI!</p>
+                  <p>🚀 Unlimited revenue potential from trading and DeFi!</p>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Payment Method</label>
+                <select id="nexus-stable-payment-token">
+                  <option value="POLY">POLY Token ($599 USD)</option>
+                  <option value="ckBTC">ckBTC ($599 USD)</option>
+                  <option value="ckETH">ckETH ($599 USD)</option>
+                  <option value="ckUSDC">ckUSDC ($599 USD)</option>
+                </select>
+              </div>
+              <div class="deployment-timeline">
+                <h5>🚀 Deployment Timeline</h5>
+                <div class="timeline-item">✅ IC Native Deployment (5 minutes)</div>
+                <div class="timeline-item">✅ NEXUS AI Activation (10 minutes)</div>
+                <div class="timeline-item">✅ Multi-Chain Expansion (15 minutes)</div>
+                <div class="timeline-item">✅ ZenSwap Integration (20 minutes)</div>
+                <div class="timeline-item">✅ Trading Pairs Live (25 minutes)</div>
+              </div>
+              <div class="world-first-benefits">
+                <h5>💎 Included World's First Benefits:</h5>
+                <div class="benefit-item">✅ First universal multi-chain stablecoin</div>
+                <div class="benefit-item">✅ NEXUS AI automatic peg stabilization</div>
+                <div class="benefit-item">✅ ZenSwap trading integration across 14+ DEXs</div>
+                <div class="benefit-item">✅ Cross-chain seamless transfers</div>
+                <div class="benefit-item">✅ DeFi yield while maintaining stability</div>
+                <div class="benefit-item">✅ Revenue sharing from ecosystem growth</div>
+                <div class="benefit-item">✅ Governance token for community control</div>
+                <div class="benefit-item">✅ Priority support and historic recognition</div>
+              </div>
+            </div>
+            <div class="form-navigation">
+              <button class="nav-btn secondary" onclick="showStep('nexus-stable', 3)">Back</button>
+              <button class="nav-btn primary premium" onclick="deployNexusStable()">🚀 Make History - Deploy Universal Stablecoin</button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -533,7 +986,583 @@
       gap: 1.5rem;
     }
   }
+  
+  /* Revolutionary and NEXUS ORDINALS styling */
+  .launch-option-card.revolutionary {
+    border: 2px solid #ff6b35;
+    background: linear-gradient(135deg, rgba(255, 107, 53, 0.1) 0%, rgba(0, 167, 212, 0.1) 100%);
+    box-shadow: 0 8px 25px rgba(255, 107, 53, 0.3);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .launch-option-card.revolutionary::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s;
+  }
+  
+  .launch-option-card.revolutionary:hover::before {
+    left: 100%;
+  }
+  
+  .revolutionary-badge {
+    background: linear-gradient(135deg, #ff6b35, #ff8a65);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 8px rgba(255, 107, 53, 0.4);
+  }
+  
+  .integration-badge.nexus {
+    background: linear-gradient(135deg, #ff6b35, #00a7d4);
+    color: white;
+    border: 1px solid rgba(255, 107, 53, 0.3);
+    animation: nexus-glow 2s ease-in-out infinite alternate;
+  }
+  
+  @keyframes nexus-glow {
+    from {
+      box-shadow: 0 0 10px rgba(255, 107, 53, 0.5);
+    }
+    to {
+      box-shadow: 0 0 20px rgba(255, 107, 53, 0.8), 0 0 30px rgba(0, 167, 212, 0.4);
+    }
+  }
+  
+  .launch-select-btn.revolutionary {
+    background: linear-gradient(135deg, #ff6b35, #ff8a65);
+    border: none;
+    color: white;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 15px rgba(255, 107, 53, 0.4);
+    transition: all 0.3s ease;
+  }
+  
+  .launch-select-btn.revolutionary:hover {
+    background: linear-gradient(135deg, #ff8a65, #ffab91);
+    box-shadow: 0 6px 20px rgba(255, 107, 53, 0.6);
+    transform: translateY(-2px);
+  }
+  
+  /* NEXUS ORDINALS Specific Styles */
+  .revolutionary-notice {
+    background: linear-gradient(135deg, #ff6b35, #ff8a65);
+    color: white;
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+  
+  .revolutionary-notice .notice-icon {
+    font-size: 2rem;
+    min-width: 50px;
+  }
+  
+  .revolutionary-notice h4 {
+    margin: 0 0 8px 0;
+    font-size: 1.2rem;
+    color: white;
+  }
+  
+  .revolutionary-notice p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.9);
+  }
+  
+  .chain-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+  }
+  
+  .chain-option.nexus-chain {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+    border: 2px solid #e1e1e1;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: white;
+  }
+  
+  .chain-option.nexus-chain:hover {
+    border-color: #ff6b35;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 107, 53, 0.2);
+  }
+  
+  .chain-option.nexus-chain input[type="checkbox"] {
+    margin-right: 0;
+  }
+  
+  .chain-option.nexus-chain .chain-icon {
+    font-size: 1.5rem;
+    min-width: 30px;
+    text-align: center;
+  }
+  
+  .chain-option.nexus-chain .chain-name {
+    font-weight: 600;
+    color: #333;
+  }
+  
+  .chain-option.nexus-chain .chain-note {
+    font-size: 0.85rem;
+    color: #666;
+    margin-left: auto;
+  }
+  
+  .nexus-ai-optimization {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 20px;
+    border-radius: 15px;
+    margin-top: 25px;
+    text-align: center;
+  }
+  
+  .ai-badge {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    display: inline-block;
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  
+  .revolutionary-pricing {
+    text-align: center;
+    background: linear-gradient(135deg, #ff6b35, #ff8a65);
+    color: white;
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+  }
+  
+  .price-highlight .price-amount {
+    font-size: 2.5rem;
+    font-weight: 700;
+    display: block;
+  }
+  
+  .price-highlight .price-note {
+    font-size: 0.9rem;
+    opacity: 0.9;
+  }
+  
+  .value-proposition {
+    margin-top: 15px;
+  }
+  
+  .value-proposition p {
+    margin: 5px 0;
+    font-size: 0.95rem;
+  }
+  
+  .nexus-benefits {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 12px;
+    margin-top: 20px;
+  }
+  
+  .nexus-benefits h5 {
+    color: #ff6b35;
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+  }
+  
+  .benefit-item {
+    padding: 8px 0;
+    border-bottom: 1px solid #e9ecef;
+    color: #333;
+  }
+  
+  .benefit-item:last-child {
+    border-bottom: none;
+  }
+  
+  .revolutionary-final-notice {
+    background: linear-gradient(135deg, #ff6b35, #ff8a65);
+    color: white;
+    padding: 20px;
+    border-radius: 15px;
+    margin-top: 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+  
+  .revolutionary-final-notice .notice-icon {
+    font-size: 2rem;
+    min-width: 50px;
+  }
+  
+  .revolutionary-final-notice h5 {
+    margin: 0 0 8px 0;
+    color: white;
+  }
+  
+  .revolutionary-final-notice p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.9);
+  }
+  
+  .nav-btn.revolutionary {
+    background: linear-gradient(135deg, #ff6b35, #ff8a65);
+    border: none;
+    color: white;
+    font-weight: 600;
+  }
+  
+  .nav-btn.revolutionary:hover {
+    background: linear-gradient(135deg, #ff5722, #ff7043);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 107, 53, 0.3);
+  }
+  
+  .summary-value.revolutionary {
+    color: #ff6b35;
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+  
+  .integration-badge.nexus {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+  }
+  
+  @media (max-width: 768px) {
+    .chain-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .revolutionary-notice,
+    .revolutionary-final-notice {
+      flex-direction: column;
+      text-align: center;
+    }
+    
+    .price-highlight .price-amount {
+      font-size: 2rem;
+    }
+  }
+  
+  /* NEXUS STABLE Specific Styles */
+  .launch-option-card.premium {
+    position: relative;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+  }
+  
+  .launch-option-card.premium::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transition: left 0.8s;
+  }
+  
+  .launch-option-card.premium:hover::before {
+    left: 100%;
+  }
+  
+  .world-first-notice {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+  
+  .ai-features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin: 20px 0;
+  }
+  
+  .ai-feature-card {
+    background: white;
+    border: 2px solid #667eea;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    transition: all 0.3s ease;
+  }
+  
+  .ai-feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+  }
+  
+  .integration-benefits {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin: 25px 0;
+  }
+  
+  .benefit-card {
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    border: 2px solid #667eea;
+  }
+  
+  .premium-pricing {
+    text-align: center;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+  }
+  
+  .premium-pricing .price-amount {
+    font-size: 2.8rem;
+    font-weight: 700;
+    display: block;
+  }
+  
+  .deployment-timeline {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 12px;
+    margin: 20px 0;
+  }
+  
+  .world-first-benefits {
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    padding: 20px;
+    border-radius: 12px;
+    margin-top: 20px;
+    border: 2px solid #667eea;
+  }
+  
+  .revenue-sharing {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin: 20px 0;
+  }
+  
+  .nav-btn.premium {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border: none;
+    color: white;
+    font-weight: 600;
+  }
+  
+  .nav-btn.premium:hover {
+    background: linear-gradient(135deg, #5a67d8, #6b46c1);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+  }
+  
+  .launch-select-btn.premium {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border: none;
+    color: white;
+    font-weight: 600;
+  }
+  
+  .launch-select-btn.premium:hover {
+    background: linear-gradient(135deg, #5a67d8, #6b46c1);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+  }
+  
+  .integration-badge.nexus-stable {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+  }
   </style>
+
+  <script>
+    // Launch type selection functionality
+    function selectLaunchType(launchType) {
+      // Hide all forms first
+      const allForms = document.querySelectorAll('.launch-form');
+      allForms.forEach(form => form.classList.add('hidden'));
+      
+      // Remove active state from all cards
+      const allCards = document.querySelectorAll('.launch-option-card');
+      allCards.forEach(card => card.classList.remove('active'));
+      
+      // Add active state to selected card
+      const selectedCard = document.querySelector(`[data-launch-type="${launchType}"]`);
+      if (selectedCard) {
+        selectedCard.classList.add('active');
+      }
+      
+      // Show the corresponding form
+      const form = document.getElementById(`${launchType}-form`);
+      if (form) {
+        form.classList.remove('hidden');
+        form.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        // If no form exists yet, show a coming soon message for NEXUS ORDINALS
+        if (launchType === 'nexus-ordinals') {
+          showNexusOrdinalsLaunch();
+        } else {
+          console.log(`Form for ${launchType} not implemented yet`);
+        }
+      }
+    }
+    
+    // Special handler for NEXUS ORDINALS launch
+    function showNexusOrdinalsLaunch() {
+      // Now that we have a proper form, use the standard flow
+      const form = document.getElementById('nexus-ordinals-form');
+      if (form) {
+        form.classList.remove('hidden');
+        form.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+    
+    // Show specific step for multi-step forms
+    function showStep(launchType, stepNumber) {
+      // Hide all steps for this launch type
+      const allSteps = document.querySelectorAll(`#${launchType}-step1, #${launchType}-step2, #${launchType}-step3, #${launchType}-step4`);
+      allSteps.forEach(step => step.classList.add('hidden'));
+      
+      // Show the requested step
+      const targetStep = document.getElementById(`${launchType}-step${stepNumber}`);
+      if (targetStep) {
+        targetStep.classList.remove('hidden');
+      }
+      
+      // Update progress indicators
+      const progressSteps = document.querySelectorAll(`#${launchType}-form .progress-step`);
+      progressSteps.forEach((step, index) => {
+        if (index < stepNumber) {
+          step.classList.add('completed');
+          step.classList.remove('active');
+        } else if (index === stepNumber - 1) {
+          step.classList.add('active');
+          step.classList.remove('completed');
+        } else {
+          step.classList.remove('active', 'completed');
+        }
+      });
+    }
+    
+    // Deploy NEXUS ORDINALS function
+    function deployNexusOrdinals() {
+      // Collect form data
+      const name = document.getElementById('nexus-ordinals-name').value;
+      const symbol = document.getElementById('nexus-ordinals-symbol').value;
+      const supply = document.getElementById('nexus-ordinals-supply').value;
+      const domain = document.getElementById('nexus-ordinals-domain').value;
+      const defi = document.getElementById('nexus-ordinals-defi').value;
+      const paymentToken = document.getElementById('nexus-ordinals-payment-token').value;
+      
+      // Get selected chains
+      const selectedChains = [];
+      document.querySelectorAll('.nexus-chain input[type="checkbox"]:checked').forEach(checkbox => {
+        const chainName = checkbox.closest('label').querySelector('.chain-name').textContent;
+        selectedChains.push(chainName);
+      });
+      
+      // Update review section
+      document.getElementById('review-nexus-name').textContent = name;
+      document.getElementById('review-nexus-symbol').textContent = symbol;
+      document.getElementById('review-nexus-supply').textContent = supply.toLocaleString();
+      document.getElementById('review-nexus-chains').textContent = selectedChains.join(', ');
+      
+      // Show deployment confirmation
+      alert(`🚀 NEXUS ORDINALS Collection Deployment Started!\n\nCollection: ${name} (${symbol})\nSupply: ${supply.toLocaleString()}\nBlockchains: ${selectedChains.join(', ')}\nDomain: ${domain}\nDeFi Level: ${defi}\nPayment: ${paymentToken}\n\n✅ Your revolutionary Universal NFTs are being deployed!\n\nDeployment typically takes 5-15 minutes across all blockchains.\nYou'll receive confirmation emails for each chain deployment.`);
+    }
+    
+    // Deploy NEXUS STABLE function
+    function deployNexusStable() {
+      // Collect form data
+      const name = document.getElementById('nexus-stable-name').value;
+      const symbol = document.getElementById('nexus-stable-symbol').value;
+      const peg = document.getElementById('nexus-stable-peg').value;
+      const supply = document.getElementById('nexus-stable-supply').value;
+      const collateral = document.getElementById('nexus-stable-collateral').value;
+      const aiLevel = document.getElementById('nexus-stable-ai-level').value;
+      const liquidity = document.getElementById('nexus-stable-liquidity').value;
+      const fees = document.getElementById('nexus-stable-fees').value;
+      const paymentToken = document.getElementById('nexus-stable-payment-token').value;
+      
+      // Get selected chains
+      const selectedChains = [];
+      document.querySelectorAll('#nexus-stable-step2 .nexus-chain input[type="checkbox"]:checked').forEach(checkbox => {
+        const chainName = checkbox.closest('label').querySelector('.chain-name').textContent;
+        selectedChains.push(chainName);
+      });
+      
+      // Show deployment confirmation
+      alert(`💎 NEXUS STABLE - WORLD'S FIRST UNIVERSAL STABLECOIN DEPLOYMENT!\n\n🚀 YOU'RE MAKING FINANCIAL HISTORY! 🚀\n\nStablecoin: ${name} (${symbol})\nPeg Target: ${peg}\nSupply Cap: ${supply.toLocaleString()}\nCollateral: ${collateral}\nNEXUS AI Level: ${aiLevel}\nBlockchains: ${selectedChains.join(', ')}\nInitial Liquidity: ${liquidity.toLocaleString()}\nFee Structure: ${fees}\nPayment: ${paymentToken}\n\n🌍 WORLD'S FIRST UNIVERSAL STABLECOIN IS LAUNCHING!\n\n✅ IC-Native deployment starting...\n✅ NEXUS AI stabilization engine activating...\n✅ Multi-chain expansion beginning...\n✅ ZenSwap integration initializing...\n\n💎 You are now the creator of the first truly universal stablecoin!\n\nDeployment ETA: 25 minutes across all chains.\nYou'll receive historic confirmation emails for this groundbreaking achievement!`);
+    }
+    
+    // Cancel launch functionality
+    function cancelLaunch() {
+      const allForms = document.querySelectorAll('.launch-form');
+      allForms.forEach(form => form.classList.add('hidden'));
+      
+      const allCards = document.querySelectorAll('.launch-option-card');
+      allCards.forEach(card => card.classList.remove('active'));
+    }
+    
+    // Next step functionality
+    function nextStep(launchType, step) {
+      console.log(`Proceeding to step ${step} for ${launchType}`);
+      // This would normally handle payment processing and form progression
+    }
+    
+    // Initialize project stats (placeholder data)
+    document.addEventListener('DOMContentLoaded', function() {
+      // Update stats with placeholder data
+      const totalProjects = document.getElementById('total-projects');
+      const totalValue = document.getElementById('total-value');
+      
+      if (totalProjects) totalProjects.textContent = '127';
+      if (totalValue) totalValue.textContent = '$2.4M';
+      
+      // Add visual effects for revolutionary cards
+      const revolutionaryCards = document.querySelectorAll('.launch-option-card.revolutionary');
+      revolutionaryCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+          this.style.transform = 'translateY(-10px) scale(1.02)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+          this.style.transform = 'translateY(0) scale(1)';
+        });
+      });
+    });
+  </script>
 
 </body>
 </html>

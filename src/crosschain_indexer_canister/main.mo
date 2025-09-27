@@ -61,7 +61,7 @@ persistent actor CrossChainIndexer {
     private transient var scanInProgress: Bool = false;
     
     // Stable storage
-    private stable var crossChainTokensEntries: [(Text, CrossChainTokenInfo)] = [];
+    private var crossChainTokensEntries: [(Text, CrossChainTokenInfo)] = [];
     
     system func preupgrade() {
         crossChainTokensEntries := Iter.toArray(crossChainTokens.entries());
@@ -281,6 +281,9 @@ persistent actor CrossChainIndexer {
                 };
             };
         };
+        
+        // Update ICP scan timestamp
+        lastICPScan := Time.now();
         
         // Bootstrap popular Ethereum tokens
         let ethTokens = [

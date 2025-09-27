@@ -1,0 +1,76 @@
+// =========================================================================
+// File: src/polyflow/polyflow.did
+//
+// Candid interface definition for PolyFlow - AI-Powered Multi-Token Staking
+//
+// =========================================================================
+
+type Account = record {
+  owner: principal;
+  subaccount: opt blob;
+};
+
+type StakingTier = variant {
+  Conservative;
+  Balanced;
+  Aggressive;
+};
+
+type StakingPosition = record {
+  user: principal;
+  originalToken: text;
+  originalAmount: nat;
+  polyEquivalent: nat;
+  stakingStartTime: int;
+  lastRewardCalculation: int;
+  totalRewards: nat;
+  stakingTier: StakingTier;
+};
+
+type Result = variant {
+  Ok: nat;
+  Err: text;
+};
+
+type ResultText = variant {
+  Ok: text;
+  Err: text;
+};
+
+type ResultUnit = variant {
+  Ok;
+  Err: text;
+};
+
+type ResultRewards = variant {
+  Ok: vec record { text; nat };
+  Err: text;
+};
+
+type ResultTokens = variant {
+  Ok: vec text;
+  Err: text;
+};
+
+type PlatformStats = record {
+  totalValueLocked: nat;
+  totalUsers: nat;
+  totalRewardsDistributed: nat;
+  platformAge: int;
+};
+
+service : {
+  // Core staking functions
+  stakeToken: (text, nat, StakingTier) -> (Result);
+  unstakeToken: (text, nat) -> (Result);
+  calculateRewards: () -> (ResultRewards);
+  
+  // Query functions  
+  getUserPositions: () -> (vec StakingPosition) query;
+  getPlatformStats: () -> (PlatformStats) query;
+  getSupportedTokens: () -> (ResultTokens);
+  
+  // Admin functions
+  emergencyPause: () -> (ResultUnit);
+  getPlatformRevenue: () -> (Result);
+}

@@ -1,0 +1,370 @@
+[0;34m🚀 Starting ultra-safe mainnet deployment...[0m
+[1;33m📦 Creating comprehensive backup...[0m
+[0;34m💾 Backing up canister states...[0m
+  🔄 Backing up PolyArt...
+  🔄 Backing up Zenswap...
+  🔄 Backing up wisemangovern_canister...
+  🔄 Backing up poly_wallet_canister...
+  🔄 Backing up ai_canister...
+  🔄 Backing up polyglot_bitcoin_canister...
+  🔄 Backing up jackpot_nest...
+  🔄 Backing up polyflow...
+  🔄 Backing up analytics_canister...
+  🔄 Backing up crosschain_indexer_canister...
+[0;32m✅ Backup completed: ./backups/mainnet_deployment_20250911_073206[0m
+[1;33m🔨 Verifying build integrity...[0m
+Building canister 'poly_wallet_canister'.
+WARN: /Polyglot.fi/src/poly_wallet_canister/main.mo:71.11-71.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/poly_wallet_canister/main.mo:72.11-72.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/poly_wallet_canister/main.mo:73.11-73.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/poly_wallet_canister/main.mo:74.11-74.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/poly_wallet_canister/main.mo:75.11-75.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/poly_wallet_canister/main.mo:81.25-81.41: warning [M0194], unused identifier ZENSWAP_CANISTER (delete or rename to wildcard `_` or `_ZENSWAP_CANISTER`)
+/Polyglot.fi/src/poly_wallet_canister/main.mo:168.5-168.26: warning [M0194], unused identifier validatorTokenHolding (delete or rename to wildcard `_` or `_validatorTokenHolding`)
+/Polyglot.fi/src/poly_wallet_canister/main.mo:182.13-182.28: warning [M0194], unused identifier zenswapCanister (delete or rename to wildcard `_` or `_zenswapCanister`)
+/Polyglot.fi/src/poly_wallet_canister/main.mo:300.32-300.36: warning [M0194], unused identifier user (delete or rename to wildcard `_` or `_user`)
+/Polyglot.fi/src/poly_wallet_canister/main.mo:300.49-300.54: warning [M0194], unused identifier token (delete or rename to wildcard `_` or `_token`)
+
+Building canister 'wisemangovern_canister'.
+WARN: /Polyglot.fi/src/wisemangovern_canister/enhanced_main.mo:74.13-74.19: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/wisemangovern_canister/enhanced_main.mo:75.13-75.19: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/wisemangovern_canister/enhanced_main.mo:76.13-76.19: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/wisemangovern_canister/enhanced_main.mo:76.24-76.36: warning [M0194], unused identifier nextDomainId (delete or rename to wildcard `_` or `_nextDomainId`)
+/Polyglot.fi/src/wisemangovern_canister/enhanced_main.mo:175.20-175.28: warning [M0194], unused identifier existing (delete or rename to wildcard `_` or `_existing`)
+
+Building canister 'Zenlaunch'.
+WARN: /Polyglot.fi/src/zenlaunch/main.mo:64.15-64.31: warning [M0194], unused identifier creatorPrincipal (delete or rename to wildcard `_` or `_creatorPrincipal`)
+/Polyglot.fi/src/zenlaunch/main.mo:76.15-76.31: warning [M0194], unused identifier CREATOR_FEE_RATE (delete or rename to wildcard `_` or `_CREATOR_FEE_RATE`)
+/Polyglot.fi/src/zenlaunch/main.mo:286.19-286.23: warning [M0194], unused identifier txId (delete or rename to wildcard `_` or `_txId`)
+/Polyglot.fi/src/zenlaunch/main.mo:300.14-300.19: warning [M0194], unused identifier error (delete or rename to wildcard `_` or `_error`)
+
+Building canister 'PolyArt'.
+WARN: /Polyglot.fi/src/polyart/main.mo:453.49-453.68: warning [M0155], operator may trap for inferred type
+  Nat
+/Polyglot.fi/src/polyart/main.mo:1602.41-1602.61: warning [M0155], operator may trap for inferred type
+  Nat
+/Polyglot.fi/src/polyart/main.mo:112.11-112.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/polyart/main.mo:114.11-114.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/polyart/main.mo:117.11-117.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/polyart/main.mo:119.11-119.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/polyart/main.mo:120.11-120.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/polyart/main.mo:123.11-123.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/polyart/main.mo:125.11-125.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/polyart/main.mo:197.11-197.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/polyart/main.mo:2148.11-2148.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/polyart/main.mo:201.25-201.49: warning [M0194], unused identifier canisterCreaturesRoyalty (delete or rename to wildcard `_` or `_canisterCreaturesRoyalty`)
+/Polyglot.fi/src/polyart/main.mo:564.13-564.26: warning [M0194], unused identifier existingOwner (delete or rename to wildcard `_` or `_existingOwner`)
+/Polyglot.fi/src/polyart/main.mo:718.14-718.15: warning [M0194], unused identifier e (delete or rename to wildcard `_` or `_e`)
+/Polyglot.fi/src/polyart/main.mo:1112.19-1112.36: warning [M0194], unused identifier wisemanDomainInfo (delete or rename to wildcard `_` or `_wisemanDomainInfo`)
+/Polyglot.fi/src/polyart/main.mo:1115.22-1115.23: warning [M0194], unused identifier e (delete or rename to wildcard `_` or `_e`)
+/Polyglot.fi/src/polyart/main.mo:1335.17-1335.20: warning [M0194], unused identifier msg (delete or rename to wildcard `_` or `_msg`)
+
+Building canister 'nft_marketplace_canister'.
+WARN: /Polyglot.fi/src/nft_marketplace_canister/main.mo:13.11-13.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/nft_marketplace_canister/main.mo:15.11-15.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/nft_marketplace_canister/main.mo:52.17-52.20: warning [M0194], unused identifier msg (delete or rename to wildcard `_` or `_msg`)
+/Polyglot.fi/src/nft_marketplace_canister/main.mo:54.14-54.21: warning [M0194], unused identifier listing (delete or rename to wildcard `_` or `_listing`)
+/Polyglot.fi/src/nft_marketplace_canister/main.mo:81.14-81.21: warning [M0194], unused identifier listing (delete or rename to wildcard `_` or `_listing`)
+
+Building canister 'Zenswap'.
+WARN: /Polyglot.fi/src/zenswap/nexus-routing-helpers.mo:30.5-30.23: warning [M0194], unused identifier nexusTokenCanister (delete or rename to wildcard `_` or `_nexusTokenCanister`)
+/Polyglot.fi/src/zenswap/main.mo:498.21-498.37: warning [M0155], operator may trap for inferred type
+  Nat
+/Polyglot.fi/src/zenswap/main.mo:1051.28-1051.44: warning [M0155], operator may trap for inferred type
+  Nat
+/Polyglot.fi/src/zenswap/main.mo:1161.36-1161.57: warning [M0155], operator may trap for inferred type
+  Nat
+/Polyglot.fi/src/zenswap/main.mo:1165.24-1165.45: warning [M0155], operator may trap for inferred type
+  Nat
+/Polyglot.fi/src/zenswap/main.mo:1165.24-1165.60: warning [M0155], operator may trap for inferred type
+  Nat
+/Polyglot.fi/src/zenswap/main.mo:1934.29-1934.40: warning [M0155], operator may trap for inferred type
+  Nat
+/Polyglot.fi/src/zenswap/main.mo:2216.26-2216.38: warning [M0155], operator may trap for inferred type
+  Nat
+/Polyglot.fi/src/zenswap/main.mo:2237.26-2237.43: warning [M0155], operator may trap for inferred type
+  Nat
+/Polyglot.fi/src/zenswap/main.mo:129.11-129.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/zenswap/main.mo:130.11-130.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/zenswap/main.mo:131.11-131.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/zenswap/main.mo:132.11-132.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/zenswap/main.mo:133.11-133.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/zenswap/main.mo:134.11-134.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/zenswap/main.mo:135.11-135.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/zenswap/main.mo:136.11-136.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/zenswap/main.mo:137.11-137.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/zenswap/main.mo:138.11-138.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/zenswap/main.mo:150.11-150.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/zenswap/main.mo:151.11-151.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/zenswap/main.mo:152.11-152.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/zenswap/main.mo:155.11-155.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/zenswap/main.mo:156.11-156.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/zenswap/main.mo:157.11-157.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/zenswap/main.mo:271.11-271.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/zenswap/main.mo:272.11-272.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/zenswap/main.mo:273.11-273.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/zenswap/main.mo:294.11-294.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/zenswap/main.mo:340.11-340.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/zenswap/main.mo:343.11-343.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/zenswap/main.mo:130.22-130.36: warning [M0194], unused identifier revenueHistory (delete or rename to wildcard `_` or `_revenueHistory`)
+/Polyglot.fi/src/zenswap/main.mo:138.22-138.34: warning [M0194], unused identifier revenueShare (delete or rename to wildcard `_` or `_revenueShare`)
+/Polyglot.fi/src/zenswap/main.mo:271.22-271.33: warning [M0194], unused identifier totalSupply (delete or rename to wildcard `_` or `_totalSupply`)
+/Polyglot.fi/src/zenswap/main.mo:273.22-273.38: warning [M0194], unused identifier totalValueLocked (delete or rename to wildcard `_` or `_totalValueLocked`)
+/Polyglot.fi/src/zenswap/main.mo:334.17-334.40: warning [M0194], unused identifier polyglotBitcoinCanister (delete or rename to wildcard `_` or `_polyglotBitcoinCanister`)
+/Polyglot.fi/src/zenswap/main.mo:490.5-490.14: warning [M0194], unused identifier fromToken (delete or rename to wildcard `_` or `_fromToken`)
+/Polyglot.fi/src/zenswap/main.mo:491.5-491.12: warning [M0194], unused identifier toToken (delete or rename to wildcard `_` or `_toToken`)
+/Polyglot.fi/src/zenswap/main.mo:493.5-493.11: warning [M0194], unused identifier caller (delete or rename to wildcard `_` or `_caller`)
+/Polyglot.fi/src/zenswap/main.mo:562.9-562.15: warning [M0194], unused identifier caller (delete or rename to wildcard `_` or `_caller`)
+/Polyglot.fi/src/zenswap/main.mo:644.9-644.23: warning [M0194], unused identifier fromTokenPrice (delete or rename to wildcard `_` or `_fromTokenPrice`)
+/Polyglot.fi/src/zenswap/main.mo:645.9-645.21: warning [M0194], unused identifier toTokenPrice (delete or rename to wildcard `_` or `_toTokenPrice`)
+/Polyglot.fi/src/zenswap/main.mo:716.14-716.15: warning [M0194], unused identifier e (delete or rename to wildcard `_` or `_e`)
+/Polyglot.fi/src/zenswap/main.mo:726.14-726.15: warning [M0194], unused identifier e (delete or rename to wildcard `_` or `_e`)
+/Polyglot.fi/src/zenswap/main.mo:736.14-736.15: warning [M0194], unused identifier e (delete or rename to wildcard `_` or `_e`)
+/Polyglot.fi/src/zenswap/main.mo:746.14-746.15: warning [M0194], unused identifier e (delete or rename to wildcard `_` or `_e`)
+/Polyglot.fi/src/zenswap/main.mo:794.14-794.15: warning [M0194], unused identifier e (delete or rename to wildcard `_` or `_e`)
+/Polyglot.fi/src/zenswap/main.mo:823.14-823.15: warning [M0194], unused identifier e (delete or rename to wildcard `_` or `_e`)
+/Polyglot.fi/src/zenswap/main.mo:833.14-833.15: warning [M0194], unused identifier e (delete or rename to wildcard `_` or `_e`)
+/Polyglot.fi/src/zenswap/main.mo:948.14-948.15: warning [M0194], unused identifier e (delete or rename to wildcard `_` or `_e`)
+/Polyglot.fi/src/zenswap/main.mo:958.14-958.15: warning [M0194], unused identifier e (delete or rename to wildcard `_` or `_e`)
+/Polyglot.fi/src/zenswap/main.mo:972.14-972.15: warning [M0194], unused identifier e (delete or rename to wildcard `_` or `_e`)
+/Polyglot.fi/src/zenswap/main.mo:982.14-982.15: warning [M0194], unused identifier e (delete or rename to wildcard `_` or `_e`)
+/Polyglot.fi/src/zenswap/main.mo:991.14-991.15: warning [M0194], unused identifier e (delete or rename to wildcard `_` or `_e`)
+/Polyglot.fi/src/zenswap/main.mo:1004.16-1004.24: warning [M0194], unused identifier fromInfo (delete or rename to wildcard `_` or `_fromInfo`)
+/Polyglot.fi/src/zenswap/main.mo:1004.27-1004.33: warning [M0194], unused identifier toInfo (delete or rename to wildcard `_` or `_toInfo`)
+/Polyglot.fi/src/zenswap/main.mo:1013.14-1013.15: warning [M0194], unused identifier e (delete or rename to wildcard `_` or `_e`)
+/Polyglot.fi/src/zenswap/main.mo:1023.14-1023.15: warning [M0194], unused identifier e (delete or rename to wildcard `_` or `_e`)
+/Polyglot.fi/src/zenswap/main.mo:1033.14-1033.15: warning [M0194], unused identifier e (delete or rename to wildcard `_` or `_e`)
+/Polyglot.fi/src/zenswap/main.mo:1039.46-1039.55: warning [M0194], unused identifier fromToken (delete or rename to wildcard `_` or `_fromToken`)
+/Polyglot.fi/src/zenswap/main.mo:1039.63-1039.70: warning [M0194], unused identifier toToken (delete or rename to wildcard `_` or `_toToken`)
+/Polyglot.fi/src/zenswap/main.mo:1114.33-1114.39: warning [M0194], unused identifier caller (delete or rename to wildcard `_` or `_caller`)
+/Polyglot.fi/src/zenswap/main.mo:1254.44-1254.53: warning [M0194], unused identifier tokenPair (delete or rename to wildcard `_` or `_tokenPair`)
+/Polyglot.fi/src/zenswap/main.mo:1419.14-1419.19: warning [M0194], unused identifier error (delete or rename to wildcard `_` or `_error`)
+/Polyglot.fi/src/zenswap/main.mo:1437.14-1437.19: warning [M0194], unused identifier error (delete or rename to wildcard `_` or `_error`)
+/Polyglot.fi/src/zenswap/main.mo:1455.14-1455.19: warning [M0194], unused identifier error (delete or rename to wildcard `_` or `_error`)
+/Polyglot.fi/src/zenswap/main.mo:1512.14-1512.19: warning [M0194], unused identifier error (delete or rename to wildcard `_` or `_error`)
+/Polyglot.fi/src/zenswap/main.mo:1531.14-1531.19: warning [M0194], unused identifier error (delete or rename to wildcard `_` or `_error`)
+/Polyglot.fi/src/zenswap/main.mo:1550.14-1550.19: warning [M0194], unused identifier error (delete or rename to wildcard `_` or `_error`)
+/Polyglot.fi/src/zenswap/main.mo:1569.14-1569.19: warning [M0194], unused identifier error (delete or rename to wildcard `_` or `_error`)
+/Polyglot.fi/src/zenswap/main.mo:1588.14-1588.19: warning [M0194], unused identifier error (delete or rename to wildcard `_` or `_error`)
+/Polyglot.fi/src/zenswap/main.mo:1607.14-1607.19: warning [M0194], unused identifier error (delete or rename to wildcard `_` or `_error`)
+/Polyglot.fi/src/zenswap/main.mo:1923.16-1923.37: warning [M0194], unused identifier calculateOptimalSplit (delete or rename to wildcard `_` or `_calculateOptimalSplit`)
+/Polyglot.fi/src/zenswap/main.mo:1972.28-1972.39: warning [M0194], unused identifier tokenLedger (delete or rename to wildcard `_` or `_tokenLedger`)
+/Polyglot.fi/src/zenswap/main.mo:2029.5-2029.22: warning [M0194], unused identifier optimizationLevel (delete or rename to wildcard `_` or `_optimizationLevel`)
+/Polyglot.fi/src/zenswap/main.mo:2062.14-2062.15: warning [M0194], unused identifier e (delete or rename to wildcard `_` or `_e`)
+/Polyglot.fi/src/zenswap/main.mo:2201.14-2201.19: warning [M0194], unused identifier error (delete or rename to wildcard `_` or `_error`)
+/Polyglot.fi/src/zenswap/main.mo:2346.16-2346.40: warning [M0194], unused identifier transferFromUserCanister (delete or rename to wildcard `_` or `_transferFromUserCanister`)
+/Polyglot.fi/src/zenswap/main.mo:2347.5-2347.18: warning [M0194], unused identifier tokenCanister (delete or rename to wildcard `_` or `_tokenCanister`)
+/Polyglot.fi/src/zenswap/main.mo:2348.5-2348.9: warning [M0194], unused identifier from (delete or rename to wildcard `_` or `_from`)
+/Polyglot.fi/src/zenswap/main.mo:2358.16-2358.38: warning [M0194], unused identifier transferToUserCanister (delete or rename to wildcard `_` or `_transferToUserCanister`)
+/Polyglot.fi/src/zenswap/main.mo:2359.5-2359.18: warning [M0194], unused identifier tokenCanister (delete or rename to wildcard `_` or `_tokenCanister`)
+/Polyglot.fi/src/zenswap/main.mo:2360.5-2360.7: warning [M0194], unused identifier to (delete or rename to wildcard `_` or `_to`)
+/Polyglot.fi/src/zenswap/main.mo:2651.33-2651.45: warning [M0194], unused identifier transactions (delete or rename to wildcard `_` or `_transactions`)
+
+Building canister 'poly_frontend_canister'.
+Building canister 'cketh_ledger'.
+WARN: /Polyglot.fi/src/cketh_ledger/main.mo:65.11-65.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/cketh_ledger/main.mo:78.11-78.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/cketh_ledger/main.mo:49.15-49.27: warning [M0194], unused identifier BASIS_POINTS (delete or rename to wildcard `_` or `_BASIS_POINTS`)
+/Polyglot.fi/src/cketh_ledger/main.mo:56.15-56.29: warning [M0194], unused identifier TOTAL_FEE_RATE (delete or rename to wildcard `_` or `_TOTAL_FEE_RATE`)
+/Polyglot.fi/src/cketh_ledger/main.mo:58.15-58.39: warning [M0194], unused identifier platformProfitsPrincipal (delete or rename to wildcard `_` or `_platformProfitsPrincipal`)
+/Polyglot.fi/src/cketh_ledger/main.mo:129.9-129.22: warning [M0194], unused identifier platformShare (delete or rename to wildcard `_` or `_platformShare`)
+
+Building canister 'jackpot_nest'.
+WARN: /Polyglot.fi/src/jackpot_nest/main.mo:93.25-93.35: warning [M0194], unused identifier polyLedger (delete or rename to wildcard `_` or `_polyLedger`)
+/Polyglot.fi/src/jackpot_nest/main.mo:118.25-118.41: warning [M0194], unused identifier CREATOR_FEE_RATE (delete or rename to wildcard `_` or `_CREATOR_FEE_RATE`)
+/Polyglot.fi/src/jackpot_nest/main.mo:131.15-131.39: warning [M0194], unused identifier polyflowTotalValueLocked (delete or rename to wildcard `_` or `_polyflowTotalValueLocked`)
+/Polyglot.fi/src/jackpot_nest/main.mo:132.15-132.39: warning [M0194], unused identifier polyflowTotalUsersServed (delete or rename to wildcard `_` or `_polyflowTotalUsersServed`)
+/Polyglot.fi/src/jackpot_nest/main.mo:133.15-133.46: warning [M0194], unused identifier polyflowTotalRewardsDistributed (delete or rename to wildcard `_` or `_polyflowTotalRewardsDistributed`)
+/Polyglot.fi/src/jackpot_nest/main.mo:134.15-134.33: warning [M0194], unused identifier polyflowLaunchTime (delete or rename to wildcard `_` or `_polyflowLaunchTime`)
+/Polyglot.fi/src/jackpot_nest/main.mo:140.25-140.46: warning [M0194], unused identifier POLYFLOW_STAKER_SHARE (delete or rename to wildcard `_` or `_POLYFLOW_STAKER_SHARE`)
+/Polyglot.fi/src/jackpot_nest/main.mo:141.25-141.51: warning [M0194], unused identifier POLYFLOW_BULLS_BEARS_SHARE (delete or rename to wildcard `_` or `_POLYFLOW_BULLS_BEARS_SHARE`)
+/Polyglot.fi/src/jackpot_nest/main.mo:142.25-142.48: warning [M0194], unused identifier POLYFLOW_PLATFORM_SHARE (delete or rename to wildcard `_` or `_POLYFLOW_PLATFORM_SHARE`)
+/Polyglot.fi/src/jackpot_nest/main.mo:147.15-147.37: warning [M0194], unused identifier polyflowEmergencyPause (delete or rename to wildcard `_` or `_polyflowEmergencyPause`)
+/Polyglot.fi/src/jackpot_nest/main.mo:183.19-183.23: warning [M0194], unused identifier txId (delete or rename to wildcard `_` or `_txId`)
+/Polyglot.fi/src/jackpot_nest/main.mo:197.14-197.19: warning [M0194], unused identifier error (delete or rename to wildcard `_` or `_error`)
+/Polyglot.fi/src/jackpot_nest/main.mo:208.9-208.15: warning [M0194], unused identifier caller (delete or rename to wildcard `_` or `_caller`)
+/Polyglot.fi/src/jackpot_nest/main.mo:226.15-226.33: warning [M0194], unused identifier distributionResult (delete or rename to wildcard `_` or `_distributionResult`)
+/Polyglot.fi/src/jackpot_nest/main.mo:235.14-235.19: warning [M0194], unused identifier error (delete or rename to wildcard `_` or `_error`)
+/Polyglot.fi/src/jackpot_nest/main.mo:254.17-254.20: warning [M0194], unused identifier msg (delete or rename to wildcard `_` or `_msg`)
+/Polyglot.fi/src/jackpot_nest/main.mo:282.14-282.19: warning [M0194], unused identifier error (delete or rename to wildcard `_` or `_error`)
+/Polyglot.fi/src/jackpot_nest/main.mo:362.25-362.34: warning [M0194], unused identifier polyToken (delete or rename to wildcard `_` or `_polyToken`)
+/Polyglot.fi/src/jackpot_nest/main.mo:446.14-446.19: warning [M0194], unused identifier error (delete or rename to wildcard `_` or `_error`)
+/Polyglot.fi/src/jackpot_nest/main.mo:553.18-553.23: warning [M0194], unused identifier error (delete or rename to wildcard `_` or `_error`)
+/Polyglot.fi/src/jackpot_nest/main.mo:608.17-608.20: warning [M0194], unused identifier msg (delete or rename to wildcard `_` or `_msg`)
+/Polyglot.fi/src/jackpot_nest/main.mo:636.17-636.20: warning [M0194], unused identifier msg (delete or rename to wildcard `_` or `_msg`)
+
+Building canister 'ckusdc_ledger'.
+WARN: /Polyglot.fi/src/ckusdc_ledger/main.mo:65.11-65.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/ckusdc_ledger/main.mo:78.11-78.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/ckusdc_ledger/main.mo:49.15-49.27: warning [M0194], unused identifier BASIS_POINTS (delete or rename to wildcard `_` or `_BASIS_POINTS`)
+/Polyglot.fi/src/ckusdc_ledger/main.mo:56.15-56.29: warning [M0194], unused identifier TOTAL_FEE_RATE (delete or rename to wildcard `_` or `_TOTAL_FEE_RATE`)
+/Polyglot.fi/src/ckusdc_ledger/main.mo:58.15-58.39: warning [M0194], unused identifier platformProfitsPrincipal (delete or rename to wildcard `_` or `_platformProfitsPrincipal`)
+/Polyglot.fi/src/ckusdc_ledger/main.mo:129.9-129.22: warning [M0194], unused identifier platformShare (delete or rename to wildcard `_` or `_platformShare`)
+
+Building canister 'analytics_canister'.
+WARN: /Polyglot.fi/src/analytics_canister/main.mo:131.54-131.71: warning [M0155], operator may trap for inferred type
+  Nat
+/Polyglot.fi/src/analytics_canister/main.mo:357.50-357.65: warning [M0155], operator may trap for inferred type
+  Nat
+/Polyglot.fi/src/analytics_canister/main.mo:94.11-94.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/analytics_canister/main.mo:95.11-95.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/analytics_canister/main.mo:96.11-96.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/analytics_canister/main.mo:97.11-97.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/analytics_canister/main.mo:98.11-98.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/analytics_canister/main.mo:101.25-101.39: warning [M0194], unused identifier userPortfolios (delete or rename to wildcard `_` or `_userPortfolios`)
+/Polyglot.fi/src/analytics_canister/main.mo:104.25-104.42: warning [M0194], unused identifier crossChainIndexer (delete or rename to wildcard `_` or `_crossChainIndexer`)
+
+Building canister 'polyflow'.
+WARN: /Polyglot.fi/src/polyflow/main.mo:107.11-107.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/polyflow/main.mo:111.11-111.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/polyflow/main.mo:112.11-112.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/polyflow/main.mo:113.11-113.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/polyflow/main.mo:114.11-114.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/polyflow/main.mo:117.25-117.37: warning [M0194], unused identifier STAKER_SHARE (delete or rename to wildcard `_` or `_STAKER_SHARE`)
+/Polyglot.fi/src/polyflow/main.mo:119.25-119.39: warning [M0194], unused identifier PLATFORM_SHARE (delete or rename to wildcard `_` or `_PLATFORM_SHARE`)
+/Polyglot.fi/src/polyflow/main.mo:217.14-217.19: warning [M0194], unused identifier error (delete or rename to wildcard `_` or `_error`)
+/Polyglot.fi/src/polyflow/main.mo:324.18-324.23: warning [M0194], unused identifier error (delete or rename to wildcard `_` or `_error`)
+
+Building canister 'poly_token_canister'.
+WARN: /Polyglot.fi/src/poly_token_canister/main.mo:12.13-12.19: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/poly_token_canister/main.mo:15.13-15.19: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/poly_token_canister/main.mo:16.13-16.19: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/poly_token_canister/main.mo:17.13-17.19: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/poly_token_canister/main.mo:18.13-18.19: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/poly_token_canister/main.mo:19.13-19.19: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/poly_token_canister/main.mo:63.13-63.19: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/poly_token_canister/main.mo:64.13-64.19: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/poly_token_canister/main.mo:65.13-65.19: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/poly_token_canister/main.mo:66.13-66.19: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/poly_token_canister/main.mo:67.13-67.19: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/poly_token_canister/main.mo:70.13-70.19: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/poly_token_canister/main.mo:71.13-71.19: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/poly_token_canister/main.mo:72.13-72.19: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/poly_token_canister/main.mo:75.13-75.19: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/poly_token_canister/main.mo:88.13-88.19: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/poly_token_canister/main.mo:91.13-91.19: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/poly_token_canister/main.mo:92.13-92.19: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/poly_token_canister/main.mo:6.8-6.13: warning [M0194], unused identifier Float (delete or rename to wildcard `_` or `_Float`)
+/Polyglot.fi/src/poly_token_canister/main.mo:15.24-15.35: warning [M0194], unused identifier LAUNCH_TIME (delete or rename to wildcard `_` or `_LAUNCH_TIME`)
+/Polyglot.fi/src/poly_token_canister/main.mo:16.24-16.41: warning [M0194], unused identifier YEAR_1_ALLOCATION (delete or rename to wildcard `_` or `_YEAR_1_ALLOCATION`)
+/Polyglot.fi/src/poly_token_canister/main.mo:17.24-17.43: warning [M0194], unused identifier YEAR_IN_NANOSECONDS (delete or rename to wildcard `_` or `_YEAR_IN_NANOSECONDS`)
+/Polyglot.fi/src/poly_token_canister/main.mo:18.24-18.43: warning [M0194], unused identifier daoApprovedReleases (delete or rename to wildcard `_` or `_daoApprovedReleases`)
+/Polyglot.fi/src/poly_token_canister/main.mo:19.24-19.37: warning [M0194], unused identifier totalReleased (delete or rename to wildcard `_` or `_totalReleased`)
+/Polyglot.fi/src/poly_token_canister/main.mo:26.19-26.22: warning [M0194], unused identifier msg (delete or rename to wildcard `_` or `_msg`)
+/Polyglot.fi/src/poly_token_canister/main.mo:26.46-26.52: warning [M0194], unused identifier amount (delete or rename to wildcard `_` or `_amount`)
+
+Building canister 'website_builder_canister'.
+Building canister 'crosschain_indexer_canister'.
+WARN: /Polyglot.fi/src/crosschain_indexer_canister/chain_fusion.mo:49.18-49.36: warning [M0194], unused identifier bridgeICPToBitcoin (delete or rename to wildcard `_` or `_bridgeICPToBitcoin`)
+/Polyglot.fi/src/crosschain_indexer_canister/chain_fusion.mo:67.18-67.19: warning [M0194], unused identifier e (delete or rename to wildcard `_` or `_e`)
+/Polyglot.fi/src/crosschain_indexer_canister/chain_fusion.mo:86.18-86.36: warning [M0194], unused identifier bridgeBitcoinToICP (delete or rename to wildcard `_` or `_bridgeBitcoinToICP`)
+/Polyglot.fi/src/crosschain_indexer_canister/chain_fusion.mo:104.18-104.19: warning [M0194], unused identifier e (delete or rename to wildcard `_` or `_e`)
+/Polyglot.fi/src/crosschain_indexer_canister/chain_fusion.mo:141.18-141.19: warning [M0194], unused identifier e (delete or rename to wildcard `_` or `_e`)
+/Polyglot.fi/src/crosschain_indexer_canister/chain_fusion.mo:178.18-178.19: warning [M0194], unused identifier e (delete or rename to wildcard `_` or `_e`)
+/Polyglot.fi/src/crosschain_indexer_canister/chain_fusion.mo:215.18-215.19: warning [M0194], unused identifier e (delete or rename to wildcard `_` or `_e`)
+/Polyglot.fi/src/crosschain_indexer_canister/chain_fusion.mo:252.18-252.19: warning [M0194], unused identifier e (delete or rename to wildcard `_` or `_e`)
+/Polyglot.fi/src/crosschain_indexer_canister/chain_fusion.mo:271.18-271.33: warning [M0194], unused identifier getThresholdKey (delete or rename to wildcard `_` or `_getThresholdKey`)
+/Polyglot.fi/src/crosschain_indexer_canister/chain_fusion.mo:278.18-278.19: warning [M0194], unused identifier e (delete or rename to wildcard `_` or `_e`)
+/Polyglot.fi/src/crosschain_indexer_canister/chain_fusion.mo:298.36-298.38: warning [M0194], unused identifier id (delete or rename to wildcard `_` or `_id`)
+/Polyglot.fi/src/crosschain_indexer_canister/evm_rpc.mo:62.31-62.43: warning [M0194], unused identifier tokenAddress (delete or rename to wildcard `_` or `_tokenAddress`)
+/Polyglot.fi/src/crosschain_indexer_canister/evm_rpc.mo:67.35-67.47: warning [M0194], unused identifier tokenAddress (delete or rename to wildcard `_` or `_tokenAddress`)
+/Polyglot.fi/src/crosschain_indexer_canister/main.mo:64.13-64.19: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/crosschain_indexer_canister/main.mo:60.27-60.38: warning [M0194], unused identifier lastICPScan (delete or rename to wildcard `_` or `_lastICPScan`)
+/Polyglot.fi/src/crosschain_indexer_canister/main.mo:378.18-378.19: warning [M0194], unused identifier e (delete or rename to wildcard `_` or `_e`)
+/Polyglot.fi/src/crosschain_indexer_canister/main.mo:426.18-426.19: warning [M0194], unused identifier e (delete or rename to wildcard `_` or `_e`)
+
+Building canister 'zenslots'.
+WARN: /Polyglot.fi/src/zenslots/main.mo:91.15-91.31: warning [M0194], unused identifier CREATOR_FEE_RATE (delete or rename to wildcard `_` or `_CREATOR_FEE_RATE`)
+/Polyglot.fi/src/zenslots/main.mo:144.19-144.23: warning [M0194], unused identifier txId (delete or rename to wildcard `_` or `_txId`)
+/Polyglot.fi/src/zenslots/main.mo:158.14-158.19: warning [M0194], unused identifier error (delete or rename to wildcard `_` or `_error`)
+/Polyglot.fi/src/zenslots/main.mo:202.9-202.22: warning [M0194], unused identifier feePercentage (delete or rename to wildcard `_` or `_feePercentage`)
+/Polyglot.fi/src/zenslots/main.mo:255.19-255.26: warning [M0194], unused identifier betTxId (delete or rename to wildcard `_` or `_betTxId`)
+/Polyglot.fi/src/zenslots/main.mo:305.21-305.25: warning [M0194], unused identifier txId (delete or rename to wildcard `_` or `_txId`)
+/Polyglot.fi/src/zenslots/main.mo:316.11-316.29: warning [M0194], unused identifier distributionResult (delete or rename to wildcard `_` or `_distributionResult`)
+/Polyglot.fi/src/zenslots/main.mo:319.14-319.19: warning [M0194], unused identifier error (delete or rename to wildcard `_` or `_error`)
+/Polyglot.fi/src/zenslots/main.mo:377.17-377.20: warning [M0194], unused identifier msg (delete or rename to wildcard `_` or `_msg`)
+
+Building canister 'cksol_ledger'.
+Building canister 'funnai_token_canister'.
+Building canister 'ckbtc_ledger'.
+WARN: /Polyglot.fi/src/ckbtc_ledger/main.mo:65.11-65.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/ckbtc_ledger/main.mo:78.11-78.17: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/ckbtc_ledger/main.mo:49.15-49.27: warning [M0194], unused identifier BASIS_POINTS (delete or rename to wildcard `_` or `_BASIS_POINTS`)
+/Polyglot.fi/src/ckbtc_ledger/main.mo:56.15-56.29: warning [M0194], unused identifier TOTAL_FEE_RATE (delete or rename to wildcard `_` or `_TOTAL_FEE_RATE`)
+/Polyglot.fi/src/ckbtc_ledger/main.mo:58.15-58.39: warning [M0194], unused identifier platformProfitsPrincipal (delete or rename to wildcard `_` or `_platformProfitsPrincipal`)
+/Polyglot.fi/src/ckbtc_ledger/main.mo:129.9-129.22: warning [M0194], unused identifier platformShare (delete or rename to wildcard `_` or `_platformShare`)
+
+Building canister 'token_indexer_canister'.
+WARN: /Polyglot.fi/src/token_indexer_canister/main.mo:29.13-29.19: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+
+Building canister 'polyglot_bitcoin_canister'.
+WARN: /Polyglot.fi/src/polyglot_bitcoin_canister/main.mo:409.63-409.95: warning [M0155], operator may trap for inferred type
+  Nat
+/Polyglot.fi/src/polyglot_bitcoin_canister/main.mo:490.40-490.69: warning [M0155], operator may trap for inferred type
+  Nat
+/Polyglot.fi/src/polyglot_bitcoin_canister/main.mo:246.13-246.19: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/polyglot_bitcoin_canister/main.mo:253.13-253.19: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/polyglot_bitcoin_canister/main.mo:254.13-254.19: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/polyglot_bitcoin_canister/main.mo:5.8-5.12: warning [M0194], unused identifier Iter (delete or rename to wildcard `_` or `_Iter`)
+/Polyglot.fi/src/polyglot_bitcoin_canister/main.mo:11.8-11.14: warning [M0194], unused identifier Buffer (delete or rename to wildcard `_` or `_Buffer`)
+/Polyglot.fi/src/polyglot_bitcoin_canister/main.mo:269.9-269.27: warning [M0194], unused identifier optimization_level (delete or rename to wildcard `_` or `_optimization_level`)
+/Polyglot.fi/src/polyglot_bitcoin_canister/main.mo:292.28-292.33: warning [M0194], unused identifier error (delete or rename to wildcard `_` or `_error`)
+/Polyglot.fi/src/polyglot_bitcoin_canister/main.mo:296.18-296.19: warning [M0194], unused identifier e (delete or rename to wildcard `_` or `_e`)
+/Polyglot.fi/src/polyglot_bitcoin_canister/main.mo:323.18-323.19: warning [M0194], unused identifier e (delete or rename to wildcard `_` or `_e`)
+/Polyglot.fi/src/polyglot_bitcoin_canister/main.mo:371.9-371.15: warning [M0194], unused identifier inputs (delete or rename to wildcard `_` or `_inputs`)
+/Polyglot.fi/src/polyglot_bitcoin_canister/main.mo:372.9-372.16: warning [M0194], unused identifier outputs (delete or rename to wildcard `_` or `_outputs`)
+/Polyglot.fi/src/polyglot_bitcoin_canister/main.mo:403.9-403.15: warning [M0194], unused identifier inputs (delete or rename to wildcard `_` or `_inputs`)
+/Polyglot.fi/src/polyglot_bitcoin_canister/main.mo:404.9-404.16: warning [M0194], unused identifier outputs (delete or rename to wildcard `_` or `_outputs`)
+/Polyglot.fi/src/polyglot_bitcoin_canister/main.mo:439.20-439.28: warning [M0194], unused identifier key_pair (delete or rename to wildcard `_` or `_key_pair`)
+/Polyglot.fi/src/polyglot_bitcoin_canister/main.mo:456.9-456.23: warning [M0194], unused identifier bitcoin_amount (delete or rename to wildcard `_` or `_bitcoin_amount`)
+/Polyglot.fi/src/polyglot_bitcoin_canister/main.mo:458.9-458.20: warning [M0194], unused identifier beneficiary (delete or rename to wildcard `_` or `_beneficiary`)
+/Polyglot.fi/src/polyglot_bitcoin_canister/main.mo:707.9-707.18: warning [M0194], unused identifier recipient (delete or rename to wildcard `_` or `_recipient`)
+
+Building canister 'ai_canister'.
+WARN: /Polyglot.fi/src/ai_canister/voice_to_blockchain_deployer.mo:100.13-100.19: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/ai_canister/voice_to_blockchain_deployer.mo:101.13-101.19: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/ai_canister/voice_to_blockchain_deployer.mo:102.13-102.19: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/ai_canister/voice_to_blockchain_deployer.mo:103.13-103.19: warning [M0218], redundant `stable` keyword, this declaration is implicitly stable
+/Polyglot.fi/src/ai_canister/voice_to_blockchain_deployer.mo:203.50-203.56: warning [M0194], unused identifier userId (delete or rename to wildcard `_` or `_userId`)
+/Polyglot.fi/src/ai_canister/voice_to_blockchain_deployer.mo:298.18-298.19: warning [M0194], unused identifier e (delete or rename to wildcard `_` or `_e`)
+/Polyglot.fi/src/ai_canister/voice_to_blockchain_deployer.mo:357.18-357.19: warning [M0194], unused identifier e (delete or rename to wildcard `_` or `_e`)
+/Polyglot.fi/src/ai_canister/voice_to_blockchain_deployer.mo:368.51-368.60: warning [M0194], unused identifier audioData (delete or rename to wildcard `_` or `_audioData`)
+/Polyglot.fi/src/ai_canister/voice_to_blockchain_deployer.mo:377.34-377.46: warning [M0194], unused identifier speechResult (delete or rename to wildcard `_` or `_speechResult`)
+/Polyglot.fi/src/ai_canister/voice_to_blockchain_deployer.mo:462.41-462.45: warning [M0194], unused identifier plan (delete or rename to wildcard `_` or `_plan`)
+/Polyglot.fi/src/ai_canister/voice_to_blockchain_deployer.mo:491.42-491.57: warning [M0194], unused identifier contractAddress (delete or rename to wildcard `_` or `_contractAddress`)
+/Polyglot.fi/src/ai_canister/voice_to_blockchain_deployer.mo:496.50-496.62: warning [M0194], unused identifier speechResult (delete or rename to wildcard `_` or `_speechResult`)
+/Polyglot.fi/src/ai_canister/voice_to_blockchain_deployer.mo:496.127-496.143: warning [M0194], unused identifier existingContract (delete or rename to wildcard `_` or `_existingContract`)
+/Polyglot.fi/src/ai_canister/voice_to_blockchain_deployer.mo:510.109-510.127: warning [M0194], unused identifier modificationIntent (delete or rename to wildcard `_` or `_modificationIntent`)
+/Polyglot.fi/src/ai_canister/voice_to_blockchain_deployer.mo:521.49-521.50: warning [M0194], unused identifier v (delete or rename to wildcard `_` or `_v`)
+
+[31mError: (B[mFailed while trying to build all canisters.
+[33mCaused by: (B[mThe post-build step failed for canister 'houma-xiaaa-aaaan-qz5xq-cai' (poly_frontend_canister)
+[33mCaused by: (B[mFailed to build frontend for network 'ic'.
+[33mCaused by: (B[mThe command 'cd "/Polyglot.fi" && CANISTER_CANDID_PATH="/Polyglot.fi/.dfx/ic/canisters/poly_frontend_canister/assetstorage.did" CANISTER_CANDID_PATH_NFT_MARKETPLACE_CANISTER="/Polyglot.fi/.dfx/ic/canisters/nft_marketplace_canister/nft_marketplace_canister.did" CANISTER_CANDID_PATH_POLYART="/Polyglot.fi/.dfx/ic/canisters/PolyArt/PolyArt.did" CANISTER_CANDID_PATH_POLY_WALLET_CANISTER="/Polyglot.fi/.dfx/ic/canisters/poly_wallet_canister/poly_wallet_canister.did" CANISTER_CANDID_PATH_WISEMANGOVERN_CANISTER="/Polyglot.fi/.dfx/ic/canisters/wisemangovern_canister/wisemangovern_canister.did" CANISTER_CANDID_PATH_ZENLAUNCH="/Polyglot.fi/.dfx/ic/canisters/Zenlaunch/Zenlaunch.did" CANISTER_CANDID_PATH_ZENSWAP="/Polyglot.fi/.dfx/ic/canisters/Zenswap/Zenswap.did" CANISTER_ID="houma-xiaaa-aaaan-qz5xq-cai" CANISTER_ID_AI_CANISTER="sjfbb-7iaaa-aaaan-qz6hq-cai" CANISTER_ID_ANALYTICS_CANISTER="gr47x-uqaaa-aaaan-qz5ta-cai" CANISTER_ID_CKBTC_LEDGER="gw5zd-ziaaa-aaaan-qz5tq-cai" CANISTER_ID_CKETH_LEDGER="h3t5n-waaaa-aaaan-qz5ua-cai" CANISTER_ID_CKSOL_LEDGER="h4s3z-3yaaa-aaaan-qz5uq-cai" CANISTER_ID_CKUSDC_LEDGER="hvrqf-nqaaa-aaaan-qz5va-cai" CANISTER_ID_CROSSCHAIN_INDEXER_CANISTER="hsqwr-aiaaa-aaaan-qz5vq-cai" CANISTER_ID_FUNNAI_TOKEN_CANISTER="hhxh4-baaaa-aaaan-qz5wa-cai" CANISTER_ID_JACKPOT_NEST="hawbi-myaaa-aaaan-qz5wq-cai" CANISTER_ID_NFT_MARKETPLACE_CANISTER="hjvku-2qaaa-aaaan-qz5xa-cai" CANISTER_ID_POLYART="vzfue-giaaa-aaaao-a4oya-cai" CANISTER_ID_POLYFLOW="qtzj5-byaaa-aaaan-qz6iq-cai" CANISTER_ID_POLYGLOT_BITCOIN_CANISTER="qb76e-niaaa-aaaan-qz6lq-cai" CANISTER_ID_POLY_FRONTEND_CANISTER="houma-xiaaa-aaaan-qz5xq-cai" CANISTER_ID_POLY_TOKEN_CANISTER="xn3rq-diaaa-aaaao-a4owa-cai" CANISTER_ID_POLY_WALLET_CANISTER="ftjci-eaaaa-aaaan-qz5ya-cai" CANISTER_ID_TOKEN_INDEXER_CANISTER="fuie4-jyaaa-aaaan-qz5yq-cai" CANISTER_ID_WEBSITE_BUILDER_CANISTER="quypj-maaaa-aaaan-qz6ia-cai" CANISTER_ID_WISEMANGOVERN_CANISTER="rqva3-vaaaa-aaaan-qz6oa-cai" CANISTER_ID_ZENLAUNCH="g76s7-paaaa-aaaan-qz5sa-cai" CANISTER_ID_ZENSLOTS="f5lpa-7qaaa-aaaan-qz5za-cai" CANISTER_ID_ZENSWAP="gy7ul-cyaaa-aaaan-qz5sq-cai" DFX_NETWORK="ic" DFX_VERSION="0.29.0" NODE_ENV="production" "npm" "run" "build"' failed with exit status 'exit status: 1'.
+Stdout:
+
+Stderr:
+npm error Missing script: "build"
+npm error
+npm error To see a list of scripts, run:
+npm error   npm run
+npm error A complete log of this run can be found in: /root/.npm/_logs/2025-09-11T12_33_56_244Z-debug-0.log
+
+[0;32m✅ Build verification passed[0m
+[0;34m🚀 Deploying wisemangovern_canister...[0m
+[31mError: (B[mFailed to create AgentEnvironment.
+[33mCaused by: (B[mFailed to create AgentEnvironment for network 'ic'.
+[33mCaused by: (B[mFailed to load identity
+[33mCaused by: (B[mFailed to instantiate identity
+[33mCaused by: (B[mFailed to load PEM
+[33mCaused by: (B[mFailed to load PEM file from file
+[33mCaused by: (B[mFailed to decrypt PEM file at /root/.config/dfx/identity/builder_v2/identity.pem.encrypted
+[33mCaused by: (B[mFailed to read user input
+[33mCaused by: (B[mIO error: not a terminal
+[33mCaused by: (B[mnot a terminal
+[0;31m❌ wisemangovern_canister deployment verification failed[0m
+[0;31m❌ Critical canister wisemangovern_canister failed. Stopping deployment.[0m
+[0;31m🔄 INITIATING EMERGENCY ROLLBACK...[0m
+[1;33m📦 Restoring from backup: ./backups/mainnet_deployment_20250911_073206[0m
+[0;32m✅ Source files restored[0m
+[1;33m⚠️  Manual canister state recovery may be needed[0m

@@ -1,0 +1,12 @@
+[package]
+name = "nft_marketplace_canister"
+version = "3.0.0"
+description = "NFT marketplace with multi-chain payments for Polyglot.fi"
+authors = ["Polyglot.fi Team <team@polyglot.fi>"]
+
+[dependencies]
+icrc1-mo = "0.0.16"
+icrc2-mo = "0.0.17"
+icrc7-mo = "0.5.0"
+icrc37-mo = "0.5.1"
+account = "1.0.1"

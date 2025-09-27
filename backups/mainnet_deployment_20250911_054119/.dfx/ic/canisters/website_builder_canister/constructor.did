@@ -1,0 +1,49 @@
+type Website = 
+ record {
+   createdAt: int;
+   domain: text;
+   html: text;
+   id: text;
+   name: text;
+   owner: principal;
+   updatedAt: int;
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok: text;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok: record {
+         price: text;
+         transactionId: text;
+         vpsId: text;
+       };
+ };
+service : {
+  createWebsite: (name: text, domain: text, html: text) -> (Result_1);
+  deployWebsite: (websiteId: text, plan: text) -> (Result);
+  getWebsite: (websiteId: text) -> (opt Website) query;
+  http_request: (request:
+   record {
+     body: vec nat8;
+     headers: vec record {
+                    text;
+                    text;
+                  };
+     method: text;
+     url: text;
+   }) ->
+   (record {
+      body: vec nat8;
+      headers: vec record {
+                     text;
+                     text;
+                   };
+      status_code: nat16;
+      streaming_strategy: opt record {callback: func () -> ();};
+    }) query;
+  listWebsites: () -> (vec Website) query;
+}

@@ -1,8 +1,55 @@
 #!/bin/bash
 
 # 🌟 COMPLETE REVOLUTIONARY ECOSYSTEM DEPLOYMENT
-# Deploy all 12 revolutionary systems in the greatest wallet ever made
+# Deploy all 13 revolutionary systems in the greatest wallet ever made
 # Date: September 10, 2025
+
+echo "🌟 =================================================="
+echo "🏆 DEPLOYING COMPLETE REVOLUTIONARY ECOSYSTEM!"
+echo "🌟 =================================================="
+echo ""
+
+set -e
+
+# Configuration
+NETWORK=${1:-ic}
+BASE_DIR="/Polyglot.fi"
+DIST_DIR="$BASE_DIR/src/poly_frontend_canister/dist"
+BACKUP_DIR="$BASE_DIR/backups/complete-revolution-$(date +%Y%m%d-%H%M%S)"
+LOG_FILE="$BASE_DIR/logs/complete-deployment-$(date +%Y%m%d-%H%M%S).log"
+
+# Create directories
+mkdir -p "$BACKUP_DIR" "$(dirname "$LOG_FILE")"
+exec > >(tee -a "$LOG_FILE") 2>&1
+
+# Revolutionary Systems Checklist - UPDATED COMPLETE LIST
+declare -A REVOLUTION_SYSTEMS=(
+    [0]="Universal NFT Marketplace Revolution"
+    [1]="Universal Domain Marketplace" 
+    [2]="ZenSwap 34-DEX Integration"
+    [3]="Multi-Chain Wallet Revolution"
+    [4]="Bitcoin L2 Ecosystem"
+    [5]="ZK Rollups Integration"
+    [6]="Enterprise Blockchain Support"
+    [7]="Multilingual Voice AI System"
+    [8]="Advanced Portfolio Analytics"
+    [9]="Super Cool Staking System"
+    [10]="Long/Short Betting System"
+    [11]="Grandiose UI/UX Revolution"
+    [12]="Revolutionary Gaming Platform"
+    [13]="Advanced Voice Domains System"
+    [14]="ZenLaunch Launchpad Platform"
+    [15]="Universal Domain Creator"
+    [16]="Bitcoin Legend Celebrity Pages"
+    [17]="Domain Registry & Management"
+    [18]="Voice Deployment System"
+    [19]="ZenPay Payment Gateway"
+    [20]="ZenStake Universal Staking"
+    [21]="Bitcoin Archaeology Museum"
+    [22]="Streaming Bitcoin Economy"
+    [23]="Carbon Negative Bitcoin"
+    [24]="Authentic Ordinal Collection"
+)
 
 echo "🌟 =================================================="
 echo "🏆 DEPLOYING COMPLETE REVOLUTIONARY ECOSYSTEM!"
@@ -73,6 +120,35 @@ if [ -f "$WALLET_FILE" ]; then
     fi
 else
     echo "   ❌ Revolutionary Wallet: NOT FOUND"
+    ((validation_errors++))
+fi
+
+# Check Universal NFT Marketplace (Revolutionary OpenSea Killer)
+UNIVERSAL_MARKETPLACE_FILE="$DIST_DIR/revolutionary-marketplace.html"
+if [ -f "$UNIVERSAL_MARKETPLACE_FILE" ]; then
+    universal_marketplace_lines=$(wc -l < "$UNIVERSAL_MARKETPLACE_FILE")
+    if [ $universal_marketplace_lines -gt 1500 ]; then
+        echo "   ✅ Universal NFT Marketplace: $universal_marketplace_lines lines (REVOLUTIONARY SCALE)"
+        # Check for UniversalMarketplace class
+        if grep -q "class UniversalMarketplace" "$UNIVERSAL_MARKETPLACE_FILE"; then
+            echo "   ✅ UniversalMarketplace Class: FOUND"
+        else
+            echo "   ⚠️  UniversalMarketplace Class: NOT FOUND"
+            ((validation_errors++))
+        fi
+        # Check for universal filter system
+        if grep -q "universal-filter-bar" "$UNIVERSAL_MARKETPLACE_FILE"; then
+            echo "   ✅ Universal Filter System: ACTIVE"
+        else
+            echo "   ⚠️  Universal Filter System: NOT FOUND"
+            ((validation_errors++))
+        fi
+    else
+        echo "   ⚠️  Universal NFT Marketplace: $universal_marketplace_lines lines (may be incomplete)"
+        ((validation_errors++))
+    fi
+else
+    echo "   ❌ Universal NFT Marketplace: NOT FOUND"
     ((validation_errors++))
 fi
 

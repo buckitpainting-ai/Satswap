@@ -1,0 +1,45 @@
+// Version: 1.0.0
+type Result__615207661<Ok, Err> = {#err : Err; #ok : Ok};
+type StakingPosition__391190981 =
+  {
+    lastRewardCalculation : Int;
+    originalAmount : Nat;
+    originalToken : Text;
+    polyEquivalent : Nat;
+    stakingStartTime : Int;
+    stakingTier : StakingTier__459964443;
+    totalRewards : Nat;
+    user : Principal
+  };
+type StakingTier__459964443 = {#Aggressive; #Balanced; #Conservative};
+actor {
+  stable var jackpotThreshold : Nat;
+  stable var polyFlowUsers : Nat;
+  stable polyPurchaseSystem :
+    actor {
+      buyPolyWithToken :
+        shared (Principal, Nat, Nat) ->
+          async
+            Result__615207661<{
+                                ckbtcToTreasury : Nat;
+                                polyReceived : Nat;
+                                txId : Nat
+                              }, Text>;
+      getPolyQuote :
+        shared (Principal, Nat) -> async Result__615207661<Nat, Text>
+    };
+  stable var polyflowEmergencyPause : Bool;
+  stable var polyflowLaunchTime : Int;
+  stable var polyflowTotalRewardsDistributed : Nat;
+  stable var polyflowTotalUsersServed : Nat;
+  stable var polyflowTotalValueLocked : Nat;
+  stable var profitsReserve : Nat;
+  stable var stakingPositionsEntries :
+    [(Principal, [StakingPosition__391190981])];
+  stable var totalDeposits : Nat;
+  stable var totalManagementFees : Nat;
+  stable var totalPayouts : Nat;
+  stable var totalPolyRewards : Nat;
+  stable var totalPolyStaked : Nat;
+  stable var totalProfitsDistributed : Nat
+};

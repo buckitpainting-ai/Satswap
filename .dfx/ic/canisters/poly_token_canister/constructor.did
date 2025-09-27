@@ -37,7 +37,7 @@ type Account =
    subaccount: opt blob;
  };
 service : {
-  daoReleaseTokens: (amount: nat) -> (Result);
+  daoReleaseTokens: (_amount: nat) -> (Result);
   getFee: (amount: nat) -> (nat) query;
   getProfitsPrincipal: () -> (principal) query;
   icrc1_balance_of: (account: Account) -> (nat) query;

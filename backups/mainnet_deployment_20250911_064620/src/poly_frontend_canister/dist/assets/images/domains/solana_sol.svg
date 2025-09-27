@@ -1,0 +1,61 @@
+<svg width="400" height="400" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="solGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#00FFA3;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#DC1FFF;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#9945FF;stop-opacity:1" />
+    </linearGradient>
+    <filter id="solGlow">
+      <feGaussianBlur stdDeviation="5" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="400" height="400" fill="#1A1A2E"/>
+  
+  <!-- Solana speed lines -->
+  <path d="M50 150 Q200 100 350 150" stroke="url(#solGrad)" stroke-width="3" fill="none" opacity="0.4"/>
+  <path d="M50 200 Q200 150 350 200" stroke="url(#solGrad)" stroke-width="4" fill="none" opacity="0.6"/>
+  <path d="M50 250 Q200 200 350 250" stroke="url(#solGrad)" stroke-width="3" fill="none" opacity="0.4"/>
+  
+  <!-- Central Solana symbol inspired design -->
+  <circle cx="200" cy="200" r="90" fill="url(#solGrad)" opacity="0.8" filter="url(#solGlow)"/>
+  
+  <!-- Abstract "S" for Solana -->
+  <path d="M160 170 Q200 150 240 170 Q200 190 160 210 Q200 230 240 210 Q200 250 160 230" 
+        stroke="#1A1A2E" stroke-width="8" fill="none" stroke-linecap="round"/>
+  
+  <!-- Speed accent lines -->
+  <path d="M130 180 L180 160" stroke="#00FFA3" stroke-width="4" opacity="0.7"/>
+  <path d="M220 160 L270 180" stroke="#DC1FFF" stroke-width="4" opacity="0.7"/>
+  <path d="M130 220 L180 240" stroke="#9945FF" stroke-width="4" opacity="0.7"/>
+  <path d="M220 240 L270 220" stroke="#00FFA3" stroke-width="4" opacity="0.7"/>
+  
+  <!-- Outer energy rings -->
+  <circle cx="200" cy="200" r="160" fill="none" stroke="url(#solGrad)" stroke-width="4" opacity="0.3"/>
+  <circle cx="200" cy="200" r="130" fill="none" stroke="url(#solGrad)" stroke-width="2" opacity="0.5"/>
+  
+  <!-- Domain text -->
+  <text x="200" y="330" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="url(#solGrad)" text-anchor="middle">SOLANA.SOL</text>
+  
+  <!-- Ultimate label -->
+  <text x="200" y="355" font-family="Arial, sans-serif" font-size="14" fill="#00FFA3" text-anchor="middle" opacity="0.8">ULTIMATE SOLANA DOMAIN</text>
+  
+  <!-- Animated particles -->
+  <circle cx="100" cy="80" r="3" fill="#00FFA3" opacity="0.8">
+    <animate attributeName="cy" values="80;120;80" dur="2s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="300" cy="100" r="3" fill="#DC1FFF" opacity="0.8">
+    <animate attributeName="cy" values="100;140;100" dur="2.5s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="80" cy="320" r="3" fill="#9945FF" opacity="0.8">
+    <animate attributeName="cy" values="320;280;320" dur="3s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="320" cy="300" r="3" fill="#00FFA3" opacity="0.8">
+    <animate attributeName="cy" values="300;260;300" dur="2.2s" repeatCount="indefinite"/>
+  </circle>
+</svg>

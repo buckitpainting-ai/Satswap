@@ -1,0 +1,10 @@
+[package]
+name = "ckbtc_ledger"
+version = "3.0.0"
+description = "Chain-key Bitcoin ledger for Polyglot.fi ecosystem"
+authors = ["Polyglot.fi Team <team@polyglot.fi>"]
+
+[dependencies]
+icrc1-mo = "0.0.16"
+icrc2-mo = "0.0.17"
+account = "1.0.1"

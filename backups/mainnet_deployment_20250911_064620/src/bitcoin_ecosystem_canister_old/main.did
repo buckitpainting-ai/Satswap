@@ -1,0 +1,42 @@
+type ProjectCategory = variant {
+  Layer2;
+  Sidechain;
+  Fork;
+  Privacy;
+  Infrastructure;
+  DeFi;
+  Wrapped;
+  Lightning;
+  Ordinals;
+};
+
+type BitcoinProject = record {
+  id: text;
+  name: text;
+  symbol: text;
+  category: ProjectCategory;
+  description: text;
+  website: text;
+  marketCap: opt nat;
+  isActive: bool;
+  launchDate: text;
+  features: vec text;
+};
+
+type ProjectStats = record {
+  totalProjects: nat;
+  activeProjects: nat;
+  categoryCounts: vec record { ProjectCategory; nat };
+  lastUpdated: int;
+};
+
+service : {
+  getAllProjects: () -> (vec BitcoinProject);
+  getProjectsByCategory: (ProjectCategory) -> (vec BitcoinProject);
+  getProject: (text) -> (opt BitcoinProject);
+  getStats: () -> (ProjectStats);
+  addProject: (BitcoinProject) -> (variant { ok: text; err: text });
+  updateProject: (text, BitcoinProject) -> (variant { ok: text; err: text });
+  searchProjects: (text) -> (vec BitcoinProject);
+  health: () -> (text);
+}

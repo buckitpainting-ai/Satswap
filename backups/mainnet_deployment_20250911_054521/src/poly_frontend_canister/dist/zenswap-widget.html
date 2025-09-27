@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZenSwap Widget - Embeddable DeFi Trading</title>
+  
+  <style>
+    /* Widget Reset and Base Styles */
+    .zenswap-widget * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    .zenswap-widget {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #0D0D0D 0%, #1A1A1A 100%);
+      border: 1px solid rgba(0, 167, 212, 0.3);
+      border-radius: 16px;
+      padding: 20px;
+      color: #ffffff;
+      width: 100%;
+      max-width: 400px;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    /* Widget Header */
+    .widget-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(0, 167, 212, 0.2);
+    }
+    
+    .widget-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .widget-logo {
+      font-size: 20px;
+      animation: pulse 2s infinite;
+    }
+    
+    .widget-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #00A7D4;
+    }
+    
+    .widget-status {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: #10B981;
+    }
+    
+    /* Swap Interface */
+    .swap-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .token-input {
+      background: rgba(0, 167, 212, 0.05);
+      border: 1px solid rgba(0, 167, 212, 0.2);
+      border-radius: 12px;
+      padding: 16px;
+      position: relative;
+    }
+    
+    .token-input-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    
+    .input-label {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.7);
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+    
+    .balance {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.5);
+    }
+    
+    .token-input-main {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .amount-input {
+      flex: 1;
+      background: none;
+      border: none;
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 600;
+      outline: none;
+    }
+    
+    .amount-input::placeholder {
+      color: rgba(255, 255, 255, 0.3);
+    }
+    
+    .token-select {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 167, 212, 0.1);
+      border: 1px solid rgba(0, 167, 212, 0.3);
+      border-radius: 8px;
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    .token-select:hover {
+      background: rgba(0, 167, 212, 0.15);
+    }
+    
+    .token-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #00A7D4, #0066CC);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+    
+    .token-symbol {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    
+    .token-arrow {
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.5);
+    }
+    
+    /* Swap Arrow */
+    .swap-arrow {
+      display: flex;
+      justify-content: center;
+      position: relative;
+      margin: -6px 0;
+    }
+    
+    .swap-arrow-btn {
+      background: rgba(0, 167, 212, 0.1);
+      border: 1px solid rgba(0, 167, 212, 0.3);
+      border-radius: 8px;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 14px;
+      z-index: 2;
+      position: relative;
+    }
+    
+    .swap-arrow-btn:hover {
+      background: rgba(0, 167, 212, 0.2);
+      transform: rotate(180deg);
+    }
+    
+    /* Quote Display */
+    .quote-display {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 8px;
+      padding: 12px;
+      margin: 12px 0;
+      font-size: 14px;
+    }
+    
+    .quote-rate {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    
+    .quote-label {
+      color: rgba(255, 255, 255, 0.7);
+    }
+    
+    .quote-value {
+      color: #10B981;
+      font-weight: 600;
+    }
+    
+    .quote-details {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.5);
+      display: flex;
+      justify-content: space-between;
+    }
+    
+    /* Swap Button */
+    .swap-button {
+      background: linear-gradient(135deg, #00A7D4 0%, #0066CC 100%);
+      border: none;
+      border-radius: 12px;
+      padding: 16px;
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .swap-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0, 167, 212, 0.4);
+    }
+    
+    .swap-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    /* Widget Footer */
+    .widget-footer {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(0, 167, 212, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.4);
+    }
+    
+    .powered-by {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    
+    .dex-count {
+      background: rgba(0, 167, 212, 0.1);
+      border-radius: 4px;
+      padding: 2px 6px;
+      color: #00A7D4;
+    }
+    
+    /* Loading States */
+    .loading {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+    
+    .loading-spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(0, 167, 212, 0.3);
+      border-top: 2px solid #00A7D4;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    /* Animations */
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    /* Responsive */
+    @media (max-width: 480px) {
+      .zenswap-widget {
+        padding: 16px;
+        border-radius: 12px;
+      }
+      
+      .amount-input {
+        font-size: 16px;
+      }
+      
+      .swap-button {
+        padding: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="zenswap-widget" id="zenswap-widget">
+    <!-- Widget Header -->
+    <div class="widget-header">
+      <div class="widget-brand">
+        <div class="widget-logo">⚡</div>
+        <div class="widget-title">ZenSwap</div>
+      </div>
+      <div class="widget-status">
+        <span>🟢</span>
+        <span>32 DEXs</span>
+      </div>
+    </div>
+    
+    <!-- Swap Interface -->
+    <div class="swap-container">
+      <!-- From Token -->
+      <div class="token-input">
+        <div class="token-input-header">
+          <span class="input-label">From</span>
+          <span class="balance">Balance: 0.00</span>
+        </div>
+        <div class="token-input-main">
+          <input type="text" class="amount-input" placeholder="0.0" id="from-amount" />
+          <div class="token-select" id="from-token">
+            <div class="token-icon">E</div>
+            <span class="token-symbol">ETH</span>
+            <span class="token-arrow">▼</span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Swap Arrow -->
+      <div class="swap-arrow">
+        <button class="swap-arrow-btn" id="swap-direction">
+          ↓
+        </button>
+      </div>
+      
+      <!-- To Token -->
+      <div class="token-input">
+        <div class="token-input-header">
+          <span class="input-label">To</span>
+          <span class="balance">Balance: 0.00</span>
+        </div>
+        <div class="token-input-main">
+          <input type="text" class="amount-input" placeholder="0.0" id="to-amount" readonly />
+          <div class="token-select" id="to-token">
+            <div class="token-icon">U</div>
+            <span class="token-symbol">USDC</span>
+            <span class="token-arrow">▼</span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Quote Display -->
+      <div class="quote-display" id="quote-display" style="display: none;">
+        <div class="quote-rate">
+          <span class="quote-label">Rate:</span>
+          <span class="quote-value" id="quote-rate">1 ETH = 2,500 USDC</span>
+        </div>
+        <div class="quote-details">
+          <span>Best price from <span id="best-dex">Uniswap V3</span></span>
+          <span>Fee: <span id="quote-fee">0.3%</span></span>
+        </div>
+      </div>
+      
+      <!-- Swap Button -->
+      <button class="swap-button" id="swap-button">
+        Connect Wallet
+      </button>
+    </div>
+    
+    <!-- Widget Footer -->
+    <div class="widget-footer">
+      <div class="powered-by">
+        <span>Powered by ZenSwap</span>
+        <div class="dex-count">32 DEXs • Uniswap Killer</div>
+      </div>
+      <a href="/trading.html" target="_blank" style="color: #00A7D4; text-decoration: none;">
+        Full App →
+      </a>
+    </div>
+  </div>
+
+  <script>
+    // Widget JavaScript
+    class ZenSwapWidget {
+      constructor(containerId, options = {}) {
+        this.container = document.getElementById(containerId);
+        this.options = {
+          theme: 'dark',
+          autoConnect: true,
+          showHeader: true,
+          showFooter: true,
+          defaultFromToken: 'ETH',
+          defaultToToken: 'USDC',
+          ...options
+        };
+        
+        this.isConnected = false;
+        this.fromAmount = 0;
+        this.toAmount = 0;
+        
+        this.init();
+      }
+      
+      init() {
+        this.bindEvents();
+        this.updateButtonState();
+        
+        if (this.options.autoConnect) {
+          setTimeout(() => this.checkWalletConnection(), 1000);
+        }
+      }
+      
+      bindEvents() {
+        // Amount input
+        const fromAmountInput = this.container.querySelector('#from-amount');
+        fromAmountInput?.addEventListener('input', (e) => {
+          this.fromAmount = parseFloat(e.target.value) || 0;
+          this.updateQuote();
+        });
+        
+        // Swap direction
+        const swapDirectionBtn = this.container.querySelector('#swap-direction');
+        swapDirectionBtn?.addEventListener('click', () => {
+          this.swapTokens();
+        });
+        
+        // Swap button
+        const swapButton = this.container.querySelector('#swap-button');
+        swapButton?.addEventListener('click', () => {
+          if (!this.isConnected) {
+            this.connectWallet();
+          } else {
+            this.executeSwap();
+          }
+        });
+        
+        // Token selectors (mock)
+        const tokenSelects = this.container.querySelectorAll('.token-select');
+        tokenSelects.forEach(select => {
+          select.addEventListener('click', () => {
+            this.showTokenSelector();
+          });
+        });
+      }
+      
+      async checkWalletConnection() {
+        // Mock wallet connection check
+        try {
+          // In real implementation, check for wallet connection
+          const isConnected = localStorage.getItem('wallet-connected') === 'true';
+          
+          if (isConnected) {
+            this.isConnected = true;
+            this.updateButtonState();
+            this.loadBalances();
+          }
+        } catch (error) {
+          console.log('No wallet found');
+        }
+      }
+      
+      async connectWallet() {
+        try {
+          this.setLoading(true);
+          
+          // Mock wallet connection
+          await new Promise(resolve => setTimeout(resolve, 1500));
+          
+          this.isConnected = true;
+          localStorage.setItem('wallet-connected', 'true');
+          
+          this.updateButtonState();
+          this.loadBalances();
+          
+          this.showNotification('Wallet connected successfully!', 'success');
+        } catch (error) {
+          this.showNotification('Failed to connect wallet', 'error');
+        } finally {
+          this.setLoading(false);
+        }
+      }
+      
+      async loadBalances() {
+        // Mock balance loading
+        const balances = this.container.querySelectorAll('.balance');
+        balances[0].textContent = 'Balance: 2.5 ETH';
+        balances[1].textContent = 'Balance: 1,250 USDC';
+      }
+      
+      async updateQuote() {
+        if (this.fromAmount <= 0) {
+          this.hideQuote();
+          return;
+        }
+        
+        try {
+          this.setLoading(true);
+          
+          // Mock quote fetching
+          await new Promise(resolve => setTimeout(resolve, 800));
+          
+          const rate = 2500; // Mock rate
+          this.toAmount = this.fromAmount * rate;
+          
+          const toAmountInput = this.container.querySelector('#to-amount');
+          toAmountInput.value = this.toAmount.toLocaleString();
+          
+          this.showQuote(rate);
+          
+        } catch (error) {
+          console.error('Failed to get quote:', error);
+          this.showNotification('Failed to get quote', 'error');
+        } finally {
+          this.setLoading(false);
+        }
+      }
+      
+      showQuote(rate) {
+        const quoteDisplay = this.container.querySelector('#quote-display');
+        const quoteRate = this.container.querySelector('#quote-rate');
+        const bestDex = this.container.querySelector('#best-dex');
+        const quoteFee = this.container.querySelector('#quote-fee');
+        
+        if (quoteDisplay) {
+          quoteRate.textContent = `1 ETH = ${rate.toLocaleString()} USDC`;
+          bestDex.textContent = ['Uniswap V3', 'SushiSwap', '1inch', 'Balancer'][Math.floor(Math.random() * 4)];
+          quoteFee.textContent = ['0.3%', '0.25%', '0.1%', '0.05%'][Math.floor(Math.random() * 4)];
+          
+          quoteDisplay.style.display = 'block';
+        }
+      }
+      
+      hideQuote() {
+        const quoteDisplay = this.container.querySelector('#quote-display');
+        if (quoteDisplay) {
+          quoteDisplay.style.display = 'none';
+        }
+      }
+      
+      swapTokens() {
+        // Swap from and to tokens
+        const fromToken = this.container.querySelector('#from-token');
+        const toToken = this.container.querySelector('#to-token');
+        const fromAmount = this.container.querySelector('#from-amount');
+        const toAmount = this.container.querySelector('#to-amount');
+        
+        // Swap token displays
+        const fromSymbol = fromToken.querySelector('.token-symbol').textContent;
+        const fromIcon = fromToken.querySelector('.token-icon').textContent;
+        const toSymbol = toToken.querySelector('.token-symbol').textContent;
+        const toIcon = toToken.querySelector('.token-icon').textContent;
+        
+        fromToken.querySelector('.token-symbol').textContent = toSymbol;
+        fromToken.querySelector('.token-icon').textContent = toIcon;
+        toToken.querySelector('.token-symbol').textContent = fromSymbol;
+        toToken.querySelector('.token-icon').textContent = fromIcon;
+        
+        // Swap amounts
+        fromAmount.value = toAmount.value;
+        toAmount.value = '';
+        
+        this.hideQuote();
+      }
+      
+      async executeSwap() {
+        if (this.fromAmount <= 0) return;
+        
+        try {
+          this.setLoading(true);
+          
+          // Mock swap execution
+          await new Promise(resolve => setTimeout(resolve, 2000));
+          
+          this.showNotification(`Swapped ${this.fromAmount} ETH for ${this.toAmount.toLocaleString()} USDC`, 'success');
+          
+          // Reset form
+          this.container.querySelector('#from-amount').value = '';
+          this.container.querySelector('#to-amount').value = '';
+          this.hideQuote();
+          this.loadBalances();
+          
+        } catch (error) {
+          this.showNotification('Swap failed', 'error');
+        } finally {
+          this.setLoading(false);
+        }
+      }
+      
+      showTokenSelector() {
+        // Create temporary token selector until AI system is complete
+        const tokens = [
+          { symbol: 'BTC', name: 'Bitcoin', icon: '₿' },
+          { symbol: 'ETH', name: 'Ethereum', icon: 'Ξ' },
+          { symbol: 'SOL', name: 'Solana', icon: '◎' },
+          { symbol: 'ICP', name: 'Internet Computer', icon: '∞' },
+          { symbol: 'USDC', name: 'USD Coin', icon: '$' },
+          { symbol: 'USDT', name: 'Tether', icon: '$' },
+          { symbol: 'SYN', name: 'Synapses (AI Token)', icon: '🧠' },
+          { symbol: 'NEXUS', name: 'Nexus (Coming Soon)', icon: '🚀' }
+        ];
+        
+        const tokenList = tokens.map(token => 
+          `<div class="token-option" onclick="selectToken('${token.symbol}', '${token.name}', '${token.icon}')">
+            <span class="token-icon">${token.icon}</span>
+            <div>
+              <div class="token-symbol">${token.symbol}</div>
+              <div class="token-name">${token.name}</div>
+            </div>
+           </div>`
+        ).join('');
+        
+        const modal = document.createElement('div');
+        modal.className = 'token-selector-modal';
+        modal.innerHTML = `
+          <div class="modal-content">
+            <div class="modal-header">
+              <h3>Select Token</h3>
+              <span class="close-btn" onclick="closeTokenModal()">&times;</span>
+            </div>
+            <div class="search-box">
+              <input type="text" placeholder="🔍 Search tokens..." onkeyup="filterTokens(this.value)" />
+              <small>💡 AI Universal Token Search coming soon!</small>
+            </div>
+            <div class="token-list" id="token-list">
+              ${tokenList}
+            </div>
+          </div>
+          <style>
+            .token-selector-modal {
+              position: fixed;
+              top: 0;
+              left: 0;
+              width: 100%;
+              height: 100%;
+              background: rgba(0,0,0,0.8);
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              z-index: 1000;
+            }
+            .modal-content {
+              background: #1A1A2E;
+              border-radius: 12px;
+              padding: 20px;
+              width: 400px;
+              max-height: 600px;
+            }
+            .modal-header {
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-bottom: 15px;
+            }
+            .close-btn {
+              font-size: 24px;
+              cursor: pointer;
+              color: #00A7D4;
+            }
+            .search-box input {
+              width: 100%;
+              padding: 12px;
+              background: rgba(0,167,212,0.1);
+              border: 1px solid rgba(0,167,212,0.3);
+              border-radius: 8px;
+              color: white;
+              margin-bottom: 5px;
+            }
+            .search-box small {
+              color: rgba(255,255,255,0.5);
+              font-size: 11px;
+            }
+            .token-list {
+              max-height: 400px;
+              overflow-y: auto;
+              margin-top: 10px;
+            }
+            .token-option {
+              display: flex;
+              align-items: center;
+              gap: 12px;
+              padding: 12px;
+              border-radius: 8px;
+              cursor: pointer;
+              transition: background 0.2s;
+            }
+            .token-option:hover {
+              background: rgba(0,167,212,0.1);
+            }
+            .token-symbol {
+              font-weight: bold;
+              color: white;
+            }
+            .token-name {
+              font-size: 12px;
+              color: rgba(255,255,255,0.7);
+            }
+          </style>
+        `;
+        
+        document.body.appendChild(modal);
+        
+        // Add global functions for token selection
+        window.closeTokenModal = () => {
+          modal.remove();
+        };
+        
+        window.selectToken = (symbol, name, icon) => {
+          // For now, just show selection - will integrate with AI system later
+          this.showNotification(`Selected ${symbol} - AI routing will optimize this swap!`, 'success');
+          modal.remove();
+        };
+        
+        window.filterTokens = (searchTerm) => {
+          const tokenOptions = document.querySelectorAll('.token-option');
+          tokenOptions.forEach(option => {
+            const text = option.textContent.toLowerCase();
+            if (text.includes(searchTerm.toLowerCase())) {
+              option.style.display = 'flex';
+            } else {
+              option.style.display = 'none';
+            }
+          });
+        };
+      }
+      
+      updateButtonState() {
+        const swapButton = this.container.querySelector('#swap-button');
+        if (swapButton) {
+          if (!this.isConnected) {
+            swapButton.textContent = 'Connect Wallet';
+            swapButton.disabled = false;
+          } else if (this.fromAmount <= 0) {
+            swapButton.textContent = 'Enter Amount';
+            swapButton.disabled = true;
+          } else {
+            swapButton.textContent = 'Swap';
+            swapButton.disabled = false;
+          }
+        }
+      }
+      
+      setLoading(isLoading) {
+        const widget = this.container.querySelector('.zenswap-widget');
+        if (isLoading) {
+          widget.classList.add('loading');
+        } else {
+          widget.classList.remove('loading');
+        }
+      }
+      
+      showNotification(message, type = 'info') {
+        // Create a simple notification
+        const notification = document.createElement('div');
+        notification.style.cssText = `
+          position: fixed;
+          top: 20px;
+          right: 20px;
+          background: ${type === 'error' ? '#EF4444' : type === 'success' ? '#10B981' : '#00A7D4'};
+          color: white;
+          padding: 12px 16px;
+          border-radius: 8px;
+          font-size: 14px;
+          z-index: 10000;
+          box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+        `;
+        notification.textContent = message;
+        
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+          notification.remove();
+        }, 3000);
+      }
+    }
+    
+    // Initialize widget when DOM is loaded
+    document.addEventListener('DOMContentLoaded', () => {
+      window.zenswapWidget = new ZenSwapWidget('zenswap-widget');
+    });
+    
+    // Export for external use
+    window.ZenSwapWidget = ZenSwapWidget;
+  </script>
+</body>
+</html>

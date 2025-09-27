@@ -97,6 +97,7 @@ persistent actor ZenSlots {
   // Handle revenue sharing with Bulls & Bears holders - REAL TRANSFERS
   private func distributeHouseWinnings(houseProfit: Nat, tokenType: Text) : async Result.Result<(), Text> {
     let profitShare = (houseProfit * REVENUE_SHARE_RATE) / 100; // 20% to Bulls & Bears
+    let creatorFee = (houseProfit * CREATOR_FEE_RATE * (100 - REVENUE_SHARE_RATE)) / 10000; // 5% of remaining 80%
     
     try {
       // Determine which ledger to use based on token type
@@ -140,19 +141,34 @@ persistent actor ZenSlots {
         };
       };
       
-      switch (transferResult) {
-        case (#ok(txId)) {
-          // Update tracking after successful transfer
+      // Also send creator fee (reusing the same token type logic)
+      let creatorTransferResult = switch(tokenType) {
+        case ("CKBTC") {
+          await ckbtcLedger.icrc1_transfer({
+            from_subaccount = null;
+            to = { owner = profitsPrincipal; subaccount = null }; // Using profitsPrincipal as creator
+            amount = creatorFee;
+            fee = null;
+            memo = ?Text.encodeUtf8("ZenSlots Creator Fee");
+            created_at_time = null;
+          })
+        };
+        case (_) { #ok(0) }; // Skip for other tokens for now
+      };
+      
+      switch (transferResult, creatorTransferResult) {
+        case (#ok(txId), #ok(_)) {
+          // Update tracking after successful transfers
           totalProfitsDistributed += profitShare;
           totalHouseWinnings += houseProfit;
           #ok()
         };
-        case (#err(error)) {
-          // If transfer fails, fall back to tracking
+        case (_, _) {
+          // If either transfer fails, fall back to tracking
           profitsReserve += profitShare;
           totalProfitsDistributed += profitShare;
           totalHouseWinnings += houseProfit;
-          #err("Transfer failed but revenue tracked: " # error)
+          #err("One or more transfers failed but revenue tracked")
         };
       };
     } catch (error) {

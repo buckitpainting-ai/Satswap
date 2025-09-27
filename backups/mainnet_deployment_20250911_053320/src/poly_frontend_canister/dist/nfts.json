@@ -1,0 +1,50 @@
+[
+  {
+    "title": "CryptoBull Genesis #001",
+    "inscription": "Inscription #234567",
+    "inscriptionHash": "#A1B2C3D4...",
+    "price": "0.025 ₿",
+    "rarity": "Ordinal",
+    "thumb": "/images/nfts/bull.svg"
+  },
+  {
+    "title": "BearMarket Sage #042",
+    "inscription": "Inscription #456789",
+    "inscriptionHash": "#E5F6G7H8...",
+    "price": "0.032 ₿",
+    "rarity": "Rare",
+    "thumb": "/images/nfts/bear.svg"
+  },
+  {
+    "title": "Confucius Code #108",
+    "inscription": "Inscription #789012",
+    "inscriptionHash": "#I9J0K1L2...",
+    "price": "0.048 ₿",
+    "rarity": "Epic",
+    "thumb": "/images/nfts/confucius.svg"
+  },
+  {
+    "title": "WiseParrot Holdings #777",
+    "inscription": "Inscription #345678",
+    "inscriptionHash": "#M3N4O5P6...",
+    "price": "0.041 ₿",
+    "rarity": "Premium",
+    "thumb": "/images/nfts/parrot.svg"
+  },
+  {
+    "title": "Abstract Genesis #256",
+    "inscription": "Inscription #901234",
+    "inscriptionHash": "#Q7R8S9T0...",
+    "price": "0.067 ₿",
+    "rarity": "Artist",
+    "thumb": "/images/nfts/abstract.svg"
+  },
+  {
+    "title": "Diamond Dynasty #001",
+    "inscription": "Inscription #123456",
+    "inscriptionHash": "#U1V2W3X4...",
+    "price": "0.125 ₿",
+    "rarity": "Legendary",
+    "thumb": "/images/nfts/diamond.svg"
+  }
+]

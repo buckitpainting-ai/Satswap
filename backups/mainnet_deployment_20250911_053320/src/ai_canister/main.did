@@ -1,0 +1,65 @@
+// 🤖 PolyglotAI Candid Interface
+// Central AI processing hub for the entire PolyglotFi ecosystem
+
+type Vector = vec float64;
+
+type Embedding = record {
+    id : text;
+    vector : Vector;
+    metadata : text;
+    category : text;
+    timestamp : int;
+};
+
+type AIRequestType = variant {
+    WebsiteGeneration : record { prompt : text; domain : text; style : text };
+    TradingAnalysis : record { query_ : text; tokens : vec text; amount : nat };
+    NFTRecommendation : record { userWallet : principal; preferences : vec text };
+    GameOptimization : record { gameType : text; playerData : text };
+    ProjectEvaluation : record { projectData : text; contractCode : text };
+    GeneralQuery : record { query_ : text };
+};
+
+type AIRequest = record {
+    requestType : AIRequestType;
+    data : text;
+    requester : principal;
+    context : opt text;
+};
+
+type AIResponse = record {
+    success : bool;
+    data : text;
+    confidence : float64;
+    processingTime : int;
+    recommendations : vec text;
+};
+
+type MLModel = record {
+    id : text;
+    weights : vec float64;
+    biases : vec float64;
+    modelType : text;
+    version : nat;
+    accuracy : float64;
+};
+
+type Stats = record {
+    vectorCount : nat;
+    modelCount : nat;
+    requestCount : nat;
+    uptime : int;
+};
+
+service : {
+    // 🚀 Main AI processing function
+    processAIRequest : (AIRequest) -> (variant { ok : AIResponse; err : text });
+    
+    // 🧮 Vector similarity functions
+    storeEmbedding : (Embedding) -> (variant { ok : text; err : text });
+    findSimilarEmbeddings : (Vector, text, nat) -> (vec Embedding) query;
+    
+    // 📊 Monitoring functions
+    getStats : () -> (Stats) query;
+    healthCheck : () -> (bool) query;
+}

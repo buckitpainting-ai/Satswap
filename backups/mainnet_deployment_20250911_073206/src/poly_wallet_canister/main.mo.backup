@@ -1,0 +1,119 @@
+// =========================================================================
+// File: src/poly_wallet_canister/main.mo
+//
+// This is the Motoko source code for the PolyWallet canister.
+// It manages user balances and handles fiat on/off-ramp transactions.
+//
+// =========================================================================
+
+import Principal "mo:base/Principal";
+import Result "mo:base/Result";
+import Nat "mo:base/Nat";
+import HashMap "mo:base/HashMap";
+import Text "mo:base/Text";
+
+actor PolyWallet {
+  // Canister IDs for main project components
+  let profitsPrincipal: Principal = Principal.fromText("aezq6-rc6yr-dm3zc-6z7fy-hqhdr-4yifo-i7czi-keaf6-knnvp-4jefh-oae");
+  let ownerPrincipal: Principal = Principal.fromText("u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae");
+  
+  // Simple balance storage
+  private stable var balanceEntries: [(Principal, [(Text, Nat)])] = [];
+  private var balances: HashMap.HashMap<Principal, HashMap.HashMap<Text, Nat>> = HashMap.HashMap(10, Principal.equal, Principal.hash);
+
+  // Function to get a user's balance for a specific token
+  public shared query func getBalance(user: Principal, token: Text) : async Nat {
+    switch (balances.get(user)) {
+      case (?userBalances) {
+        switch (userBalances.get(token)) {
+          case (?balance) { balance };
+          case null { 0 };
+        };
+      };
+      case null { 0 };
+    };
+  };
+
+  // Function to set balance (for testing)
+  public shared(msg) func setBalance(user: Principal, token: Text, amount: Nat) : async Bool {
+    if (msg.caller != ownerPrincipal) {
+      return false;
+    };
+    
+    let userBalances = switch (balances.get(user)) {
+      case (?existing) { existing };
+      case null { 
+        let newMap = HashMap.HashMap<Text, Nat>(10, Text.equal, Text.hash);
+        balances.put(user, newMap);
+        newMap;
+      };
+    };
+    
+    userBalances.put(token, amount);
+    true;
+  };
+
+  // Function to initiate a crypto to fiat cash out using Transak
+  public shared(msg) func cashOut(
+    fromToken: Principal,
+    amount: Nat,
+    fiatCurrency: Text,
+    bankAccount: Text
+  ) : async Result.Result<Text, Text> {
+    // Calculate fees for Transak and platform
+    let transakFee = (amount * 1) / 100; // 1% Transak fee
+    let platformFee = (amount * 5) / 1000; // 0.5% platform fee
+    
+    // Placeholder for calling Transak's API via HTTPS Outcalls
+    let transakResponse = await callTransakAPI(
+      Principal.toText(fromToken),
+      amount,
+      fiatCurrency,
+      bankAccount
+    );
+    
+    switch (transakResponse) {
+      case (#ok(response)) {
+        #ok("Cash out initiated. Please wait for the bank transfer.");
+      };
+      case (#err(error)) {
+        #err("Transak transaction failed: " # error);
+      };
+    };
+  };
+
+  // Transak API call placeholder
+  private func callTransakAPI(
+    token: Text,
+    amount: Nat,
+    fiat: Text,
+    account: Text
+  ) : async Result.Result<Text, Text> {
+    #ok("Transak API call successful.");
+  };
+
+  // Oracle price feed placeholder
+  public shared query func getPrice(token: Principal) : async Nat {
+    switch (Principal.toText(token)) {
+      case "vb2j2-fp777-77774-qaafq-cai" { 100_000_000_000 }; // POLY
+      case "ulvla-h7777-77774-qaacq-cai" { 60_000_000_000_000 }; // ckBTC
+      case "ufxgi-4p777-77774-qaadq-cai" { 200_000_000_000 }; // ckSOL
+      case "ucwa4-rx777-77774-qaada-cai" { 4000_000_000_000 }; // ckETH
+      case "vizcg-th777-77774-qaaea-cai" { 1_000_000_000 }; // ckUSDC
+      case _ { 0 };
+    };
+  };
+
+  // Get wallet info
+  public shared query func getWalletInfo() : async {
+    owner: Principal;
+    profits: Principal;
+    name: Text;
+  } {
+    {
+      owner = ownerPrincipal;
+      profits = profitsPrincipal;
+      name = "PolyWallet - Multi-chain Wallet for Polyglot.fi";
+    };
+  };
+};

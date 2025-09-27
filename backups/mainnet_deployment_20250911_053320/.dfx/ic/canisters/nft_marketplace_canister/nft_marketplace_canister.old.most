@@ -1,0 +1,13 @@
+// Version: 1.0.0
+type Listing__579029294 =
+  {
+    id : Nat;
+    is_moderated : Bool;
+    nftId : Nat;
+    price : Nat;
+    seller : Principal
+  };
+actor {
+  stable var listings_entries : [(Nat, Listing__579029294)];
+  stable var nextListingId : Nat
+};

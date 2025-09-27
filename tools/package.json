@@ -1,0 +1,26 @@
+{
+  "name": "polyglot-fee-optimizer-cli",
+  "version": "0.1.0",
+  "description": "CLI demo for Polyglot.fi cross-chain fee optimization",
+  "main": "fee_optimizer_cli.js",
+  "bin": {
+    "polyglot-optimize": "./fee_optimizer_cli.js"
+  },
+  "scripts": {
+    "start": "node fee_optimizer_cli.js",
+    "install-global": "npm install -g ."
+  },
+  "author": "Polyglot.fi Team",
+  "license": "MIT",
+  "dependencies": {
+    "chalk": "^4.1.2",
+    "cli-table": "^0.3.11",
+    "figlet": "^1.5.2",
+    "inquirer": "^8.2.5",
+    "node-fetch": "^2.6.9",
+    "ora": "^5.4.1"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

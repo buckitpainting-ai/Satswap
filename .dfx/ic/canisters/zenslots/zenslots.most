@@ -1,6 +1,6 @@
 // Version: 1.0.0
 type Account__508725632 = {owner : Principal; subaccount : ?Blob};
-type Result__929040560<Ok, Err> = {#err : Err; #ok : Ok};
+type Result__615207661<Ok, Err> = {#err : Err; #ok : Ok};
 type TransferArgs__300467412 =
   {
     amount : Nat;
@@ -20,8 +20,8 @@ type TransferFromArgs__1063421953 =
     spender_subaccount : ?Blob;
     to : Account__508725632
   };
-type TransferFromResult__291450667 = Result__929040560<Nat, Text>;
-type TransferResult__889418671 = Result__929040560<Nat, Text>;
+type TransferFromResult__291450667 = Result__615207661<Nat, Text>;
+type TransferResult__889418671 = Result__615207661<Nat, Text>;
 actor {
   stable CREATOR_FEE_RATE : Nat;
   stable REVENUE_SHARE_RATE : Nat;
@@ -51,7 +51,7 @@ actor {
       buyPolyHere :
         shared (Principal, Nat, Nat) ->
           async
-            Result__929040560<{
+            Result__615207661<{
                                 ckbtcToTreasury : Nat;
                                 message : Text;
                                 polyReceived : Nat;
@@ -60,7 +60,7 @@ actor {
       getPolyQuote :
         shared (Principal, Nat) ->
           async
-            Result__929040560<{ckbtcToTreasury : Nat; expectedPoly : Nat},
+            Result__615207661<{ckbtcToTreasury : Nat; expectedPoly : Nat},
                                Text>
     };
   stable polyTokenCanister :

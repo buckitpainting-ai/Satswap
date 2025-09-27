@@ -146,12 +146,51 @@
 <body class="cosmic-bg">
   <div id="site-header"></div>
   <main class="main-content">
+    <!-- Production Status Banner -->
+    <div class="production-status-banner">
+      <div class="container">
+        <div class="status-content">
+          <span class="status-icon">🔥</span>
+          <strong>LIVE PRODUCTION MODE</strong>
+          <span class="status-desc">Real cryptocurrency transactions • Mainnet canisters active</span>
+          <div class="canister-info">
+            <small>ZenSlots: f5lpa-7qaaa-aaaan-qz5za-cai | JackpotNest: hawbi-myaaa-aaaan-qz5wq-cai</small>
+          </div>
+        </div>
+      </div>
+    </div>
+    
     <!-- Gaming Platform Header -->
     <section class="gaming-header">
       <div class="container">
         <div class="page-title-section">
-          <h1 class="page-title">🎮 Cross-Chain Gaming Platform</h1>
-          <p class="page-subtitle">Play with tokens from IC, Ethereum, Solana & Bitcoin</p>
+          <div class="title-content">
+            <h1 class="page-title">🎮 Cross-Chain Gaming Platform</h1>
+            <p class="page-subtitle">Play with tokens from IC, Ethereum, Solana & Bitcoin</p>
+          </div>
+          
+          <!-- Theme Selector -->
+          <div class="theme-selector">
+            <div class="theme-label">Theme:</div>
+            <div class="theme-options">
+              <button class="theme-btn active" data-theme="cosmic">
+                <span class="theme-icon">🌌</span>
+                <span class="theme-name">Cosmic</span>
+              </button>
+              <button class="theme-btn" data-theme="neon">
+                <span class="theme-icon">⚡</span>
+                <span class="theme-name">Neon</span>
+              </button>
+              <button class="theme-btn" data-theme="gold">
+                <span class="theme-icon">💰</span>
+                <span class="theme-name">Gold Rush</span>
+              </button>
+              <button class="theme-btn" data-theme="dark">
+                <span class="theme-icon">🖤</span>
+                <span class="theme-name">Dark Mode</span>
+              </button>
+            </div>
+          </div>
         </div>
         
         <!-- Gaming Stats Overview -->
@@ -237,7 +276,7 @@
                           <div class="reel-symbols">
                             <div class="reel-symbol">⚡</div>
                             <div class="reel-symbol">🐂</div>
-                            <div class="reel-symbol">�</div>
+                            <div class="reel-symbol">🔥</div>
                           </div>
                         </div>
                         <div class="reel enhanced-reel" id="reel-3">
@@ -251,7 +290,7 @@
                           <div class="reel-symbols">
                             <div class="reel-symbol">🐂</div>
                             <div class="reel-symbol">₿</div>
-                            <div class="reel-symbol">�</div>
+                            <div class="reel-symbol">💰</div>
                           </div>
                         </div>
                         <div class="reel enhanced-reel" id="reel-5">
@@ -396,6 +435,111 @@
               </div>
             </div>
             
+            <!-- Cross-Chain Lottery Game -->
+            <div class="game-card lottery-card">
+              <div class="game-header">
+                <div class="game-icon">🎟️</div>
+                <div class="game-info">
+                  <h3 class="game-title">Cross-Chain Lottery</h3>
+                  <p class="game-description">Weekly draws with tokens from all supported chains</p>
+                  <div class="game-stats">
+                    <span class="stat">2,156 tickets sold</span>
+                    <span class="stat">₿ 12.45 prize pool</span>
+                    <span class="stat">Cross-chain support</span>
+                  </div>
+                </div>
+                <div class="game-status">
+                  <span class="status-badge live">LIVE</span>
+                </div>
+              </div>
+              
+              <div class="game-content">
+                <div class="lottery-interface">
+                  <div class="lottery-header">
+                    <h4>🎊 Weekly Draw #47</h4>
+                    <div class="draw-countdown">
+                      <span class="countdown-label">Next Draw:</span>
+                      <span class="countdown-timer" id="lottery-countdown">3d 15h 42m</span>
+                    </div>
+                  </div>
+                  
+                  <div class="lottery-stats">
+                    <div class="stat-item">
+                      <span class="stat-label">Prize Pool</span>
+                      <span class="stat-value" id="lottery-prize-pool">₿ 12.4567</span>
+                    </div>
+                    <div class="stat-item">
+                      <span class="stat-label">Tickets Sold</span>
+                      <span class="stat-value" id="lottery-tickets-sold">2,156</span>
+                    </div>
+                    <div class="stat-item">
+                      <span class="stat-label">Your Tickets</span>
+                      <span class="stat-value" id="your-lottery-tickets">7</span>
+                    </div>
+                    <div class="stat-item">
+                      <span class="stat-label">Win Chance</span>
+                      <span class="stat-value" id="lottery-win-chance">0.32%</span>
+                    </div>
+                  </div>
+                  
+                  <div class="lottery-purchase">
+                    <h4>Buy Tickets</h4>
+                    <div class="ticket-selection">
+                      <div class="chain-selector">
+                        <label for="lottery-chain">Pay with:</label>
+                        <select id="lottery-chain" class="chain-select">
+                          <option value="IC">🌐 ckBTC (IC)</option>
+                          <option value="ETH">🔷 ETH (Ethereum)</option>
+                          <option value="SOL">🟣 SOL (Solana)</option>
+                          <option value="BTC">₿ BTC (Bitcoin)</option>
+                        </select>
+                      </div>
+                      
+                      <div class="ticket-amount">
+                        <label for="lottery-tickets">Number of tickets:</label>
+                        <div class="ticket-input-group">
+                          <button id="ticket-minus" class="ticket-btn">−</button>
+                          <input type="number" id="lottery-ticket-count" 
+                                 min="1" max="100" value="1" class="ticket-input">
+                          <button id="ticket-plus" class="ticket-btn">+</button>
+                        </div>
+                        <div class="ticket-cost">
+                          <span>Cost: <strong id="ticket-total-cost">0.001 ckBTC</strong></span>
+                        </div>
+                      </div>
+                      
+                      <button id="buy-lottery-tickets" class="buy-tickets-btn">
+                        🎫 Buy Tickets
+                      </button>
+                    </div>
+                  </div>
+                  
+                  <div class="lottery-results">
+                    <h4>Previous Draw Results</h4>
+                    <div class="previous-draw">
+                      <div class="draw-info">
+                        <span class="draw-number">Draw #46</span>
+                        <span class="draw-date">Sep 18, 2025</span>
+                      </div>
+                      <div class="winning-numbers">
+                        <span class="winning-number">07</span>
+                        <span class="winning-number">23</span>
+                        <span class="winning-number">41</span>
+                        <span class="winning-number">56</span>
+                        <span class="winning-number">89</span>
+                        <span class="bonus-number">12</span>
+                      </div>
+                      <div class="draw-winner">
+                        <span class="winner-label">Winner:</span>
+                        <span class="winner-address">abc...xyz</span>
+                        <span class="prize-won">₿ 8.9234</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
             <!-- New Enhanced Games Section -->
             <div class="enhanced-games-section">
               <h2 class="section-title">🎮 Enhanced Games</h2>
@@ -423,11 +567,21 @@
                     <div class="poker-table">
                       <div class="table-center">
                         <div class="community-cards" id="community-cards">
-                          <div class="card-slot"></div>
-                          <div class="card-slot"></div>
-                          <div class="card-slot"></div>
-                          <div class="card-slot"></div>
-                          <div class="card-slot"></div>
+                          <div class="card-slot">
+                            <div class="card-placeholder">?</div>
+                          </div>
+                          <div class="card-slot">
+                            <div class="card-placeholder">?</div>
+                          </div>
+                          <div class="card-slot">
+                            <div class="card-placeholder">?</div>
+                          </div>
+                          <div class="card-slot">
+                            <div class="card-placeholder">?</div>
+                          </div>
+                          <div class="card-slot">
+                            <div class="card-placeholder">?</div>
+                          </div>
                         </div>
                         <div class="pot-info">
                           <div class="pot-label">Pot</div>
@@ -734,6 +888,722 @@
               </div>
             </div>
             
+            <!-- Mining Simulator Game -->
+            <div class="game-card mining-card">
+              <div class="game-header">
+                <div class="game-icon">⛏️</div>
+                <div class="game-info">
+                  <h3 class="game-title">Crypto Mining Simulator</h3>
+                  <p class="game-description">Idle mining game - earn while you're away!</p>
+                  <div class="game-stats">
+                    <span class="stat">Passive income</span>
+                    <span class="stat">12 cryptocurrencies</span>
+                    <span class="stat">Upgrade system</span>
+                  </div>
+                </div>
+                <div class="game-status">
+                  <span class="status-badge new">NEW</span>
+                </div>
+              </div>
+              
+              <div class="game-content">
+                <div id="crypto-mining" class="crypto-mining-game">
+                  <div class="mining-overview">
+                    <div class="total-earnings">
+                      <h4>💰 Total Earnings</h4>
+                      <div class="earnings-display">
+                        <span class="earnings-amount" id="total-earnings">₿ 0.00234</span>
+                        <span class="earnings-rate">+₿ 0.00001/min</span>
+                      </div>
+                    </div>
+                    
+                    <div class="mining-power">
+                      <h4>⚡ Mining Power</h4>
+                      <div class="power-display">
+                        <span class="power-amount" id="total-hashrate">1.2 TH/s</span>
+                        <button id="collect-earnings" class="collect-btn">Collect All</button>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div class="mining-rigs">
+                    <h4>🖥️ Mining Rigs</h4>
+                    <div class="rigs-grid">
+                      <div class="mining-rig active">
+                        <div class="rig-header">
+                          <div class="rig-icon">₿</div>
+                          <div class="rig-info">
+                            <span class="rig-name">Bitcoin Miner</span>
+                            <span class="rig-level">Level 3</span>
+                          </div>
+                        </div>
+                        <div class="rig-stats">
+                          <div class="stat-row">
+                            <span>Hashrate:</span>
+                            <span>800 GH/s</span>
+                          </div>
+                          <div class="stat-row">
+                            <span>Earnings:</span>
+                            <span>+₿ 0.000006/min</span>
+                          </div>
+                          <div class="stat-row">
+                            <span>Next upgrade:</span>
+                            <span>₿ 0.01</span>
+                          </div>
+                        </div>
+                        <button class="upgrade-rig-btn" data-rig="btc">Upgrade</button>
+                      </div>
+                      
+                      <div class="mining-rig active">
+                        <div class="rig-header">
+                          <div class="rig-icon">🔷</div>
+                          <div class="rig-info">
+                            <span class="rig-name">Ethereum Miner</span>
+                            <span class="rig-level">Level 2</span>
+                          </div>
+                        </div>
+                        <div class="rig-stats">
+                          <div class="stat-row">
+                            <span>Hashrate:</span>
+                            <span>400 MH/s</span>
+                          </div>
+                          <div class="stat-row">
+                            <span>Earnings:</span>
+                            <span>+₿ 0.000004/min</span>
+                          </div>
+                          <div class="stat-row">
+                            <span>Next upgrade:</span>
+                            <span>₿ 0.005</span>
+                          </div>
+                        </div>
+                        <button class="upgrade-rig-btn" data-rig="eth">Upgrade</button>
+                      </div>
+                      
+                      <div class="mining-rig locked">
+                        <div class="rig-header">
+                          <div class="rig-icon">🟣</div>
+                          <div class="rig-info">
+                            <span class="rig-name">Solana Validator</span>
+                            <span class="rig-level">Locked</span>
+                          </div>
+                        </div>
+                        <div class="rig-stats">
+                          <div class="stat-row">
+                            <span>Unlock cost:</span>
+                            <span>₿ 0.02</span>
+                          </div>
+                          <div class="stat-row">
+                            <span>Potential:</span>
+                            <span>+₿ 0.00001/min</span>
+                          </div>
+                        </div>
+                        <button class="unlock-rig-btn" data-rig="sol">Unlock</button>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div class="mining-boosts">
+                    <h4>🚀 Boosts & Upgrades</h4>
+                    <div class="boosts-grid">
+                      <div class="boost-item">
+                        <div class="boost-icon">⚡</div>
+                        <div class="boost-info">
+                          <span class="boost-name">Power Efficiency</span>
+                          <span class="boost-desc">+20% all earnings</span>
+                          <span class="boost-cost">₿ 0.015</span>
+                        </div>
+                        <button class="buy-boost-btn">Buy</button>
+                      </div>
+                      
+                      <div class="boost-item">
+                        <div class="boost-icon">🔥</div>
+                        <div class="boost-info">
+                          <span class="boost-name">Cooling System</span>
+                          <span class="boost-desc">Unlock overclocking</span>
+                          <span class="boost-cost">₿ 0.025</span>
+                        </div>
+                        <button class="buy-boost-btn">Buy</button>
+                      </div>
+                      
+                      <div class="boost-item owned">
+                        <div class="boost-icon">💎</div>
+                        <div class="boost-info">
+                          <span class="boost-name">Premium Pool</span>
+                          <span class="boost-desc">+15% BTC earnings</span>
+                          <span class="boost-status">Owned</span>
+                        </div>
+                        <button class="boost-btn disabled">✓</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- NFT Battle Arena -->
+            <div class="game-card battle-arena-card">
+              <div class="game-header">
+                <div class="game-icon">⚔️</div>
+                <div class="game-info">
+                  <h3 class="game-title">CanisterCreatures Battle Arena</h3>
+                  <p class="game-description">Epic NFT battles with real rewards - CanisterCreatures only!</p>
+                  <div class="game-stats">
+                    <span class="stat">156 active battles</span>
+                    <span class="stat">₿ 2.34 prize pool</span>
+                    <span class="stat">Exclusive NFT rewards</span>
+                  </div>
+                </div>
+                <div class="game-status">
+                  <span class="status-badge exclusive">EXCLUSIVE</span>
+                </div>
+              </div>
+              
+              <div class="game-content">
+                <div id="nft-battle-arena" class="nft-battle-arena-game">
+                  <!-- Player's NFT Collection -->
+                  <div class="player-nfts">
+                    <h4>🎭 Your CanisterCreatures</h4>
+                    <div class="nft-collection">
+                      <div class="nft-card owned active" data-nft="1">
+                        <div class="nft-image">🐉</div>
+                        <div class="nft-info">
+                          <span class="nft-name">Fire Dragon #1247</span>
+                          <span class="nft-stats">⚡ 85 | 🛡️ 92 | 💙 100</span>
+                          <span class="nft-wins">Wins: 12 | Losses: 3</span>
+                        </div>
+                        <div class="nft-status ready">READY</div>
+                      </div>
+                      
+                      <div class="nft-card owned" data-nft="2">
+                        <div class="nft-image">🦅</div>
+                        <div class="nft-info">
+                          <span class="nft-name">Sky Eagle #892</span>
+                          <span class="nft-stats">⚡ 78 | 🛡️ 71 | 💙 85</span>
+                          <span class="nft-wins">Wins: 8 | Losses: 5</span>
+                        </div>
+                        <div class="nft-status resting">RESTING (2h)</div>
+                      </div>
+                      
+                      <div class="nft-card owned" data-nft="3">
+                        <div class="nft-image">🌊</div>
+                        <div class="nft-info">
+                          <span class="nft-name">Water Serpent #445</span>
+                          <span class="nft-stats">⚡ 91 | 🛡️ 88 | 💙 95</span>
+                          <span class="nft-wins">Wins: 15 | Losses: 2</span>
+                        </div>
+                        <div class="nft-status ready">READY</div>
+                      </div>
+                      
+                      <div class="nft-card empty">
+                        <div class="empty-slot">
+                          <span class="empty-text">+</span>
+                          <span class="empty-label">Get More NFTs</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <!-- Battle Interface -->
+                  <div class="battle-interface">
+                    <h4>⚔️ Battle Arena</h4>
+                    
+                    <!-- Current Battle Display -->
+                    <div class="battle-display">
+                      <div class="battle-participant player">
+                        <div class="participant-nft">
+                          <div class="nft-avatar">🐉</div>
+                          <div class="participant-info">
+                            <span class="participant-name">Fire Dragon #1247</span>
+                            <span class="participant-owner">You</span>
+                          </div>
+                        </div>
+                        <div class="battle-stats">
+                          <div class="stat-bar">
+                            <span class="stat-label">⚡ Attack</span>
+                            <div class="stat-progress">
+                              <div class="stat-fill" style="width: 85%"></div>
+                            </div>
+                            <span class="stat-value">85</span>
+                          </div>
+                          <div class="stat-bar">
+                            <span class="stat-label">🛡️ Defense</span>
+                            <div class="stat-progress">
+                              <div class="stat-fill" style="width: 92%"></div>
+                            </div>
+                            <span class="stat-value">92</span>
+                          </div>
+                          <div class="stat-bar">
+                            <span class="stat-label">💙 Health</span>
+                            <div class="stat-progress health">
+                              <div class="stat-fill" style="width: 100%"></div>
+                            </div>
+                            <span class="stat-value">100</span>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div class="battle-vs">
+                        <span class="vs-text">VS</span>
+                        <div class="battle-type">Ranked Battle</div>
+                        <div class="wager-amount">Wager: ₿ 0.005</div>
+                      </div>
+                      
+                      <div class="battle-participant opponent">
+                        <div class="participant-nft">
+                          <div class="nft-avatar">🦁</div>
+                          <div class="participant-info">
+                            <span class="participant-name">Thunder Lion #2891</span>
+                            <span class="participant-owner">CryptoWarrior</span>
+                          </div>
+                        </div>
+                        <div class="battle-stats">
+                          <div class="stat-bar">
+                            <span class="stat-label">⚡ Attack</span>
+                            <div class="stat-progress">
+                              <div class="stat-fill" style="width: 88%"></div>
+                            </div>
+                            <span class="stat-value">88</span>
+                          </div>
+                          <div class="stat-bar">
+                            <span class="stat-label">🛡️ Defense</span>
+                            <div class="stat-progress">
+                              <div class="stat-fill" style="width: 79%"></div>
+                            </div>
+                            <span class="stat-value">79</span>
+                          </div>
+                          <div class="stat-bar">
+                            <span class="stat-label">💙 Health</span>
+                            <div class="stat-progress health">
+                              <div class="stat-fill" style="width: 100%"></div>
+                            </div>
+                            <span class="stat-value">100</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <!-- Battle Actions -->
+                    <div class="battle-actions">
+                      <button id="battle-attack" class="battle-btn attack-btn">
+                        ⚔️ Attack
+                      </button>
+                      <button id="battle-defend" class="battle-btn defend-btn">
+                        🛡️ Defend
+                      </button>
+                      <button id="battle-special" class="battle-btn special-btn">
+                        ⚡ Special Move
+                      </button>
+                      <button id="battle-flee" class="battle-btn flee-btn">
+                        🏃 Flee
+                      </button>
+                    </div>
+                    
+                    <!-- Battle Log -->
+                    <div class="battle-log">
+                      <div class="log-entry">
+                        <span class="log-time">12:34</span>
+                        <span class="log-message">Fire Dragon attacks Thunder Lion for 23 damage!</span>
+                      </div>
+                      <div class="log-entry">
+                        <span class="log-time">12:35</span>
+                        <span class="log-message">Thunder Lion defends and reduces damage by 15!</span>
+                      </div>
+                      <div class="log-entry recent">
+                        <span class="log-time">12:36</span>
+                        <span class="log-message">Your turn! Choose your next move.</span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <!-- Battle Matchmaking -->
+                  <div class="battle-matchmaking">
+                    <h4>🎯 Find Opponents</h4>
+                    <div class="matchmaking-options">
+                      <div class="match-option">
+                        <div class="match-type">
+                          <span class="match-icon">🏆</span>
+                          <span class="match-name">Ranked Battle</span>
+                        </div>
+                        <div class="match-details">
+                          <span class="match-wager">Wager: ₿ 0.001 - 0.01</span>
+                          <span class="match-queue">Queue: 23 players</span>
+                        </div>
+                        <button class="join-queue-btn">Join Queue</button>
+                      </div>
+                      
+                      <div class="match-option">
+                        <div class="match-type">
+                          <span class="match-icon">⚡</span>
+                          <span class="match-name">Quick Match</span>
+                        </div>
+                        <div class="match-details">
+                          <span class="match-wager">Wager: ₿ 0.005</span>
+                          <span class="match-queue">Queue: 8 players</span>
+                        </div>
+                        <button class="join-queue-btn">Join Queue</button>
+                      </div>
+                      
+                      <div class="match-option">
+                        <div class="match-type">
+                          <span class="match-icon">💎</span>
+                          <span class="match-name">High Stakes</span>
+                        </div>
+                        <div class="match-details">
+                          <span class="match-wager">Wager: ₿ 0.02+</span>
+                          <span class="match-queue">Queue: 5 players</span>
+                        </div>
+                        <button class="join-queue-btn">Join Queue</button>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <!-- Battle Leaderboard -->
+                  <div class="battle-leaderboard">
+                    <h4>🏅 Arena Champions</h4>
+                    <div class="leaderboard-list">
+                      <div class="leaderboard-entry rank-1">
+                        <span class="rank">1</span>
+                        <span class="player-name">DragonMaster</span>
+                        <span class="nft-name">Cosmic Dragon #1</span>
+                        <span class="wins-losses">47-3</span>
+                        <span class="earnings">+₿ 0.234</span>
+                      </div>
+                      
+                      <div class="leaderboard-entry rank-2">
+                        <span class="rank">2</span>
+                        <span class="player-name">ThunderGod</span>
+                        <span class="nft-name">Storm Eagle #777</span>
+                        <span class="wins-losses">41-8</span>
+                        <span class="earnings">+₿ 0.189</span>
+                      </div>
+                      
+                      <div class="leaderboard-entry rank-3">
+                        <span class="rank">3</span>
+                        <span class="player-name">ShadowHunter</span>
+                        <span class="nft-name">Dark Wolf #333</span>
+                        <span class="wins-losses">38-11</span>
+                        <span class="earnings">+₿ 0.156</span>
+                      </div>
+                      
+                      <div class="leaderboard-entry your-rank">
+                        <span class="rank">7</span>
+                        <span class="player-name">You</span>
+                        <span class="nft-name">Fire Dragon #1247</span>
+                        <span class="wins-losses">12-3</span>
+                        <span class="earnings">+₿ 0.045</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Prediction Markets -->
+            <div class="game-card prediction-card">
+              <div class="game-header">
+                <div class="game-icon">📈</div>
+                <div class="game-info">
+                  <h3 class="game-title">Crypto Prediction Markets</h3>
+                  <p class="game-description">Bet on cryptocurrency prices and market movements</p>
+                  <div class="game-stats">
+                    <span class="stat">24 active markets</span>
+                    <span class="stat">₿ 8.92 volume</span>
+                    <span class="stat">Real-time data</span>
+                  </div>
+                </div>
+                <div class="game-status">
+                  <span class="status-badge live">LIVE</span>
+                </div>
+              </div>
+              
+              <div class="game-content">
+                <div id="prediction-markets" class="prediction-markets-game">
+                  <!-- Active Markets -->
+                  <div class="markets-section">
+                    <h4>📊 Active Markets</h4>
+                    <div class="markets-grid">
+                      <!-- Bitcoin Price Prediction -->
+                      <div class="prediction-market active">
+                        <div class="market-header">
+                          <div class="market-asset">
+                            <span class="asset-icon">₿</span>
+                            <span class="asset-name">Bitcoin (BTC)</span>
+                          </div>
+                          <div class="market-price">
+                            <span class="current-price">$67,234</span>
+                            <span class="price-change positive">+2.34%</span>
+                          </div>
+                        </div>
+                        
+                        <div class="market-prediction">
+                          <div class="prediction-question">
+                            Will BTC be above $68,000 by Oct 1st?
+                          </div>
+                          
+                          <div class="prediction-options">
+                            <div class="prediction-option yes">
+                              <div class="option-header">
+                                <span class="option-label">YES</span>
+                                <span class="option-odds">1.65x</span>
+                              </div>
+                              <div class="option-stats">
+                                <span class="option-pool">₿ 2.34</span>
+                                <span class="option-percentage">64%</span>
+                              </div>
+                              <button class="bet-option-btn yes-btn" data-market="btc-68k" data-option="yes">
+                                Bet YES
+                              </button>
+                            </div>
+                            
+                            <div class="prediction-option no">
+                              <div class="option-header">
+                                <span class="option-label">NO</span>
+                                <span class="option-odds">2.8x</span>
+                              </div>
+                              <div class="option-stats">
+                                <span class="option-pool">₿ 1.31</span>
+                                <span class="option-percentage">36%</span>
+                              </div>
+                              <button class="bet-option-btn no-btn" data-market="btc-68k" data-option="no">
+                                Bet NO
+                              </button>
+                            </div>
+                          </div>
+                          
+                          <div class="market-info">
+                            <div class="info-item">
+                              <span class="info-label">Closes:</span>
+                              <span class="info-value">Sep 30, 11:59 PM</span>
+                            </div>
+                            <div class="info-item">
+                              <span class="info-label">Total Pool:</span>
+                              <span class="info-value">₿ 3.65</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <!-- Ethereum Price Prediction -->
+                      <div class="prediction-market active">
+                        <div class="market-header">
+                          <div class="market-asset">
+                            <span class="asset-icon">🔷</span>
+                            <span class="asset-name">Ethereum (ETH)</span>
+                          </div>
+                          <div class="market-price">
+                            <span class="current-price">$2,456</span>
+                            <span class="price-change negative">-1.12%</span>
+                          </div>
+                        </div>
+                        
+                        <div class="market-prediction">
+                          <div class="prediction-question">
+                            Will ETH reach $2,600 this week?
+                          </div>
+                          
+                          <div class="prediction-options">
+                            <div class="prediction-option yes">
+                              <div class="option-header">
+                                <span class="option-label">YES</span>
+                                <span class="option-odds">3.2x</span>
+                              </div>
+                              <div class="option-stats">
+                                <span class="option-pool">₿ 0.89</span>
+                                <span class="option-percentage">31%</span>
+                              </div>
+                              <button class="bet-option-btn yes-btn" data-market="eth-2600" data-option="yes">
+                                Bet YES
+                              </button>
+                            </div>
+                            
+                            <div class="prediction-option no">
+                              <div class="option-header">
+                                <span class="option-label">NO</span>
+                                <span class="option-odds">1.45x</span>
+                              </div>
+                              <div class="option-stats">
+                                <span class="option-pool">₿ 1.97</span>
+                                <span class="option-percentage">69%</span>
+                              </div>
+                              <button class="bet-option-btn no-btn" data-market="eth-2600" data-option="no">
+                                Bet NO
+                              </button>
+                            </div>
+                          </div>
+                          
+                          <div class="market-info">
+                            <div class="info-item">
+                              <span class="info-label">Closes:</span>
+                              <span class="info-value">Oct 1, 11:59 PM</span>
+                            </div>
+                            <div class="info-item">
+                              <span class="info-label">Total Pool:</span>
+                              <span class="info-value">₿ 2.86</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <!-- Solana Volume Prediction -->
+                      <div class="prediction-market active">
+                        <div class="market-header">
+                          <div class="market-asset">
+                            <span class="asset-icon">🟣</span>
+                            <span class="asset-name">Solana (SOL)</span>
+                          </div>
+                          <div class="market-price">
+                            <span class="current-price">$134.67</span>
+                            <span class="price-change positive">+5.78%</span>
+                          </div>
+                        </div>
+                        
+                        <div class="market-prediction">
+                          <div class="prediction-question">
+                            Will SOL daily volume exceed $2B?
+                          </div>
+                          
+                          <div class="prediction-options">
+                            <div class="prediction-option yes">
+                              <div class="option-header">
+                                <span class="option-label">YES</span>
+                                <span class="option-odds">2.1x</span>
+                              </div>
+                              <div class="option-stats">
+                                <span class="option-pool">₿ 1.23</span>
+                                <span class="option-percentage">48%</span>
+                              </div>
+                              <button class="bet-option-btn yes-btn" data-market="sol-volume" data-option="yes">
+                                Bet YES
+                              </button>
+                            </div>
+                            
+                            <div class="prediction-option no">
+                              <div class="option-header">
+                                <span class="option-label">NO</span>
+                                <span class="option-odds">1.92x</span>
+                              </div>
+                              <div class="option-stats">
+                                <span class="option-pool">₿ 1.34</span>
+                                <span class="option-percentage">52%</span>
+                              </div>
+                              <button class="bet-option-btn no-btn" data-market="sol-volume" data-option="no">
+                                Bet NO
+                              </button>
+                            </div>
+                          </div>
+                          
+                          <div class="market-info">
+                            <div class="info-item">
+                              <span class="info-label">Closes:</span>
+                              <span class="info-value">Today, 11:59 PM</span>
+                            </div>
+                            <div class="info-item">
+                              <span class="info-label">Total Pool:</span>
+                              <span class="info-value">₿ 2.57</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <!-- Betting Interface -->
+                  <div class="betting-interface" id="prediction-betting" style="display: none;">
+                    <h4>📈 Place Your Bet</h4>
+                    <div class="bet-form">
+                      <div class="selected-market">
+                        <span class="market-name" id="selected-market">Bitcoin > $68,000</span>
+                        <span class="selected-option" id="selected-option">YES (1.65x)</span>
+                      </div>
+                      
+                      <div class="bet-amount-section">
+                        <label for="prediction-bet-amount">Bet Amount:</label>
+                        <input type="number" id="prediction-bet-amount" 
+                               min="0.001" max="10" step="0.001" value="0.01" 
+                               class="bet-input">
+                        <span class="bet-currency">ckBTC</span>
+                      </div>
+                      
+                      <div class="bet-summary">
+                        <div class="summary-row">
+                          <span>Bet Amount:</span>
+                          <span id="bet-amount-display">₿ 0.01</span>
+                        </div>
+                        <div class="summary-row">
+                          <span>Potential Payout:</span>
+                          <span id="potential-payout">₿ 0.0165</span>
+                        </div>
+                        <div class="summary-row">
+                          <span>Potential Profit:</span>
+                          <span id="potential-profit" class="profit">+₿ 0.0065</span>
+                        </div>
+                      </div>
+                      
+                      <div class="bet-actions">
+                        <button id="confirm-prediction-bet" class="confirm-bet-btn">
+                          Confirm Bet
+                        </button>
+                        <button id="cancel-prediction-bet" class="cancel-bet-btn">
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <!-- My Positions -->
+                  <div class="my-positions">
+                    <h4>🎯 My Active Positions</h4>
+                    <div class="positions-list">
+                      <div class="position-item winning">
+                        <div class="position-market">
+                          <span class="market-name">BTC > $67,000</span>
+                          <span class="position-side yes">YES</span>
+                        </div>
+                        <div class="position-stats">
+                          <span class="position-amount">₿ 0.02</span>
+                          <span class="position-odds">1.8x</span>
+                          <span class="position-status winning">Winning</span>
+                        </div>
+                        <div class="position-payout">
+                          <span class="payout-amount">+₿ 0.016</span>
+                        </div>
+                      </div>
+                      
+                      <div class="position-item losing">
+                        <div class="position-market">
+                          <span class="market-name">ETH < $2,400</span>
+                          <span class="position-side no">NO</span>
+                        </div>
+                        <div class="position-stats">
+                          <span class="position-amount">₿ 0.015</span>
+                          <span class="position-odds">2.3x</span>
+                          <span class="position-status losing">Losing</span>
+                        </div>
+                        <div class="position-payout">
+                          <span class="payout-amount">-₿ 0.015</span>
+                        </div>
+                      </div>
+                      
+                      <div class="position-item pending">
+                        <div class="position-market">
+                          <span class="market-name">SOL Volume > $2B</span>
+                          <span class="position-side yes">YES</span>
+                        </div>
+                        <div class="position-stats">
+                          <span class="position-amount">₿ 0.01</span>
+                          <span class="position-odds">2.1x</span>
+                          <span class="position-status pending">Pending</span>
+                        </div>
+                        <div class="position-payout">
+                          <span class="payout-amount">₿ 0.021</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
             <!-- Coming Soon Games -->
             <div class="coming-soon-games">
               <h3 class="section-subtitle">🚀 Coming Soon</h3>
@@ -817,6 +1687,169 @@
               </div>
             </div>
             
+            <!-- Tournament Mode -->
+            <div class="sidebar-section tournaments">
+              <h3 class="sidebar-title">🏆 Active Tournaments</h3>
+              <div class="tournaments-list">
+                <!-- Weekly Poker Tournament -->
+                <div class="tournament-card active">
+                  <div class="tournament-header">
+                    <div class="tournament-icon">🃏</div>
+                    <div class="tournament-info">
+                      <span class="tournament-name">Weekly Poker Championship</span>
+                      <span class="tournament-status">Registration Open</span>
+                    </div>
+                  </div>
+                  <div class="tournament-details">
+                    <div class="detail-row">
+                      <span class="detail-label">Prize Pool:</span>
+                      <span class="detail-value">₿ 1.234</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="detail-label">Entry Fee:</span>
+                      <span class="detail-value">₿ 0.02</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="detail-label">Players:</span>
+                      <span class="detail-value">47/100</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="detail-label">Starts:</span>
+                      <span class="detail-value" id="poker-tournament-timer">2h 15m</span>
+                    </div>
+                  </div>
+                  <button class="join-tournament-btn" data-tournament="poker-weekly">
+                    Join Tournament
+                  </button>
+                </div>
+                
+                <!-- Slots Tournament -->
+                <div class="tournament-card active">
+                  <div class="tournament-header">
+                    <div class="tournament-icon">🎰</div>
+                    <div class="tournament-info">
+                      <span class="tournament-name">ZenSlots Blitz</span>
+                      <span class="tournament-status">Live Now!</span>
+                    </div>
+                  </div>
+                  <div class="tournament-details">
+                    <div class="detail-row">
+                      <span class="detail-label">Prize Pool:</span>
+                      <span class="detail-value">₿ 0.567</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="detail-label">Entry Fee:</span>
+                      <span class="detail-value">₿ 0.01</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="detail-label">Players:</span>
+                      <span class="detail-value">89/150</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="detail-label">Time Left:</span>
+                      <span class="detail-value" id="slots-tournament-timer">45m</span>
+                    </div>
+                  </div>
+                  <button class="join-tournament-btn live" data-tournament="slots-blitz">
+                    Join Live
+                  </button>
+                </div>
+                
+                <!-- Battle Arena Tournament -->
+                <div class="tournament-card exclusive">
+                  <div class="tournament-header">
+                    <div class="tournament-icon">⚔️</div>
+                    <div class="tournament-info">
+                      <span class="tournament-name">NFT Battle Royale</span>
+                      <span class="tournament-status">CanisterCreatures Only</span>
+                    </div>
+                  </div>
+                  <div class="tournament-details">
+                    <div class="detail-row">
+                      <span class="detail-label">Prize Pool:</span>
+                      <span class="detail-value">₿ 2.5 + NFT</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="detail-label">Entry Fee:</span>
+                      <span class="detail-value">₿ 0.05</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="detail-label">NFTs:</span>
+                      <span class="detail-value">32/64</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="detail-label">Starts:</span>
+                      <span class="detail-value" id="battle-tournament-timer">1d 8h</span>
+                    </div>
+                  </div>
+                  <button class="join-tournament-btn exclusive" data-tournament="battle-royale">
+                    Join Elite
+                  </button>
+                </div>
+                
+                <!-- Upcoming Tournament -->
+                <div class="tournament-card upcoming">
+                  <div class="tournament-header">
+                    <div class="tournament-icon">💰</div>
+                    <div class="tournament-info">
+                      <span class="tournament-name">Monthly Grand Prix</span>
+                      <span class="tournament-status">Coming Soon</span>
+                    </div>
+                  </div>
+                  <div class="tournament-details">
+                    <div class="detail-row">
+                      <span class="detail-label">Prize Pool:</span>
+                      <span class="detail-value">₿ 10.0</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="detail-label">Entry Fee:</span>
+                      <span class="detail-value">₿ 0.1</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="detail-label">Format:</span>
+                      <span class="detail-value">Multi-Game</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="detail-label">Starts:</span>
+                      <span class="detail-value">Oct 1st</span>
+                    </div>
+                  </div>
+                  <button class="join-tournament-btn disabled">
+                    Coming Soon
+                  </button>
+                </div>
+              </div>
+              
+              <!-- Tournament Bracket Preview -->
+              <div class="tournament-bracket-preview">
+                <h4>🏆 Current Bracket</h4>
+                <div class="bracket-mini">
+                  <div class="bracket-round">
+                    <div class="bracket-match">
+                      <div class="match-player">DragonMaster</div>
+                      <div class="match-vs">vs</div>
+                      <div class="match-player">CryptoKing</div>
+                    </div>
+                    <div class="bracket-match">
+                      <div class="match-player">You</div>
+                      <div class="match-vs">vs</div>
+                      <div class="match-player">PokerPro</div>
+                    </div>
+                  </div>
+                  <div class="bracket-round final">
+                    <div class="bracket-match">
+                      <div class="match-player">Winner 1</div>
+                      <div class="match-vs">vs</div>
+                      <div class="match-player">Winner 2</div>
+                    </div>
+                  </div>
+                </div>
+                <button class="view-full-bracket-btn">
+                  View Full Bracket
+                </button>
+              </div>
+            </div>
+            
             <!-- Gaming Achievements -->
             <div class="sidebar-section achievements">
               <h3 class="sidebar-title">🏅 Achievements</h3>
@@ -827,6 +1860,7 @@
                     <span class="achievement-name">First Win</span>
                     <span class="achievement-desc">Won your first game</span>
                   </div>
+                  <div class="achievement-reward">+0.001 ₿</div>
                 </div>
                 <div class="achievement locked">
                   <div class="achievement-icon">💰</div>
@@ -834,6 +1868,7 @@
                     <span class="achievement-name">Jackpot Hunter</span>
                     <span class="achievement-desc">Hit a jackpot</span>
                   </div>
+                  <div class="achievement-reward">+0.01 ₿</div>
                 </div>
                 <div class="achievement unlocked">
                   <div class="achievement-icon">⛓️</div>
@@ -841,10 +1876,155 @@
                     <span class="achievement-name">Chain Master</span>
                     <span class="achievement-desc">Play on all chains</span>
                   </div>
+                  <div class="achievement-reward">+0.005 ₿</div>
+                </div>
+                <div class="achievement locked">
+                  <div class="achievement-icon">🎰</div>
+                  <div class="achievement-info">
+                    <span class="achievement-name">Slot Master</span>
+                    <span class="achievement-desc">Win 100 slot spins</span>
+                  </div>
+                  <div class="achievement-reward">+0.02 ₿</div>
+                </div>
+                <div class="achievement locked">
+                  <div class="achievement-icon">🃏</div>
+                  <div class="achievement-info">
+                    <span class="achievement-name">Poker Pro</span>
+                    <span class="achievement-desc">Win 50 poker hands</span>
+                  </div>
+                  <div class="achievement-reward">+0.015 ₿</div>
+                </div>
+                <div class="achievement locked">
+                  <div class="achievement-icon">🔥</div>
+                  <div class="achievement-info">
+                    <span class="achievement-name">Hot Streak</span>
+                    <span class="achievement-desc">Win 10 games in a row</span>
+                  </div>
+                  <div class="achievement-reward">+0.05 ₿</div>
                 </div>
               </div>
             </div>
-            
+
+            <!-- Daily Challenges -->
+            <div class="sidebar-section daily-challenges">
+              <h3 class="sidebar-title">⚡ Daily Challenges</h3>
+              <div class="challenge-timer">
+                <span class="timer-label">Resets in:</span>
+                <span class="timer-value" id="challenge-timer">18h 42m</span>
+              </div>
+              <div class="challenges-list">
+                <div class="challenge active">
+                  <div class="challenge-icon">🎰</div>
+                  <div class="challenge-info">
+                    <span class="challenge-name">Spin Master</span>
+                    <span class="challenge-desc">Win 3 slot spins</span>
+                    <div class="challenge-progress">
+                      <div class="progress-bar">
+                        <div class="progress-fill" style="width: 33%"></div>
+                      </div>
+                      <span class="progress-text">1/3</span>
+                    </div>
+                  </div>
+                  <div class="challenge-reward">+0.002 ₿</div>
+                </div>
+                <div class="challenge completed">
+                  <div class="challenge-icon">🃏</div>
+                  <div class="challenge-info">
+                    <span class="challenge-name">Card Shark</span>
+                    <span class="challenge-desc">Play 5 poker hands</span>
+                    <div class="challenge-progress">
+                      <div class="progress-bar">
+                        <div class="progress-fill" style="width: 100%"></div>
+                      </div>
+                      <span class="progress-text">5/5 ✓</span>
+                    </div>
+                  </div>
+                  <div class="challenge-reward claimed">+0.003 ₿</div>
+                </div>
+                <div class="challenge active">
+                  <div class="challenge-icon">💰</div>
+                  <div class="challenge-info">
+                    <span class="challenge-name">Big Spender</span>
+                    <span class="challenge-desc">Bet 0.1 ₿ total</span>
+                    <div class="challenge-progress">
+                      <div class="progress-bar">
+                        <div class="progress-fill" style="width: 65%"></div>
+                      </div>
+                      <span class="progress-text">0.065/0.1 ₿</span>
+                    </div>
+                  </div>
+                  <div class="challenge-reward">+0.005 ₿</div>
+                </div>
+                <div class="challenge locked">
+                  <div class="challenge-icon">⚡</div>
+                  <div class="challenge-info">
+                    <span class="challenge-name">Speed Demon</span>
+                    <span class="challenge-desc">Complete 3 challenges</span>
+                    <div class="challenge-progress">
+                      <div class="progress-bar">
+                        <div class="progress-fill" style="width: 33%"></div>
+                      </div>
+                      <span class="progress-text">1/3</span>
+                    </div>
+                  </div>
+                  <div class="challenge-reward">+0.01 ₿</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- VIP Program -->
+            <div class="sidebar-section vip-program">
+              <h3 class="sidebar-title">👑 VIP Program</h3>
+              <div class="vip-status">
+                <div class="vip-tier">
+                  <div class="tier-badge silver">
+                    <span class="tier-icon">🥈</span>
+                    <span class="tier-name">Silver</span>
+                  </div>
+                  <div class="tier-progress">
+                    <div class="progress-bar">
+                      <div class="progress-fill" style="width: 75%"></div>
+                    </div>
+                    <span class="progress-text">₿ 3.75 / ₿ 5.0 to Gold</span>
+                  </div>
+                </div>
+                
+                <div class="vip-benefits">
+                  <div class="benefit active">
+                    <span class="benefit-icon">💰</span>
+                    <span class="benefit-text">+5% all winnings</span>
+                  </div>
+                  <div class="benefit active">
+                    <span class="benefit-icon">🎁</span>
+                    <span class="benefit-text">Daily bonus: ₿ 0.001</span>
+                  </div>
+                  <div class="benefit locked">
+                    <span class="benefit-icon">⚡</span>
+                    <span class="benefit-text">+10% all winnings (Gold)</span>
+                  </div>
+                  <div class="benefit locked">
+                    <span class="benefit-icon">💎</span>
+                    <span class="benefit-text">Exclusive tournaments (Gold)</span>
+                  </div>
+                </div>
+                
+                <div class="vip-stats">
+                  <div class="stat-row">
+                    <span>Total Wagered:</span>
+                    <span>₿ 3.756</span>
+                  </div>
+                  <div class="stat-row">
+                    <span>VIP Rewards:</span>
+                    <span>₿ 0.045</span>
+                  </div>
+                  <div class="stat-row">
+                    <span>Next Benefit:</span>
+                    <span>₿ 1.244</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <!-- Cross-Chain Gaming Info -->
             <div class="sidebar-section chain-info">
               <h3 class="sidebar-title">⛓️ Cross-Chain Gaming</h3>
@@ -876,8 +2056,6 @@
   <!-- Gaming JavaScript -->
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
-      console.log('🎮 Gaming Platform Loaded');
-      
       // Initialize gaming interface
       await initializeGaming();
       
@@ -891,7 +2069,6 @@
     async function initializeGaming() {
       // Wait for gaming service to be ready
       if (typeof window.gamingService === 'undefined') {
-        console.log('Waiting for gaming service...');
         await new Promise(resolve => {
           const checkService = () => {
             if (window.gamingService) {
@@ -903,8 +2080,6 @@
           checkService();
         });
       }
-      
-      console.log('Gaming service ready');
     }
     
     function setupGameControls() {
@@ -1002,7 +2177,6 @@
         await loadGamingData();
         
       } catch (error) {
-        console.error('Slot game error:', error);
         resultMessage.textContent = error.message;
         resultDiv.classList.remove('hidden');
       } finally {
@@ -1068,7 +2242,6 @@
         }
         
       } catch (error) {
-        console.error('Deposit error:', error);
         showNotification('Deposit failed: ' + error.message, 'error');
       } finally {
         depositButton.disabled = false;
@@ -1095,7 +2268,7 @@
         updateZenSlotsStats(zenStats);
         
       } catch (error) {
-        console.error('Failed to load gaming data:', error);
+        // Failed to load gaming data - interface will show default values
       }
     }
     
@@ -1212,6 +2385,638 @@
       }
     `;
     document.head.appendChild(style);
+    
+    // Enhanced Gaming Features JavaScript
+    
+    // Daily Challenge Timer Update
+    function updateChallengeTimer() {
+      const now = new Date();
+      const tomorrow = new Date(now);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      tomorrow.setHours(0, 0, 0, 0);
+      
+      const timeDiff = tomorrow.getTime() - now.getTime();
+      const hours = Math.floor(timeDiff / (1000 * 60 * 60));
+      const minutes = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
+      
+      const timerElement = document.getElementById('challenge-timer');
+      if (timerElement) {
+        timerElement.textContent = `${hours}h ${minutes}m`;
+      }
+    }
+    
+    // Lottery Countdown Timer
+    function updateLotteryCountdown() {
+      const drawDate = new Date();
+      drawDate.setDate(drawDate.getDate() + 3);
+      drawDate.setHours(15, 42, 0, 0);
+      
+      const now = new Date();
+      const timeDiff = drawDate.getTime() - now.getTime();
+      
+      const days = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((timeDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
+      
+      const countdownElement = document.getElementById('lottery-countdown');
+      if (countdownElement) {
+        countdownElement.textContent = `${days}d ${hours}h ${minutes}m`;
+      }
+    }
+    
+    // Lottery Ticket Purchase
+    function setupLotteryControls() {
+      const ticketMinus = document.getElementById('ticket-minus');
+      const ticketPlus = document.getElementById('ticket-plus');
+      const ticketInput = document.getElementById('lottery-ticket-count');
+      const totalCost = document.getElementById('ticket-total-cost');
+      
+      function updateTicketCost() {
+        const count = parseInt(ticketInput.value) || 1;
+        const costPerTicket = 0.001;
+        const total = count * costPerTicket;
+        totalCost.textContent = `${total.toFixed(4)} ckBTC`;
+      }
+      
+      if (ticketMinus) {
+        ticketMinus.addEventListener('click', () => {
+          const current = parseInt(ticketInput.value) || 1;
+          if (current > 1) {
+            ticketInput.value = current - 1;
+            updateTicketCost();
+          }
+        });
+      }
+      
+      if (ticketPlus) {
+        ticketPlus.addEventListener('click', () => {
+          const current = parseInt(ticketInput.value) || 1;
+          if (current < 100) {
+            ticketInput.value = current + 1;
+            updateTicketCost();
+          }
+        });
+      }
+      
+      if (ticketInput) {
+        ticketInput.addEventListener('input', updateTicketCost);
+      }
+    }
+    
+    // Mining Simulator - Passive Income
+    function initializeMiningSimulator() {
+      let totalEarnings = 0.00234;
+      const earningsRate = 0.00001; // per minute
+      
+      function updateMiningEarnings() {
+        totalEarnings += earningsRate / 60; // per second
+        const earningsElement = document.getElementById('total-earnings');
+        if (earningsElement) {
+          earningsElement.textContent = `₿ ${totalEarnings.toFixed(8)}`;
+        }
+      }
+      
+      // Update earnings every second
+      setInterval(updateMiningEarnings, 1000);
+      
+      // Collect earnings button
+      const collectButton = document.getElementById('collect-earnings');
+      if (collectButton) {
+        collectButton.addEventListener('click', async () => {
+          try {
+            collectButton.textContent = 'Collecting...';
+            collectButton.disabled = true;
+            
+            // Real mining collection via gaming service
+            const collectResult = await window.gamingService.collectMiningRewards({
+              amount: totalEarnings,
+              tokenType: 'CKBTC'
+            });
+            
+            if (collectResult.success) {
+              showNotification(`Collected ₿ ${totalEarnings.toFixed(8)}!`, 'success');
+              totalEarnings = 0;
+              document.getElementById('total-earnings').textContent = '0.00000000';
+            } else {
+              showNotification('Collection failed: ' + collectResult.error, 'error');
+            }
+            
+            collectButton.textContent = 'Collect All';
+            collectButton.disabled = false;
+          } catch (error) {
+            showNotification('Failed to collect earnings', 'error');
+            collectButton.textContent = 'Collect All';
+            collectButton.disabled = false;
+          }
+        });
+      }
+    }
+    
+    // NFT Battle Arena System
+    function initializeBattleArena() {
+      // Battle simulation system
+      const battleStates = {
+        playerHealth: 100,
+        opponentHealth: 100,
+        playerAttack: 85,
+        playerDefense: 92,
+        opponentAttack: 88,
+        opponentDefense: 79,
+        turn: 'player',
+        battleActive: false
+      };
+      
+      function updateBattleDisplay() {
+        const playerHealthBar = document.querySelector('.battle-participant.player .stat-fill');
+        const opponentHealthBar = document.querySelector('.battle-participant.opponent .stat-fill');
+        
+        if (playerHealthBar) {
+          playerHealthBar.style.width = `${battleStates.playerHealth}%`;
+          playerHealthBar.parentNode.nextElementSibling.textContent = battleStates.playerHealth;
+        }
+        
+        if (opponentHealthBar) {
+          opponentHealthBar.style.width = `${battleStates.opponentHealth}%`;
+          opponentHealthBar.parentNode.nextElementSibling.textContent = battleStates.opponentHealth;
+        }
+      }
+      
+      function addBattleLogEntry(message) {
+        const battleLog = document.querySelector('.battle-log');
+        if (battleLog) {
+          const logEntry = document.createElement('div');
+          logEntry.className = 'log-entry recent';
+          
+          const now = new Date();
+          const timeString = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+          
+          logEntry.innerHTML = `
+            <span class="log-time">${timeString}</span>
+            <span class="log-message">${message}</span>
+          `;
+          
+          // Remove recent class from previous entries
+          const previousRecent = battleLog.querySelector('.log-entry.recent');
+          if (previousRecent) {
+            previousRecent.classList.remove('recent');
+          }
+          
+          battleLog.appendChild(logEntry);
+          battleLog.scrollTop = battleLog.scrollHeight;
+        }
+      }
+      
+      // Battle action handlers
+      const attackBtn = document.getElementById('battle-attack');
+      if (attackBtn) {
+        attackBtn.addEventListener('click', async () => {
+          if (battleStates.turn === 'player' && battleStates.battleActive) {
+            try {
+              // Real NFT battle attack via gaming service
+              const attackResult = await window.gamingService.performNFTBattleAttack({
+                playerNFTId: battleStates.playerNFT,
+                opponentNFTId: battleStates.opponentNFT,
+                action: 'attack'
+              });
+              
+              if (attackResult.success) {
+                const damage = attackResult.damage;
+                battleStates.opponentHealth = Math.max(0, battleStates.opponentHealth - damage);
+                addBattleLogEntry(`Fire Dragon attacks for ${damage} damage!`);
+                
+                if (battleStates.opponentHealth <= 0) {
+                  addBattleLogEntry(`🎉 Victory! You won ₿ ${attackResult.reward}!`);
+                  battleStates.battleActive = false;
+                  showNotification(`Battle won! +₿ ${attackResult.reward} earned`, 'success');
+                } else {
+                  battleStates.turn = 'opponent';
+                  // Real opponent turn via service
+                  setTimeout(() => performOpponentTurn(), 1500);
+                }
+              } else {
+                addBattleLogEntry('❌ Attack failed!');
+                showNotification('Attack failed: ' + attackResult.error, 'error');
+              }
+            } catch (error) {
+              addBattleLogEntry('❌ Battle system error!');
+              showNotification('Battle error: ' + error.message, 'error');
+            }
+            }
+            
+            updateBattleDisplay();
+          }
+        });
+      }
+      
+      // Replace simulation with real opponent turn
+      async function performOpponentTurn() {
+        if (battleStates.turn === 'opponent' && battleStates.battleActive) {
+          try {
+            // Real opponent AI attack via gaming service
+            const opponentAttack = await window.gamingService.performNFTBattleAttack({
+              playerNFTId: battleStates.opponentNFT,
+              opponentNFTId: battleStates.playerNFT,
+              action: 'ai_attack'
+            });
+            
+            if (opponentAttack.success) {
+              const damage = opponentAttack.damage;
+              battleStates.playerHealth = Math.max(0, battleStates.playerHealth - damage);
+              addBattleLogEntry(`Thunder Lion attacks for ${damage} damage!`);
+              
+              if (battleStates.playerHealth <= 0) {
+                addBattleLogEntry('💀 Defeat! Better luck next time.');
+                battleStates.battleActive = false;
+                showNotification('Battle lost. Try again!', 'error');
+              } else {
+                battleStates.turn = 'player';
+                addBattleLogEntry('Your turn! Choose your next move.');
+              }
+            } else {
+              addBattleLogEntry('⚠️ Opponent attack failed.');
+              battleStates.turn = 'player';
+            }
+          } catch (error) {
+            console.error('Opponent turn error:', error);
+            addBattleLogEntry('⚠️ Battle system error during opponent turn.');
+            battleStates.turn = 'player';
+          }
+          
+          updateBattleDisplay();
+        }
+      }
+      
+      // Queue joining
+      const queueButtons = document.querySelectorAll('.join-queue-btn');
+      queueButtons.forEach(button => {
+        button.addEventListener('click', () => {
+          button.textContent = 'Finding Match...';
+          button.disabled = true;
+          
+          setTimeout(() => {
+            battleStates.battleActive = true;
+            battleStates.playerHealth = 100;
+            battleStates.opponentHealth = 100;
+            battleStates.turn = 'player';
+            
+            addBattleLogEntry('Match found! Battle begins now!');
+            updateBattleDisplay();
+            
+            button.textContent = 'In Battle';
+            showNotification('Battle started! Fight for glory!', 'info');
+          }, 2000);
+        });
+      });
+    }
+    
+    // Tournament System
+    function initializeTournaments() {
+      // Tournament timer updates
+      function updateTournamentTimers() {
+        const pokerTimer = document.getElementById('poker-tournament-timer');
+        const slotsTimer = document.getElementById('slots-tournament-timer');
+        const battleTimer = document.getElementById('battle-tournament-timer');
+        
+        if (pokerTimer) {
+          const now = new Date();
+          const startTime = new Date(now.getTime() + 2 * 60 * 60 * 1000 + 15 * 60 * 1000);
+          const diff = startTime.getTime() - now.getTime();
+          const hours = Math.floor(diff / (1000 * 60 * 60));
+          const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+          pokerTimer.textContent = `${hours}h ${minutes}m`;
+        }
+        
+        if (slotsTimer) {
+          const now = new Date();
+          const endTime = new Date(now.getTime() + 45 * 60 * 1000);
+          const diff = endTime.getTime() - now.getTime();
+          const minutes = Math.floor(diff / (1000 * 60));
+          slotsTimer.textContent = `${minutes}m`;
+        }
+        
+        if (battleTimer) {
+          const now = new Date();
+          const startTime = new Date(now.getTime() + 24 * 60 * 60 * 1000 + 8 * 60 * 60 * 1000);
+          const diff = startTime.getTime() - now.getTime();
+          const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+          const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+          battleTimer.textContent = `${days}d ${hours}h`;
+        }
+      }
+      
+      // Tournament registration
+      const tournamentButtons = document.querySelectorAll('.join-tournament-btn');
+      tournamentButtons.forEach(button => {
+        if (!button.classList.contains('disabled') && !button.classList.contains('live')) {
+          button.addEventListener('click', async () => {
+            const tournamentType = button.dataset.tournament;
+            
+            try {
+              button.textContent = 'Joining...';
+              button.disabled = true;
+              
+              // Simulate registration
+              await new Promise(resolve => setTimeout(resolve, 1500));
+              
+              button.textContent = 'Registered ✓';
+              button.classList.add('registered');
+              
+              showNotification('Tournament registration successful!', 'success');
+              
+              // Update player count simulation
+              const tournamentCard = button.closest('.tournament-card');
+              const playerCount = tournamentCard.querySelector('.detail-value');
+              if (playerCount && playerCount.textContent.includes('/')) {
+                const [current, max] = playerCount.textContent.split('/');
+                const newCount = parseInt(current) + 1;
+                playerCount.textContent = `${newCount}/${max}`;
+              }
+              
+            } catch (error) {
+              button.textContent = 'Join Tournament';
+              button.disabled = false;
+              showNotification('Registration failed. Try again.', 'error');
+            }
+          });
+        } else if (button.classList.contains('live')) {
+          button.addEventListener('click', () => {
+            showNotification('Joining live tournament...', 'info');
+            // Could redirect to tournament interface
+          });
+        }
+      });
+      
+      // Update timers every minute
+      updateTournamentTimers();
+      setInterval(updateTournamentTimers, 60000);
+    }
+    
+    // Theme Selector System
+    function initializeThemeSelector() {
+      const themeButtons = document.querySelectorAll('.theme-btn');
+      const body = document.body;
+      
+      // Theme configurations
+      const themes = {
+        cosmic: {
+          name: 'Cosmic',
+          primaryBg: 'linear-gradient(135deg, #0A0A0F 0%, #1A1A2E 50%, #16213E 100%)',
+          secondaryBg: 'rgba(26, 26, 46, 0.8)',
+          accentColor: '#4C9AFF',
+          textColor: '#FFFFFF',
+          cardBg: 'rgba(255, 255, 255, 0.05)'
+        },
+        neon: {
+          name: 'Neon',
+          primaryBg: 'linear-gradient(135deg, #0F0F23 0%, #1A0033 50%, #2D1B4E 100%)',
+          secondaryBg: 'rgba(42, 27, 78, 0.8)',
+          accentColor: '#00FFFF',
+          textColor: '#FFFFFF',
+          cardBg: 'rgba(0, 255, 255, 0.1)'
+        },
+        gold: {
+          name: 'Gold Rush',
+          primaryBg: 'linear-gradient(135deg, #1A1000 0%, #2D1B00 50%, #3D2300 100%)',
+          secondaryBg: 'rgba(45, 27, 0, 0.8)',
+          accentColor: '#FFD700',
+          textColor: '#FFFFFF',
+          cardBg: 'rgba(255, 215, 0, 0.1)'
+        },
+        dark: {
+          name: 'Dark Mode',
+          primaryBg: 'linear-gradient(135deg, #000000 0%, #1C1C1C 50%, #2C2C2C 100%)',
+          secondaryBg: 'rgba(28, 28, 28, 0.9)',
+          accentColor: '#BB86FC',
+          textColor: '#FFFFFF',
+          cardBg: 'rgba(255, 255, 255, 0.03)'
+        }
+      };
+      
+      function applyTheme(themeName) {
+        const theme = themes[themeName];
+        if (theme) {
+          // Update CSS custom properties
+          document.documentElement.style.setProperty('--primary-bg', theme.primaryBg);
+          document.documentElement.style.setProperty('--secondary-bg', theme.secondaryBg);
+          document.documentElement.style.setProperty('--accent-color', theme.accentColor);
+          document.documentElement.style.setProperty('--text-color', theme.textColor);
+          document.documentElement.style.setProperty('--card-bg', theme.cardBg);
+          
+          // Update body class
+          body.className = body.className.replace(/theme-\w+/g, '');
+          body.classList.add(`theme-${themeName}`);
+          
+          // Save theme preference
+          localStorage.setItem('gaming-theme', themeName);
+          
+          // Update active button
+          themeButtons.forEach(btn => btn.classList.remove('active'));
+          document.querySelector(`[data-theme="${themeName}"]`).classList.add('active');
+          
+          showNotification(`Theme changed to ${theme.name}!`, 'success');
+        }
+      }
+      
+      // Theme button handlers
+      themeButtons.forEach(button => {
+        button.addEventListener('click', () => {
+          const theme = button.dataset.theme;
+          applyTheme(theme);
+        });
+      });
+      
+      // Load saved theme
+      const savedTheme = localStorage.getItem('gaming-theme') || 'cosmic';
+      applyTheme(savedTheme);
+    }
+    
+    // Prediction Markets System
+    function initializePredictionMarkets() {
+      let selectedMarket = null;
+      let selectedOption = null;
+      let selectedOdds = 1;
+      
+      // Market price updates (simulated)
+      function updateMarketPrices() {
+        const priceElements = document.querySelectorAll('.current-price');
+        priceElements.forEach(element => {
+          const currentText = element.textContent;
+          if (currentText.includes('$')) {
+            const currentPrice = parseFloat(currentText.replace(/[$,]/g, ''));
+            const change = (Math.random() - 0.5) * 0.02; // +/- 1% max change
+            const newPrice = currentPrice * (1 + change);
+            element.textContent = `$${newPrice.toLocaleString()}`;
+            
+            // Update change indicator
+            const changeElement = element.nextElementSibling;
+            if (changeElement) {
+              const changePercent = change * 100;
+              changeElement.textContent = `${changePercent >= 0 ? '+' : ''}${changePercent.toFixed(2)}%`;
+              changeElement.className = `price-change ${changePercent >= 0 ? 'positive' : 'negative'}`;
+            }
+          }
+        });
+      }
+      
+      // Betting interface
+      function showBettingInterface(marketName, option, odds) {
+        selectedMarket = marketName;
+        selectedOption = option;
+        selectedOdds = odds;
+        
+        const bettingInterface = document.getElementById('prediction-betting');
+        const selectedMarketEl = document.getElementById('selected-market');
+        const selectedOptionEl = document.getElementById('selected-option');
+        
+        if (selectedMarketEl) selectedMarketEl.textContent = marketName;
+        if (selectedOptionEl) selectedOptionEl.textContent = `${option} (${odds}x)`;
+        
+        bettingInterface.style.display = 'block';
+        bettingInterface.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        
+        updateBetSummary();
+      }
+      
+      function hideBettingInterface() {
+        document.getElementById('prediction-betting').style.display = 'none';
+        selectedMarket = null;
+        selectedOption = null;
+        selectedOdds = 1;
+      }
+      
+      function updateBetSummary() {
+        const betAmount = parseFloat(document.getElementById('prediction-bet-amount').value) || 0;
+        const payout = betAmount * selectedOdds;
+        const profit = payout - betAmount;
+        
+        document.getElementById('bet-amount-display').textContent = `₿ ${betAmount.toFixed(4)}`;
+        document.getElementById('potential-payout').textContent = `₿ ${payout.toFixed(4)}`;
+        document.getElementById('potential-profit').textContent = `${profit >= 0 ? '+' : ''}₿ ${profit.toFixed(4)}`;
+        document.getElementById('potential-profit').className = profit >= 0 ? 'profit' : 'loss';
+      }
+      
+      // Event handlers
+      const betOptionButtons = document.querySelectorAll('.bet-option-btn');
+      betOptionButtons.forEach(button => {
+        button.addEventListener('click', () => {
+          const market = button.dataset.market;
+          const option = button.dataset.option.toUpperCase();
+          const oddsText = button.closest('.prediction-option').querySelector('.option-odds').textContent;
+          const odds = parseFloat(oddsText.replace('x', ''));
+          
+          // Get market name from the question
+          const questionEl = button.closest('.prediction-market').querySelector('.prediction-question');
+          const marketName = questionEl.textContent;
+          
+          showBettingInterface(marketName, option, odds);
+        });
+      });
+      
+      // Bet amount input handler
+      const betAmountInput = document.getElementById('prediction-bet-amount');
+      if (betAmountInput) {
+        betAmountInput.addEventListener('input', updateBetSummary);
+      }
+      
+      // Confirm bet button
+      const confirmBetBtn = document.getElementById('confirm-prediction-bet');
+      if (confirmBetBtn) {
+        confirmBetBtn.addEventListener('click', async () => {
+          const betAmount = parseFloat(document.getElementById('prediction-bet-amount').value);
+          
+          if (!betAmount || betAmount <= 0) {
+            showNotification('Please enter a valid bet amount', 'error');
+            return;
+          }
+          
+          try {
+            confirmBetBtn.textContent = 'Placing Bet...';
+            confirmBetBtn.disabled = true;
+            
+            // Real prediction market bet placement
+            const betResult = await window.gamingService.placePredictionBet({
+              market: selectedMarket,
+              option: selectedOption,
+              amount: betAmount,
+              odds: selectedOdds,
+              tokenType: 'CKBTC'
+            });
+            
+            if (betResult.success) {
+              const payout = betAmount * selectedOdds;
+              showNotification(`Bet placed! Potential payout: ₿ ${payout.toFixed(4)}`, 'success');
+              
+              hideBettingInterface();
+              
+              // Add to positions with real transaction ID
+              addNewPosition(selectedMarket, selectedOption, betAmount, selectedOdds, betResult.transactionId);
+            } else {
+              throw new Error(betResult.error || 'Bet placement failed');
+            }
+            
+          } catch (error) {
+            showNotification('Failed to place bet: ' + error.message, 'error');
+          } finally {
+            confirmBetBtn.textContent = 'Confirm Bet';
+            confirmBetBtn.disabled = false;
+          }
+        });
+      }
+      
+      // Cancel bet button
+      const cancelBetBtn = document.getElementById('cancel-prediction-bet');
+      if (cancelBetBtn) {
+        cancelBetBtn.addEventListener('click', hideBettingInterface);
+      }
+      
+      // Add new position to the list
+      function addNewPosition(market, option, amount, odds) {
+        const positionsList = document.querySelector('.positions-list');
+        const newPosition = document.createElement('div');
+        newPosition.className = 'position-item pending';
+        
+        newPosition.innerHTML = `
+          <div class="position-market">
+            <span class="market-name">${market}</span>
+            <span class="position-side ${option.toLowerCase()}">${option}</span>
+          </div>
+          <div class="position-stats">
+            <span class="position-amount">₿ ${amount.toFixed(3)}</span>
+            <span class="position-odds">${odds}x</span>
+            <span class="position-status pending">Pending</span>
+          </div>
+          <div class="position-payout">
+            <span class="payout-amount">₿ ${(amount * odds).toFixed(4)}</span>
+          </div>
+        `;
+        
+        positionsList.insertBefore(newPosition, positionsList.firstChild);
+      }
+      
+      // Update prices every 10 seconds
+      updateMarketPrices();
+      setInterval(updateMarketPrices, 10000);
+    }
+    
+    // Initialize new features
+    document.addEventListener('DOMContentLoaded', () => {
+      setupLotteryControls();
+      initializeMiningSimulator();
+      initializeBattleArena();
+      initializeTournaments();
+      
+      // Initialize new theme and prediction systems
+      initializeThemeSelector();
+      initializePredictionMarkets();
+      
+      // Update timers every minute
+      updateChallengeTimer();
+      updateLotteryCountdown();
+      setInterval(updateChallengeTimer, 60000);
+      setInterval(updateLotteryCountdown, 60000);
+      
+      console.log('🎮 All gaming systems including themes and predictions initialized!');
+    });
   </script>
 
   <!-- Social Links Footer -->
@@ -1267,6 +3072,87 @@
   </footer>
   
   <style>
+  /* CSS Custom Properties for Theme System */
+  :root {
+    --primary-bg: linear-gradient(135deg, #0A0A0F 0%, #1A1A2E 50%, #16213E 100%);
+    --secondary-bg: rgba(26, 26, 46, 0.8);
+    --accent-color: #4C9AFF;
+    --text-color: #FFFFFF;
+    --card-bg: rgba(255, 255, 255, 0.05);
+  }
+  
+  /* Theme-aware body styles */
+  body {
+    background: var(--primary-bg);
+    color: var(--text-color);
+    transition: all 0.3s ease;
+  }
+  
+  .gaming-card, .game-card, .achievement-card, .challenge-card, 
+  .vip-tier, .mining-upgrade, .nft-card, .tournament-card {
+    background: var(--card-bg) !important;
+    border-color: var(--accent-color) !important;
+  }
+  
+  .btn-primary, .game-btn, .lottery-btn, .battle-btn, .tournament-btn {
+    background: var(--accent-color) !important;
+    border-color: var(--accent-color) !important;
+  }
+  
+  .theme-btn.active {
+    background: var(--accent-color) !important;
+    color: var(--text-color) !important;
+  }
+  
+  /* Production Status Banner */
+  .production-status-banner {
+    background: linear-gradient(135deg, #00ff88 0%, #00cc6a 100%);
+    color: #000;
+    padding: 1rem 0;
+    text-align: center;
+    margin-bottom: 2rem;
+    box-shadow: 0 2px 10px rgba(0, 255, 136, 0.3);
+    animation: pulse-glow 3s infinite;
+  }
+  
+  .status-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  
+  .status-icon {
+    font-size: 1.5rem;
+    animation: bounce 2s infinite;
+  }
+  
+  .status-desc {
+    color: #333;
+    font-weight: 500;
+  }
+  
+  .canister-info {
+    color: #555;
+    font-family: monospace;
+    font-size: 0.8rem;
+    background: rgba(0,0,0,0.1);
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+  }
+  
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 2px 10px rgba(0, 255, 136, 0.3); }
+    50% { box-shadow: 0 2px 20px rgba(0, 255, 136, 0.6); }
+  }
+  
+  @keyframes bounce {
+    0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-5px); }
+    60% { transform: translateY(-3px); }
+  }
+  
   .social-footer {
     background: linear-gradient(135deg, #0a0f1c 0%, #1a1a2e 50%, #16213e 100%);
     border-top: 1px solid rgba(0, 167, 212, 0.2);

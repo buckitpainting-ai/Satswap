@@ -1,0 +1,123 @@
+type TransferType = 
+ variant {
+   Gift;
+   Inheritance;
+   Sale: nat;
+   Transfer;
+ };
+type TransferRecord = 
+ record {
+   fromOwner: principal;
+   timestamp: int;
+   toOwner: principal;
+   transferType: TransferType;
+   txHash: opt text;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok;
+ };
+type PortfolioStats = 
+ record {
+   expiringDomains: nat;
+   lifetimeDomains: nat;
+   recentActivity: vec TransferRecord;
+   topTLDs: vec record {
+                  text;
+                  nat;
+                };
+   totalDomains: nat;
+   totalValue: nat;
+ };
+type DomainMetadata = 
+ record {
+   description: text;
+   image_url: text;
+   market_value: opt nat;
+   name: text;
+   purchase_price: nat;
+   social_links: vec record {
+                       text;
+                       text;
+                     };
+   tags: vec text;
+   website_url: opt text;
+ };
+type DomainInfo = 
+ record {
+   domain: text;
+   expiresAt: opt int;
+   isLifetime: bool;
+   metadata: DomainMetadata;
+   owner: principal;
+   registeredAt: int;
+   tld: text;
+   transferHistory: vec TransferRecord;
+ };
+type BatchResult = 
+ record {
+   failed: vec record {
+                 text;
+                 text;
+               };
+   successful: vec text;
+ };
+service : {
+  batchDomainCheck: (domainList: vec text) ->
+   (vec record {
+          text;
+          opt principal;
+        }) query;
+  batchRegisterDomains: (domainList: vec DomainInfo) -> (BatchResult);
+  batchVerifyOwnership: (domainList: vec text, owner: principal) ->
+   (vec record {
+          text;
+          bool;
+        }) query;
+  findDomainsBySLD: (sld: text) ->
+   (vec record {
+          domain: text;
+          owner: principal;
+          tld: text;
+        }) query;
+  findDomainsByTLD: (tld: text) ->
+   (vec record {
+          domain: text;
+          owner: principal;
+          tld: text;
+        }) query;
+  findExactDomain: (fullDomain: text) ->
+   (opt record {
+          domain: text;
+          owner: principal;
+          tld: text;
+        }) query;
+  getAllDomainsBy: (owner: principal) -> (vec DomainInfo) query;
+  getCelebrityDomains: () -> (vec DomainInfo) query;
+  getCriticalDomains: () -> (vec DomainInfo) query;
+  getDomainCount: (owner: principal) -> (nat) query;
+  getDomainInfo: (domain: text) -> (opt DomainInfo) query;
+  getDomainOwner: (domain: text) -> (opt principal) query;
+  getPortfolioStats: (owner: principal) -> (PortfolioStats);
+  getSystemHealth: () -> (text) query;
+  getTotalDomains: () -> (nat) query;
+  getVersion: () -> (text) query;
+  registerDomain: (domainInfo: DomainInfo) -> (Result);
+  searchDomains: (searchTerm: text, searchType: text) ->
+   (vec record {
+          domain: text;
+          owner: principal;
+          tld: text;
+        }) query;
+  searchDomainsAdvanced: (searchTerm: text) ->
+   (vec record {
+          domain: text;
+          matchType: text;
+          owner: principal;
+          tld: text;
+        }) query;
+  transferDomain: (domain: text, newOwner: principal, transferType:
+   TransferType) -> (Result);
+  verifyDomainOwnership: (domain: text, owner: principal) -> (bool) query;
+}

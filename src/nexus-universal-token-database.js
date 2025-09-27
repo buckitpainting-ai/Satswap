@@ -305,7 +305,7 @@ class NexusUniversalTokenDatabase {
         {
           symbol: 'FunnAI',
           name: 'FunnAI Token',
-          address: 'your-funnai-canister-id',
+          address: 'hhxh4-baaaa-aaaan-qz5wa-cai', // Real FunnAI mainnet canister ID
           decimals: 8,
           features: ['AI Comedy', 'Entertainment', 'Community']
         }
@@ -375,49 +375,167 @@ class NexusUniversalTokenDatabase {
     return this.loadChainTokens('sui', 'sui', 50); 
   }
 
-  // Generic chain token loader
+  // Generic chain token loader - Production version
   async loadChainTokens(chainName, chainId, tokenCount) {
     try {
-      // Simulated token loading for now - in production would use real APIs
-      const mockTokens = this.generateMockTokensForChain(chainName, chainId, tokenCount);
+      console.log(`🔄 Loading ${chainName} tokens from production APIs...`);
       
-      mockTokens.forEach(token => {
+      // Production token loading logic
+      const tokens = await this.fetchProductionTokens(chainName, chainId, tokenCount);
+      
+      tokens.forEach(token => {
         this.addTokenToDatabase(token);
       });
       
-      console.log(`✅ ${chainName} tokens loaded: ${tokenCount}`);
-      return tokenCount;
+      console.log(`✅ ${chainName} tokens loaded: ${tokens.length}`);
+      return tokens.length;
       
     } catch (error) {
       console.error(`❌ ${chainName} token loading error:`, error);
-      return 0;
+      // Fallback to essential tokens only on error
+      return this.loadEssentialTokensOnly(chainName, chainId);
     }
   }
 
-  // Generate mock tokens for demonstration (production would use real APIs)
-  generateMockTokensForChain(chainName, chainId, count) {
+  // Fetch tokens from production APIs (CoinGecko, DefiLlama, etc.)
+  async fetchProductionTokens(chainName, chainId, tokenCount) {
     const tokens = [];
-    const commonTokenNames = ['Wrapped', 'USD Coin', 'Tether', 'Dai', 'Chainlink', 'Aave', 'Uniswap', 'Compound'];
     
-    for (let i = 0; i < count; i++) {
-      tokens.push({
-        id: `${chainName}_token_${i}`,
-        symbol: `${chainName.toUpperCase()}${i}`,
-        name: `${commonTokenNames[i % commonTokenNames.length]} ${chainName}`,
-        chain: chainName,
-        chainId: chainId,
-        address: `0x${Math.random().toString(16).substr(2, 40)}`,
-        decimals: 18,
-        price: Math.random() * 1000,
-        marketCap: Math.random() * 1000000000,
-        volume24h: Math.random() * 100000000,
-        image: `https://cdn.jsdelivr.net/gh/trustwallet/assets/blockchains/${chainName}/info/logo.png`,
-        lastUpdated: new Date().toISOString(),
-        isVerified: Math.random() > 0.3,
-        liquidityScore: Math.floor(Math.random() * 40) + 60,
-        dexSupport: this.getChainDexSupport(chainName),
-        aiScore: Math.floor(Math.random() * 30) + 70,
-        riskLevel: this.getRandomRiskLevel(),
+    try {
+      // Use multiple APIs for redundancy
+      const apiSources = [
+        this.fetchFromCoinGecko(chainName, tokenCount),
+        this.fetchFromDefiLlama(chainName, tokenCount),
+        this.fetchFromChainRegistry(chainName, tokenCount)
+      ];
+      
+      // Try each API source
+      for (const apiCall of apiSources) {
+        try {
+          const apiTokens = await apiCall;
+          if (apiTokens && apiTokens.length > 0) {
+            tokens.push(...apiTokens);
+            break; // Success, use this data
+          }
+        } catch (apiError) {
+          console.warn(`API source failed:`, apiError);
+          continue; // Try next API
+        }
+      }
+      
+      // If no API worked, load essential tokens
+      if (tokens.length === 0) {
+        return this.getEssentialTokensForChain(chainName, chainId);
+      }
+      
+      return tokens.slice(0, tokenCount); // Limit to requested count
+      
+    } catch (error) {
+      console.error('All APIs failed, using essential tokens:', error);
+      return this.getEssentialTokensForChain(chainName, chainId);
+    }
+  }
+
+  // Fetch tokens from CoinGecko API
+  async fetchFromCoinGecko(chainName, count) {
+    try {
+      const platformId = this.getCoinGeckoPlatformId(chainName);
+      if (!platformId) return [];
+      
+      const response = await fetch(
+        `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&category=&order=market_cap_desc&per_page=${count}&page=1&sparkline=false&price_change_percentage=24h&locale=en&precision=full&platform=${platformId}`
+      );
+      
+      if (!response.ok) throw new Error(`CoinGecko API failed: ${response.status}`);
+      
+      const data = await response.json();
+      return data.map(token => this.formatCoinGeckoToken(token, chainName));
+    } catch (error) {
+      console.error('CoinGecko API error:', error);
+      return [];
+    }
+  }
+
+  // Fetch tokens from DefiLlama API
+  async fetchFromDefiLlama(chainName, count) {
+    try {
+      const response = await fetch('https://api.llama.fi/protocols');
+      if (!response.ok) throw new Error(`DefiLlama API failed: ${response.status}`);
+      
+      const protocols = await response.json();
+      const chainProtocols = protocols
+        .filter(p => p.chains && p.chains.includes(this.getDefiLlamaChainName(chainName)))
+        .slice(0, count);
+      
+      return chainProtocols.map(protocol => this.formatDefiLlamaToken(protocol, chainName));
+    } catch (error) {
+      console.error('DefiLlama API error:', error);
+      return [];
+    }
+  }
+
+  // Fetch tokens from chain-specific registries
+  async fetchFromChainRegistry(chainName, count) {
+    try {
+      // Chain-specific token registries
+      const registryUrls = {
+        ethereum: 'https://tokens.coingecko.com/uniswap/all.json',
+        bsc: 'https://tokens.pancakeswap.finance/pancakeswap-extended.json',
+        polygon: 'https://unpkg.com/quickswap-default-token-list@1.0.91/build/quickswap-default.tokenlist.json',
+        avalanche: 'https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/joe.tokenlist.json'
+      };
+      
+      const url = registryUrls[chainName.toLowerCase()];
+      if (!url) return [];
+      
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`Registry API failed: ${response.status}`);
+      
+      const data = await response.json();
+      const tokens = data.tokens || data.result || data;
+      
+      return tokens.slice(0, count).map(token => this.formatRegistryToken(token, chainName));
+    } catch (error) {
+      console.error('Chain registry API error:', error);
+      return [];
+    }
+  }
+
+  // Get essential tokens when APIs fail (hardcoded stable tokens)
+  getEssentialTokensForChain(chainName, chainId) {
+    const essentialTokens = {
+      ethereum: [
+        { symbol: 'ETH', name: 'Ethereum', address: '0x0000000000000000000000000000000000000000' },
+        { symbol: 'USDC', name: 'USD Coin', address: '0xA0b86a33E6441E6c5fa44c0D04e2e1D6E2b69E76' },
+        { symbol: 'USDT', name: 'Tether USD', address: '0xdAC17F958D2ee523a2206206994597C13D831ec7' },
+        { symbol: 'WETH', name: 'Wrapped Ethereum', address: '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2' }
+      ],
+      bsc: [
+        { symbol: 'BNB', name: 'BNB', address: '0x0000000000000000000000000000000000000000' },
+        { symbol: 'USDT', name: 'Tether USD', address: '0x55d398326f99059fF775485246999027B3197955' },
+        { symbol: 'BUSD', name: 'BUSD Token', address: '0xe9e7CEA3DedcA5984780Bafc599bD69ADd087D56' }
+      ],
+      polygon: [
+        { symbol: 'MATIC', name: 'Polygon', address: '0x0000000000000000000000000000000000000000' },
+        { symbol: 'USDC', name: 'USD Coin', address: '0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174' }
+      ]
+    };
+    
+    const tokens = essentialTokens[chainName.toLowerCase()] || [];
+    return tokens.map(token => ({
+      ...token,
+      id: `${chainName}_${token.symbol}`,
+      chain: chainName,
+      chainId: chainId,
+      decimals: 18,
+      price: 0,
+      marketCap: 0,
+      volume24h: 0,
+      isVerified: true,
+      liquidityScore: 95,
+      lastUpdated: new Date().toISOString()
+    }));
+  }
         childrenSafetyRating: Math.floor(Math.random() * 30) + 70
       });
     }

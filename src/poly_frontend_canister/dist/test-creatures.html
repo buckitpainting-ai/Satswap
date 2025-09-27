@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test CanisterCreatures Loading</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 2rem; background: #000; color: #fff; }
+        .creature-card { 
+            display: inline-block; 
+            margin: 1rem; 
+            padding: 1rem; 
+            border: 1px solid #333; 
+            border-radius: 8px; 
+            text-align: center; 
+            background: #111;
+        }
+        .creature-image { 
+            width: 200px; 
+            height: 200px; 
+            object-fit: cover; 
+            border-radius: 8px; 
+        }
+        .creature-name { 
+            font-weight: bold; 
+            margin: 0.5rem 0; 
+            color: #FFD700; 
+        }
+        .loading { color: #888; }
+        .error { color: #ff4444; }
+    </style>
+</head>
+<body>
+    <h1>🐂🐻 CanisterCreatures Test</h1>
+    <div id="status">Loading...</div>
+    <div id="creatures-container"></div>
+
+    <script>
+        async function testLoadCreatures() {
+            const container = document.getElementById('creatures-container');
+            const status = document.getElementById('status');
+            
+            try {
+                console.log('🔍 Testing creature loading...');
+                status.textContent = 'Loading first 5 creatures...';
+                
+                // Test loading just 5 creatures
+                for (let i = 1; i <= 5; i++) {
+                    try {
+                        console.log(`Loading creature ${i}...`);
+                        
+                        // Load metadata
+                        const metadataPath = `./authentic-ordinal-collection/metadata/ordinal-${String(i).padStart(3, '0')}.json`;
+                        const metadataResponse = await fetch(metadataPath);
+                        
+                        if (!metadataResponse.ok) {
+                            throw new Error(`Metadata not found: ${metadataResponse.status}`);
+                        }
+                        
+                        const metadata = await metadataResponse.json();
+                        const imagePath = `./authentic-ordinal-collection/generated-variations/ordinal-${String(i).padStart(3, '0')}.png`;
+                        
+                        console.log(`✅ Loaded: ${metadata.name}`);
+                        
+                        // Create creature card
+                        const card = document.createElement('div');
+                        card.className = 'creature-card';
+                        card.innerHTML = `
+                            <img src="${imagePath}" alt="${metadata.name}" class="creature-image" 
+                                 onload="console.log('Image loaded: ${metadata.name}')" 
+                                 onerror="console.error('Image failed: ${imagePath}'); this.style.border='2px solid red';">
+                            <div class="creature-name">${metadata.name}</div>
+                            <div>ID: ${i}</div>
+                        `;
+                        
+                        container.appendChild(card);
+                        
+                    } catch (error) {
+                        console.error(`❌ Failed to load creature ${i}:`, error);
+                        const errorCard = document.createElement('div');
+                        errorCard.className = 'creature-card error';
+                        errorCard.innerHTML = `
+                            <div>❌ Creature ${i}</div>
+                            <div>Error: ${error.message}</div>
+                        `;
+                        container.appendChild(errorCard);
+                    }
+                }
+                
+                status.textContent = '✅ Test completed! Check console for details.';
+                
+            } catch (error) {
+                console.error('❌ Test failed:', error);
+                status.textContent = '❌ Test failed! Check console for details.';
+            }
+        }
+        
+        // Start test when page loads
+        document.addEventListener('DOMContentLoaded', testLoadCreatures);
+    </script>
+</body>
+</html>

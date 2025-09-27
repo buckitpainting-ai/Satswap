@@ -1,4 +1,37 @@
 // Version: 1.0.0
+type DomainInfo__344761385 =
+  {
+    domain : Text;
+    expiresAt : ?Int;
+    isLifetime : Bool;
+    metadata : DomainMetadata__665090578;
+    owner : Principal;
+    registeredAt : Int;
+    tld : Text;
+    transferHistory : [TransferRecord__755486559]
+  };
+type DomainMetadata__665090578 =
+  {
+    description : Text;
+    image_url : Text;
+    market_value : ?Nat;
+    name : Text;
+    purchase_price : Nat;
+    social_links : [(Text, Text)];
+    tags : [Text];
+    website_url : ?Text
+  };
+type TransferRecord__755486559 =
+  {
+    fromOwner : Principal;
+    timestamp : Int;
+    toOwner : Principal;
+    transferType : TransferType__563379701;
+    txHash : ?Text
+  };
+type TransferType__563379701 = {#Gift; #Inheritance; #Sale : Nat; #Transfer};
 actor {
-  
+  stable var _nextDomainId : Nat;
+  stable var domainsEntries : [(Text, DomainInfo__344761385)];
+  stable var ownerDomainsEntries : [(Principal, [Text])]
 };

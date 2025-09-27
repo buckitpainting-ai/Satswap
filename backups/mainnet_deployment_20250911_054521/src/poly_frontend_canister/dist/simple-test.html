@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NFT Marketplace Test - Horizontal Scroll</title>
+  <link rel="stylesheet" href="./assets/styles.css">
+  <style>
+    body { margin: 0; background: #0A0A0F; color: white; font-family: Arial, sans-serif; }
+    .test-header { padding: 20px; text-align: center; background: linear-gradient(135deg, #00A7D4, #6B46C1); }
+    .debug-info { padding: 20px; background: #1a1a1a; margin: 20px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <div class="test-header">
+    <h1>🧪 NFT Marketplace - Horizontal Scroll Test</h1>
+    <p>Clean test environment to verify JavaScript loading</p>
+  </div>
+
+  <div class="debug-info">
+    <h3>Debug Information:</h3>
+    <div id="debug-output">JavaScript not loaded yet...</div>
+  </div>
+
+  <main class="main-content">
+    <!-- NFT Marketplace Page -->
+    <section id="nft-marketplace-page" class="page-section active">
+      <div class="marketplace-header">
+        <div class="page-title-section">
+          <h1 class="page-title">
+            <span class="title-icon">🎨</span>
+            NFT Marketplace - Test Mode
+          </h1>
+          <p class="page-subtitle">Testing horizontal scroll layout</p>
+        </div>
+      </div>
+
+      <!-- Collection Info -->
+      <div class="collection-info-bar">
+        <div class="collection-summary">
+          <h2 class="collection-title">
+            <span class="collection-icon">🎨</span>
+            Bitcoin Ordinal Collection
+            <span class="collection-count">(500 pieces)</span>
+          </h2>
+          <p class="scroll-hint">← Scroll horizontally to explore the full collection →</p>
+        </div>
+      </div>
+
+      <!-- NFT Grid -->
+      <div class="nft-grid-container">
+        <!-- Horizontal Scroll Navigation -->
+        <div class="scroll-navigation">
+          <button id="scroll-left" class="scroll-btn scroll-left" onclick="scrollNFTGrid('left')">‹</button>
+          <button id="scroll-right" class="scroll-btn scroll-right" onclick="scrollNFTGrid('right')">›</button>
+        </div>
+        
+        <div id="nft-grid" class="nft-grid" style="display: flex !important; overflow-x: auto; gap: 16px;">
+          <!-- NFTs will be dynamically loaded here -->
+        </div>
+        
+        <!-- Loading State -->
+        <div id="nft-loading" class="nft-loading hidden">
+          <div class="loading-spinner"></div>
+          <p>Loading NFTs...</p>
+        </div>
+      </div>
+
+      <!-- Test Button -->
+      <div style="text-align: center; margin: 20px;">
+        <button onclick="loadNFTs()" style="background: #00A7D4; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer;">
+          🚀 Load NFTs Manually
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Test JavaScript loading -->
+  <script>
+    console.log('📍 INLINE SCRIPT: Test page loaded');
+    
+    // Simple debug output
+    document.addEventListener('DOMContentLoaded', () => {
+      console.log('📍 DOM READY: Setting debug info');
+      document.getElementById('debug-output').innerHTML = `
+        <p>✅ Test HTML loaded</p>
+        <p>📍 Checking if app.js loads...</p>
+        <p>🕒 ${new Date().toLocaleTimeString()}</p>
+      `;
+    });
+    
+    // Check if our functions are available
+    setTimeout(() => {
+      console.log('📍 TIMEOUT: Checking JavaScript status');
+      const debugDiv = document.getElementById('debug-output');
+      const checks = [
+        `navigateToPage function: ${typeof window.navigateToPage}`,
+        `loadNFTs function: ${typeof window.loadNFTs}`,
+        `NFT grid element: ${document.getElementById('nft-grid') ? 'Found' : 'Not found'}`,
+        `App state: ${typeof window.state}`
+      ];
+      
+      debugDiv.innerHTML += '<h4>JavaScript Status:</h4>' + checks.map(check => `<p>• ${check}</p>`).join('');
+    }, 2000);
+  </script>
+
+  <!-- Only load our clean JavaScript -->
+  <script>
+    console.log('📍 BEFORE LOADING: About to load app.js');
+  </script>
+  <script src="./assets/app.js"></script>
+  <script>
+    console.log('📍 AFTER LOADING: app.js should be loaded');
+  </script>
+</body>
+</html>

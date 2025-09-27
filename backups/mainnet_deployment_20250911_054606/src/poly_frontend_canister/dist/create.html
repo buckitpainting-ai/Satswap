@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>create.zen - Web3 Website Builder | Build Your Decentralized Future</title>
+    
+    <!-- .zen Domain Assignment -->
+    <meta property="zen:domain" content="create.zen" />
+    <meta property="zen:owner" content="polyglotfi" />
+    <meta property="zen:type" content="website-builder" />
+    <link rel="canonical" href="https://create.zen" />
+    
+    <!-- SEO Enhancement -->
+    <meta name="description" content="create.zen - Build professional Web3 websites with drag-and-drop tools. Integrate NFTs, crypto payments, and decentralized hosting. No coding required!" />
+    <meta name="keywords" content="Web3 website builder, crypto website, NFT website, blockchain website builder, decentralized hosting, drag drop website, .zen domains" />
+    
+    <!-- Open Graph -->
+    <meta property="og:title" content="create.zen - Web3 Website Builder" />
+    <meta property="og:description" content="Build professional Web3 websites with drag-and-drop tools. Integrate NFTs, crypto payments, decentralized hosting." />
+    <meta property="og:url" content="https://create.zen" />
+    <meta property="og:type" content="website" />
+    
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="create.zen - Web3 Website Builder" />
+    <meta name="twitter:description" content="Professional Web3 websites with drag-and-drop builder. NFTs, crypto, decentralized hosting included." />
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="./assets/core.css" />
+    <link rel="stylesheet" href="./assets/styles.css" />
+    <link rel="stylesheet" href="./assets/website-builder/builder.css" />
+    
+    <!-- Dependencies -->
+    <script src="./assets/config.js"></script>
+    <script src="https://unpkg.com/@dfinity/agent@0.19.2/lib/index.js"></script>
+    <script src="https://unpkg.com/@dfinity/auth-client@0.19.2/lib/index.js"></script>
+    <script src="https://unpkg.com/grapesjs@0.20.4/dist/grapes.min.js"></script>
+    <link href="https://unpkg.com/grapesjs@0.20.4/dist/css/grapes.min.css" rel="stylesheet">
+    
+    <style>
+        .website-builder {
+            font-family: 'Inter', sans-serif;
+            background: #0A0A0F;
+            min-height: 100vh;
+        }
+        
+        .builder-header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            padding: 20px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            font-weight: 900;
+        }
+        
+        .builder-actions {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .btn {
+            background: #00a7d4;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            background: #0088a8;
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background: #28a745;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        .template-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: #1a1a1f;
+        }
+        
+        .template-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .template-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,167,212,0.3);
+        }
+        
+        .template-thumbnail {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .template-info {
+            padding: 20px;
+        }
+        
+        .template-name {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .template-category {
+            background: #e3f2fd;
+            color: #1565c0;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+        
+        .template-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .feature-tag {
+            background: #f0f9ff;
+            color: #0369a1;
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-size: 11px;
+        }
+        
+        .builder-container {
+            display: none;
+            height: calc(100vh - 80px);
+        }
+        
+        #website-builder {
+            width: 100%;
+            height: 100%;
+        }
+        
+        /* 🌐 ENHANCED UNIVERSAL DOMAIN STYLES */
+        .domain-input {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(247, 147, 26, 0.05));
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 30px;
+            border: 2px solid rgba(247, 147, 26, 0.2);
+        }
+        
+        .domain-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .domain-header h2 {
+            color: #F7931A;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .domain-header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        
+        .domain-selection-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .domain-tab {
+            background: rgba(255, 255, 255, 0.8);
+            border: 2px solid rgba(247, 147, 26, 0.3);
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .domain-tab.active {
+            background: linear-gradient(45deg, #F7931A, #FFD700);
+            color: white;
+            border-color: #F7931A;
+        }
+        
+        .domain-panel {
+            display: none;
+        }
+        
+        .domain-panel.active {
+            display: block;
+        }
+        
+        .domain-input-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .domain-input-group input {
+            flex: 1;
+            min-width: 200px;
+            padding: 15px 20px;
+            border: 2px solid rgba(247, 147, 26, 0.3);
+            border-radius: 12px;
+            font-size: 1.1rem;
+            background: white;
+        }
+        
+        .domain-input-group input:focus {
+            outline: none;
+            border-color: #F7931A;
+            box-shadow: 0 0 15px rgba(247, 147, 26, 0.2);
+        }
+        
+        .domain-input-group select {
+            padding: 15px 20px;
+            border: 2px solid rgba(247, 147, 26, 0.3);
+            border-radius: 12px;
+            font-size: 1.1rem;
+            background: white;
+            min-width: 120px;
+        }
+        
+        .domain-results {
+            margin: 1rem 0;
+            padding: 1rem;
+            background: rgba(76, 175, 80, 0.1);
+            border-radius: 12px;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+        
+        .domain-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn-voice {
+            background: linear-gradient(45deg, #8B5CF6, #06D6A0);
+            color: white;
+        }
+        
+        .btn-voice:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.3);
+        }
+        
+        .btn-warning {
+            background: linear-gradient(45deg, #FF9800, #FFB74D);
+            color: white;
+        }
+        
+        .migration-note {
+            font-size: 0.9rem;
+            color: #666;
+            text-align: center;
+            margin-top: 0.5rem;
+            font-style: italic;
+        }
+        
+        @media (max-width: 768px) {
+            .domain-selection-tabs {
+                flex-direction: column;
+            }
+            
+            .domain-input-group {
+                flex-direction: column;
+            }
+            
+            .domain-input-group input,
+            .domain-input-group select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body class="website-builder">
+    <div id="site-header"></div>
+    
+    <!-- Builder Header -->
+    <header class="builder-header">
+        <div class="logo">create.zen</div>
+        <div class="builder-actions">
+            <button id="save-btn" class="btn" style="display:none;">Save</button>
+            <button id="preview-btn" class="btn" style="display:none;">Preview</button>
+            <button id="publish-btn" class="btn btn-success" style="display:none;">Publish</button>
+        </div>
+    </header>
+    
+    <!-- Universal Domain Integration Section -->
+    <div id="domain-section" class="domain-input">
+        <div class="domain-header">
+            <h2>🌐 Choose Your Domain</h2>
+            <p>Revolutionary universal domain system - support for ANY TLD!</p>
+        </div>
+        
+        <div class="domain-selection-tabs">
+            <button class="domain-tab active" data-mode="new">Create New Domain</button>
+            <button class="domain-tab" data-mode="existing">Use Existing Domain</button>
+            <button class="domain-tab" data-mode="migrate">Migrate Existing</button>
+        </div>
+        
+        <!-- New Domain Creation -->
+        <div id="new-domain-panel" class="domain-panel active">
+            <div class="domain-input-group">
+                <input type="text" id="domain-input" placeholder="Enter domain name (e.g., mysite)" />
+                <select id="tld-selector">
+                    <option value="zen">.zen</option>
+                    <option value="com">.com</option>
+                    <option value="org">.org</option>
+                    <option value="net">.net</option>
+                    <option value="btc">.btc</option>
+                    <option value="eth">.eth</option>
+                    <option value="sol">.sol</option>
+                    <option value="polygon">.polygon</option>
+                    <option value="custom">Custom TLD...</option>
+                </select>
+                <button id="verify-domain" class="btn">Check Availability</button>
+            </div>
+            
+            <div id="custom-tld-input" style="display: none;">
+                <input type="text" id="custom-tld" placeholder="Enter custom TLD (e.g., mycompany)" />
+            </div>
+            
+            <div id="domain-results" class="domain-results" style="display: none;">
+                <!-- Results will be populated here -->
+            </div>
+        </div>
+        
+        <!-- Existing Domain Panel -->
+        <div id="existing-domain-panel" class="domain-panel">
+            <div class="domain-input-group">
+                <input type="text" id="existing-domain" placeholder="yourdomain.com" />
+                <button id="verify-existing" class="btn">Verify Ownership</button>
+            </div>
+        </div>
+        
+        <!-- Migration Panel -->
+        <div id="migrate-domain-panel" class="domain-panel">
+            <div class="domain-input-group">
+                <input type="text" id="migrate-domain" placeholder="existingsite.com" />
+                <button id="start-migration" class="btn btn-warning">Start Migration</button>
+            </div>
+            <p class="migration-note">We'll help you migrate your existing domain to our revolutionary system!</p>
+        </div>
+        
+        <div class="domain-actions">
+            <button id="voice-domain-search" class="btn btn-voice">🎙️ Voice Search</button>
+            <button id="advanced-domain-search" class="btn btn-secondary">🔍 Advanced Search</button>
+        </div>
+    </div>
+    
+    <!-- Template Selector -->
+    <div id="template-selector" class="template-selector">
+        <div class="template-card" data-template="crypto-portfolio">
+            <div class="template-thumbnail">
+                🚀 Crypto Portfolio Preview
+            </div>
+            <div class="template-info">
+                <div class="template-name">Crypto Portfolio</div>
+                <div class="template-category">Finance</div>
+                <div class="template-features">
+                    <span class="feature-tag">NFT Gallery</span>
+                    <span class="feature-tag">Wallet Connect</span>
+                    <span class="feature-tag">Portfolio Tracker</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="template-card" data-template="dao-landing">
+            <div class="template-thumbnail">
+                🏛️ DAO Landing Preview
+            </div>
+            <div class="template-info">
+                <div class="template-name">DAO Landing Page</div>
+                <div class="template-category">Community</div>
+                <div class="template-features">
+                    <span class="feature-tag">Governance</span>
+                    <span class="feature-tag">Voting</span>
+                    <span class="feature-tag">Proposals</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="template-card" data-template="nft-collection">
+            <div class="template-thumbnail">
+                🎨 NFT Collection Preview
+            </div>
+            <div class="template-info">
+                <div class="template-name">NFT Collection</div>
+                <div class="template-category">Art</div>
+                <div class="template-features">
+                    <span class="feature-tag">Minting</span>
+                    <span class="feature-tag">Gallery</span>
+                    <span class="feature-tag">Rarity</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="template-card" data-template="defi-protocol">
+            <div class="template-thumbnail">
+                💰 DeFi Protocol Preview
+            </div>
+            <div class="template-info">
+                <div class="template-name">DeFi Protocol</div>
+                <div class="template-category">Finance</div>
+                <div class="template-features">
+                    <span class="feature-tag">Staking</span>
+                    <span class="feature-tag">Yields</span>
+                    <span class="feature-tag">Tokenomics</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="template-card" data-template="personal-blog">
+            <div class="template-thumbnail">
+                📝 Personal Blog Preview
+            </div>
+            <div class="template-info">
+                <div class="template-name">Personal Blog</div>
+                <div class="template-category">Personal</div>
+                <div class="template-features">
+                    <span class="feature-tag">Token Gating</span>
+                    <span class="feature-tag">Donations</span>
+                    <span class="feature-tag">Newsletter</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Website Builder -->
+    <div id="builder-container" class="builder-container">
+        <div id="website-builder"></div>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="./assets/website-builder/web3-components.js"></script>
+    <script src="./assets/website-builder/builder.js"></script>
+    <script src="./assets/common.js"></script>
+    <script src="./assets/app.js"></script>
+    
+    <script>
+        // Initialize the website builder
+        document.addEventListener('DOMContentLoaded', function() {
+            const websiteBuilder = new WebsiteBuilder();
+            websiteBuilder.initialize();
+        });
+    </script>
+</body>
+</html>

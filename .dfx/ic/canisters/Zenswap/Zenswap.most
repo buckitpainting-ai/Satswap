@@ -1,10 +1,59 @@
 // Version: 1.0.0
+type NexusRouteType__162926530 = {#NexusOptimized; #TraditionalFallback};
+type RevenueStats__784136139 =
+  {
+    averageFeePerTx : Float;
+    gasOptimizationSavings : Nat;
+    nexusRoutingSuccessRate : Float;
+    period : Text;
+    profitMargin : Float;
+    topTokenPairs : [(Text, Text, Nat)];
+    totalFees : Nat;
+    totalTransactions : Nat;
+    totalVolume : Nat
+  };
+type TransactionRecord__402236836 =
+  {
+    amountIn : Nat;
+    amountOut : Nat;
+    executionTime : Nat;
+    feesEarned : Nat;
+    feesPaid : Nat;
+    fromToken : Principal;
+    gasSaved : Nat;
+    gasUsed : Nat;
+    location : ?Text;
+    routeType : NexusRouteType__162926530;
+    savingsDelivered : Float;
+    successStatus : Bool;
+    timestamp : Int;
+    toToken : Principal;
+    txId : Nat;
+    user : Principal
+  };
 actor {
+  stable var dailyTransactionCount : Nat;
   stable var feeBalance : Nat;
+  stable var lastResetTimestamp : Int;
+  stable var nexusLiquidityThreshold : Nat;
+  stable var nexusOptimizationEnabled : Bool;
+  stable var nexusOptimizedCount : Nat;
+  stable var nexusStablecoinSupported : Bool;
+  stable var nexusSuccessRate : Float;
+  stable var polyArtCanisterId : Text;
+  stable var polyArtStableCanisterId : Text;
   stable var profitsReserve : Nat;
+  stable var revenueHistory : [RevenueStats__784136139];
+  stable var revenueShare : Float;
   stable var totalFeesCollected : Nat;
+  stable var totalGasSaved : Nat;
   stable var totalProfitsDistributed : Nat;
   stable var totalSupply : Nat;
+  stable var totalTransactionsProcessed : Nat;
+  stable var totalUserSavingsDelivered : Float;
   stable var totalValueLocked : Nat;
-  stable var transactionCount : Nat
+  stable var traditionalFallbackCount : Nat;
+  stable var transactionCount : Nat;
+  stable var transactionHistory : [TransactionRecord__402236836];
+  stable var uniqueUsersToday : [Principal]
 };

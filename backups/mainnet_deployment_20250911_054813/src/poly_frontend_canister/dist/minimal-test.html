@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Minimal NFT Test</title>
+  <style>
+    body { font-family: Arial; margin: 20px; background: #000; color: #fff; }
+    .test-button { 
+      background: #00A7D4; 
+      color: white; 
+      border: none; 
+      padding: 15px 30px; 
+      border-radius: 8px; 
+      cursor: pointer; 
+      font-size: 16px;
+      margin: 20px;
+    }
+    #nft-grid {
+      display: flex !important;
+      overflow-x: auto;
+      gap: 16px;
+      padding: 20px;
+      background: #111;
+      min-height: 200px;
+    }
+    .nft-card {
+      min-width: 280px;
+      height: 320px;
+      background: #222;
+      border: 1px solid #333;
+      border-radius: 12px;
+      padding: 16px;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <h1>🧪 Minimal NFT Test</h1>
+  
+  <button class="test-button" onclick="testLoad()">🚀 Test Load NFTs</button>
+  
+  <div id="status">Ready to test...</div>
+  
+  <div id="nft-grid">
+    <p style="color: #666;">NFT grid will appear here...</p>
+  </div>
+
+  <script src="./assets/app.js"></script>
+  
+  <script>
+    function testLoad() {
+      console.log('🧪 Test button clicked!');
+      document.getElementById('status').innerHTML = '🔄 Loading...';
+      
+      if (typeof loadNFTs === 'function') {
+        console.log('✅ loadNFTs function found, calling it...');
+        loadNFTs();
+        document.getElementById('status').innerHTML = '✅ loadNFTs() called successfully!';
+      } else {
+        console.error('❌ loadNFTs function not found');
+        document.getElementById('status').innerHTML = '❌ loadNFTs function not available';
+      }
+    }
+    
+    // Check if functions are available
+    setTimeout(() => {
+      console.log('📊 Function check:');
+      console.log('- loadNFTs:', typeof loadNFTs);
+      console.log('- window.state:', typeof window.state);
+    }, 1000);
+  </script>
+</body>
+</html>

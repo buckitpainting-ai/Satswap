@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 ZenStake - Universal Bitcoin L2 Staking PWA</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="Revolutionary universal staking protocol - stake ANY token from ANY blockchain, retrieve in ANY format. Built on Bitcoin L2 with AI optimization.">
+    <meta name="theme-color" content="#F7931A">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ZenStake">
+    <meta name="msapplication-TileColor" content="#F7931A">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/zenstake-manifest.json">
+    
+    <!-- PWA Icons -->
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/zenstake-192x192.png">
+    <link rel="apple-touch-icon" href="/assets/icons/zenstake-192x192.png">
+    
+    <!-- Preload Critical Resources -->
+    <link rel="preload" href="/bitcoin-l2-universal-staking-protocol.js" as="script">
+    <link rel="dns-prefetch" href="//fonts.googleapis.com">
+    
+    <style>
+        :root {
+            --primary-color: #F7931A;
+            --primary-dark: #E88308;
+            --secondary-color: #FF8445;
+            --background-dark: #0A0A0F;
+            --background-medium: #1A1A2E;
+            --background-light: #2A2A3E;
+            --text-light: #FFFFFF;
+            --text-medium: #CCCCCC;
+            --success-color: #00FF88;
+            --error-color: #FF4757;
+            --border-color: rgba(247, 147, 26, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, var(--background-dark) 0%, var(--background-medium) 50%, #16213E 100%);
+            color: var(--text-light);
+            min-height: 100vh;
+            font-size: 16px;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* PWA Specific Styles */
+        .pwa-container {
+            max-width: 100vw;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Top Navigation Bar for PWA */
+        .pwa-header {
+            background: rgba(10, 10, 15, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .pwa-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .pwa-logo::before {
+            content: '🚀';
+            font-size: 1.6rem;
+        }
+
+        .pwa-menu-toggle {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: background 0.3s ease;
+        }
+
+        .pwa-menu-toggle:hover {
+            background: rgba(247, 147, 26, 0.1);
+        }
+
+        /* Main Content Area */
+        .pwa-main {
+            flex: 1;
+            padding: 1rem;
+            padding-bottom: 6rem; /* Space for bottom nav */
+        }
+
+        /* Hero Section for PWA */
+        .pwa-hero {
+            text-align: center;
+            padding: 2rem 1rem;
+            background: linear-gradient(135deg, rgba(247, 147, 26, 0.1) 0%, rgba(255, 132, 69, 0.1) 100%);
+            border-radius: 20px;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .pwa-hero h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .pwa-hero p {
+            color: var(--text-medium);
+            font-size: 1.1rem;
+            max-width: 500px;
+            margin: 0 auto 1.5rem;
+        }
+
+        .install-banner {
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            color: #000;
+            padding: 1rem;
+            border-radius: 12px;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .install-banner.show {
+            display: flex;
+        }
+
+        .install-btn {
+            background: rgba(0, 0, 0, 0.2);
+            color: #000;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .quick-action {
+            background: var(--background-light);
+            padding: 1.5rem;
+            border-radius: 16px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .quick-action:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(247, 147, 26, 0.2);
+        }
+
+        .quick-action-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .quick-action h3 {
+            color: var(--primary-color);
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .quick-action p {
+            color: var(--text-medium);
+            font-size: 0.9rem;
+        }
+
+        /* Bottom Navigation for PWA */
+        .pwa-bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(10, 10, 15, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 0.5rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0.5rem;
+            color: var(--text-medium);
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            min-width: 60px;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            color: var(--primary-color);
+            background: rgba(247, 147, 26, 0.1);
+        }
+
+        .nav-item-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .nav-item-label {
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Staking Interface Optimized for Mobile */
+        .mobile-staking-form {
+            background: var(--background-light);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .mobile-input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .mobile-input-group label {
+            display: block;
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .mobile-input-group input,
+        .mobile-input-group select {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            background: var(--background-dark);
+            color: var(--text-light);
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .mobile-input-group input:focus,
+        .mobile-input-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .mobile-stake-btn {
+            width: 100%;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            color: #000;
+            padding: 1.2rem;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .mobile-stake-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(247, 147, 26, 0.3);
+        }
+
+        .mobile-stake-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* QR Code Section */
+        .qr-section {
+            text-align: center;
+            padding: 2rem;
+            background: var(--background-light);
+            border-radius: 20px;
+            margin: 2rem 0;
+        }
+
+        .qr-code {
+            width: 200px;
+            height: 200px;
+            background: white;
+            border-radius: 12px;
+            margin: 1rem auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            color: #333;
+        }
+
+        /* Status Display */
+        .mobile-status {
+            background: var(--background-dark);
+            border: 1px solid var(--success-color);
+            border-radius: 12px;
+            padding: 1rem;
+            margin: 1rem 0;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+
+        .mobile-log-entry {
+            color: var(--success-color);
+            margin: 0.5rem 0;
+            padding: 0.25rem;
+            border-left: 2px solid var(--success-color);
+            padding-left: 0.5rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .pwa-hero h1 {
+                font-size: 2rem;
+            }
+            
+            .quick-actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .pwa-main {
+                padding: 0.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .pwa-hero {
+                padding: 1.5rem 0.5rem;
+            }
+            
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+            
+            .quick-action {
+                padding: 1rem;
+            }
+        }
+
+        /* PWA Loading Animation */
+        .loading-spinner {
+            border: 3px solid var(--border-color);
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Offline Indicator */
+        .offline-banner {
+            background: var(--error-color);
+            color: white;
+            text-align: center;
+            padding: 0.5rem;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            transform: translateY(-100%);
+            transition: transform 0.3s ease;
+        }
+
+        .offline-banner.show {
+            transform: translateY(0);
+        }
+
+        /* Dark mode optimizations for PWA */
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: linear-gradient(135deg, #000 0%, var(--background-dark) 50%, var(--background-medium) 100%);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="pwa-container">
+        <!-- Offline Banner -->
+        <div class="offline-banner" id="offlineBanner">
+            📡 You're offline. Some features may be limited.
+        </div>
+
+        <!-- PWA Header -->
+        <header class="pwa-header">
+            <div class="pwa-logo">ZenStake</div>
+            <button class="pwa-menu-toggle" onclick="toggleMenu()">☰</button>
+        </header>
+
+        <!-- Main Content -->
+        <main class="pwa-main">
+            <!-- Install Banner -->
+            <div class="install-banner" id="installBanner">
+                <span>📱 Install ZenStake app for the best experience!</span>
+                <button class="install-btn" onclick="installApp()">Install</button>
+            </div>
+
+            <!-- Home Section -->
+            <section class="content-section active" id="homeSection">
+                <div class="pwa-hero">
+                    <h1>Universal Staking</h1>
+                    <p>Stake ANY token from ANY blockchain. AI-optimized. Bridgeless. Revolutionary.</p>
+                    
+                    <!-- QR Code for Easy Sharing -->
+                    <div class="qr-section">
+                        <h3 style="color: var(--primary-color); margin-bottom: 1rem;">📱 Share ZenStake</h3>
+                        <div class="qr-code" id="qrCode">
+                            QR Code: stake.btc
+                        </div>
+                        <p style="color: var(--text-medium); margin-top: 1rem;">
+                            Scan to install or visit <strong>stake.btc</strong>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <div class="quick-action" onclick="showSection('stakeSection')">
+                        <div class="quick-action-icon">🚀</div>
+                        <h3>Universal Stake</h3>
+                        <p>Stake any token instantly</p>
+                    </div>
+                    
+                    <div class="quick-action" onclick="showSection('portfolioSection')">
+                        <div class="quick-action-icon">💎</div>
+                        <h3>My Stakes</h3>
+                        <p>View staking positions</p>
+                    </div>
+                    
+                    <div class="quick-action" onclick="showSection('withdrawSection')">
+                        <div class="quick-action-icon">📤</div>
+                        <h3>Withdraw</h3>
+                        <p>Retrieve staked tokens</p>
+                    </div>
+                    
+                    <div class="quick-action" onclick="showSection('statsSection')">
+                        <div class="quick-action-icon">📊</div>
+                        <h3>Statistics</h3>
+                        <p>Protocol analytics</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Stake Section -->
+            <section class="content-section" id="stakeSection">
+                <h2 style="color: var(--primary-color); margin-bottom: 1.5rem; text-align: center;">🚀 Universal Staking</h2>
+                
+                <div class="mobile-staking-form">
+                    <form id="mobileStakingForm">
+                        <div class="mobile-input-group">
+                            <label for="mobileTokenAddress">🪙 Token Address</label>
+                            <input type="text" id="mobileTokenAddress" placeholder="0x... or any token address" required>
+                        </div>
+
+                        <div class="mobile-input-group">
+                            <label for="mobileTokenStandard">🌐 Token Standard</label>
+                            <select id="mobileTokenStandard" required>
+                                <option value="">Select Standard</option>
+                                <option value="ERC-20">ERC-20 (Ethereum)</option>
+                                <option value="SPL-Token">SPL (Solana)</option>
+                                <option value="ICRC-1">ICRC-1 (ICP)</option>
+                                <option value="Chain-Key">Chain-Key</option>
+                                <option value="BEP-20">BEP-20 (BSC)</option>
+                            </select>
+                        </div>
+
+                        <div class="mobile-input-group">
+                            <label for="mobileSourceChain">🔗 Blockchain</label>
+                            <select id="mobileSourceChain" required>
+                                <option value="">Select Chain</option>
+                                <option value="Ethereum">Ethereum</option>
+                                <option value="Solana">Solana</option>
+                                <option value="Internet Computer">Internet Computer</option>
+                                <option value="BSC">Binance Smart Chain</option>
+                                <option value="Polygon">Polygon</option>
+                            </select>
+                        </div>
+
+                        <div class="mobile-input-group">
+                            <label for="mobileStakeAmount">💰 Amount</label>
+                            <input type="number" id="mobileStakeAmount" placeholder="Enter amount" step="0.00000001" required>
+                        </div>
+
+                        <div class="mobile-input-group">
+                            <label for="mobileUserAddress">👤 Wallet Address</label>
+                            <input type="text" id="mobileUserAddress" placeholder="Your wallet address" required>
+                        </div>
+
+                        <button type="submit" class="mobile-stake-btn">
+                            🚀 Stake Universal Token
+                        </button>
+                    </form>
+                </div>
+
+                <div class="mobile-status" id="mobileStatusDisplay" style="display: none;">
+                    <div id="mobileStatusLogs"></div>
+                </div>
+            </section>
+
+            <!-- Portfolio Section -->
+            <section class="content-section" id="portfolioSection">
+                <h2 style="color: var(--primary-color); margin-bottom: 1.5rem; text-align: center;">💎 My Stakes</h2>
+                <div id="portfolioContent">
+                    <p style="text-align: center; color: var(--text-medium); margin: 2rem 0;">
+                        Connect your wallet to view staking positions
+                    </p>
+                </div>
+            </section>
+
+            <!-- Withdraw Section -->
+            <section class="content-section" id="withdrawSection">
+                <h2 style="color: var(--primary-color); margin-bottom: 1.5rem; text-align: center;">📤 Withdraw Stakes</h2>
+                <div id="withdrawContent">
+                    <p style="text-align: center; color: var(--text-medium); margin: 2rem 0;">
+                        Active staking positions will appear here
+                    </p>
+                </div>
+            </section>
+
+            <!-- Stats Section -->
+            <section class="content-section" id="statsSection">
+                <h2 style="color: var(--primary-color); margin-bottom: 1.5rem; text-align: center;">📊 Protocol Statistics</h2>
+                
+                <div class="quick-actions">
+                    <div class="quick-action">
+                        <div class="quick-action-icon">💰</div>
+                        <h3>Total Staked</h3>
+                        <p id="totalStaked">$0</p>
+                    </div>
+                    
+                    <div class="quick-action">
+                        <div class="quick-action-icon">👥</div>
+                        <h3>Active Stakers</h3>
+                        <p id="activeStakers">0</p>
+                    </div>
+                    
+                    <div class="quick-action">
+                        <div class="quick-action-icon">📈</div>
+                        <h3>SYN APY</h3>
+                        <p>15.7%</p>
+                    </div>
+                    
+                    <div class="quick-action">
+                        <div class="quick-action-icon">🚀</div>
+                        <h3>NEXUS APY</h3>
+                        <p>23.4%</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="pwa-bottom-nav">
+            <a href="#" class="nav-item active" onclick="showSection('homeSection', this)">
+                <div class="nav-item-icon">🏠</div>
+                <div class="nav-item-label">Home</div>
+            </a>
+            <a href="#" class="nav-item" onclick="showSection('stakeSection', this)">
+                <div class="nav-item-icon">🚀</div>
+                <div class="nav-item-label">Stake</div>
+            </a>
+            <a href="#" class="nav-item" onclick="showSection('portfolioSection', this)">
+                <div class="nav-item-icon">💎</div>
+                <div class="nav-item-label">Portfolio</div>
+            </a>
+            <a href="#" class="nav-item" onclick="showSection('withdrawSection', this)">
+                <div class="nav-item-icon">📤</div>
+                <div class="nav-item-label">Withdraw</div>
+            </a>
+            <a href="#" class="nav-item" onclick="showSection('statsSection', this)">
+                <div class="nav-item-icon">📊</div>
+                <div class="nav-item-label">Stats</div>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Include Universal Staking Protocol -->
+    <script src="/src/bitcoin-l2-universal-staking-protocol.js"></script>
+    
+    <script>
+        // PWA Functionality
+        let deferredPrompt;
+        let stakingProtocol;
+
+        // Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/zenstake-sw.js')
+                    .then(registration => {
+                        console.log('🚀 ZenStake SW registered successfully');
+                    })
+                    .catch(error => {
+                        console.log('❌ SW registration failed:', error);
+                    });
+            });
+        }
+
+        // App Install Banner
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('installBanner').classList.add('show');
+        });
+
+        async function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                
+                if (outcome === 'accepted') {
+                    console.log('🎉 ZenStake PWA installed!');
+                    document.getElementById('installBanner').classList.remove('show');
+                }
+                
+                deferredPrompt = null;
+            }
+        }
+
+        // Navigation System
+        function showSection(sectionId, navElement = null) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Show target section
+            document.getElementById(sectionId).classList.add('active');
+
+            // Update navigation
+            if (navElement) {
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                navElement.classList.add('active');
+            }
+        }
+
+        // Mobile Staking Form Handler
+        document.getElementById('mobileStakingForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                tokenAddress: document.getElementById('mobileTokenAddress').value,
+                tokenStandard: document.getElementById('mobileTokenStandard').value,
+                sourceChain: document.getElementById('mobileSourceChain').value,
+                stakeAmount: parseFloat(document.getElementById('mobileStakeAmount').value),
+                userAddress: document.getElementById('mobileUserAddress').value
+            };
+
+            await executeMobileStaking(formData);
+        });
+
+        async function executeMobileStaking(formData) {
+            const statusDisplay = document.getElementById('mobileStatusDisplay');
+            const statusLogs = document.getElementById('mobileStatusLogs');
+            const stakeBtn = document.querySelector('.mobile-stake-btn');
+            
+            statusDisplay.style.display = 'block';
+            statusLogs.innerHTML = '';
+            stakeBtn.disabled = true;
+            stakeBtn.textContent = '🔄 Processing...';
+
+            function addMobileLog(message) {
+                const logEntry = document.createElement('div');
+                logEntry.className = 'mobile-log-entry';
+                logEntry.textContent = message;
+                statusLogs.appendChild(logEntry);
+                statusLogs.scrollTop = statusLogs.scrollHeight;
+            }
+
+            try {
+                addMobileLog('🚀 Initializing Universal Staking...');
+                addMobileLog(`📝 Token: ${formData.tokenAddress}`);
+                addMobileLog(`🌐 Chain: ${formData.sourceChain}`);
+                addMobileLog(`💰 Amount: ${formData.stakeAmount}`);
+                
+                // Initialize staking protocol if not already done
+                if (!stakingProtocol && window.BitcoinL2UniversalStaking) {
+                    stakingProtocol = window.BitcoinL2UniversalStaking;
+                }
+                
+                const result = await stakingProtocol.stakeUniversalToken(
+                    formData.userAddress,
+                    formData.tokenAddress,
+                    formData.stakeAmount,
+                    formData.tokenStandard,
+                    formData.sourceChain
+                );
+
+                if (result.success) {
+                    addMobileLog('✅ STAKING COMPLETED!');
+                    addMobileLog(`🎫 Session: ${result.sessionId}`);
+                    addMobileLog(`💎 ${result.message}`);
+                    
+                    // Show success animation
+                    showSuccessAnimation();
+                } else {
+                    addMobileLog('❌ Staking failed: ' + result.message);
+                }
+            } catch (error) {
+                addMobileLog('❌ Error: ' + error.message);
+            } finally {
+                stakeBtn.disabled = false;
+                stakeBtn.textContent = '🚀 Stake Universal Token';
+            }
+        }
+
+        function showSuccessAnimation() {
+            // Create success overlay
+            const overlay = document.createElement('div');
+            overlay.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 255, 136, 0.1);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 1000;
+                animation: successFade 2s ease-in-out;
+            `;
+            
+            overlay.innerHTML = `
+                <div style="text-align: center; color: var(--success-color);">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">🎉</div>
+                    <h2>Staking Successful!</h2>
+                </div>
+            `;
+            
+            document.body.appendChild(overlay);
+            
+            setTimeout(() => {
+                overlay.remove();
+            }, 2000);
+        }
+
+        // Offline/Online Detection
+        function updateOnlineStatus() {
+            const offlineBanner = document.getElementById('offlineBanner');
+            
+            if (navigator.onLine) {
+                offlineBanner.classList.remove('show');
+            } else {
+                offlineBanner.classList.add('show');
+            }
+        }
+
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+
+        // Initialize QR Code (in production, use a real QR library)
+        function generateQRCode() {
+            const qrElement = document.getElementById('qrCode');
+            qrElement.innerHTML = `
+                <div style="font-size: 12px; line-height: 1.2;">
+                    <strong>stake.btc</strong><br>
+                    Universal Staking<br>
+                    <div style="margin: 0.5rem 0; font-size: 10px;">
+                        ▓▓▓▓▓▓▓▓▓<br>
+                        ▓&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;▓<br>
+                        ▓&nbsp;▓▓▓&nbsp;▓<br>
+                        ▓&nbsp;▓▓▓&nbsp;▓<br>
+                        ▓&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;▓<br>
+                        ▓▓▓▓▓▓▓▓▓
+                    </div>
+                    Scan to install!
+                </div>
+            `;
+        }
+
+        // Menu Toggle
+        function toggleMenu() {
+            // In a full implementation, this would show a side menu
+            alert('Menu functionality - integrate with main ecosystem or show app settings');
+        }
+
+        // Initialize App
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('🚀 ZenStake PWA Initialized');
+            generateQRCode();
+            updateOnlineStatus();
+            
+            // Load initial stats
+            document.getElementById('totalStaked').textContent = '$' + (Math.random() * 10000000).toFixed(0);
+            document.getElementById('activeStakers').textContent = Math.floor(Math.random() * 5000);
+        });
+
+        // Add CSS animation for success
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes successFade {
+                0% { opacity: 0; transform: scale(0.8); }
+                50% { opacity: 1; transform: scale(1); }
+                100% { opacity: 0; transform: scale(0.8); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        console.log('🌟 ZenStake PWA: Universal Bitcoin L2 Staking Ready!');
+        console.log('📱 Install via stake.btc for the best experience!');
+    </script>
+</body>
+</html>

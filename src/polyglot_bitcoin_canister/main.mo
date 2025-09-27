@@ -7,6 +7,7 @@ import Time "mo:base/Time";
 import Result "mo:base/Result";
 import Principal "mo:base/Principal";
 import Nat "mo:base/Nat";
+import Nat32 "mo:base/Nat32";
 import Int "mo:base/Int";
 import Buffer "mo:base/Buffer";
 import Float "mo:base/Float";
@@ -15,7 +16,7 @@ import Float "mo:base/Float";
 // Enhanced Bitcoin with Internet Computer superpowers
 // Maintaining Bitcoin's DNA while adding revolutionary capabilities
 
-actor PolyglotBitcoin {
+persistent actor PolyglotBitcoin {
 
     // ===============================================
     // REAL CANISTER INTEGRATIONS
@@ -151,6 +152,98 @@ actor PolyglotBitcoin {
         ai_generated: Bool;
     };
 
+    // ===============================================
+    // NEXUS ORDINALS COLLECTION TYPES
+    // ===============================================
+    
+    public type NexusOrdinal = {
+        id: Nat;
+        owner: Principal;
+        metadata: NexusOrdinalMetadata;
+        blockchain_variant: BlockchainVariant;
+        rarity: RarityLevel;
+        animation_data: AnimationMetadata;
+        ai_enhancement: AIEnhancement;
+        staking_rewards: StakingRewards;
+        utility_access: [UtilityAccess];
+        mint_timestamp: Int;
+        last_activity: Int;
+    };
+    
+    public type NexusOrdinalMetadata = {
+        name: Text;
+        description: Text;
+        image_url: Text;
+        animation_url: Text;
+        attributes: [NexusAttribute];
+        collection: Text; // "NEXUS ORDINALS"
+        creator: Text; // "Polyglot.fi"
+        external_url: Text;
+    };
+    
+    public type BlockchainVariant = {
+        #Bitcoin: {canister_type: Text; effects: [Text]};
+        #Ethereum: {canister_type: Text; effects: [Text]};
+        #Solana: {canister_type: Text; effects: [Text]};
+        #ICP: {canister_type: Text; effects: [Text]};
+        #Polygon: {canister_type: Text; effects: [Text]};
+        #Arbitrum: {canister_type: Text; effects: [Text]};
+        #Avalanche: {canister_type: Text; effects: [Text]};
+        #BNB: {canister_type: Text; effects: [Text]};
+        #Optimism: {canister_type: Text; effects: [Text]};
+        #Base: {canister_type: Text; effects: [Text]};
+    };
+    
+    public type RarityLevel = {
+        #Legendary; // 3% - Bitcoin, Ethereum, ICP, Optimism
+        #UltraRare; // 4% - Solana, Polygon, Avalanche, Base
+        #Rare; // 3% - Arbitrum, BNB
+    };
+    
+    public type AnimationMetadata = {
+        character_type: CharacterType;
+        breathing_animation: Bool;
+        wing_flapping: Bool;
+        color_changing_eyes: Bool;
+        rotating_elements: Bool;
+        energy_effects: Bool;
+        animation_duration: Nat; // seconds
+    };
+    
+    public type CharacterType = {
+        #AIParrot: {species: Text; ai_level: Text};
+        #Confucius: {wisdom_level: Text; philosophy: Text};
+    };
+    
+    public type AIEnhancement = {
+        intelligence_level: Nat; // 1-100
+        chain_adaptation: Bool;
+        auto_optimization: Bool;
+        cross_chain_routing: Bool;
+        predictive_analytics: Bool;
+        sentiment_analysis: Bool;
+    };
+    
+    public type StakingRewards = {
+        nexus_stable_apy: Float;
+        governance_weight: Nat;
+        premium_access: Bool;
+        multiplier_bonus: Float;
+    };
+    
+    public type UtilityAccess = {
+        feature_name: Text;
+        access_level: Text; // "basic", "premium", "legendary"
+        enabled: Bool;
+    };
+    
+    public type NexusAttribute = {
+        trait_type: Text;
+        value: Text;
+        rarity_score: Float;
+        blockchain_specific: Bool;
+    };
+
     public type VRMetadata = {
         world_coordinates: {x: Float; y: Float; z: Float};
         asset_type: Text;
@@ -244,11 +337,35 @@ actor PolyglotBitcoin {
     // ===============================================
     
     private stable var nextTransactionId: Nat = 1;
-    private let transactions = HashMap.HashMap<Text, PBTCTransaction>(100, Text.equal, Text.hash);
-    private let smart_contracts = HashMap.HashMap<Text, SmartContractExecution>(50, Text.equal, Text.hash);
-    private let archaeology_reports = HashMap.HashMap<PBTCAddress, ArchaeologyReport>(1000, Text.equal, Text.hash);
-    private let carbon_credits = HashMap.HashMap<Text, CarbonCredit>(500, Text.equal, Text.hash);
-    private let quantum_keys = HashMap.HashMap<Principal, PostQuantumKeyPair>(1000, Principal.equal, Principal.hash);
+    private transient let transactions = HashMap.HashMap<Text, PBTCTransaction>(100, Text.equal, Text.hash);
+    private transient let smart_contracts = HashMap.HashMap<Text, SmartContractExecution>(50, Text.equal, Text.hash);
+    private transient let archaeology_reports = HashMap.HashMap<PBTCAddress, ArchaeologyReport>(1000, Text.equal, Text.hash);
+    private transient let carbon_credits = HashMap.HashMap<Text, CarbonCredit>(500, Text.equal, Text.hash);
+    private transient let quantum_keys = HashMap.HashMap<Principal, PostQuantumKeyPair>(1000, Principal.equal, Principal.hash);
+    
+    // ===============================================
+    // NEXUS ORDINALS Collection Storage
+    // ===============================================
+    
+    private stable var nexus_ordinals_entries: [(Nat, NexusOrdinal)] = [];
+    private transient var nexus_ordinals = HashMap.fromIter<Nat, NexusOrdinal>(nexus_ordinals_entries.vals(), 1000, Nat.equal, func(n: Nat): Nat32 { Nat32.fromNat(n % 1000) });
+    
+    private stable var next_nexus_ordinal_id: Nat = 1;
+    private stable var total_nexus_minted: Nat = 0;
+    private stable var max_supply: Nat = 10000;
+    
+    // AI Integration References (using your existing AI ecosystem)
+    private let nftMarketplaceAI = actor("sjfbb-7iaaa-aaaan-qz6hq-cai") : actor {
+        analyzeNFTValue: (Text, [Text]) -> async {estimated_value: Float; confidence: Float};
+        generatePersonalizedRecommendations: (Principal, [Text]) -> async [Text];
+        optimizeListingPrice: (Text, Float) -> async Float;
+    };
+    
+    private let crossChainOrchestrator = actor("sjfbb-7iaaa-aaaan-qz6hq-cai") : actor {
+        routeOptimalChain: (Text, Nat) -> async Text;
+        calculateCrossChainFees: (Text, Text, Nat) -> async Float;
+        predictOptimalTiming: (Text) -> async Int;
+    };
     
     private stable var current_block_height: BitcoinBlockHeight = 850000;
     private stable var neural_consensus_state: NeuralConsensusState = {
@@ -418,7 +535,7 @@ actor PolyglotBitcoin {
         
         // Simulate post-quantum key generation (Dilithium algorithm)
         let key_pair: PostQuantumKeyPair = {
-            public_key = "quantum_pub_" # Principal.toText(user) |> Text.encodeUtf8;
+            public_key = Text.encodeUtf8("quantum_pub_" # Principal.toText(user));
             private_key_hash = "quantum_priv_hash_" # Principal.toText(user);
             algorithm = "Dilithium-3";
             security_level = 256;
@@ -438,7 +555,7 @@ actor PolyglotBitcoin {
         switch (quantum_keys.get(user)) {
             case (?key_pair) {
                 // Simulate quantum-resistant signature
-                let signature = "quantum_sig_" # transaction_hash # "_" # Principal.toText(user) |> Text.encodeUtf8;
+                let signature = Text.encodeUtf8("quantum_sig_" # transaction_hash # "_" # Principal.toText(user));
                 Debug.print("🔐 Quantum signature created for tx: " # transaction_hash);
                 #ok(signature)
             };
@@ -597,7 +714,7 @@ actor PolyglotBitcoin {
         
         // Simulate neural network consensus update
         let new_state: NeuralConsensusState = {
-            network_hash = "neural_" # Nat.toText(Time.now());
+            network_hash = "neural_" # Int.toText(Time.now());
             confidence_score = 0.95 + (Float.fromInt(Time.now() % 5) / 100.0); // 95-99% confidence
             mev_prevention_active = true;
             optimal_ordering_applied = true;
@@ -727,5 +844,304 @@ actor PolyglotBitcoin {
         };
         
         "🚀 Polyglot Bitcoin upgraded to Quantum Supremacy level!"
+    };
+
+    // ===============================================
+    // NEXUS ORDINALS - UNIVERSAL NFT COLLECTION
+    // ===============================================
+    
+    public func mintNexusOrdinal(
+        to: Principal,
+        blockchain_variant: BlockchainVariant,
+        character_type: CharacterType
+    ) : async Result.Result<{id: Nat; metadata: NexusOrdinalMetadata}, Text> {
+        
+        if (total_nexus_minted >= max_supply) {
+            return #err("Maximum supply reached");
+        };
+        
+        let ordinal_id = next_nexus_ordinal_id;
+        next_nexus_ordinal_id += 1;
+        total_nexus_minted += 1;
+        
+        // AI-enhanced metadata generation using your existing AI
+        let ai_metadata = await generateAIEnhancedMetadata(character_type, blockchain_variant);
+        let rarity = calculateRarity(blockchain_variant);
+        let animation_data = generateAnimationMetadata(character_type, blockchain_variant);
+        
+        let nexus_ordinal: NexusOrdinal = {
+            id = ordinal_id;
+            owner = to;
+            metadata = ai_metadata;
+            blockchain_variant = blockchain_variant;
+            rarity = rarity;
+            animation_data = animation_data;
+            ai_enhancement = {
+                intelligence_level = 85; // High AI intelligence
+                chain_adaptation = true;
+                auto_optimization = true;
+                cross_chain_routing = true;
+                predictive_analytics = true;
+                sentiment_analysis = true;
+            };
+            staking_rewards = {
+                nexus_stable_apy = calculateStakingAPY(rarity);
+                governance_weight = getRarityWeight(rarity);
+                premium_access = true;
+                multiplier_bonus = getRarityMultiplier(rarity);
+            };
+            utility_access = generateUtilityAccess(rarity);
+            mint_timestamp = Time.now();
+            last_activity = Time.now();
+        };
+        
+        nexus_ordinals.put(ordinal_id, nexus_ordinal);
+        
+        Debug.print("🎨 NEXUS ORDINAL #" # Nat.toText(ordinal_id) # " minted for " # Principal.toText(to));
+        
+        #ok({id = ordinal_id; metadata = ai_metadata})
+    };
+    
+    public query func getNexusOrdinal(id: Nat) : async ?NexusOrdinal {
+        nexus_ordinals.get(id)
+    };
+    
+    public query func getOwnedNexusOrdinals(owner: Principal) : async [NexusOrdinal] {
+        let buffer = Buffer.Buffer<NexusOrdinal>(0);
+        for ((id, ordinal) in nexus_ordinals.entries()) {
+            if (Principal.equal(ordinal.owner, owner)) {
+                buffer.add(ordinal);
+            };
+        };
+        Buffer.toArray(buffer)
+    };
+    
+    public func transferNexusOrdinal(
+        from: Principal,
+        to: Principal,
+        ordinal_id: Nat
+    ) : async Result.Result<Text, Text> {
+        
+        switch (nexus_ordinals.get(ordinal_id)) {
+            case (?ordinal) {
+                if (not Principal.equal(ordinal.owner, from)) {
+                    return #err("Not authorized to transfer this ordinal");
+                };
+                
+                let updated_ordinal = {
+                    ordinal with
+                    owner = to;
+                    last_activity = Time.now();
+                };
+                
+                nexus_ordinals.put(ordinal_id, updated_ordinal);
+                
+                #ok("NEXUS ORDINAL #" # Nat.toText(ordinal_id) # " transferred successfully")
+            };
+            case null {
+                #err("Ordinal not found")
+            };
+        }
+    };
+    
+    public func stakeNexusOrdinal(ordinal_id: Nat) : async Result.Result<{apy: Float; rewards: Text}, Text> {
+        switch (nexus_ordinals.get(ordinal_id)) {
+            case (?ordinal) {
+                let apy = ordinal.staking_rewards.nexus_stable_apy;
+                let rewards_text = "Earning " # Float.toText(apy) # "% APY in NEXUS STABLE";
+                
+                #ok({apy = apy; rewards = rewards_text})
+            };
+            case null {
+                #err("Ordinal not found")
+            };
+        }
+    };
+    
+    public query func getCollectionStats() : async {
+        total_minted: Nat; 
+        max_supply: Nat; 
+        unique_owners: Nat;
+        rarity_distribution: [(Text, Nat)];
+    } {
+        let unique_owners_set = HashMap.HashMap<Principal, Bool>(1000, Principal.equal, Principal.hash);
+        let rarity_counts = HashMap.HashMap<Text, Nat>(10, Text.equal, Text.hash);
+        
+        for ((id, ordinal) in nexus_ordinals.entries()) {
+            unique_owners_set.put(ordinal.owner, true);
+            
+            let rarity_key = switch (ordinal.rarity) {
+                case (#Legendary) "Legendary";
+                case (#UltraRare) "Ultra Rare";
+                case (#Rare) "Rare";
+            };
+            
+            switch (rarity_counts.get(rarity_key)) {
+                case (?count) rarity_counts.put(rarity_key, count + 1);
+                case null rarity_counts.put(rarity_key, 1);
+            };
+        };
+        
+        let rarity_array = Iter.toArray(rarity_counts.entries());
+        
+        {
+            total_minted = total_nexus_minted;
+            max_supply = max_supply;
+            unique_owners = unique_owners_set.size();
+            rarity_distribution = rarity_array;
+        }
+    };
+    
+    // ===============================================
+    // AI-POWERED HELPER FUNCTIONS
+    // ===============================================
+    
+    private func generateAIEnhancedMetadata(
+        character: CharacterType,
+        variant: BlockchainVariant
+    ) : async NexusOrdinalMetadata {
+        
+        let (name, description, image_url) = switch (character, variant) {
+            case (#AIParrot(_), #Bitcoin(_)) ("AI Parrot Bitcoin", "Wing-flapping AI parrot with golden Bitcoin canister", "/images/nexus-ordinals/ai-parrot-bitcoin.svg");
+            case (#Confucius(_), #Ethereum(_)) ("Confucius Ethereum", "Breathing wisdom with glowing ETH canister", "/images/nexus-ordinals/confucius-ethereum.svg");
+            case (#AIParrot(_), #Solana(_)) ("AI Parrot Solana", "Lightning-fast AI parrot with speed effects", "/images/nexus-ordinals/ai-parrot-solana.svg");
+            case (#Confucius(_), #ICP(_)) ("Confucius ICP", "Ancient wisdom meets Internet Computer", "/images/nexus-ordinals/confucius-icp.svg");
+            case (#Confucius(_), #Polygon(_)) ("Confucius Polygon", "Multi-sided philosophy with purple theme", "/images/nexus-ordinals/confucius-polygon.svg");
+            case (#AIParrot(_), #Arbitrum(_)) ("AI Parrot Arbitrum", "Layer 2 optimized with blue effects", "/images/nexus-ordinals/ai-parrot-arbitrum.svg");
+            case (#Confucius(_), #Avalanche(_)) ("Confucius Avalanche", "Mountain wisdom with snowy effects", "/images/nexus-ordinals/confucius-avalanche.svg");
+            case (#AIParrot(_), #BNB(_)) ("AI Parrot BNB", "Golden speed with diamond wing effects", "/images/nexus-ordinals/ai-parrot-bnb.svg");
+            case (#Confucius(_), #Optimism(_)) ("Confucius Optimism", "Joyful wisdom with flowing beard", "/images/nexus-ordinals/confucius-optimism.svg");
+            case (#AIParrot(_), #Base(_)) ("AI Parrot Base", "Foundation-building with grid patterns", "/images/nexus-ordinals/ai-parrot-base.svg");
+            case (_, _) ("NEXUS Ordinal", "Revolutionary cross-chain NFT", "/images/nexus-ordinals/default.svg");
+        };
+        
+        {
+            name = name;
+            description = description;
+            image_url = image_url;
+            animation_url = image_url; // SVG with CSS animations
+            attributes = generateBlockchainAttributes(variant);
+            collection = "NEXUS ORDINALS";
+            creator = "Polyglot.fi";
+            external_url = "https://polyglot.fi/nexus-ordinals";
+        }
+    };
+    
+    private func calculateRarity(variant: BlockchainVariant) : RarityLevel {
+        switch (variant) {
+            case (#Bitcoin(_)) #Legendary;
+            case (#Ethereum(_)) #Legendary;
+            case (#ICP(_)) #Legendary;
+            case (#Optimism(_)) #Legendary;
+            case (#Solana(_)) #UltraRare;
+            case (#Polygon(_)) #UltraRare;
+            case (#Avalanche(_)) #UltraRare;
+            case (#Base(_)) #UltraRare;
+            case (#Arbitrum(_)) #Rare;
+            case (#BNB(_)) #Rare;
+            case (_) #Rare;
+        }
+    };
+    
+    private func generateAnimationMetadata(character: CharacterType, variant: BlockchainVariant) : AnimationMetadata {
+        switch (character) {
+            case (#AIParrot(_)) {
+                {
+                    character_type = character;
+                    breathing_animation = false;
+                    wing_flapping = true;
+                    color_changing_eyes = true;
+                    rotating_elements = true;
+                    energy_effects = true;
+                    animation_duration = 3;
+                }
+            };
+            case (#Confucius(_)) {
+                {
+                    character_type = character;
+                    breathing_animation = true;
+                    wing_flapping = false;
+                    color_changing_eyes = false;
+                    rotating_elements = true;
+                    energy_effects = true;
+                    animation_duration = 4;
+                }
+            };
+        }
+    };
+    
+    private func generateBlockchainAttributes(variant: BlockchainVariant) : [NexusAttribute] {
+        switch (variant) {
+            case (#Bitcoin(data)) {
+                [
+                    {trait_type = "Blockchain"; value = "Bitcoin"; rarity_score = 0.15; blockchain_specific = true},
+                    {trait_type = "Canister Type"; value = data.canister_type; rarity_score = 0.20; blockchain_specific = true},
+                    {trait_type = "Effects"; value = Text.join(",", data.effects.vals()); rarity_score = 0.25; blockchain_specific = true}
+                ]
+            };
+            case (_) {
+                [{trait_type = "Blockchain"; value = "Universal"; rarity_score = 1.0; blockchain_specific = false}]
+            };
+        }
+    };
+    
+    private func calculateStakingAPY(rarity: RarityLevel) : Float {
+        switch (rarity) {
+            case (#Legendary) 25.0; // 25% APY
+            case (#UltraRare) 15.0;  // 15% APY  
+            case (#Rare) 10.0;       // 10% APY
+        }
+    };
+    
+    private func getRarityWeight(rarity: RarityLevel) : Nat {
+        switch (rarity) {
+            case (#Legendary) 100;
+            case (#UltraRare) 50;
+            case (#Rare) 25;
+        }
+    };
+    
+    private func getRarityMultiplier(rarity: RarityLevel) : Float {
+        switch (rarity) {
+            case (#Legendary) 3.0;
+            case (#UltraRare) 2.0;
+            case (#Rare) 1.5;
+        }
+    };
+    
+    private func generateUtilityAccess(rarity: RarityLevel) : [UtilityAccess] {
+        let base_access = [
+            {feature_name = "ZenSwap Premium"; access_level = "basic"; enabled = true},
+            {feature_name = "NEXUS Staking"; access_level = "basic"; enabled = true}
+        ];
+        
+        switch (rarity) {
+            case (#Legendary) {
+                Array.append(base_access, [
+                    {feature_name = "AI Trading Signals"; access_level = "legendary"; enabled = true},
+                    {feature_name = "Cross-Chain Bridge"; access_level = "legendary"; enabled = true},
+                    {feature_name = "Governance Voting"; access_level = "legendary"; enabled = true}
+                ])
+            };
+            case (#UltraRare) {
+                Array.append(base_access, [
+                    {feature_name = "Premium Analytics"; access_level = "premium"; enabled = true},
+                    {feature_name = "Priority Support"; access_level = "premium"; enabled = true}
+                ])
+            };
+            case (#Rare) base_access;
+        }
+    };
+    
+    // ===============================================
+    // SYSTEM FUNCTIONS
+    // ===============================================
+    
+    system func preupgrade() {
+        nexus_ordinals_entries := Iter.toArray(nexus_ordinals.entries());
+    };
+    
+    system func postupgrade() {
+        nexus_ordinals_entries := [];
     };
 }
