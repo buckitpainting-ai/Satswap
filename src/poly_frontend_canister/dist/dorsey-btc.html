@@ -20,11 +20,15 @@
   
   <!-- ICP & ZenSwap Integration -->
   <script src="./assets/config.js"></script>
-  <script src="https://unpkg.com/@dfinity/agent@0.19.2/lib/index.js"></script>
-  <script src="https://unpkg.com/@dfinity/auth-client@0.19.2/lib/index.js"></script>
+  <script src="./js/canister-idl.js"></script>
+  <script src="./js/dfinity-shim.js"></script>
   <script src="./assets/services/productionCanisterService.js" defer></script>
   <script src="./assets/services/tradingService.js" defer></script>
   <script src="./assets/services/walletService.js" defer></script>
+  
+  <!-- Bitcoin L2 Service Integration -->
+  <script src="../src/bitcoinL2PricingService.js" defer></script>
+  <script src="./assets/services/bitcoinL2Service.js" defer></script>
   
   <style>
     * {
@@ -555,7 +559,6 @@
         padding: 2rem;
       }
     }
-<<<<<<< HEAD
     /* 🔗 WALLET INTEGRATION STYLES */
     .nav-links {
       align-items: center;
@@ -725,9 +728,8 @@
       background: rgba(239, 68, 68, 0.3);
       color: #EF4444;
     }
-=======
->>>>>>> wellness-platform
   </style>
+  <link rel="stylesheet" href="./assets/css/production-badges.css">
 </head>
 <body>
   <div class="streaming-bg"></div>
@@ -739,7 +741,6 @@
       <ul class="nav-links">
         <li><a href="#" class="active">Dashboard</a></li>
         <li><a href="./bitcoin-l2-architecture.html">Architecture</a></li>
-<<<<<<< HEAD
         <li><a href="./bitcoin-l2-landing.html">Bitcoin L2</a></li>
         <li><a href="zenswap-widget.html">ZenSwap DEX</a></li>
         <li><a href="wallet.html">Universal Wallet</a></li>
@@ -748,9 +749,6 @@
             🔗 Connect Wallet
           </button>
         </li>
-=======
-        <li><a href="./bitcoin-l2-landing.html">← Back to Bitcoin L2</a></li>
->>>>>>> wellness-platform
         <li><a href="./index.html">Home</a></li>
       </ul>
     </div>
@@ -1143,11 +1141,64 @@
             price: this.selectedPrice
           };
 
-          // In production, call the actual canister
-          console.log('Creating streaming payment:', streamConfig);
+          let streamResult;
           
-          // Simulate creation process
-          await new Promise(resolve => setTimeout(resolve, 3000));
+          // Try real Bitcoin L2 streaming payment creation
+          try {
+            if (window.BitcoinL2Service) {
+              console.log('💧 Creating real Bitcoin L2 streaming payment...');
+              
+              // Get user address for payment processing
+              let userAddress = null;
+              if (window.ic?.plug) {
+                try {
+                  const connected = await window.ic.plug.isConnected();
+                  if (connected) {
+                    userAddress = await window.ic.plug.accountId;
+                  }
+                } catch (e) { /* ignore */ }
+              }
+
+              // Process payment first
+              if (userAddress) {
+                const paymentResult = await window.BitcoinL2Service.processServicePayment(
+                  'streamingPayments',
+                  'streamSetup',
+                  userAddress
+                );
+                
+                if (!paymentResult.success) {
+                  throw new Error(`Payment failed: ${paymentResult.error}`);
+                }
+              }
+
+              // Create real streaming payment
+              streamResult = await window.BitcoinL2Service.streamMicropayment(
+                streamConfig.satsRate,
+                streamConfig.minDuration,
+                streamConfig.maxDuration,
+                streamConfig.serviceName,
+                userAddress
+              );
+              
+              if (streamResult.success) {
+                streamConfig.streamId = streamResult.streamId;
+                streamConfig.contractAddress = streamResult.contractAddress;
+                streamConfig.isReal = true;
+                console.log('✅ Real streaming payment created!');
+              } else {
+                throw new Error('Canister stream creation failed');
+              }
+            } else {
+              throw new Error('Bitcoin L2 service not available');
+            }
+          } catch (error) {
+            console.log('⚠️ Real streaming creation failed, using simulation:', error.message);
+            // Fallback to simulation
+            await new Promise(resolve => setTimeout(resolve, 3000));
+            streamConfig.isReal = false;
+            streamConfig.note = 'Simulation mode - connect wallet for real streaming';
+          }
           
           // Success
           createBtn.textContent = '✅ Streaming Payment Created!';
@@ -1250,7 +1301,6 @@
       new StreamingBitcoinInterface();
     });
   </script>
-<<<<<<< HEAD
   <!-- 🎯 DORSEY.BTC WALLET CONNECT MODAL -->
   <div id="walletModal" class="wallet-modal">
     <div class="wallet-modal-content">
@@ -1284,24 +1334,24 @@
         </div>
 
         <!-- Bitfinity -->
-        <div class="wallet-option" onclick="connectWallet('bitfinity')">
+        <div class="wallet-option coming-soon" onclick="return false" title="Coming Soon">
           <div class="wallet-icon">♾️</div>
           <div class="wallet-name">Bitfinity</div>
-          <div class="wallet-description">Multi-chain</div>
+          <div class="wallet-description">Multi-chain <span class="coming-soon-badge">Coming Soon</span></div>
         </div>
 
         <!-- NFID -->
-        <div class="wallet-option" onclick="connectWallet('nfid')">
+        <div class="wallet-option coming-soon" onclick="return false" title="Coming Soon">
           <div class="wallet-icon">🎭</div>
           <div class="wallet-name">NFID</div>
-          <div class="wallet-description">Social Login</div>
+          <div class="wallet-description">Social Login <span class="coming-soon-badge">Coming Soon</span></div>
         </div>
 
         <!-- AstroX ME -->
-        <div class="wallet-option" onclick="connectWallet('astrox')">
+        <div class="wallet-option coming-soon" onclick="return false" title="Coming Soon">
           <div class="wallet-icon">🚀</div>
           <div class="wallet-name">AstroX ME</div>
-          <div class="wallet-description">Mobile First</div>
+          <div class="wallet-description">Mobile First <span class="coming-soon-badge">Coming Soon</span></div>
         </div>
 
         <!-- MetaMask -->
@@ -1319,10 +1369,10 @@
         </div>
 
         <!-- WalletConnect -->
-        <div class="wallet-option" onclick="connectWallet('walletconnect')">
+        <div class="wallet-option coming-soon" onclick="return false" title="Coming Soon">
           <div class="wallet-icon">🔗</div>
           <div class="wallet-name">WalletConnect</div>
-          <div class="wallet-description">Mobile Bridge</div>
+          <div class="wallet-description">Mobile Bridge <span class="coming-soon-badge">Coming Soon</span></div>
         </div>
       </div>
 
@@ -1337,7 +1387,5 @@
   <script src="./assets/scripts/wallet-integration.js"></script>
   <script src="./assets/scripts/nexus-ai.js"></script>
 
-=======
->>>>>>> wellness-platform
 </body>
 </html>

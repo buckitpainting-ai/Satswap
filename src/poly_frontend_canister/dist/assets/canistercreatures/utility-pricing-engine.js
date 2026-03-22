@@ -135,10 +135,6 @@ class UtilityCanisterCreaturesPricing {
     }
     
     initializeUtilityEngine() {
-        console.log('🎯 CanisterCreatures UTILITY Pricing Engine Loaded');
-        console.log('💰 Annual Ecosystem Royalties: $' + this.ecosystemRoyalties.total.toLocaleString());
-        console.log('💎 Royalties Per NFT: $' + this.royaltiesPerNFT.toLocaleString());
-        console.log('🚀 Pricing Based on BUSINESS VALUE, not speculation');
     }
     
     // 💰 CALCULATE UTILITY-BASED PRICE
@@ -224,51 +220,26 @@ class UtilityCanisterCreaturesPricing {
     
     // 📊 GENERATE UTILITY PRICING REPORT
     generateUtilityReport() {
-        console.log('\n🎯 CANISTERCREATURES UTILITY PRICING REPORT');
-        console.log('═══════════════════════════════════════════════════');
         
         // Ecosystem overview
-        console.log('\n💰 ECOSYSTEM REVENUE SOURCES:');
         Object.entries(this.ecosystemRoyalties).forEach(([source, amount]) => {
             if (source !== 'total') {
                 const percentage = ((amount / this.ecosystemRoyalties.total) * 100).toFixed(1);
-                console.log(`   ${source}: $${amount.toLocaleString()} (${percentage}%)`);
             }
         });
         
         // Pricing tiers
-        console.log('\n🏆 UTILITY-BASED PRICING TIERS:');
         Object.entries(this.utilityPricing).forEach(([tier, data]) => {
-            console.log(`\n   ${tier.toUpperCase()} TIER (${data.count} NFTs):`);
-            console.log(`      Price Range: ${data.priceFloor} - ${data.priceCeiling} BTC`);
-            console.log(`      Annual Yield: $${data.annualYield.toLocaleString()}`);
-            console.log(`      Target ROI: ${(data.targetROI * 100)}%`);
         });
         
         // Investment comparison
-        console.log('\n📈 INVESTMENT COMPARISON:');
-        console.log('   Traditional Assets:');
-        console.log('      S&P 500: ~10% annually (no utility)');
-        console.log('      Real Estate: ~8-12% annually');
-        console.log('      Bonds: ~3-5% annually');
-        console.log('   CanisterCreatures:');
-        console.log('      ROI: 8-15% + ecosystem growth');
-        console.log('      Utility: Multi-platform revenue sharing');
-        console.log('      Scarcity: Limited to 500 total supply');
         
-        console.log('\n🚀 KEY DIFFERENTIATORS:');
-        console.log('   ❤️  Revenue-generating utility NFTs');
-        console.log('   💎 Passive income through ecosystem royalties');
-        console.log('   🌐 Exposure to growing DeFi/Web3 ecosystem');
-        console.log('   🔒 Limited supply with real business backing');
-        console.log('   📈 Growth potential tied to platform success');
     }
 }
 
 // 🚀 INITIALIZE UTILITY PRICING ENGINE
 if (typeof window !== 'undefined') {
     window.UtilityCanisterCreaturesPricing = new UtilityCanisterCreaturesPricing();
-    console.log('🎯 Utility-Based CanisterCreatures Pricing Engine Ready');
 }
 
 // Export for Node.js

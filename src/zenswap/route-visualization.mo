@@ -8,9 +8,10 @@ import Array "mo:base/Array";
 import Debug "mo:base/Debug";
 import Buffer "mo:base/Buffer";
 import Principal "mo:base/Principal";
+import Iter "mo:base/Iter";
 
 // Import advanced routing modules
-import AdvancedMultiHopRouting "../ai_canister/advanced_multi_hop_routing/lib";
+import AdvancedMultiHopRouting "./advanced_multi_hop_routing";
 import RoutingIntegration "./advanced-routing-integration";
 
 module {
@@ -80,21 +81,37 @@ module {
     let highFeeEdges = Buffer.Buffer<Text>(route.hops.size());
     
     // Process each hop to extract nodes and edges
-    for (i in Nat.range(0, route.hops.size() - 1)) {
+    for (i in route.hops.keys()) {
       let hop = route.hops[i];
       
       // Process source node of hop if not already added
-      if (not Array.contains<Text>(Buffer.toArray(nodeIds), hop.fromToken, Text.equal)) {
-        let sourceNode = createNode(hop.fromToken);
+      let fromTokenText = Principal.toText(hop.fromToken);
+      let nodeIdsArray = Buffer.toArray(nodeIds);
+      var fromTokenExists = false;
+      for (nodeId in nodeIdsArray.vals()) {
+        if (nodeId == fromTokenText) {
+          fromTokenExists := true;
+        };
+      };
+      if (not fromTokenExists) {
+        let sourceNode = createNode(fromTokenText);
         nodes.add(sourceNode);
-        nodeIds.add(hop.fromToken);
+        nodeIds.add(fromTokenText);
       };
       
       // Process target node of hop
-      if (not Array.contains<Text>(Buffer.toArray(nodeIds), hop.toToken, Text.equal)) {
-        let targetNode = createNode(hop.toToken);
+      let toTokenText = Principal.toText(hop.toToken);
+      let nodeIdsArray2 = Buffer.toArray(nodeIds);
+      var toTokenExists = false;
+      for (nodeId in nodeIdsArray2.vals()) {
+        if (nodeId == toTokenText) {
+          toTokenExists := true;
+        };
+      };
+      if (not toTokenExists) {
+        let targetNode = createNode(toTokenText);
         nodes.add(targetNode);
-        nodeIds.add(hop.toToken);
+        nodeIds.add(toTokenText);
       };
       
       // Create edge
@@ -102,15 +119,15 @@ module {
       edges.add(edge);
       
       // Add to best path
-      bestPath.add(hop.fromToken # "->" # hop.toToken);
+      bestPath.add(fromTokenText # "->" # toTokenText);
       
       // Check for high risk or high fee edges
       if (hop.priceImpact > 0.01) {  // Price impact > 1%
-        highRiskEdges.add(hop.fromToken # "->" # hop.toToken);
+        highRiskEdges.add(fromTokenText # "->" # toTokenText);
       };
       
-      if (hop.fee > 0.005 * hop.outputAmount) {  // Fee > 0.5% of output
-        highFeeEdges.add(hop.fromToken # "->" # hop.toToken);
+      if (hop.estimatedCycles > 1000) {  // High cycle cost
+        highFeeEdges.add(fromTokenText # "->" # toTokenText);
       };
     };
     
@@ -118,9 +135,9 @@ module {
     let metrics = {
       totalHops = route.hops.size();
       totalPriceImpact = route.totalPriceImpact;
-      totalFees = route.totalFee;
-      totalExecutionTime = route.totalExecutionTime;
-      successProbability = route.successProbability;
+      totalFees = Float.fromInt(route.totalCycles); // Convert cycles to approximate fee
+      totalExecutionTime = Float.fromInt(route.totalTime);
+      successProbability = route.confidence;
     };
     
     // Create highlights
@@ -161,11 +178,11 @@ module {
     result #= "==============================================\n";
     
     // Format numbers
-    let totalOutputFormatted = formatFloat(route.totalOutput, 6);
-    let totalFeeFormatted = formatFloat(route.totalFee, 6);
-    let totalExecutionTimeFormatted = formatFloat(route.totalExecutionTime, 2);
+    let totalOutputFormatted = "N/A"; // No totalOutput field available
+    let totalFeeFormatted = formatFloat(Float.fromInt(route.totalCycles), 6);
+    let totalExecutionTimeFormatted = formatFloat(Float.fromInt(route.totalTime), 2);
     let totalPriceImpactFormatted = formatFloat(route.totalPriceImpact * 100, 2);
-    let successProbabilityFormatted = formatFloat(route.successProbability * 100, 2);
+    let successProbabilityFormatted = formatFloat(route.confidence * 100, 2);
     
     // Add summary
     result #= "Output Amount: " # totalOutputFormatted # "\n";
@@ -177,20 +194,21 @@ module {
     result #= "Path:\n";
     
     // Add hops
-    for (i in Nat.range(0, route.hops.size() - 1)) {
+    for (i in route.hops.keys()) {
       let hop = route.hops[i];
       let hopNumber = Nat.toText(i + 1);
-      let outputFormatted = formatFloat(hop.outputAmount, 6);
-      let feeFormatted = formatFloat(hop.fee, 6);
+      let fromTokenText = Principal.toText(hop.fromToken);
+      let toTokenText = Principal.toText(hop.toToken);
+      let cyclesFormatted = formatFloat(Float.fromInt(hop.estimatedCycles), 0);
       let priceImpactFormatted = formatFloat(hop.priceImpact * 100, 2);
       
-      result #= "  Hop " # hopNumber # ": " # hop.fromToken # " → " # hop.toToken # "\n";
-      result #= "    Pool: " # hop.poolAddress # "\n";
-      result #= "    Output: " # outputFormatted # "\n";
-      result #= "    Fee: " # feeFormatted # "\n";
+      result #= "  Hop " # hopNumber # ": " # fromTokenText # " → " # toTokenText # "\n";
+      result #= "    System: " # hop.dexOrSystem # "\n";
+      result #= "    Cycles: " # cyclesFormatted # "\n";
+      result #= "    Time: " # Nat.toText(hop.estimatedTime) # "ms\n";
       result #= "    Price Impact: " # priceImpactFormatted # "%\n";
       
-      if (i < route.hops.size() - 1) {
+      if (route.hops.size() > 0 and i < route.hops.size() - 1) {
         result #= "\n";
       };
     };
@@ -229,53 +247,51 @@ module {
     
     <div class='route-metrics'>
       <div class='metric-box'>
-        <div>Output</div>
-        <div><strong>" # formatFloat(route.totalOutput, 4) # "</strong></div>
-      </div>
-      <div class='metric-box'>
-        <div>Fee</div>
-        <div><strong>" # formatFloat(route.totalFee, 4) # "</strong></div>
+        <div>Cycles</div>
+        <div><strong>" # formatFloat(Float.fromInt(route.totalCycles), 0) # "</strong></div>
       </div>
       <div class='metric-box'>
         <div>Time</div>
-        <div><strong>" # formatFloat(route.totalExecutionTime, 2) # " ms</strong></div>
+        <div><strong>" # formatFloat(Float.fromInt(route.totalTime), 2) # " ms</strong></div>
       </div>
       <div class='metric-box'>
         <div>Price Impact</div>
         <div><strong>" # formatFloat(route.totalPriceImpact * 100, 2) # "%</strong></div>
       </div>
       <div class='metric-box'>
-        <div>Success Rate</div>
-        <div><strong>" # formatFloat(route.successProbability * 100, 2) # "%</strong></div>
+        <div>Confidence</div>
+        <div><strong>" # formatFloat(route.confidence * 100, 2) # "%</strong></div>
       </div>
     </div>
     
     <div class='hop-container'>";
     
     // Generate hop HTML
-    for (i in Nat.range(0, route.hops.size() - 1)) {
+    for (i in route.hops.keys()) {
       let hop = route.hops[i];
       let hopNumber = Nat.toText(i + 1);
+      let fromTokenText = Principal.toText(hop.fromToken);
+      let toTokenText = Principal.toText(hop.toToken);
       let priceImpactClass = if (hop.priceImpact > 0.01) { "high-impact" } else { "" };
       
       html #= "
       <div class='hop'>
         <div class='hop-header'>
           <div><strong>Hop " # hopNumber # "</strong></div>
-          <div>" # hop.fromToken # " → " # hop.toToken # "</div>
+          <div>" # fromTokenText # " → " # toTokenText # "</div>
         </div>
         <div class='hop-details'>
           <div class='hop-detail'>
-            <div>Pool</div>
-            <div>" # hop.poolAddress # "</div>
+            <div>System</div>
+            <div>" # hop.dexOrSystem # "</div>
           </div>
           <div class='hop-detail'>
-            <div>Output</div>
-            <div>" # formatFloat(hop.outputAmount, 6) # "</div>
+            <div>Cycles</div>
+            <div>" # formatFloat(Float.fromInt(hop.estimatedCycles), 0) # "</div>
           </div>
           <div class='hop-detail'>
-            <div>Fee</div>
-            <div>" # formatFloat(hop.fee, 6) # "</div>
+            <div>Time</div>
+            <div>" # Nat.toText(hop.estimatedTime) # "ms</div>
           </div>
           <div class='hop-detail'>
             <div>Price Impact</div>
@@ -285,7 +301,7 @@ module {
       </div>";
       
       // Add arrow between hops
-      if (i < route.hops.size() - 1) {
+      if (route.hops.size() > 0 and i < route.hops.size() - 1) {
         html #= "
       <div class='arrow-container'>
         <div class='arrow'>↓</div>
@@ -309,7 +325,7 @@ module {
   // Create a node from a token symbol
   private func createNode(tokenSymbol: Text) : RouteNode {
     // Extract chain and symbol from token identifier
-    let parts = Text.split(tokenSymbol, #char(':'));
+    let parts = Iter.toArray(Text.split(tokenSymbol, #char(':')));
     let chain = if (parts.size() > 1) { parts[0] } else { "ETH" };  // Default to ETH
     let symbol = if (parts.size() > 1) { parts[1] } else { tokenSymbol };
     
@@ -324,27 +340,27 @@ module {
   };
   
   // Create an edge from a hop
-  private func createEdge(hop: AdvancedMultiHopRouting.RoutingHop) : RouteEdge {
-    // Extract protocol from pool address
-    let parts = Text.split(hop.poolAddress, #char(':'));
-    let protocol = if (parts.size() > 1) { parts[0] } else { "unknown" };
+  private func createEdge(hop: AdvancedMultiHopRouting.RouteHop) : RouteEdge {
+    // Extract protocol from dexOrSystem field
+    let parts = Iter.toArray(Text.split(hop.dexOrSystem, #char(':')));
+    let protocol = if (parts.size() > 1) { parts[0] } else { hop.dexOrSystem };
     
     // Determine edge type
-    let edgeTypeValue = if (Text.startsWith(hop.poolAddress, #text("bridge:"))) {
+    let edgeTypeValue = if (Text.startsWith(hop.dexOrSystem, #text("bridge:"))) {
       "bridge"
     } else {
       "swap"
     };
     
     return {
-      source = hop.fromToken;
-      target = hop.toToken;
+      source = Principal.toText(hop.fromToken);
+      target = Principal.toText(hop.toToken);
       edgeType = edgeTypeValue;
-      value = hop.outputAmount;
+      value = Float.fromInt(hop.estimatedCycles); // Use cycles as value
       protocol = protocol;
-      fee = hop.fee;
+      fee = Float.fromInt(hop.estimatedCycles); // Use cycles as fee estimate
       priceImpact = hop.priceImpact;
-      executionTime = hop.executionTime;
+      executionTime = Float.fromInt(hop.estimatedTime);
     };
   };
   

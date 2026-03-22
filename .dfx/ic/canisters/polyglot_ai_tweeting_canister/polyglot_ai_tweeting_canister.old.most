@@ -1,0 +1,130 @@
+// Version: 1.0.0
+type CharacterType__992688545 =
+  {#Animal; #Cartoon; #Fantasy; #HistoricalStyle; #UserUploaded};
+type Character__454652212 =
+  {
+    avatarImageUrl : Text;
+    characterType : CharacterType__992688545;
+    createdAt : Int;
+    defaultVoiceId : Text;
+    description : Text;
+    id : Text;
+    isActive : Bool;
+    isUserUploaded : Bool;
+    name : Text;
+    ownerPrincipal : ?Text;
+    previewVideoUrl : Text;
+    pricingTier : PricingTier__809493585;
+    thumbnailUrl : Text;
+    voiceMap : VoiceMap__250032346
+  };
+type HttpHeader__642387557 = {name : Text; value : Text};
+type HttpMethod__903226260 = {#get; #head; #post};
+type HttpRequestArgs__666352598 =
+  {
+    body : ?[Nat8];
+    headers : [HttpHeader__642387557];
+    max_response_bytes : ?Nat64;
+    method : HttpMethod__903226260;
+    transform : ?TransformRawResponseFunction__473627382;
+    url : Text
+  };
+type HttpResponsePayload__234568966 =
+  {body : [Nat8]; headers : [HttpHeader__642387557]; status : Nat};
+type JobStatus__109863826 =
+  {
+    #Failed;
+    #GeneratingAudio;
+    #Moderating;
+    #ModerationFailed;
+    #Posted;
+    #PostingToTwitter;
+    #Queued;
+    #Refunded;
+    #SubmittedToDID;
+    #VideoReady
+  };
+type Job__798048226 =
+  {
+    audioUrl : ?Text;
+    characterId : Text;
+    createdAt : Int;
+    didTaskId : ?Text;
+    failureReason : ?Text;
+    feeAmountBase : Nat;
+    id : Text;
+    languageCode : Text;
+    mediaId : ?Text;
+    messageText : Text;
+    paymentToken : SupportedToken__344759743;
+    postedAt : ?Int;
+    postingMode : PostingMode__97995314;
+    status : JobStatus__109863826;
+    tweetId : ?Text;
+    tweetUrl : ?Text;
+    updatedAt : Int;
+    userAvatarUrl : ?Text;
+    userPrincipal : Text;
+    userTwitterToken : ?Text;
+    videoUrl : ?Text
+  };
+type PaymentRecord__69678075 =
+  {
+    amountCharged : Nat;
+    jobId : Text;
+    payer : Principal;
+    refundTxId : ?Nat;
+    status : PaymentStatus__547202871;
+    token : SupportedToken__344759743;
+    txId : ?Nat
+  };
+type PaymentStatus__547202871 =
+  {#Confirmed; #Pending; #RefundFailed; #Refunded};
+type PostingMode__97995314 = {#ServiceAccount; #UserAccount : Text};
+type PricingTier__809493585 = {#Basic; #Premium; #Standard};
+type SupportedToken__344759743 = {#ICP; #ckBTC; #ckETH; #ckSOL; #ckUSDC};
+type TransformRawResponseFunction__473627382 =
+  {
+    context : Blob;
+    function :
+      shared query TransformRawResponse__745297028 ->
+        async HttpResponsePayload__234568966
+  };
+type TransformRawResponse__745297028 =
+  {
+    body : [Nat8];
+    context : Blob;
+    headers : [HttpHeader__642387557];
+    status : Nat
+  };
+type VoiceMap__250032346 = [(Text, Text)];
+actor {
+  stable var adminPrincipal : Text;
+  stable var blockedTerms : [Text];
+  stable var canisterPrincipalText : Text;
+  stable var charInitDone : Bool;
+  stable var characterList : [Character__454652212];
+  stable var creditPackEntries : [(Text, Nat, Nat)];
+  stable var didApiBase : Text;
+  stable var didApiKey : Text;
+  stable var elevenLabsApiKey : Text;
+  stable ic :
+    actor {
+      http_request :
+        shared HttpRequestArgs__666352598 ->
+          async HttpResponsePayload__234568966
+    };
+  stable var jobCounter : Nat;
+  stable var jobEntries : [(Text, Job__798048226)];
+  stable var lastTimerFired : Int;
+  stable var openAiModerationKey : Text;
+  stable var paymentEntries : [(Text, PaymentRecord__69678075)];
+  stable var rateEntries : [(Text, Nat)];
+  stable var twitterCallbackUrl : Text;
+  stable var twitterClientId : Text;
+  stable var twitterServiceBearerToken : Text;
+  stable var twitterServiceUsername : Text;
+  stable var userAvatarEntries : [(Text, (Blob, Text))];
+  stable var userCreditEntries : [(Text, Nat)];
+  stable var userTwitterTokenEntries : [(Text, Text)]
+};

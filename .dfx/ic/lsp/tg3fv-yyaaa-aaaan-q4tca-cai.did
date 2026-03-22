@@ -1,0 +1,91 @@
+type WalletTransaction = 
+ record {
+   amount: nat;
+   counterparty: principal;
+   direction: variant {
+                Deposit;
+                Withdrawal;
+              };
+   memo: opt text;
+   timestamp: int;
+   tokenLedger: principal;
+   txId: opt nat;
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok: nat;
+ };
+type MinerStatus = 
+ variant {
+   Active;
+   LowCycles;
+   Paused;
+   Suspended;
+ };
+type MinerStats = 
+ record {
+   canisterId: principal;
+   createdAt: int;
+   cycleBalance: nat;
+   icpBalance: nat;
+   lastActivityAt: int;
+   nexusBalance: nat;
+   owner: principal;
+   status: MinerStatus;
+   totalChallenges: nat;
+   totalRewards: nat;
+   totalSolved: nat;
+ };
+type ChallengeRecord = 
+ record {
+   challengeId: text;
+   difficulty: nat;
+   nonce: opt nat;
+   receivedAt: int;
+   reward: nat;
+   solutionHash: opt text;
+   solved: bool;
+   solvedAt: opt int;
+ };
+service : {
+  /// * Accept cycles sent to this canister.
+  acceptCycles: () -> (nat);
+  getCanisterId: () -> (principal);
+  /// * Get recent challenge history.
+  getChallengeHistory: (limit: nat) -> (vec ChallengeRecord) query;
+  getCycleBalance: () -> (nat) query;
+  /// * Get ICP balance held by this miner canister.
+  getICPBalance: () -> (nat);
+  /// * Get NEXUS balance held by this miner canister.
+  ///    * Mining rewards are minted directly here by the MCC.
+  getNexusBalance: () -> (nat);
+  getOwner: () -> (principal) query;
+  getStats: () -> (MinerStats);
+  getStatus: () -> (MinerStatus) query;
+  /// * Get wallet transaction history.
+  getWalletHistory: (limit: nat) -> (vec WalletTransaction) query;
+  /// Called once by MCC right after install_code to set owner + controller.
+  init: (_owner: principal, _controller: principal) -> (Result_1);
+  /// * Check if cycles are running low.
+  isHealthy: () -> (bool) query;
+  pause: () -> (Result_1);
+  /// * Called by MCC or frontend to record a challenge received.
+  receiveChallenge: (challengeId: text, difficulty: nat) -> (Result_1);
+  /// * Record a solved challenge (called after submitProof succeeds).
+  recordSolution: (challengeId: text, solutionHash: text, nonce: nat, reward:
+   nat) -> (Result_1);
+  resume: () -> (Result_1);
+  transferOwnership: (newOwner: principal) -> (Result_1);
+  /// * Withdraw ICP from this miner canister to a destination.
+  ///    * Owner only.
+  withdrawICP: (to: principal, amount: nat) -> (Result);
+  /// * Withdraw NEXUS tokens from this miner canister.
+  ///    * Owner only.
+  withdrawNexus: (to: principal, amount: nat) -> (Result);
+}

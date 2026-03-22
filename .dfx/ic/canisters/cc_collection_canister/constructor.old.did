@@ -1,0 +1,159 @@
+type TransferError = 
+ variant {
+   CreatedInFuture: record {ledger_time: nat64;};
+   Duplicate: record {duplicate_of: nat;};
+   GenericError: record {
+                   error_code: nat;
+                   message: text;
+                 };
+   NonExistingTokenId;
+   TooOld;
+   Unauthorized;
+ };
+type TransferArg = 
+ record {
+   created_at_time: opt nat64;
+   from: Account;
+   memo: opt blob;
+   to: Account;
+   token_id: nat;
+ };
+type Result_2 = 
+ variant {
+   err: text;
+   ok: vec nat;
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok: nat;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok;
+ };
+type MintArg = 
+ record {
+   memo: opt blob;
+   metadata:
+    record {
+      attributes: vec record {
+                        text;
+                        MetadataValue;
+                      };
+      description: text;
+      dynamicUrl: opt text;
+      image: text;
+      name: text;
+    };
+   to: Account;
+   token_id: opt nat;
+ };
+type MetadataValue = 
+ variant {
+   Array: vec MetadataValue;
+   Blob: blob;
+   Bool: bool;
+   Int: int;
+   Map: vec record {
+              text;
+              MetadataValue;
+            };
+   Nat: nat;
+   Text: text;
+ };
+type IsApprovedArg = 
+ record {
+   from_subaccount: opt blob;
+   spender: Account;
+   token_id: nat;
+ };
+type CollectionConfig = 
+ record {
+   description: text;
+   logo: text;
+   maxSupply: opt nat;
+   mintPrice: nat;
+   name: text;
+   royaltyBps: nat;
+   symbol: text;
+   transferable: bool;
+ };
+type ApproveError = 
+ variant {
+   CreatedInFuture: record {ledger_time: nat64;};
+   Duplicate: record {duplicate_of: nat;};
+   GenericError: record {
+                   error_code: nat;
+                   message: text;
+                 };
+   NonExistingTokenId;
+   TooOld;
+   Unauthorized;
+ };
+type ApproveArg = 
+ record {
+   created_at_time: opt nat64;
+   expires_at: opt nat64;
+   from_subaccount: opt blob;
+   memo: opt blob;
+   spender: Account;
+   token_id: nat;
+ };
+type Account = 
+ record {
+   owner: principal;
+   subaccount: opt blob;
+ };
+service : {
+  adminMint: (arg: MintArg, royaltyBps: nat) -> (Result_1);
+  adminUpdateImage: (tokenId: nat, newImageUrl: text) -> (Result);
+  batchMint: (args: vec MintArg) -> (Result_2);
+  getConfig: () -> (CollectionConfig) query;
+  getMintFee: (qty: nat) -> (nat) query;
+  icrc37_approve_tokens: (args: vec ApproveArg) ->
+   (vec opt variant {
+              Err: ApproveError;
+              Ok: nat;
+            });
+  icrc37_is_approved: (args: vec IsApprovedArg) -> (vec opt bool) query;
+  icrc37_revoke_token_approvals: (args:
+   vec
+    record {
+      created_at_time: opt nat64;
+      from_subaccount: opt blob;
+      memo: opt blob;
+      spender: opt Account;
+      token_id: nat;
+    }) -> (vec opt variant {
+                     Err: ApproveError;
+                     Ok: nat;
+                   });
+  icrc7_balance_of: (accounts: vec Account) -> (vec nat) query;
+  icrc7_collection_metadata: () -> (vec record {
+                                          text;
+                                          MetadataValue;
+                                        }) query;
+  icrc7_max_supply: () -> (opt nat) query;
+  icrc7_name: () -> (text) query;
+  icrc7_owner_of: (tokenIds: vec nat) -> (vec opt Account) query;
+  icrc7_symbol: () -> (text) query;
+  icrc7_token_metadata: (tokenIds: vec nat) ->
+   (vec opt vec record {
+                  text;
+                  MetadataValue;
+                }) query;
+  icrc7_tokens: (prev: opt nat, take: opt nat) -> (vec nat) query;
+  icrc7_tokens_of: (account: Account, prev: opt nat, take: opt nat) ->
+   (vec nat) query;
+  icrc7_total_supply: () -> (nat) query;
+  icrc7_transfer: (args: vec TransferArg) ->
+   (vec opt variant {
+              Err: TransferError;
+              Ok: nat;
+            });
+  mint: (arg: MintArg) -> (Result_1);
+  setMarketplaceCanister: (canId: text) -> (Result);
+  updateConfig: (config: CollectionConfig) -> (Result);
+}

@@ -13,11 +13,15 @@
   
   <!-- ICP & ZenSwap Integration -->
   <script src="./assets/config.js"></script>
-  <script src="https://unpkg.com/@dfinity/agent@0.19.2/lib/index.js"></script>
-  <script src="https://unpkg.com/@dfinity/auth-client@0.19.2/lib/index.js"></script>
+  <script src="./js/canister-idl.js"></script>
+  <script src="./js/dfinity-shim.js"></script>
   <script src="./assets/services/productionCanisterService.js" defer></script>
   <script src="./assets/services/tradingService.js" defer></script>
   <script src="./assets/services/walletService.js" defer></script>
+  
+  <!-- Bitcoin L2 Service Integration -->
+  <script src="../src/bitcoinL2PricingService.js" defer></script>
+  <script src="./assets/services/bitcoinL2Service.js" defer></script>
   
   <style>
     * {
@@ -549,6 +553,7 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="./assets/css/production-badges.css">
 </head>
 <body>
   <div class="streaming-bg"></div>

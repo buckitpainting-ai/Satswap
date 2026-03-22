@@ -1,0 +1,67 @@
+// Version: 1.0.0
+type Icrc1Account__39982306 = {owner : Principal; subaccount : ?Blob};
+type Icrc1TransferArg__93077928 =
+  {
+    amount : Nat;
+    created_at_time : ?Nat64;
+    fee : ?Nat;
+    from_subaccount : ?Blob;
+    memo : ?Blob;
+    to : Icrc1Account__39982306
+  };
+type Icrc1TransferResult__149689752 =
+  {
+    #Err :
+      {
+        #BadBurn : {min_burn_amount : Nat};
+        #BadFee : {expected_fee : Nat};
+        #CreatedInFuture : {ledger_time : Nat64};
+        #Duplicate : {duplicate_of : Nat};
+        #GenericError : {error_code : Nat; message : Text};
+        #InsufficientFunds : {balance : Nat};
+        #TemporarilyUnavailable;
+        #TooOld
+      };
+    #Ok : Nat
+  };
+actor {
+  stable ICP_LEDGER :
+    actor {
+      icrc1_balance_of : shared Icrc1Account__39982306 -> async Nat;
+      icrc1_fee : shared () -> async Nat;
+      icrc1_transfer :
+        shared Icrc1TransferArg__93077928 ->
+          async Icrc1TransferResult__149689752
+    };
+  stable var collectionId : Principal;
+  stable var creator : Principal;
+  stable var dyn_cacheTtlSec : Nat;
+  stable var dyn_cachedAt : Int;
+  stable var dyn_cachedMeta : Text;
+  stable var dyn_sourceUrl : Text;
+  stable var evo_lastBtcPrice : Nat;
+  stable var evo_lastChecked : Int;
+  stable var evo_oracleUrl : Text;
+  stable var evo_tier : Text;
+  stable var evo_triggerCounts : [Nat];
+  stable var game_boardHash : Text;
+  stable var game_moves : Nat;
+  stable var game_phase : Text;
+  stable var game_score : Nat;
+  stable var gen_callCount : Nat;
+  stable var gen_complexity : Nat;
+  stable var gen_lastSeed : Nat;
+  stable var gen_palette : [Text];
+  stable var initialized : Bool;
+  stable var marketplaceId : Principal;
+  stable var metaVersion : Nat;
+  stable var owner : Principal;
+  stable var rev_holder_entries : [(Principal, Nat)];
+  stable var rev_lastKnownBalance : Nat;
+  stable var rev_totalDeposited : Nat;
+  stable var rev_totalDistributed : Nat;
+  stable var royaltyBps : Nat;
+  stable var templateKind : Text;
+  stable var templateLocked : Bool;
+  stable var tokenId : Nat
+};

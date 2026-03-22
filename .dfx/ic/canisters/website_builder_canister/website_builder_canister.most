@@ -51,6 +51,14 @@ type Template__374111112 =
     thumbnail : Text;
     web3Features : [Text]
   };
+type UserPreferences__420569319 =
+  {
+    aiConfidenceThreshold : Float;
+    enableAI : Bool;
+    fallbackBehavior : Text;
+    preferredLanguage : Text;
+    voiceInputEnabled : Bool
+  };
 type VPSFeature__204919501 =
   {
     #APIHosting;
@@ -89,12 +97,51 @@ actor {
   stable IC_VPS_PROFESSIONAL : Nat;
   stable IC_VPS_STARTER : Nat;
   stable SUPPORTED_TLDS : [Text];
+  stable var _userPreferencesEntries :
+    [(Principal, UserPreferences__420569319)];
+  stable aiCanister :
+    actor {
+      analyzeTradingPair :
+        shared (Text, Text) ->
+          async
+            Result__615207661<{
+                                liquidity : Float;
+                                recommendation : Text;
+                                volatility : Float
+                              }, Text>;
+      getOptimalRoute : shared (Text, Text, Nat) -> async Text;
+      processVoiceDomainCommand :
+        shared (Text, Text, Text, Text) ->
+          async
+            Result__615207661<{
+                                confidence : Float;
+                                domain : Text;
+                                intent : Text;
+                                suggestions : [Text];
+                                tld : Text
+                              }, Text>
+    };
   stable var nextAssetId : Nat;
   stable var nextWebsiteId : Nat;
   stable polyartCanister :
     actor {
       getDomainOwner : shared query Text -> async ?Principal;
-      isDomainRegistered : shared query Text -> async Bool
+      http_request :
+        shared {
+                 body : [Nat8];
+                 headers : [(Text, Text)];
+                 method : Text;
+                 url : Text
+               } ->
+          async
+            {
+              body : [Nat8];
+              headers : [(Text, Text)];
+              status_code : Nat16;
+              streaming_strategy : ?{callback : shared () -> async ()}
+            };
+      isDomainRegistered : shared query Text -> async Bool;
+      verifyDomainOwnership : shared (Text, Principal) -> async Bool
     };
   stable var templatesEntries : [(Text, Template__374111112)];
   stable var userSubscriptionsEntries :
@@ -117,7 +164,7 @@ actor {
   stable zenswapCanister :
     actor {
       executeSwap :
-        shared (Nat, Text, Text, Principal) ->
+        shared (Nat, Text, Text, ?Principal) ->
           async
             Result__615207661<{amountOut : Nat; fee : Nat; txId : Nat}, Text>;
       getBestQuoteFromAllDEXs :

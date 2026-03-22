@@ -16,6 +16,14 @@ export const idlFactory = ({ IDL }) => {
     'last_activity' : IDL.Int,
     'address' : PBTCAddress,
   });
+  const Result_12 = IDL.Variant({
+    'ok' : IDL.Record({
+      'market_trend' : IDL.Text,
+      'estimated_value' : IDL.Float64,
+      'confidence' : IDL.Float64,
+    }),
+    'err' : IDL.Text,
+  });
   const QuantumSignature = IDL.Vec(IDL.Nat8);
   const PBTCInput = IDL.Record({
     'unlock_script' : IDL.Text,
@@ -127,10 +135,10 @@ export const idlFactory = ({ IDL }) => {
     'outputs' : IDL.Vec(PBTCOutput),
     'mev_protection' : IDL.Bool,
   });
-  const Result_9 = IDL.Variant({ 'ok' : PBTCTransaction, 'err' : IDL.Text });
-  const Result_8 = IDL.Variant({ 'ok' : OrdinalData, 'err' : IDL.Text });
+  const Result_11 = IDL.Variant({ 'ok' : PBTCTransaction, 'err' : IDL.Text });
+  const Result_10 = IDL.Variant({ 'ok' : OrdinalData, 'err' : IDL.Text });
   const Result = IDL.Variant({ 'ok' : IDL.Text, 'err' : IDL.Text });
-  const Result_7 = IDL.Variant({
+  const Result_9 = IDL.Variant({
     'ok' : IDL.Record({
       'txId' : IDL.Nat,
       'aiSavings' : IDL.Float64,
@@ -144,7 +152,7 @@ export const idlFactory = ({ IDL }) => {
     'security_level' : IDL.Nat,
     'private_key_hash' : IDL.Text,
   });
-  const Result_6 = IDL.Variant({ 'ok' : PostQuantumKeyPair, 'err' : IDL.Text });
+  const Result_8 = IDL.Variant({ 'ok' : PostQuantumKeyPair, 'err' : IDL.Text });
   const NeuralConsensusState = IDL.Record({
     'network_hash' : IDL.Text,
     'optimal_ordering_applied' : IDL.Bool,
@@ -263,7 +271,14 @@ export const idlFactory = ({ IDL }) => {
     'blockchain_variant' : BlockchainVariant,
     'utility_access' : IDL.Vec(UtilityAccess),
   });
-  const Result_5 = IDL.Variant({
+  const Result_7 = IDL.Variant({
+    'ok' : IDL.Record({
+      'recommendations' : IDL.Vec(IDL.Text),
+      'risk_profile' : IDL.Text,
+    }),
+    'err' : IDL.Text,
+  });
+  const Result_6 = IDL.Variant({
     'ok' : IDL.Record({ 'id' : IDL.Nat, 'metadata' : NexusOrdinalMetadata }),
     'err' : IDL.Text,
   });
@@ -275,7 +290,15 @@ export const idlFactory = ({ IDL }) => {
     'timestamp' : IDL.Int,
     'co2_offset' : IDL.Float64,
   });
-  const Result_4 = IDL.Variant({ 'ok' : CarbonCredit, 'err' : IDL.Text });
+  const Result_5 = IDL.Variant({ 'ok' : CarbonCredit, 'err' : IDL.Text });
+  const Result_4 = IDL.Variant({
+    'ok' : IDL.Record({
+      'optimal_timing' : IDL.Int,
+      'optimal_chain' : IDL.Text,
+      'estimated_fees' : IDL.Float64,
+    }),
+    'err' : IDL.Text,
+  });
   const Result_3 = IDL.Variant({ 'ok' : QuantumSignature, 'err' : IDL.Text });
   const Result_2 = IDL.Variant({
     'ok' : IDL.Record({ 'apy' : IDL.Float64, 'rewards' : IDL.Text }),
@@ -291,11 +314,20 @@ export const idlFactory = ({ IDL }) => {
   });
   return IDL.Service({
     'analyzeBitcoinAddress' : IDL.Func([PBTCAddress], [ArchaeologyReport], []),
-    'calculateCarbonNeutralBitcoin' : IDL.Func([IDL.Nat], [IDL.Float64], []),
+    'analyzeNFTMarketValue' : IDL.Func(
+        [IDL.Text, IDL.Vec(IDL.Text)],
+        [Result_12],
+        [],
+      ),
+    'calculateCarbonNeutralBitcoin' : IDL.Func(
+        [IDL.Nat],
+        [IDL.Float64],
+        ['query'],
+      ),
     'calculateVintagePremium' : IDL.Func([PBTCAddress], [IDL.Float64], []),
     'createAIOptimizedTransaction' : IDL.Func(
         [IDL.Vec(PBTCInput), IDL.Vec(PBTCOutput), AIOptimizationLevel],
-        [Result_9],
+        [Result_11],
         [],
       ),
     'createCrossRealityOrdinal' : IDL.Func(
@@ -308,7 +340,7 @@ export const idlFactory = ({ IDL }) => {
           }),
           IDL.Vec(IDL.Text),
         ],
-        [Result_8],
+        [Result_10],
         [],
       ),
     'createTimeLockedContract' : IDL.Func(
@@ -318,10 +350,10 @@ export const idlFactory = ({ IDL }) => {
       ),
     'executeAIOptimizedBitcoinTransfer' : IDL.Func(
         [IDL.Principal, IDL.Nat, AIOptimizationLevel],
-        [Result_7],
+        [Result_9],
         [],
       ),
-    'generateQuantumResistantKeys' : IDL.Func([IDL.Principal], [Result_6], []),
+    'generateQuantumResistantKeys' : IDL.Func([IDL.Principal], [Result_8], []),
     'getCarbonOffset' : IDL.Func([], [IDL.Float64], ['query']),
     'getCollectionStats' : IDL.Func(
         [],
@@ -336,13 +368,18 @@ export const idlFactory = ({ IDL }) => {
         ['query'],
       ),
     'getCurrentBlockHeight' : IDL.Func([], [BitcoinBlockHeight], ['query']),
-    'getMEVProtectionStatus' : IDL.Func([], [IDL.Bool], []),
+    'getMEVProtectionStatus' : IDL.Func([], [IDL.Bool], ['query']),
     'getNeuralConsensusState' : IDL.Func([], [NeuralConsensusState], ['query']),
     'getNexusOrdinal' : IDL.Func([IDL.Nat], [IDL.Opt(NexusOrdinal)], ['query']),
     'getOwnedNexusOrdinals' : IDL.Func(
         [IDL.Principal],
         [IDL.Vec(NexusOrdinal)],
         ['query'],
+      ),
+    'getPersonalizedBitcoinRecommendations' : IDL.Func(
+        [IDL.Principal, IDL.Vec(IDL.Text)],
+        [Result_7],
+        [],
       ),
     'getSmartContract' : IDL.Func(
         [IDL.Text],
@@ -357,10 +394,15 @@ export const idlFactory = ({ IDL }) => {
       ),
     'mintNexusOrdinal' : IDL.Func(
         [IDL.Principal, BlockchainVariant, CharacterType],
-        [Result_5],
+        [Result_6],
         [],
       ),
-    'offsetBitcoinMining' : IDL.Func([IDL.Float64, IDL.Text], [Result_4], []),
+    'offsetBitcoinMining' : IDL.Func([IDL.Float64, IDL.Text], [Result_5], []),
+    'optimizeCrossChainBitcoinTransfer' : IDL.Func(
+        [IDL.Text, IDL.Nat],
+        [Result_4],
+        [],
+      ),
     'predictBitcoinPrice' : IDL.Func(
         [IDL.Nat],
         [
@@ -369,14 +411,14 @@ export const idlFactory = ({ IDL }) => {
             'confidence' : IDL.Float64,
           }),
         ],
-        [],
+        ['query'],
       ),
     'signWithQuantumResistance' : IDL.Func(
         [IDL.Text, IDL.Principal],
         [Result_3],
         [],
       ),
-    'stakeNexusOrdinal' : IDL.Func([IDL.Nat], [Result_2], []),
+    'stakeNexusOrdinal' : IDL.Func([IDL.Nat], [Result_2], ['query']),
     'streamMicropayment' : IDL.Func(
         [IDL.Principal, IDL.Nat, IDL.Nat],
         [Result],

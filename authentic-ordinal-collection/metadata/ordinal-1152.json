@@ -1,0 +1,84 @@
+{
+  "name": "CanisterBull Gen2 #598",
+  "description": "A second-generation bull holding a DOGE canister. Part of the authentic 994-piece CanisterCreatures Gen2 Bitcoin Ordinal collection on Polyglot.fi",
+  "image": "ordinal-1152.png",
+  "generation": 2,
+  "attributes": [
+    {
+      "trait_type": "Generation",
+      "value": "Gen2"
+    },
+    {
+      "trait_type": "Creature",
+      "value": "Bull"
+    },
+    {
+      "trait_type": "Color",
+      "value": "Brown"
+    },
+    {
+      "trait_type": "Outfit",
+      "value": "Punk"
+    },
+    {
+      "trait_type": "Stance",
+      "value": "Alert"
+    },
+    {
+      "trait_type": "Canister Token",
+      "value": "DOGE"
+    },
+    {
+      "trait_type": "Background",
+      "value": "BullMarket"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Rare"
+    },
+    {
+      "trait_type": "Aura",
+      "value": "None"
+    },
+    {
+      "trait_type": "Eyes",
+      "value": "Chad"
+    },
+    {
+      "trait_type": "Accessory",
+      "value": "Diamond Hands"
+    },
+    {
+      "trait_type": "Market Mood",
+      "value": "FUD"
+    },
+    {
+      "trait_type": "Chain Affinity",
+      "value": "Solana"
+    },
+    {
+      "trait_type": "Special Ability",
+      "value": "Bridging"
+    },
+    {
+      "trait_type": "Chaos Level",
+      "value": "Medium"
+    },
+    {
+      "trait_type": "Power Level",
+      "value": 40
+    },
+    {
+      "trait_type": "Psychedelic Level",
+      "value": 6
+    }
+  ],
+  "ordinal_number": 1152,
+  "gen2_sequence": 598,
+  "collection": "CanisterCreatures Gen2",
+  "artist": "Polyglot.fi Original",
+  "royalty_percentage": 5.0,
+  "blockchain": "Bitcoin Ordinals",
+  "minted": false,
+  "inscription_ready": true
+}

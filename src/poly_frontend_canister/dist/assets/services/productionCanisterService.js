@@ -1,8 +1,7 @@
 // UBER OF CRYPTO PAYMENTS - PRODUCTION CANISTER INTEGRATION
 // Real canister connections for the P2P payment network
 
-import { Actor, HttpAgent } from '@dfinity/agent';
-import { Principal } from '@dfinity/principal';
+// Uses globals from dfinity-shim.js: window.ic.agent.Actor, window.ic.agent.HttpAgent, window.ic.Principal
 
 class ProductionCanisterService {
     constructor() {
@@ -12,12 +11,21 @@ class ProductionCanisterService {
         // Use EXISTING canister IDs (no new canisters needed!)
         this.canisterIds = {
             wallet: 'bkyz2-fmaaa-aaaah-qaaaq-cai', // Existing poly_wallet_canister
-            tokenCanister: process.env.POLY_TOKEN_CANISTER_ID || 'rdmx6-jaaaa-aaaah-qdrha-cai'
+            tokenCanister: (window.POLY_CONFIG && window.POLY_CONFIG.CANISTER_IDS && window.POLY_CONFIG.CANISTER_IDS.POLY_TOKEN) || 'rdmx6-jaaaa-aaaah-qdrha-cai'
         };
     }
 
     async initialize() {
         try {
+            // Wait for dfinity-shim to finish loading
+            if (window.__dfinityReady) await window.__dfinityReady;
+
+            const HttpAgent = window.ic && window.ic.HttpAgent;
+            if (!HttpAgent) {
+                console.error('❌ @dfinity/agent not loaded — cannot initialize canisters');
+                return false;
+            }
+
             // Initialize HTTP agent for IC communication
             this.agent = new HttpAgent({
                 host: window.location.origin.includes('localhost') 
@@ -33,7 +41,6 @@ class ProductionCanisterService {
             // Initialize all canister actors
             await this.initializeActors();
             
-            console.log('✅ Production canisters initialized');
             return true;
         } catch (error) {
             console.error('❌ Failed to initialize canisters:', error);
@@ -142,6 +149,11 @@ class ProductionCanisterService {
         };
 
         // Create wallet actor (contains all P2P functionality)
+        const Actor = window.ic && window.ic.Actor;
+        if (!Actor) {
+            console.error('❌ Actor class not available');
+            return;
+        }
         this.walletActor = Actor.createActor(walletIdl, {
             agent: this.agent,
             canisterId: this.canisterIds.wallet
@@ -154,7 +166,6 @@ class ProductionCanisterService {
 
     async postBuyRequest(details) {
         try {
-            console.log('📤 Posting buy request to wallet canister:', details);
             
             const result = await this.walletActor.postBuyRequest(
                 BigInt(details.amount),
@@ -174,7 +185,6 @@ class ProductionCanisterService {
             );
 
             if ('ok' in result) {
-                console.log('✅ Buy request posted successfully:', result.ok);
                 return this.formatPaymentRequest(result.ok);
             } else {
                 console.error('❌ Failed to post buy request:', result.err);
@@ -188,9 +198,7 @@ class ProductionCanisterService {
 
     async getOpenRequests() {
         try {
-            console.log('📥 Fetching open requests from wallet canister...');
             const requests = await this.walletActor.getOpenRequests();
-            console.log('✅ Retrieved open requests:', requests.length);
             return requests.map(req => this.formatPaymentRequest(req));
         } catch (error) {
             console.error('❌ Error fetching open requests:', error);
@@ -200,11 +208,9 @@ class ProductionCanisterService {
 
     async acceptRequest(requestId) {
         try {
-            console.log('🤝 Accepting request:', requestId);
             const result = await this.walletActor.acceptRequest(BigInt(requestId));
             
             if ('ok' in result) {
-                console.log('✅ Request accepted successfully:', result.ok);
                 return this.formatPaymentRequest(result.ok);
             } else {
                 console.error('❌ Failed to accept request:', result.err);
@@ -218,11 +224,9 @@ class ProductionCanisterService {
 
     async confirmPaymentReceived(requestId) {
         try {
-            console.log('✅ Confirming payment received for request:', requestId);
             const result = await this.walletActor.confirmPaymentReceived(BigInt(requestId));
             
             if ('ok' in result) {
-                console.log('✅ Payment confirmed successfully');
                 return result.ok;
             } else {
                 console.error('❌ Failed to confirm payment:', result.err);
@@ -240,11 +244,9 @@ class ProductionCanisterService {
 
     async registerValidator() {
         try {
-            console.log('💎 Registering as validator...');
             const result = await this.walletActor.registerValidator();
             
             if ('ok' in result) {
-                console.log('✅ Successfully registered as validator');
                 return result.ok;
             } else {
                 console.error('❌ Failed to register as validator:', result.err);
@@ -258,9 +260,9 @@ class ProductionCanisterService {
 
     async isValidatorEligible(principal) {
         try {
-            const principalObj = typeof principal === 'string' ? Principal.fromText(principal) : principal;
+            const Principal = window.ic && window.ic.Principal;
+            const principalObj = (typeof principal === 'string' && Principal) ? Principal.fromText(principal) : principal;
             const isEligible = await this.walletActor.isValidatorEligible(principalObj);
-            console.log('🔍 Validator eligibility check:', isEligible);
             return isEligible;
         } catch (error) {
             console.error('❌ Error checking validator eligibility:', error);
@@ -271,7 +273,6 @@ class ProductionCanisterService {
     async getP2PStats() {
         try {
             const stats = await this.walletActor.getP2PStats();
-            console.log('📊 P2P Network Stats:', stats);
             return {
                 totalVolume: Number(stats.totalVolume),
                 totalTrades: Number(stats.totalTrades),
@@ -375,7 +376,6 @@ class ProductionCanisterService {
         try {
             // Try to call a simple query method to test connection
             await this.walletActor.getOpenRequests();
-            console.log('✅ Wallet canister connection healthy');
             return true;
         } catch (error) {
             console.error('❌ Wallet canister connection failed:', error);
@@ -392,5 +392,5 @@ class ProductionCanisterService {
     }
 }
 
-// Export for use in P2P integration
-export { ProductionCanisterService };
+// Expose globally for use in P2P integration (loaded as a regular script, not ES module)
+window.ProductionCanisterService = ProductionCanisterService;

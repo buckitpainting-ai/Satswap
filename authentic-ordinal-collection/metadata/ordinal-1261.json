@@ -1,0 +1,84 @@
+{
+  "name": "CanisterBear Gen2 #707",
+  "description": "A second-generation bear holding a ckUSDC canister. Part of the authentic 994-piece CanisterCreatures Gen2 Bitcoin Ordinal collection on Polyglot.fi",
+  "image": "ordinal-1261.png",
+  "generation": 2,
+  "attributes": [
+    {
+      "trait_type": "Generation",
+      "value": "Gen2"
+    },
+    {
+      "trait_type": "Creature",
+      "value": "Bear"
+    },
+    {
+      "trait_type": "Color",
+      "value": "Vanilla"
+    },
+    {
+      "trait_type": "Outfit",
+      "value": "Military"
+    },
+    {
+      "trait_type": "Stance",
+      "value": "Sprinting"
+    },
+    {
+      "trait_type": "Canister Token",
+      "value": "ckUSDC"
+    },
+    {
+      "trait_type": "Background",
+      "value": "DeFiLab"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Rare"
+    },
+    {
+      "trait_type": "Aura",
+      "value": "Void"
+    },
+    {
+      "trait_type": "Eyes",
+      "value": "Pizza"
+    },
+    {
+      "trait_type": "Accessory",
+      "value": "Rocket"
+    },
+    {
+      "trait_type": "Market Mood",
+      "value": "FUD"
+    },
+    {
+      "trait_type": "Chain Affinity",
+      "value": "Polygon"
+    },
+    {
+      "trait_type": "Special Ability",
+      "value": "Governance"
+    },
+    {
+      "trait_type": "Chaos Level",
+      "value": "Extreme"
+    },
+    {
+      "trait_type": "Power Level",
+      "value": 44
+    },
+    {
+      "trait_type": "Psychedelic Level",
+      "value": 3
+    }
+  ],
+  "ordinal_number": 1261,
+  "gen2_sequence": 707,
+  "collection": "CanisterCreatures Gen2",
+  "artist": "Polyglot.fi Original",
+  "royalty_percentage": 5.0,
+  "blockchain": "Bitcoin Ordinals",
+  "minted": false,
+  "inscription_ready": true
+}

@@ -131,6 +131,20 @@ type SentimentData =
    socialMediaScore: float64;
    whaleActivityScore: float64;
  };
+type SSLCertificate = 
+ record {
+   auto_renew: bool;
+   certificate: text;
+   certificate_chain: vec text;
+   domain: text;
+   expiry_timestamp: int;
+   id: nat;
+   issued_timestamp: int;
+   issuer: text;
+   last_renewal_check: int;
+   private_key: text;
+   status: CertificateStatus;
+ };
 type RiskManagementAI = 
  record {
    activeRisks: vec RiskFactor;
@@ -179,14 +193,9 @@ type Result_5 =
 type Result_4 = 
  variant {
    err: text;
-   ok: nat;
- };
-type Result_3 = 
- variant {
-   err: text;
    ok: DNSResponse;
  };
-type Result_2 = 
+type Result_3 = 
  variant {
    err: text;
    ok: record {
@@ -197,12 +206,17 @@ type Result_2 =
                       };
        };
  };
-type Result_14 = 
+type Result_2 = 
+ variant {
+   err: text;
+   ok: nat;
+ };
+type Result_19 = 
  variant {
    err: text;
    ok: record {successCount: nat;};
  };
-type Result_13 = 
+type Result_18 = 
  variant {
    err: text;
    ok: record {
@@ -211,7 +225,25 @@ type Result_13 =
          skipped: nat;
        };
  };
-type Result_12 = 
+type Result_17 = 
+ variant {
+   err: text;
+   ok: SSLCertificate;
+ };
+type Result_16 = 
+ variant {
+   err: text;
+   ok: record {
+         certificate: text;
+         privateKey: text;
+       };
+ };
+type Result_15 = 
+ variant {
+   err: text;
+   ok: CertificateStatus;
+ };
+type Result_14 = 
  variant {
    err: text;
    ok: vec record {
@@ -219,15 +251,25 @@ type Result_12 =
              text;
            };
  };
-type Result_11 = 
+type Result_13 = 
+ variant {
+   err: text;
+   ok: text;
+ };
+type Result_12 = 
  variant {
    err: text;
    ok: NFT;
  };
-type Result_10 = 
+type Result_11 = 
  variant {
    err: text;
    ok: principal;
+ };
+type Result_10 = 
+ variant {
+   err: text;
+   ok: Gen2Creature;
  };
 type Result_1 = 
  variant {
@@ -411,6 +453,105 @@ type LiquidityStrategy =
    rebalanceThreshold: float64;
    yieldOptimization: bool;
  };
+type ICRC7Value = 
+ variant {
+   Array: vec ICRC7Value;
+   Blob: blob;
+   Int: int;
+   Map: vec record {
+              text;
+              ICRC7Value;
+            };
+   Nat: nat;
+   Text: text;
+ };
+type ICRC7TransferError = 
+ variant {
+   CreatedInFuture: record {ledger_time: nat64;};
+   Duplicate: record {duplicate_of: nat;};
+   GenericBatchError: record {
+                        error_code: nat;
+                        message: text;
+                      };
+   GenericError: record {
+                   error_code: nat;
+                   message: text;
+                 };
+   InvalidRecipient;
+   NonExistingTokenId;
+   TooOld;
+   Unauthorized;
+ };
+type ICRC7TransferArg = 
+ record {
+   created_at_time: opt nat64;
+   from_subaccount: opt blob;
+   memo: opt blob;
+   to: Account;
+   token_id: nat;
+ };
+type Gen2SeedRecord = 
+ record {
+   accessory: text;
+   aura: text;
+   chain_affinity: text;
+   chaos_level: text;
+   creature_type: CreatureType;
+   eyes: text;
+   image_url: text;
+   market_mood: text;
+   metadata: text;
+   owner: principal;
+   power_level: nat;
+   psychedelic_level: nat;
+   rarity: RarityTier;
+   special_ability: text;
+   token_id: nat;
+ };
+type Gen2MintRequest = 
+ record {
+   accessory: text;
+   aura: text;
+   chain_affinity: text;
+   chaos_level: text;
+   creature_type: CreatureType;
+   eyes: text;
+   image_url: text;
+   market_mood: text;
+   metadata: text;
+   owner: principal;
+   power_level: nat;
+   psychedelic_level: nat;
+   rarity: RarityTier;
+   special_ability: text;
+ };
+type Gen2Creature = 
+ record {
+   accessory: text;
+   accumulated_revenue: nat;
+   aura: text;
+   chain_affinity: text;
+   chaos_level: text;
+   creature_type: CreatureType;
+   eyes: text;
+   generation: nat;
+   id: nat;
+   image_url: text;
+   is_staked: bool;
+   last_claim_timestamp: int;
+   market_mood: text;
+   metadata: text;
+   minted_timestamp: int;
+   ordinal_id: text;
+   owner: principal;
+   power_level: nat;
+   psychedelic_level: nat;
+   rarity: RarityTier;
+   special_ability: text;
+   stake_unlock_time: opt int;
+   staking_multiplier: nat;
+   trading_fee_discount: nat;
+ };
 type EmergencyProtocol = 
  record {
    action: text;
@@ -474,6 +615,14 @@ type ChainOptimization =
    rebalanceFrequency: nat;
    slippageTolerance: float64;
  };
+type CertificateStatus = 
+ variant {
+   Expired;
+   Expiring;
+   PendingRenewal;
+   Revoked;
+   Valid;
+ };
 type CanisterCreature = 
  record {
    accumulated_revenue: nat;
@@ -535,10 +684,13 @@ type AIMarketAnalysis =
    timestamp: int;
  };
 service : {
-  adminMintNexusAI: (to: principal, amount: nat, purpose: text) -> (Result);
-  adminMintNexusStable: (to: principal, amount: nat, purpose: text) ->
+  adminMintNexusAI: (to: principal, amount: nat, _purpose: text) -> (Result);
+  adminMintNexusStable: (to: principal, amount: nat, _purpose: text) ->
    (Result);
-  adminMintSynapses: (to: principal, amount: nat, purpose: text) -> (Result);
+  adminMintSynapses: (to: principal, amount: nat, _purpose: text) -> (Result);
+  admin_seedGen2Creatures: (records: vec Gen2SeedRecord) -> (Result_2);
+  admin_setGen2MaxSupply: (n: nat) -> (Result);
+  applyCertificateToHTTPS: (domain: text) -> (Result);
   batchDomainCheck: (domainList: vec text) ->
    (vec record {
           text;
@@ -548,27 +700,30 @@ service : {
                                       text;
                                       text;
                                       text;
-                                    }) -> (Result_14);
+                                    }) -> (Result_19);
   batchUpdateDomainImages: (updates: vec record {
                                            nat;
                                            text;
-                                         }) -> (Result_4);
+                                         }) -> (Result_2);
   batchVerifyOwnership: (domainList: vec text, owner: principal) ->
    (vec record {
           text;
           bool;
         }) query;
-  bulkRegisterDomainsGlobally: () -> (Result_13);
-  burnNexusAITokens: (amount: nat, reason: text) -> (Result);
+  bulkRegisterDomainsGlobally: () -> (Result_18);
+  burnNexusAITokens: (amount: nat, _reason: text) -> (Result);
+  calculateGen2RevenueShare: (tokenId: nat) -> (nat) query;
   calculateRevenueShare: (tokenId: nat) -> (nat) query;
   createNexusStablecoin: (name: text, symbol: text, pegTarget: StablecoinPeg,
    maxSupply: nat, collateralStrategy: CollateralStrategy,
    aiStabilizationLevel: AIStabilizationLevel, supportedChains:
    vec UniversalChain, domainBinding: opt UniversalDomainBinding) ->
-   (Result_4);
+   (Result_2);
   distributeListingRevenue: (_listingId: text, amount: nat, _token: text) ->
    (Result);
   distributeRevenue: (amount: nat, _token: text) -> (Result);
+  enableHTTPSForDomain: (domain: text) -> (Result_13);
+  generateSelfSignedCertificate: (domain: text) -> (Result_2);
   getAllCanisterCreatures: () -> (vec record {
                                         nat;
                                         CanisterCreature;
@@ -590,6 +745,10 @@ service : {
                        };
       total_count: nat;
     }) query;
+  getAllGen2Creatures: () -> (vec record {
+                                    nat;
+                                    Gen2Creature;
+                                  }) query;
   getAllNFTs: () -> (vec record {
                            nat;
                            NFT;
@@ -602,7 +761,11 @@ service : {
           owner: principal;
           tld: text;
         }) query;
-  getDNSRecords: (domain: text) -> (Result_12) query;
+  getAvailableMethods: () -> (vec text) query;
+  getCertificate: (domain: text) -> (Result_17) query;
+  getCertificateForDNSBridge: (domain: text) -> (Result_16) query;
+  getCertificateStatus: (domain: text) -> (Result_15) query;
+  getDNSRecords: (domain: text) -> (Result_14) query;
   getDomainCount: (owner: principal) -> (nat) query;
   getDomainCountText: () -> (text) query;
   getDomainInfo: (domain: text) -> (opt WisemanDomainInfo) query;
@@ -627,6 +790,17 @@ service : {
           nft: DomainNFT;
           owner: principal;
           tld: text;
+        }) query;
+  getGen2CollectionInfo: () ->
+   (record {
+      minted: nat;
+      remaining: nat;
+      total: nat;
+    }) query;
+  getGen2CreaturesByOwner: (owner: principal) ->
+   (vec record {
+          nat;
+          Gen2Creature;
         }) query;
   getLimitedEditionInfo: () ->
    (record {
@@ -757,8 +931,14 @@ service : {
       status_code: nat16;
       streaming_strategy: opt record {callback: func () -> ();};
     }) query;
+  icannBreakerDNSQuery: (domain: text, recordType: text) -> (Result_13) query;
+  icrc10_supported_standards: () ->
+   (vec record {
+          name: text;
+          url: text;
+        }) query;
   icrc1_balance_of: (token: TokenIdentifier, account: Account) -> (nat) query;
-  icrc1_decimals: (token: TokenIdentifier) -> (nat8) query;
+  icrc1_decimals: (_token: TokenIdentifier) -> (nat8) query;
   icrc1_fee: (token: TokenIdentifier) -> (nat) query;
   icrc1_metadata: (token: TokenIdentifier) -> (vec Metadata) query;
   icrc1_name: (token: TokenIdentifier) -> (text) query;
@@ -767,17 +947,63 @@ service : {
   icrc1_total_supply: (token: TokenIdentifier) -> (nat) query;
   icrc1_transfer: (token: TokenIdentifier, args: TransferArgs) ->
    (TransferResult);
-  icrc7_metadata: (id: nat) -> (Result_11) query;
-  icrc7_owner_of: (id: nat) -> (Result_10) query;
+  icrc37_approve_gen2: (tokenId: nat, spender: principal, expires_at:
+   opt int) -> (Result);
+  icrc37_transfer_from_gen2: (tokenId: nat, from: principal, to:
+   principal) -> (Result);
+  icrc7_atomic_batch_transfers: () -> (opt bool) query;
+  icrc7_balance_of: (accounts: vec Account) -> (vec nat) query;
+  icrc7_collection_metadata: () -> (vec record {
+                                          text;
+                                          ICRC7Value;
+                                        }) query;
+  icrc7_default_take_value: () -> (opt nat) query;
+  icrc7_description: () -> (opt text) query;
+  icrc7_logo: () -> (opt text) query;
+  icrc7_max_memo_size: () -> (opt nat) query;
+  icrc7_max_query_batch_size: () -> (opt nat) query;
+  icrc7_max_take_value: () -> (opt nat) query;
+  icrc7_max_update_batch_size: () -> (opt nat) query;
+  icrc7_metadata: (id: nat) -> (Result_12) query;
+  icrc7_name: () -> (text) query;
+  icrc7_owner_of: (token_ids: vec nat) -> (vec opt Account) query;
+  icrc7_owner_of_gen2: (tokenId: nat) -> (Result_11) query;
+  icrc7_owner_of_single: (id: nat) -> (Result_11) query;
+  icrc7_permitted_drift: () -> (opt nat) query;
+  icrc7_supply_cap: () -> (opt nat) query;
+  icrc7_symbol: () -> (text) query;
+  icrc7_token_metadata: (token_ids: vec nat) ->
+   (vec opt vec record {
+                  text;
+                  ICRC7Value;
+                }) query;
+  icrc7_token_metadata_gen2: (tokenId: nat) -> (Result_10) query;
+  icrc7_tokens: (prev: opt nat, take: opt nat) -> (vec nat) query;
+  icrc7_tokens_of: (account: Account, prev: opt nat, take: opt nat) ->
+   (vec nat) query;
+  icrc7_total_supply: () -> (nat) query;
+  icrc7_transfer: (args: vec ICRC7TransferArg) ->
+   (vec opt variant {
+              Err: ICRC7TransferError;
+              Ok: nat;
+            });
+  icrc7_tx_window: () -> (opt nat) query;
   isDomainAvailable: (domain: text, tld: text) -> (bool) query;
   isFullDomainAvailable: (domain: text) -> (bool) query;
+  listCertificates: (owner: principal) -> (vec SSLCertificate) query;
+  /// Migrate existing PolyArt NEXUS AI balances to the standalone ledger (one-time)
+  migrateNexusAIToLedger: () -> (Result_2);
+  /// Migrate existing PolyArt NEXUSD balances to the standalone ledger (one-time)
+  migrateNexusStableToLedger: () -> (Result_2);
+  /// Migrate existing PolyArt SYNAPSES balances to the standalone ledger (one-time)
+  migrateSynapsesToLedger: () -> (Result_2);
   mint: (owner: principal, artist: principal, metadata: text, image_url:
-   text, royalty_rate: nat) -> (Result_4);
+   text, royalty_rate: nat) -> (Result_2);
   mintBitcoinOrdinal: (owner: principal, artist: principal, metadata: 
-   text, image_url: text, ordinal_id: text, royalty_rate: nat) -> (Result_4);
+   text, image_url: text, ordinal_id: text, royalty_rate: nat) -> (Result_2);
   mintCanisterCreature: (owner: principal, creature_type: CreatureType,
    rarity: RarityTier, metadata: text, image_url: text, ordinal_id: text) ->
-   (Result_4);
+   (Result_2);
   mintDomain: (owner: principal, domain: text, tld: text, purchase_price:
    nat, is_lifetime: bool, metadata: text, image_url: text) -> (Result_7);
   mintDomainsBulk: (owner: principal, domains:
@@ -790,6 +1016,12 @@ service : {
       purchase_price: nat;
       tld: text;
     }, _batch_id: text) -> (Result_8);
+  mintGen2Creature: (owner: principal, creature_type: CreatureType, rarity:
+   RarityTier, metadata: text, image_url: text, aura: text, eyes: text,
+   accessory: text, market_mood: text, chain_affinity: text, special_ability:
+   text, chaos_level: text, psychedelic_level: nat, power_level: nat) ->
+   (Result_2);
+  mintGen2CreatureBulk: (requests: vec Gen2MintRequest) -> (vec Result_2);
   mintLaunchCanisterCreature: (params:
    record {
      creature_type: CreatureType;
@@ -799,23 +1031,27 @@ service : {
      owner: record {"principal": text;};
      rarity: RarityTier;
    }) -> (Result_7);
-  mintNexusAITokens: (to: principal, amount: nat, reason: text) -> (Result);
+  mintNexusAITokens: (to: principal, amount: nat, _reason: text) -> (Result);
   mintNexusOrdinal: (name: text, description: text, imageUrl: text,
    contentHash: text, creationChain: UniversalChain, domainBinding:
-   opt UniversalDomainBinding) -> (Result_4);
-  mintNexusStable: (stablecoinId: nat, amount: nat, collateralProvided:
+   opt UniversalDomainBinding) -> (Result_2);
+  mintNexusStable: (stablecoinId: nat, amount: nat, _collateralProvided:
    vec record {
          UniversalAsset;
          nat;
-       }, targetChain: UniversalChain) -> (Result_4);
+       }, _targetChain: UniversalChain) -> (Result_2);
   purchaseDomain: (domain: text, tld: text, paymentToken: text, is_lifetime:
    bool) -> (Result_6);
   recordEcosystemRevenue: (amount: nat) -> (Result);
+  recordGen2EcosystemRevenue: (amount: nat) -> (Result);
   recoverDomainsFromOldStorage: () -> (Result_5);
   registerSingleDomain: (domain: text, tld: text, purchase_price: nat,
-   is_lifetime: bool, metadata: text, image_url: text) -> (Result_4);
-  resolveDNSQuery: (domain: text, recordType: text) -> (Result_3) query;
-  resolveDomain: (domain: text) -> (Result_2) query;
+   is_lifetime: bool, metadata: text, image_url: text) -> (Result_2);
+  renewCertificate: (domain: text, newCertificate: text, newPrivateKey:
+   text) -> (Result);
+  requestCertificateRenewal: (domain: text) -> (Result);
+  resolveDNSQuery: (domain: text, recordType: text) -> (Result_4) query;
+  resolveDomain: (domain: text) -> (Result_3) query;
   resolveTraditionalDNS: (fullAddress: text) ->
    (opt
      record {
@@ -850,13 +1086,19 @@ service : {
         }) query;
   setDNSRecord: (domain: text, recordType: text, value: text) -> (Result);
   setEcosystemDomainRouting: (domain: text, canisterId: text) -> (Result);
+  /// Activate/deactivate dual-write to standalone ICRC-1 ledgers
+  setLedgersActive: (active: bool) -> (Result);
+  setupHTTPSforDomain: (domain: text) -> (text);
   stakeCanisterCreature: (tokenId: nat, stakeDuration: nat) -> (Result);
+  storeCertificate: (domain: text, certificate: text, privateKey: text) ->
+   (Result_2);
   syncNexusStableBalances: () -> ();
   syncWithBackupCanister: () -> (Result_1);
   transferCanisterCreature: (tokenId: nat, newOwner: principal) -> (Result);
   transferDomain: (tokenId: nat, newOwner: principal) -> (Result);
   transferDomainByName: (domain: text, newOwner: principal, transferType:
    WisemanTransferType) -> (Result);
+  transferGen2Creature: (tokenId: nat, newOwner: principal) -> (Result);
   updateDomainImage: (tokenId: nat, newImageUrl: text) -> (Result);
   updateNexusAIPrice: (newPriceUSD: float64) -> (Result);
   verifyDomainOwnership: (domain: text, owner: principal) -> (bool) query;

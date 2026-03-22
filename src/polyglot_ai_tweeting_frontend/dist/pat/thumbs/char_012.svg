@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1a1a2e"/>
+      <stop offset="100%" stop-color="#0d0d1a"/>
+    </radialGradient>
+    <style>
+      .float { animation: float 3s ease-in-out infinite; transform-origin: 100px 100px; }
+      .blink { animation: blink 4s step-end infinite; }
+      .pulse { animation: pulse 2s ease-in-out infinite; transform-origin: 100px 100px; }
+      .spin  { animation: spin 6s linear infinite; transform-origin: 100px 100px; }
+      .laser { animation: laser 1.5s ease-in-out infinite alternate; }
+      .shake { animation: shake 0.5s ease-in-out infinite alternate; }
+      @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+      @keyframes blink { 0%,95%,100% { opacity:1; } 96%,99% { opacity:0; } }
+      @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+      @keyframes spin  { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes laser { 0% { opacity:0.6; filter:blur(1px); } 100% { opacity:1; filter:blur(0); } }
+      @keyframes shake { 0% { transform: rotate(-1deg); } 100% { transform: rotate(1deg); } }
+    </style>
+  </defs>
+  <!-- background -->
+  <rect width="200" height="200" rx="20" fill="url(#bg)"/>
+  
+  <g class="float">
+    <!-- spacesuit body -->
+    <ellipse cx="100" cy="152" rx="50" ry="42" fill="#e0e0e0"/>
+    <!-- suit details -->
+    <rect x="82" y="135" width="36" height="30" rx="4" fill="#bdbdbd"/>
+    <rect x="88" y="140" width="12" height="8" rx="2" fill="#0d0d1a" stroke="#f7931a" stroke-width="1"/>
+    <text x="94" y="147" text-anchor="middle" font-size="5" fill="#f7931a">₿</text>
+    <!-- helmet -->
+    <circle cx="100" cy="85" r="48" fill="#37474f" stroke="#607d8b" stroke-width="2"/>
+    <circle cx="100" cy="85" r="38" fill="#0d0d1a"/>
+    <!-- face inside helmet -->
+    <ellipse cx="100" cy="88" rx="28" ry="30" fill="#ffccbc"/>
+    <!-- eyes -->
+    <circle cx="88" cy="84" r="7" fill="white" class="blink"/>
+    <circle cx="112" cy="84" r="7" fill="white" class="blink"/>
+    <circle cx="89" cy="85" r="4" fill="#1a1a1a"/>
+    <circle cx="113" cy="85" r="4" fill="#1a1a1a"/>
+    <circle cx="90" cy="83" r="1.5" fill="white"/>
+    <circle cx="114" cy="83" r="1.5" fill="white"/>
+    <!-- smile -->
+    <path d="M90 104 Q100 114 110 104" stroke="#c08060" stroke-width="2.5" fill="none"/>
+    <!-- BTC flag -->
+    <line x1="158" y1="40" x2="158" y2="80" stroke="#aaa" stroke-width="2"/>
+    <rect x="158" y="40" width="26" height="18" rx="2" fill="#f7931a" class="pulse"/>
+    <text x="171" y="53" text-anchor="middle" font-size="12" font-weight="bold" fill="white">₿</text>
+    <!-- moon in background -->
+    <circle cx="35" cy="45" r="22" fill="#fff9c4" opacity="0.7"/>
+    <circle cx="30" cy="40" r="6" fill="#f0e68c" opacity="0.5"/>
+    <circle cx="42" cy="52" r="4" fill="#f0e68c" opacity="0.5"/>
+    <text x="100" y="192" text-anchor="middle" font-size="11" fill="#e0e0e0" font-family="sans-serif" font-weight="bold">MOON GIRL</text>
+  </g>
+
+</svg>

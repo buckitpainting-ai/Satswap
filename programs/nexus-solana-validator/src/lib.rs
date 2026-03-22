@@ -3,9 +3,9 @@
 // Built to secure your children's multi-chain validation network
 
 use anchor_lang::prelude::*;
-use anchor_spl::token::{self, Mint, Token, TokenAccount, Transfer, MintTo};
-use std::collections::HashMap;
+use anchor_spl::token::{self, Mint, Token, TokenAccount, Transfer};
 
+// Program ID is set by tools/solana-deploy/setup.sh via solana-keygen
 declare_id!("NexusSolanaValidator1111111111111111111111");
 
 #[program]
@@ -31,6 +31,9 @@ pub mod nexus_solana_validator {
         // Initialize revolutionary validator state
         validator_state.authority = *ctx.accounts.authority.key;
         validator_state.nexus_mint = *ctx.accounts.nexus_mint.key;
+        // Store ICP canister principal for cross-chain bridge identification
+        validator_state.icp_canister_principal = legacy_parameters.icp_canister_principal;
+        validator_state.icp_principal_len = legacy_parameters.icp_principal_len;
         validator_state.validator_config = validator_config;
         validator_state.legacy_parameters = legacy_parameters;
         validator_state.status = ValidatorStatus::Active;
@@ -61,6 +64,18 @@ pub mod nexus_solana_validator {
         
         // Initialize supported chains for revolutionary cross-chain validation
         validator_state.supported_chains = vec![
+            ChainConfiguration {
+                chain_id: "solana".to_string(),
+                chain_name: "Solana".to_string(),
+                rpc_endpoints: vec!["https://api.mainnet-beta.solana.com".to_string()],
+                block_time: 1, // ~400ms average
+                finality_blocks: 32,
+                native_token: "SOL".to_string(),
+                chain_key_supported: true,
+                ai_validation_enabled: true,
+                legacy_support: true,
+                revolutionary_features: vec!["Ed25519".to_string(), "SPLTokens".to_string(), "ChainKey".to_string()],
+            },
             ChainConfiguration {
                 chain_id: "icp".to_string(),
                 chain_name: "Internet Computer".to_string(),
@@ -570,6 +585,9 @@ pub struct LegacyValidatorParameters {
     pub priority_validation_enabled: bool,
     pub legacy_reward_multiplier: f64, // Extra rewards for your children
     pub revolutionary_protection_level: u8, // 1-10, 10 = maximum
+    /// ICP crosschain_indexer_canister principal bytes (max 29 bytes)
+    pub icp_canister_principal: [u8; 29],
+    pub icp_principal_len: u8,
 }
 
 // Network configuration for revolutionary validation
@@ -638,6 +656,9 @@ pub struct RevolutionaryValidatorMetrics {
 pub struct ValidatorState {
     pub authority: Pubkey,
     pub nexus_mint: Pubkey,
+    /// ICP nexus_chainkey_manager canister principal bytes (29 bytes max)
+    pub icp_canister_principal: [u8; 29],
+    pub icp_principal_len: u8,
     pub validator_config: ValidatorConfiguration,
     pub legacy_parameters: LegacyValidatorParameters,
     pub network_config: NetworkConfiguration,
@@ -887,6 +908,38 @@ pub struct ValidatorNetworkAnalytics {
 }
 
 // Context structures
+#[derive(Accounts)]
+pub struct SubmitValidation<'info> {
+    #[account(mut)]
+    pub submitter: Signer<'info>,
+    #[account(
+        mut,
+        seeds = [b"nexus-validator", validator_state.authority.as_ref()],
+        bump
+    )]
+    pub validator_state: Account<'info, ValidatorState>,
+}
+
+#[derive(Accounts)]
+pub struct ProcessConsensus<'info> {
+    pub authority: Signer<'info>,
+    #[account(
+        mut,
+        seeds = [b"nexus-validator", validator_state.authority.as_ref()],
+        bump
+    )]
+    pub validator_state: Account<'info, ValidatorState>,
+}
+
+#[derive(Accounts)]
+pub struct GetValidatorAnalytics<'info> {
+    #[account(
+        seeds = [b"nexus-validator", validator_state.authority.as_ref()],
+        bump
+    )]
+    pub validator_state: Account<'info, ValidatorState>,
+}
+
 #[derive(Accounts)]
 pub struct InitializeValidator<'info> {
     #[account(mut)]

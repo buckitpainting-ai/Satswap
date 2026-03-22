@@ -1,0 +1,84 @@
+{
+  "name": "CanisterBull Gen2 #216",
+  "description": "A second-generation bull holding a ICP canister. Part of the authentic 994-piece CanisterCreatures Gen2 Bitcoin Ordinal collection on Polyglot.fi",
+  "image": "ordinal-0770.png",
+  "generation": 2,
+  "attributes": [
+    {
+      "trait_type": "Generation",
+      "value": "Gen2"
+    },
+    {
+      "trait_type": "Creature",
+      "value": "Bull"
+    },
+    {
+      "trait_type": "Color",
+      "value": "Silver"
+    },
+    {
+      "trait_type": "Outfit",
+      "value": "Wizard"
+    },
+    {
+      "trait_type": "Stance",
+      "value": "Power Pose"
+    },
+    {
+      "trait_type": "Canister Token",
+      "value": "ICP"
+    },
+    {
+      "trait_type": "Background",
+      "value": "BearMarket"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Common"
+    },
+    {
+      "trait_type": "Aura",
+      "value": "Plasma"
+    },
+    {
+      "trait_type": "Eyes",
+      "value": "Moon"
+    },
+    {
+      "trait_type": "Accessory",
+      "value": "Diamond Hands"
+    },
+    {
+      "trait_type": "Market Mood",
+      "value": "NGMI"
+    },
+    {
+      "trait_type": "Chain Affinity",
+      "value": "Cosmos"
+    },
+    {
+      "trait_type": "Special Ability",
+      "value": "Governance"
+    },
+    {
+      "trait_type": "Chaos Level",
+      "value": "Low"
+    },
+    {
+      "trait_type": "Power Level",
+      "value": 23
+    },
+    {
+      "trait_type": "Psychedelic Level",
+      "value": 1
+    }
+  ],
+  "ordinal_number": 770,
+  "gen2_sequence": 216,
+  "collection": "CanisterCreatures Gen2",
+  "artist": "Polyglot.fi Original",
+  "royalty_percentage": 5.0,
+  "blockchain": "Bitcoin Ordinals",
+  "minted": false,
+  "inscription_ready": true
+}

@@ -15,6 +15,20 @@ export type Result_4 = {
   } |
   { 'err' : string };
 export type Result_5 = {
+    'ok' : {
+      'currentPolyBalance' : bigint,
+      'totalRewardsDistributed' : bigint,
+      'bullsBearsShareRate' : bigint,
+      'totalUsersServed' : bigint,
+      'totalValueLocked' : bigint,
+      'emergencyPauseStatus' : boolean,
+      'stakerShareRate' : bigint,
+      'platformShareRate' : bigint,
+      'platformLaunchTime' : bigint,
+    }
+  } |
+  { 'err' : string };
+export type Result_6 = {
     'ok' : { 'polyReceived' : bigint, 'message' : string }
   } |
   { 'err' : string };
@@ -34,8 +48,8 @@ export type StakingTier = { 'Aggressive' : null } |
 export type TransferResult = { 'ok' : bigint } |
   { 'err' : string };
 export interface _SERVICE {
-  'buyPolyForPolyFlow' : ActorMethod<[Principal, bigint], Result_5>,
-  'buyPolyForStaking' : ActorMethod<[Principal, bigint], Result_5>,
+  'buyPolyForPolyFlow' : ActorMethod<[Principal, bigint], Result_6>,
+  'buyPolyForStaking' : ActorMethod<[Principal, bigint], Result_6>,
   'deposit' : ActorMethod<[bigint], Result_1>,
   'emergencyWithdraw' : ActorMethod<[bigint], TransferResult>,
   'getBalance' : ActorMethod<[], bigint>,
@@ -48,6 +62,7 @@ export interface _SERVICE {
       'accumulatedProfits' : bigint,
     }
   >,
+  'getPolyFlowAnalytics' : ActorMethod<[], Result_5>,
   'getPolyQuoteForStaking' : ActorMethod<[Principal, bigint], Result_4>,
   'getStats' : ActorMethod<
     [],
@@ -70,8 +85,11 @@ export interface _SERVICE {
     {
       'totalRewardsDistributed' : bigint,
       'totalPolyStaked' : bigint,
+      'totalValueLocked' : bigint,
       'averageAPY' : bigint,
+      'emergencyPauseStatus' : boolean,
       'totalUsers' : bigint,
+      'platformLaunchTime' : bigint,
     }
   >,
   'polyFlowGetSupportedTokens' : ActorMethod<[], Result_2>,

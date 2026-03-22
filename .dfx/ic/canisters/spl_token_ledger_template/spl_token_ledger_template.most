@@ -1,0 +1,17 @@
+// Version: 1.0.0
+type Account__299221660 = {owner : Principal; subaccount : ?Blob};
+actor {
+  stable var admin : Principal;
+  stable var allowancesEntries : [(Text, (Nat, ?Nat64))];
+  stable var authorizedMinter : Principal;
+  stable var balancesEntries : [(Account__299221660, Nat)];
+  stable var circulatingSupply : Nat;
+  stable var decimals : Nat8;
+  stable var initialized : Bool;
+  stable var logoUrl : Text;
+  stable var mintAddress : Text;
+  stable var secondaryMinter : ?Principal;
+  stable var tokenName : Text;
+  stable var tokenSymbol : Text;
+  stable var transferFee : Nat
+};

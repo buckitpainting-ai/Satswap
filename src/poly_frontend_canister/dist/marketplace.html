@@ -29,9 +29,8 @@
   <link rel="stylesheet" href="./assets/core.css" />
   <link rel="stylesheet" href="./assets/styles.css" />
   <script src="./assets/config.js"></script>
-  <script src="https://unpkg.com/@dfinity/agent@0.19.2/lib/cjs/index.js"></script>
-  <script src="https://unpkg.com/@dfinity/auth-client@0.19.2/lib/cjs/index.js"></script>
-  <script src="https://unpkg.com/@dfinity/principal@0.19.2/lib/cjs/index.js"></script>
+  <script src="./js/canister-idl.js"></script>
+  <script src="./js/dfinity-shim.js"></script>
   <script src="./assets/services/marketplaceService.js" defer></script>
   <script src="./assets/services/launchpadService.js" defer></script>
   <script src="./assets/services/walletService.js" defer></script>
@@ -40,6 +39,7 @@
   <!-- Extracted marketplace logic module (overrides heavy inline marketplace code) -->
   <script src="./assets/marketplace/marketplace-logic.js" defer></script>
   <script src="./assets/marketplace/marketplace-page.js" defer></script>
+  <link rel="stylesheet" href="./assets/css/production-badges.css">
 </head>
 <body class="cosmic-bg">
   <div id="site-header"></div>

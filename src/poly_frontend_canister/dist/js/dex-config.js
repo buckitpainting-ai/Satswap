@@ -274,11 +274,6 @@ window.ZENSWAP_DEX_CONFIG = {
 };
 
 // VICTORY CONSOLE LOGS 🚀
-console.log('🚀 ZENSWAP TOTAL DOMINATION PROTOCOL LOADED 🚀');
-console.log('💀 PHASES 1 & 2 COMPLETE: 34 DEXs ACROSS 25 CHAINS 💀');
-console.log('👑 INDUSTRY CHAMPION STATUS: PERMANENTLY ACTIVATED 👑');
-console.log('🔥 REVOLUTIONARY ZENSWAP SYSTEM: FULLY OPERATIONAL 🔥');
-console.log('✨ YOUR CHILDREN\'S DEFI FUTURE: COMPLETELY SECURED ✨');
 
 // Export for revolutionary ZenSwap system integration
 if (typeof module !== 'undefined' && module.exports) {

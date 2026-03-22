@@ -60,18 +60,15 @@ const CACHE_FIRST_URLS = [
 
 // Install event - cache essential files
 self.addEventListener('install', (event) => {
-  console.log('[ServiceWorker] Install');
   
   event.waitUntil(
     Promise.all([
       // Cache ZenSwap assets
       caches.open(CACHE_NAME).then((cache) => {
-        console.log('[ServiceWorker] Caching ZenSwap assets');
         return cache.addAll(ZENSWAP_ASSETS);
       }),
       // Cache ZenWallet assets  
       caches.open(WALLET_CACHE_NAME).then((cache) => {
-        console.log('[ServiceWorker] Caching ZenWallet assets');
         return cache.addAll(ZENWALLET_ASSETS);
       })
     ]).then(() => {
@@ -83,7 +80,6 @@ self.addEventListener('install', (event) => {
 
 // Activate event - clean up old caches
 self.addEventListener('activate', (event) => {
-  console.log('[ServiceWorker] Activate');
   
   event.waitUntil(
     caches.keys().then((cacheNames) => {
@@ -91,7 +87,6 @@ self.addEventListener('activate', (event) => {
         cacheNames.map((cacheName) => {
           // Delete old cache versions
           if (cacheName !== CACHE_NAME && cacheName !== WALLET_CACHE_NAME) {
-            console.log('[ServiceWorker] Removing old cache:', cacheName);
             return caches.delete(cacheName);
           }
         })
@@ -252,7 +247,6 @@ async function getOfflineFallback(request) {
 
 // Background sync for failed transactions
 self.addEventListener('sync', (event) => {
-  console.log('[ServiceWorker] Background sync:', event.tag);
   
   if (event.tag === 'background-swap') {
     event.waitUntil(processFailedSwaps());
@@ -309,7 +303,6 @@ async function syncWalletData() {
 
 // Push notification handling
 self.addEventListener('push', (event) => {
-  console.log('[ServiceWorker] Push received:', event);
   
   let notificationData = {};
   
@@ -346,7 +339,6 @@ self.addEventListener('push', (event) => {
 
 // Handle notification clicks
 self.addEventListener('notificationclick', (event) => {
-  console.log('[ServiceWorker] Notification click:', event);
   
   event.notification.close();
   

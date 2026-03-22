@@ -19,7 +19,7 @@ class UniversalP2PMarketplace {
                 'h4s3z-3yaaa-aaaan-qz5uq-cai': { symbol: 'ckSOL', name: 'Chain Key Solana', decimals: 9 },
                 'hvrqf-nqaaa-aaaan-qz5va-cai': { symbol: 'ckUSDC', name: 'Chain Key USDC', decimals: 6 },
                 'xn3rq-diaaa-aaaao-a4owa-cai': { symbol: 'POLY', name: 'Polyglot Token', decimals: 8 },
-                'hhxh4-baaaa-aaaan-qz5wa-cai': { symbol: 'FunnAI', name: 'Funny AI Token', decimals: 6 }
+                'hhxh4-baaaa-aaaan-qz5wa-cai': { symbol: 'DNSRES', name: 'DNS Resolver', decimals: 6 }
             };
 
             tokens.forEach(tokenId => {
@@ -27,7 +27,6 @@ class UniversalP2PMarketplace {
                 this.supportedTokens.set(tokenId, info);
             });
 
-            console.log('✅ Loaded supported tokens:', this.supportedTokens);
         } catch (error) {
             console.error('❌ Error loading supported tokens:', error);
         }
@@ -164,7 +163,7 @@ class UniversalP2PMarketplace {
             'ckSOL': '◎',
             'ckUSDC': '$',
             'POLY': '🔷',
-            'FunnAI': '🤖'
+            'DNSRES': '🌐'
         };
         return icons[symbol] || '🪙';
     }
@@ -231,7 +230,7 @@ class UniversalP2PMarketplace {
             'ckSOL': 150,
             'ckUSDC': 1,
             'POLY': 0.50,
-            'FunnAI': 0.001
+            'DNSRES': 0.001
         };
 
         const price = mockPrices[tokenInfo.symbol] || 1;
@@ -278,10 +277,6 @@ class UniversalP2PMarketplace {
 
             const maxFeePercent = Math.floor(parseFloat(modal.querySelector('#maxFee').value) * 100);
 
-            console.log('🚀 Posting universal buy request:', {
-                tokenId, cryptoAmount, fiatAmount, currency, selectedMethods, location, maxFeePercent
-            });
-
             // Post to enhanced P2P system
             const result = await window.p2pIntegration.canisterService.walletActor.postBuyRequest(
                 tokenId,
@@ -311,9 +306,7 @@ window.addEventListener('DOMContentLoaded', () => {
     const initializeP2P = () => {
         if (window.p2pIntegration || window.canisterService) {
             window.universalP2P = new UniversalP2PMarketplace();
-            console.log('🚀 Universal P2P Marketplace initialized!');
         } else {
-            console.log('⏳ Waiting for dependencies...');
             setTimeout(initializeP2P, 100);
         }
     };
@@ -325,7 +318,6 @@ window.addEventListener('DOMContentLoaded', () => {
 window.initializeUniversalP2P = () => {
     if (!window.universalP2P) {
         window.universalP2P = new UniversalP2PMarketplace();
-        console.log('🚀 Universal P2P Marketplace initialized (backup)!');
     }
 };
 

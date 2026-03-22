@@ -3,20 +3,22 @@ type Account__541957493 = {owner : Principal; subaccount : ?Blob};
 actor {
   stable DECIMALS : Nat8;
   stable FEE : Nat;
-  stable var LAUNCH_TIME : Int;
+  stable OWNER : Principal;
   stable TOKEN_NAME : Text;
   stable TOKEN_SYMBOL : Text;
   stable TOTAL_SUPPLY : Nat;
-  stable var YEAR_1_ALLOCATION : Nat;
-  stable var YEAR_IN_NANOSECONDS : Int;
+  stable var _LAUNCH_TIME : Int;
+  stable var _YEAR_1_ALLOCATION : Nat;
+  stable var _YEAR_IN_NANOSECONDS : Int;
+  stable var _daoApprovedReleases : [(Int, Nat)];
   stable _decimals : Nat8;
   stable var _lastMintTime : Int;
   stable _name : Text;
   stable _symbol : Text;
+  stable var _totalReleased : Nat;
   stable var _yearlyMintAmount : Nat;
   stable var balances_entries : [(Account__541957493, Nat)];
-  stable var daoApprovedReleases : [(Int, Nat)];
   stable var next_tx_id : Nat;
-  stable profits_principal : Principal;
-  stable var totalReleased : Nat
+  stable var profits_principal : Principal;
+  stable var treasuryPrincipal : Principal
 };

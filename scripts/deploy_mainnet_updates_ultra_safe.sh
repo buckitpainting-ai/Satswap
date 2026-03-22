@@ -1,8 +1,5 @@
 #!/bin/bash
 
-# Set the correct identity for mainnet deployment
-dfx identity use builder_v2
-
 # =========================================================================
 # POLYGLOT.FI ULTRA-SAFE MAINNET DEPLOYMENT SCRIPT
 # =========================================================================
@@ -10,6 +7,22 @@ dfx identity use builder_v2
 # with multiple safety checks and automatic rollback capabilities
 
 set -e
+
+DEPLOY_IDENTITY="${DFX_IDENTITY:-builder_v2}"
+
+ensure_identity_ready() {
+    if dfx identity use "$DEPLOY_IDENTITY" >/dev/null 2>&1; then
+        return 0
+    fi
+
+    if [ ! -t 0 ]; then
+        log_and_echo "${RED}❌ Unable to unlock DFX identity '$DEPLOY_IDENTITY' in non-interactive mode.${NC}"
+        log_and_echo "${YELLOW}   Use an unencrypted automation identity or run this script in a terminal and unlock first.${NC}"
+        return 1
+    fi
+
+    dfx identity use "$DEPLOY_IDENTITY"
+}
 
 # Colors for output
 RED='\033[0;31m'
@@ -70,7 +83,7 @@ create_backup() {
     
     for canister in "${CANISTERS[@]}"; do
         log_and_echo "  🔄 Backing up $canister..."
-        dfx canister --identity builder_v2 --network $NETWORK status "$canister" > "$BACKUP_DIR/${canister}_status.txt" 2>/dev/null || true
+        dfx canister --identity "$DEPLOY_IDENTITY" --network $NETWORK status "$canister" > "$BACKUP_DIR/${canister}_status.txt" 2>/dev/null || true
     done
     
     log_and_echo "${GREEN}✅ Backup completed: $BACKUP_DIR${NC}"
@@ -81,12 +94,12 @@ verify_build() {
     log_and_echo "${YELLOW}🔨 Verifying build integrity...${NC}"
     
     # Clean build
-    echo "🔐 Authenticating with builder_v2 identity..."
-dfx identity use builder_v2
-dfx wallet --identity builder_v2 --network $NETWORK balance > /dev/null
+    echo "🔐 Authenticating with $DEPLOY_IDENTITY identity..."
+    ensure_identity_ready || return 1
+    dfx wallet --identity "$DEPLOY_IDENTITY" --network $NETWORK balance > /dev/null
 
 echo "🔨 Building all canisters..."
-dfx build --identity builder_v2 --network $NETWORK 2>&1 | tee -a "$LOG_FILE"
+dfx build --identity "$DEPLOY_IDENTITY" --network $NETWORK 2>&1 | tee -a "$LOG_FILE"
     
     if [ $? -eq 0 ]; then
         log_and_echo "${GREEN}✅ Build verification passed${NC}"
@@ -104,14 +117,14 @@ deploy_canister_safe() {
     log_and_echo "${BLUE}🚀 Deploying $canister_name...${NC}"
     
     # Get current status
-    local pre_status=$(dfx canister --identity builder_v2 --network $NETWORK status "$canister_name" 2>/dev/null || echo "unknown")
+    local pre_status=$(dfx canister --identity "$DEPLOY_IDENTITY" --network $NETWORK status "$canister_name" 2>/dev/null || echo "unknown")
     
     # Deploy with upgrade
-    if dfx deploy --identity builder_v2 --network $NETWORK "$canister_name" --upgrade-unchanged 2>&1 | tee -a "$LOG_FILE"; then
+    if dfx deploy --identity "$DEPLOY_IDENTITY" --network $NETWORK "$canister_name" --upgrade-unchanged 2>&1 | tee -a "$LOG_FILE"; then
         
         # Verify deployment
         sleep 5
-        local post_status=$(dfx canister --identity builder_v2 --network $NETWORK status "$canister_name" 2>/dev/null || echo "failed")
+        local post_status=$(dfx canister --identity "$DEPLOY_IDENTITY" --network $NETWORK status "$canister_name" 2>/dev/null || echo "failed")
         
         if [[ "$post_status" == *"Running"* ]]; then
             log_and_echo "${GREEN}✅ $canister_name deployed successfully${NC}"
@@ -220,6 +233,7 @@ trap 'log_and_echo "${YELLOW}🔄 Script interrupted. Check logs for details.${N
 # Check if user wants to proceed
 echo -e "${YELLOW}⚠️  This will deploy to MAINNET with real tokens and users.${NC}"
 echo -e "${YELLOW}   Backup will be created at: $BACKUP_DIR${NC}"
+echo -e "${YELLOW}   Using DFX identity: $DEPLOY_IDENTITY${NC}"
 read -p "Do you want to proceed? (yes/no): " confirm
 
 if [[ $confirm == "yes" ]]; then

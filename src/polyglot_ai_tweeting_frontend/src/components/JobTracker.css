@@ -1,0 +1,129 @@
+.job-tracker {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 24px;
+}
+
+.job-tracker--loading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-secondary);
+}
+
+.job-tracker__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.job-tracker__id { font-size: 13px; color: var(--text-muted); font-family: monospace; }
+
+.job-tracker__status-badge {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.job-tracker__status-badge--queued     { background: rgba(100,100,120,0.3); color: #9999bb; }
+.job-tracker__status-badge--processing { background: rgba(124,92,252,0.2);  color: #a07cff; }
+.job-tracker__status-badge--videoready { background: rgba(245,158,11,0.2);  color: #fbbf24; }
+.job-tracker__status-badge--posting    { background: rgba(29,155,240,0.2);  color: #60c5fa; }
+.job-tracker__status-badge--posted     { background: rgba(34,197,94,0.2);   color: #4ade80; }
+.job-tracker__status-badge--failed     { background: rgba(239,68,68,0.2);   color: #f87171; }
+.job-tracker__status-badge--refunded   { background: rgba(100,100,120,0.3); color: #9999bb; }
+
+.job-tracker__steps {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  position: relative;
+}
+.job-tracker__steps::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 20px;
+  bottom: 20px;
+  width: 2px;
+  background: var(--border);
+}
+
+.job-tracker__step {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 10px 0;
+  position: relative;
+  z-index: 1;
+}
+
+.job-tracker__step-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+  background: var(--bg-secondary);
+  border: 2px solid var(--border);
+  transition: var(--transition);
+}
+
+.job-tracker__step--done .job-tracker__step-icon {
+  background: var(--success);
+  border-color: var(--success);
+  color: #fff;
+}
+.job-tracker__step--active .job-tracker__step-icon {
+  background: rgba(124,92,252,0.15);
+  border-color: var(--accent);
+}
+.job-tracker__step--pending .job-tracker__step-icon {
+  color: var(--text-muted);
+}
+
+.job-tracker__step-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 4px;
+}
+.job-tracker__step-text strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.job-tracker__step--done   .job-tracker__step-text strong { color: var(--text-primary); }
+.job-tracker__step--active .job-tracker__step-text strong { color: var(--accent-light); }
+.job-tracker__step--pending .job-tracker__step-text strong { color: var(--text-muted); }
+.job-tracker__step-text span { font-size: 12px; color: var(--text-secondary); }
+
+.job-tracker__failed {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  background: rgba(239,68,68,0.08);
+  border: 1px solid rgba(239,68,68,0.25);
+  border-radius: var(--radius-md);
+}
+.job-tracker__failed-icon { font-size: 24px; flex-shrink: 0; }
+.job-tracker__failed strong { font-size: 15px; color: var(--error); }
+
+.job-tracker__tweet-link {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}

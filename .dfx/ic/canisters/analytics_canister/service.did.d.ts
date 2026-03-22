@@ -52,19 +52,45 @@ export interface PortfolioPosition {
 }
 export type Result = { 'ok' : null } |
   { 'err' : string };
-export type Result_1 = { 'ok' : string } |
+export type Result_1 = {
+    'ok' : {
+      'performance_24h' : number,
+      'risk_score' : number,
+      'total_value' : number,
+    }
+  } |
   { 'err' : string };
-export type Result_2 = { 'ok' : Array<TokenPrice> } |
+export type Result_10 = { 'ok' : Array<CrossChainFlow> } |
   { 'err' : string };
-export type Result_3 = { 'ok' : Array<TradingSignal> } |
+export type Result_2 = { 'ok' : string } |
   { 'err' : string };
-export type Result_4 = { 'ok' : Array<ArbitrageOpportunity> } |
+export type Result_3 = {
+    'ok' : {
+      'chains_active' : Array<string>,
+      'last_updated' : bigint,
+      'positions' : Array<PortfolioPosition>,
+      'total_positions' : bigint,
+    }
+  } |
   { 'err' : string };
-export type Result_5 = { 'ok' : PortfolioAnalytics } |
+export type Result_4 = { 'ok' : Array<TokenPrice> } |
   { 'err' : string };
-export type Result_6 = { 'ok' : Array<MarketTrend> } |
+export type Result_5 = {
+    'ok' : {
+      'total_chains_monitored' : bigint,
+      'cross_chain_volume_24h' : number,
+      'chain_distribution' : Array<[string, number]>,
+      'indexer_status' : string,
+    }
+  } |
   { 'err' : string };
-export type Result_7 = { 'ok' : Array<CrossChainFlow> } |
+export type Result_6 = { 'ok' : Array<TradingSignal> } |
+  { 'err' : string };
+export type Result_7 = { 'ok' : Array<ArbitrageOpportunity> } |
+  { 'err' : string };
+export type Result_8 = { 'ok' : PortfolioAnalytics } |
+  { 'err' : string };
+export type Result_9 = { 'ok' : Array<MarketTrend> } |
   { 'err' : string };
 export interface TokenPrice {
   'source' : string,
@@ -84,11 +110,11 @@ export interface TradingSignal {
   'confidence' : number,
 }
 export interface _SERVICE {
-  'analyzeCrossChainFlows' : ActorMethod<[], Result_7>,
-  'analyzeMarketTrends' : ActorMethod<[], Result_6>,
-  'analyzePortfolio' : ActorMethod<[Array<PortfolioPosition>], Result_5>,
-  'detectArbitrageOpportunities' : ActorMethod<[], Result_4>,
-  'generateTradingSignals' : ActorMethod<[], Result_3>,
+  'analyzeCrossChainFlows' : ActorMethod<[], Result_10>,
+  'analyzeMarketTrends' : ActorMethod<[], Result_9>,
+  'analyzePortfolio' : ActorMethod<[Array<PortfolioPosition>], Result_8>,
+  'detectArbitrageOpportunities' : ActorMethod<[], Result_7>,
+  'generateTradingSignals' : ActorMethod<[], Result_6>,
   'getArbitrageOpportunities' : ActorMethod<[], Array<ArbitrageOpportunity>>,
   'getComprehensiveDashboard' : ActorMethod<
     [],
@@ -100,12 +126,18 @@ export interface _SERVICE {
       'arbitrageOpportunities' : Array<ArbitrageOpportunity>,
     }
   >,
+  'getCrossChainAnalytics' : ActorMethod<[], Result_5>,
   'getCrossChainFlows' : ActorMethod<[], Array<CrossChainFlow>>,
   'getLatestPrices' : ActorMethod<[], Array<[string, TokenPrice]>>,
   'getMarketTrends' : ActorMethod<[], Array<MarketTrend>>,
-  'getTokenPriceHistory' : ActorMethod<[string], Result_2>,
+  'getTokenPriceHistory' : ActorMethod<[string], Result_4>,
   'getTradingSignals' : ActorMethod<[], Array<TradingSignal>>,
-  'initializeAnalytics' : ActorMethod<[], Result_1>,
+  'getUserPortfolioDashboard' : ActorMethod<[Principal], Result_3>,
+  'initializeAnalytics' : ActorMethod<[], Result_2>,
+  'trackUserPortfolio' : ActorMethod<
+    [Principal, Array<PortfolioPosition>],
+    Result_1
+  >,
   'updateTokenPrice' : ActorMethod<[string, number, string, string], Result>,
 }
 export declare const idlFactory: IDL.InterfaceFactory;

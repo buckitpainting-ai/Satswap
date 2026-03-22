@@ -54,6 +54,8 @@ type CanisterCreature__22183555 =
     staking_multiplier : Nat;
     trading_fee_discount : Nat
   };
+type CertificateStatus__704352667 =
+  {#Expired; #Expiring; #PendingRenewal; #Revoked; #Valid};
 type ChainOptimization__710054386 =
   {
     aiModelVersion : Text;
@@ -103,6 +105,35 @@ type EmergencyProtocol__144774711 =
     protocolName : Text;
     severity : Nat;
     triggerCondition : Text
+  };
+type Gen2Approval__760225590 =
+  {expires_at : ?Int; spender : Principal; token_id : Nat};
+type Gen2Creature__437369361 =
+  {
+    accessory : Text;
+    accumulated_revenue : Nat;
+    aura : Text;
+    chain_affinity : Text;
+    chaos_level : Text;
+    creature_type : CreatureType__793507598;
+    eyes : Text;
+    generation : Nat;
+    id : Nat;
+    image_url : Text;
+    is_staked : Bool;
+    last_claim_timestamp : Int;
+    market_mood : Text;
+    metadata : Text;
+    minted_timestamp : Int;
+    ordinal_id : Text;
+    owner : Principal;
+    power_level : Nat;
+    psychedelic_level : Nat;
+    rarity : RarityTier__510330758;
+    special_ability : Text;
+    stake_unlock_time : ?Int;
+    staking_multiplier : Nat;
+    trading_fee_discount : Nat
   };
 type LiquidityStrategy__907206438 =
   {
@@ -229,7 +260,6 @@ type QuantumAIConfig__206123435 =
     superpositionOptimization : Bool
   };
 type RarityTier__510330758 = {#Common; #Epic; #Legendary; #Rare};
-type Result__615207661<Ok, Err> = {#err : Err; #ok : Ok};
 type RiskFactor__217438669 =
   {autoExecute : Bool; mitigation : Text; riskType : Text; severity : Float};
 type RiskManagementAI__264004041 =
@@ -239,6 +269,20 @@ type RiskManagementAI__264004041 =
     emergencyThresholds : [Float];
     historicalPerformance : [Float];
     riskScore : Float
+  };
+type SSLCertificate__801215625 =
+  {
+    auto_renew : Bool;
+    certificate : Text;
+    certificate_chain : [Text];
+    domain : Text;
+    expiry_timestamp : Int;
+    id : Nat;
+    issued_timestamp : Int;
+    issuer : Text;
+    last_renewal_check : Int;
+    private_key : Text;
+    status : CertificateStatus__704352667
   };
 type SentimentData__208257905 =
   {
@@ -280,62 +324,32 @@ type UniversalDomainBinding__236525535 =
     tld : UniversalTLD__266529577
   };
 type UniversalTLD__266529577 = Text;
-type WisemanBatchResult__285080842<T> =
-  {failed : [(Text, Text)]; successful : [T]};
-type WisemanDomainInfo__937620220 =
-  {
-    domain : Text;
-    expiresAt : ?Int;
-    isLifetime : Bool;
-    metadata : WisemanDomainMetadata__7849387;
-    owner : Principal;
-    registeredAt : Int;
-    tld : Text;
-    transferHistory : [WisemanTransferRecord__307107371]
-  };
-type WisemanDomainMetadata__7849387 =
-  {
-    description : Text;
-    image_url : Text;
-    market_value : ?Nat;
-    name : Text;
-    purchase_price : Nat;
-    social_links : [(Text, Text)];
-    tags : [Text];
-    website_url : ?Text
-  };
-type WisemanPortfolioStats__406169 =
-  {
-    expiringDomains : Nat;
-    lifetimeDomains : Nat;
-    recentActivity : [WisemanTransferRecord__307107371];
-    topTLDs : [(Text, Nat)];
-    totalDomains : Nat;
-    totalValue : Nat
-  };
-type WisemanTransferRecord__307107371 =
-  {
-    fromOwner : Principal;
-    timestamp : Int;
-    toOwner : Principal;
-    transferType : WisemanTransferType__254164657;
-    txHash : ?Text
-  };
-type WisemanTransferType__254164657 =
-  {#Gift; #Inheritance; #Sale : Nat; #Transfer};
 actor {
-  stable ECOSYSTEM_DOMAINS : [(Text, Text)];
-  stable SUPPORTED_TLDS : [Text];
+  stable var GEN2_MAX_SUPPLY : Nat;
   stable var canister_creatures_entries : [(Nat, CanisterCreature__22183555)];
+  stable var domain_certificates_entries : [(Text, Nat)];
   stable var domain_nfts_entries : [(Nat, DomainNFT__528756014)];
   stable var domain_nfts_entries_v2 : [(Nat, DomainNFT__528756014)];
   stable var domain_owners_entries : [(Text, Principal)];
   stable var domain_payments_entries : [(Nat, DomainPayment__1064456831)];
+  stable var gen2_approvals_entries : [(Nat, Gen2Approval__760225590)];
+  stable var gen2_creatures_entries : [(Nat, Gen2Creature__437369361)];
+  stable var gen2_total_ecosystem_revenue : Nat;
+  stable var icann_breaker_config :
+    {
+      cache_ttl : Nat;
+      enabled : Bool;
+      enhanced_domains : [(Text, Text)];
+      fallback_dns : Text
+    };
   stable var lastPriceUpdate : Int;
   stable var last_revenue_distribution : Int;
+  stable var ledgersActive : Bool;
+  stable var nextGen2TokenId : Nat;
   stable var nextNexusOrdinalId : Nat;
   stable var nextNexusStablecoinId : Nat;
   stable var nextTokenId : Nat;
+  stable var next_certificate_id : Nat;
   stable var nexusAIBalancesEntries : [(Principal, Nat)];
   stable var nexusAIPriceUSD : Float;
   stable var nexusAITotalSupply : Nat;
@@ -345,51 +359,9 @@ actor {
   stable var nexusStablecoinsEntries : [(Nat, NexusStablecoin__218007787)];
   stable var nfts_entries : [(Nat, NFT__1072039469)];
   stable var priceUpdateAuthority : Principal;
+  stable var ssl_certificates_entries : [(Nat, SSLCertificate__801215625)];
   stable var synapsesBalancesEntries : [(Principal, Nat)];
   stable var synapsesTotalSupply : Nat;
   stable var total_ecosystem_revenue : Nat;
-  stable var transactionCounter : Nat;
-  stable wisemanGovernCanister :
-    actor {
-      batchDomainCheck : shared [Text] -> async [(Text, ?Principal)];
-      batchRegisterDomains :
-        shared [WisemanDomainInfo__937620220] ->
-          async WisemanBatchResult__285080842<Text>;
-      getAllDomainsBy :
-        shared Principal -> async [WisemanDomainInfo__937620220];
-      getDomainCount : shared Principal -> async Nat;
-      getDomainCountText : shared () -> async Text;
-      getDomainInfo : shared Text -> async ?WisemanDomainInfo__937620220;
-      getDomainNFTInfo : shared (Text, Text) -> async ?DomainNFT__528756014;
-      getDomainOwner : shared Text -> async ?Principal;
-      getDomainsOwnedBy : shared Principal -> async [Text];
-      getPortfolioStats :
-        shared Principal -> async WisemanPortfolioStats__406169;
-      getTotalDomains : shared () -> async Nat;
-      isDomainAvailable : shared (Text, Text) -> async Bool;
-      registerDomain :
-        shared WisemanDomainInfo__937620220 ->
-          async Result__615207661<(), Text>;
-      registerSingleDomain :
-        shared (Text, Text, Nat, Bool, Text, Text) ->
-          async Result__615207661<Nat, Text>;
-      transferDomain :
-        shared (Text, Principal, WisemanTransferType__254164657) ->
-          async Result__615207661<(), Text>;
-      verifyDomainOwnership : shared (Text, Principal) -> async Bool
-    };
-  stable zenswapCanister :
-    actor {
-      executeSwap :
-        shared (Nat, Text, Text, Principal) ->
-          async
-            Result__615207661<{amountOut : Nat; fee : Nat; txId : Nat}, Text>;
-      getBestQuoteFromAllDEXs :
-        shared (Text, Text, Nat) ->
-          async
-            Result__615207661<{
-                                bestQuote : {amountOut : Nat; dex : Text};
-                                priceImpact : Float
-                              }, Text>
-    }
+  stable var transactionCounter : Nat
 };

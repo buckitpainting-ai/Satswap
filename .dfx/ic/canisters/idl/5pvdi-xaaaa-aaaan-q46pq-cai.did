@@ -1,0 +1,167 @@
+// cc_bitcoin_indexer — Candid interface
+// Auto-generated from lib.rs public API
+
+type BitcoinStandard = variant {
+  Ordinal;
+  Rune;
+  Brc20;
+  Brc20V2;
+  Alkane;
+  Atomical;
+  Stamp;
+};
+
+type OwnershipProof = record {
+  standard       : BitcoinStandard;
+  token_id       : text;
+  owner_address  : text;
+  utxo_txid      : text;
+  utxo_vout      : nat32;
+  confirmed_at   : nat64;
+  proof_hash     : text;
+};
+
+type RuneBalance = record {
+  rune_id  : text;
+  address  : text;
+  amount   : nat;
+  decimals : nat8;
+};
+
+type Brc20Balance = record {
+  ticker    : text;
+  address   : text;
+  available : nat;
+  overall   : nat;
+};
+
+type OrbitalMeta = record {
+  contract_id : text;
+  token_id    : nat64;
+  owner       : text;
+  wasm_hash   : text;
+  state_hash  : text;
+  call_count  : nat64;
+};
+
+type AtomicalInfo = record {
+  atomical_id : text;
+  atom_type   : text;
+  owner       : text;
+  realm       : opt text;
+  container   : opt text;
+  mint_height : nat32;
+};
+
+type StampInfo = record {
+  stamp_id     : text;
+  owner        : text;
+  content_type : text;
+  content_hash : text;
+  supply       : nat64;
+};
+
+// ── Bulk address-level types (returned by get_user_* methods) ──
+
+type RuneTokenBalance = record {
+  rune_id  : text;
+  name     : text;
+  symbol   : text;
+  balance  : nat;
+  decimals : nat8;
+};
+
+type Brc20UserToken = record {
+  ticker    : text;
+  available : nat;
+  overall   : nat;
+};
+
+type AlkaneBalance = record {
+  alkane_id : text;
+  name      : text;
+  symbol    : text;
+  balance   : nat;
+  decimals  : nat8;
+};
+
+type AtomicalToken = record {
+  atomical_id : text;
+  atom_type   : text;
+  realm       : opt text;
+  container   : opt text;
+  ticker      : opt text;
+  mint_height : nat32;
+  img_url     : opt text;
+};
+
+type StampToken = record {
+  stamp_id     : text;
+  cpid         : text;
+  content_type : text;
+  img_url      : opt text;
+  supply       : nat64;
+};
+
+type IndexError = variant {
+  Unauthorized;
+  TokenNotFound;
+  OwnerMismatch;
+  BitcoinRpcError  : text;
+  ParseError       : text;
+  RateLimited;
+  InternalError    : text;
+};
+
+service : (text, text, text) -> {
+
+  // ── Ownership verify wrappers (called by cc_marketplace_canister) ──
+  verify_ordinals_ownership : (inscription_id: text, claimed_owner: text) -> (variant { Ok: OwnershipProof; Err: IndexError });
+  verify_rune_ownership     : (address: text, rune_id: text, amount: nat) -> (variant { Ok: bool; Err: IndexError });
+  verify_brc20_ownership    : (address: text, ticker: text, amount: nat) -> (variant { Ok: bool; Err: IndexError });
+  verify_alkane_ownership   : (address: text, alkane_id: text) -> (variant { Ok: bool; Err: IndexError });
+
+  // ── Full proof endpoint ────────────────────────────────
+  get_ordinals_proof : (inscription_id: text, claimed_owner: text) -> (variant { Ok: OwnershipProof; Err: IndexError });
+
+  // ── Runes ─────────────────────────────────────────────
+  get_rune_balance   : (rune_id: text, address: text) -> (variant { Ok: RuneBalance; Err: IndexError }) query;
+  update_rune_balance: (rune_id: text, address: text, amount: text) -> (variant { Ok; Err: IndexError });
+
+  // ── BRC-20 ────────────────────────────────────────────
+  get_brc20_balance   : (ticker: text, address: text) -> (variant { Ok: Brc20Balance; Err: IndexError }) query;
+  update_brc20_balance: (ticker: text, address: text, available: text, overall: text) -> (variant { Ok; Err: IndexError });
+
+  // ── Alkanes / Orbitals ────────────────────────────────
+  get_alkanes_orbital : (contract_id: text, token_id: nat64, owner: text) -> (variant { Ok: OrbitalMeta; Err: IndexError });
+
+  // ── Atomicals ─────────────────────────────────────────
+  get_atomical : (atomical_id: text, claimed_owner: text) -> (variant { Ok: AtomicalInfo; Err: IndexError });
+
+  // ── Stamps ────────────────────────────────────────────
+  get_stamp : (stamp_id: text, claimed_owner: text) -> (variant { Ok: StampInfo; Err: IndexError });
+
+  // ── Bulk user wallet queries ───────────────────────────
+  get_user_runes     : (address: text) -> (variant { Ok: vec RuneTokenBalance; Err: IndexError });
+  get_user_brc20     : (address: text) -> (variant { Ok: vec Brc20UserToken;   Err: IndexError });
+  get_user_alkanes   : (address: text) -> (variant { Ok: vec AlkaneBalance;    Err: IndexError });
+  get_user_atomicals : (address: text) -> (variant { Ok: vec AtomicalToken;    Err: IndexError });
+  get_user_stamps    : (address: text) -> (variant { Ok: vec StampToken;       Err: IndexError });
+
+  // ── Threshold Schnorr (BTC escrow signing) ────────────
+  sign_bitcoin_transaction  : (message: blob, derivation_path: vec blob) -> (variant { Ok: blob; Err: IndexError });
+  get_schnorr_public_key    : (derivation_path: vec blob) -> (variant { Ok: blob; Err: IndexError });
+
+  // ── Admin ─────────────────────────────────────────────
+  set_marketplace : (text) -> (variant { Ok; Err: IndexError });
+  set_cache_ttl   : (nat64) -> (variant { Ok; Err: IndexError });
+  set_network     : (text) -> (variant { Ok; Err: IndexError });
+  purge_cache     : () -> (variant { Ok: nat64; Err: IndexError });
+
+  // ── Queries ───────────────────────────────────────────
+  get_admin      : () -> (text) query;
+  get_marketplace: () -> (text) query;
+  get_network    : () -> (text) query;
+  get_cache_size : () -> (nat64) query;
+  get_cache_ttl  : () -> (nat64) query;
+};

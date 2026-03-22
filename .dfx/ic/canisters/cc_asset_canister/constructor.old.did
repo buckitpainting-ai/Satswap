@@ -1,0 +1,75 @@
+type StreamingToken = 
+ record {
+   assetId: AssetId;
+   nextChunkIndex: nat;
+ };
+type StreamingStrategy = variant {
+                           Callback:
+                            record {
+                              callback:
+                               func (StreamingToken) ->
+                                (StreamingCallbackResponse) query;
+                              token: StreamingToken;
+                            };};
+type StreamingCallbackResponse = 
+ record {
+   body: blob;
+   token: opt StreamingToken;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok;
+ };
+type HttpResponse = 
+ record {
+   body: blob;
+   headers: vec record {
+                  text;
+                  text;
+                };
+   status_code: nat16;
+   streaming_strategy: opt StreamingStrategy;
+ };
+type HttpRequest = 
+ record {
+   body: blob;
+   headers: vec record {
+                  text;
+                  text;
+                };
+   method: text;
+   url: text;
+ };
+type AssetMetadata = 
+ record {
+   assetId: AssetId;
+   chunkCount: nat;
+   contentType: text;
+   finalized: bool;
+   sha256: blob;
+   totalBytes: nat;
+   uploadedAt: int;
+   uploadedBy: principal;
+ };
+type AssetId = text;
+service : {
+  acceptCycles: () -> ();
+  addUploader: (p: principal) -> (Result);
+  cyclesBalance: () -> (nat) query;
+  finalizeUpload: (assetId: AssetId) -> (Result);
+  getAssetMetadata: (assetId: AssetId) -> (opt AssetMetadata) query;
+  http_request: (req: HttpRequest) -> (HttpResponse) query;
+  http_streaming_callback: (token: StreamingToken) ->
+   (StreamingCallbackResponse) query;
+  initUpload: (assetId: AssetId, contentType: text, totalBytes: nat,
+   chunkCount: nat, sha256: blob) -> (Result);
+  removeAsset: (assetId: AssetId) -> (Result);
+  storageStats: () ->
+   (record {
+      assetCount: nat;
+      chunkCount: nat;
+      cyclesBalance: nat;
+    }) query;
+  uploadChunk: (assetId: AssetId, index: nat, data: blob) -> (Result);
+}

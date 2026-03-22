@@ -75,6 +75,24 @@ service : {
           text;
           bool;
         }) query;
+  findDomainsBySLD: (sld: text) ->
+   (vec record {
+          domain: text;
+          owner: principal;
+          tld: text;
+        }) query;
+  findDomainsByTLD: (tld: text) ->
+   (vec record {
+          domain: text;
+          owner: principal;
+          tld: text;
+        }) query;
+  findExactDomain: (fullDomain: text) ->
+   (opt record {
+          domain: text;
+          owner: principal;
+          tld: text;
+        }) query;
   getAllDomainsBy: (owner: principal) -> (vec DomainInfo) query;
   getCelebrityDomains: () -> (vec DomainInfo) query;
   getCriticalDomains: () -> (vec DomainInfo) query;
@@ -86,6 +104,19 @@ service : {
   getTotalDomains: () -> (nat) query;
   getVersion: () -> (text) query;
   registerDomain: (domainInfo: DomainInfo) -> (Result);
+  searchDomains: (searchTerm: text, searchType: text) ->
+   (vec record {
+          domain: text;
+          owner: principal;
+          tld: text;
+        }) query;
+  searchDomainsAdvanced: (searchTerm: text) ->
+   (vec record {
+          domain: text;
+          matchType: text;
+          owner: principal;
+          tld: text;
+        }) query;
   transferDomain: (domain: text, newOwner: principal, transferType:
    TransferType) -> (Result);
   verifyDomainOwnership: (domain: text, owner: principal) -> (bool) query;

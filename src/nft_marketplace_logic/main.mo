@@ -5,9 +5,28 @@ import Iter "mo:base/Iter";
 import Nat32 "mo:base/Nat32";
 
 persistent actor NFTMarketplace {
-  // Canister IDs for main project components
-  transient let _profitsPrincipal: Principal = Principal.fromText("b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae");
-  transient let ownerPrincipal: Principal = Principal.fromText("b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae");
+  // ============== ECOSYSTEM ACCESS CONTROL ==============
+  transient let OWNER : Principal = Principal.fromText(
+      "u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae"
+  );
+
+  // Treasury principal — where marketplace fees are routed
+  private var treasuryPrincipal : Principal = Principal.fromText(
+      "u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae"
+  );
+
+  // Legacy aliases
+  transient let _profitsPrincipal: Principal = Principal.fromText("u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae");
+  transient let ownerPrincipal: Principal = Principal.fromText("u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae");
+
+  /// OWNER-only: update treasury principal
+  public shared(msg) func setTreasuryPrincipal(newTreasury : Principal) : async Result.Result<(), Text> {
+      if (msg.caller != OWNER) return #err("Unauthorized: Owner only");
+      treasuryPrincipal := newTreasury;
+      #ok()
+  };
+
+  public query func getTreasuryPrincipal() : async Principal { treasuryPrincipal };
   
   // State for the marketplace
   private stable var listings_entries: [(Nat, Listing)] = [];

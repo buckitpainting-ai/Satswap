@@ -410,34 +410,7 @@ const DOMAIN_CONFIG = {
         lifetimeMultiplier: 10, // Lifetime = 10x annual
         profitMargin: '400-800%', // $1 cost → $4-8 price
         competitiveAdvantage: '90% lower operational costs than traditional DNS'
-    }
-            icon: 'Ξ',
-            color: '#627eea',
-            basePrice: 25,
-            multiplier: 2.5,
-            featured: true
-        },
-        {
-            tld: 'sol',
-            name: 'Solana Domains',
-            description: 'Solana ecosystem domains for SOL projects',
-            icon: '☀',
-            color: '#9945ff',
-            basePrice: 25,
-            multiplier: 2.0,
-            featured: true
-        },
-        {
-            tld: 'icp',
-            name: 'Internet Computer Domains',
-            description: 'IC ecosystem domains for ICP projects',
-            icon: '∞',
-            color: '#3b00b9',
-            basePrice: 25,
-            multiplier: 1.0,
-            featured: false
-        }
-    ],
+    },
 
     // 💰 PRICING TIERS
     pricingTiers: {

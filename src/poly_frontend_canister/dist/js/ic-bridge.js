@@ -2,12 +2,29 @@
  * ZenSwap IC Bridge - JavaScript bridge for Internet Computer canister communication
  * Connects frontend trading interface to backend Motoko canisters
  * Author: ZenSwap Development Team
- * Version: 1.0.0
+ * Version: 1.1.0
  */
 
-// Use UMD modules from CDN instead of ES6 imports for browser compatibility
-const { Actor, HttpAgent } = window.ic.agent;
-const { Principal } = window.ic.principal;
+// Wait for @dfinity libraries loaded by dfinity-shim.js
+(async function initICBridge() {
+  // Wait up to 15 seconds for dfinity-shim to finish loading
+  if (window.__dfinityReady) {
+    await window.__dfinityReady;
+  } else {
+    await new Promise((resolve) => {
+      if (window.__dfinity_loaded) return resolve();
+      const timer = setTimeout(() => { console.warn('[ic-bridge] dfinity-shim timed out'); resolve(); }, 15000);
+      window.addEventListener('dfinity:loaded', () => { clearTimeout(timer); resolve(); }, { once: true });
+    });
+  }
+
+  if (!window.ic?.agent) {
+    console.error('[ic-bridge] @dfinity/agent not available – wallet features will be limited');
+    return;
+  }
+
+  const { Actor, HttpAgent } = window.ic.agent;
+  const { Principal } = window.ic.principal;
 
 // Get configuration with production mainnet canister IDs
 const config = window.ZENSWAP_CONFIG || {
@@ -137,7 +154,6 @@ class ICTradingService {
                 return this.supportedTokensCache;
             }
 
-            console.log('Fetching supported tokens from IC canister...');
             const tokens = await crosschainIndexerActor.getAllCrossChainTokens();
             
             // Transform IC data format to frontend format
@@ -159,7 +175,6 @@ class ICTradingService {
             this.supportedTokensCache = transformedTokens;
             this.cacheExpiry = Date.now() + this.CACHE_DURATION;
 
-            console.log(`Loaded ${transformedTokens.length} tokens from IC backend`);
             return transformedTokens;
         } catch (error) {
             console.error('Error fetching supported tokens from IC:', error);
@@ -179,7 +194,6 @@ class ICTradingService {
      */
     async getSwapQuote(chainFrom, chainTo, tokenFrom, tokenTo, amount) {
         try {
-            console.log(`Getting swap quote: ${amount} ${tokenFrom} (${chainFrom}) -> ${tokenTo} (${chainTo})`);
             
             const quoteRequest = {
                 chain_from: chainFrom,
@@ -223,7 +237,6 @@ class ICTradingService {
      */
     async executeSwap(swapData) {
         try {
-            console.log('Executing swap via IC canister:', swapData);
 
             const swapRequest = {
                 quote_id: swapData.quoteId,
@@ -268,7 +281,6 @@ class ICTradingService {
      */
     async getTokenInfo(symbol) {
         try {
-            console.log(`Getting token info for: ${symbol}`);
             const tokenInfoResult = await crosschainIndexerActor.getTokenInfo(symbol.toUpperCase());
             
             if (!tokenInfoResult[0]) {
@@ -302,7 +314,6 @@ class ICTradingService {
      */
     async searchTokens(query) {
         try {
-            console.log(`Searching tokens for: ${query}`);
             const searchResults = await crosschainIndexerActor.searchTokens(query);
             
             return searchResults.map(token => ({
@@ -340,7 +351,6 @@ class ICTradingService {
      * Returns the comprehensive token metadata from frontend
      */
     getFallbackTokenData() {
-        console.log('Using essential token data as fallback');
         // Return essential tokens with real addresses for production
         return [
             {
@@ -402,7 +412,13 @@ class ICTradingService {
                 logo: '/images/tokens/nexusd.svg',
                 price: 1.0,
                 verified: true
-            }
+            },
+            {
+                symbol: 'ETH',
+                name: 'Ethereum',
+                chain: 'Ethereum',
+                address: '0x0000000000000000000000000000000000000000',
+                decimals: 18,
                 logo: '/images/chains/ethereum.svg',
                 price: 3200.00,
                 verified: true
@@ -436,5 +452,5 @@ if (typeof module !== 'undefined' && module.exports) {
     module.exports = icTradingService;
 }
 
-console.log('ZenSwap IC Bridge loaded successfully');
-console.log('Trading service available at window.TradingService');
+})(); // end initICBridge async IIFE
+

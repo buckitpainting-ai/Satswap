@@ -14,6 +14,7 @@ actor {
   stable TOTAL_SUPPLY : Nat;
   stable _BASIS_POINTS : Nat;
   stable _TOTAL_FEE_RATE : Nat;
+  stable var _circulatingSupply : Nat;
   stable _platformProfitsPrincipal : Principal;
   stable var balances_entries : [(Account__449875635, Nat)];
   stable var ethereumWhales : Nat;

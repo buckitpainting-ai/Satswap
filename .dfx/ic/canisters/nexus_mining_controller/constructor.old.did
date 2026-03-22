@@ -1,0 +1,188 @@
+type TopUpResult = 
+ record {
+   cyclePortion: nat;
+   cyclesDeposited: nat;
+   icpReceived: nat;
+   minerCanisterId: principal;
+   treasuryFee: nat;
+ };
+type TicketStatus = 
+ variant {
+   Open;
+   Resolved;
+ };
+type SupportTicket = 
+ record {
+   adminResponse: opt text;
+   body: text;
+   id: text;
+   owner: principal;
+   respondedAt: opt int;
+   status: TicketStatus;
+   subject: text;
+   submittedAt: int;
+ };
+type Result_9 = 
+ variant {
+   err: text;
+   ok: nat;
+ };
+type Result_8 = 
+ variant {
+   err: text;
+   ok: PurchaseQuote;
+ };
+type Result_7 = 
+ variant {
+   err: text;
+   ok: PurchaseResult;
+ };
+type Result_6 = 
+ variant {
+   err: text;
+   ok: nat64;
+ };
+type Result_5 = 
+ variant {
+   err: text;
+   ok: MinerRegistration;
+ };
+type Result_4 = 
+ variant {
+   err: text;
+   ok: MiningChallenge;
+ };
+type Result_3 = 
+ variant {
+   err: text;
+   ok: opt BlockReward;
+ };
+type Result_2 = 
+ variant {
+   err: text;
+   ok: text;
+ };
+type Result_10 = 
+ variant {
+   err: text;
+   ok: vec SupportTicket;
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok: TopUpResult;
+ };
+type PurchaseResult = 
+ record {
+   cyclesAllocated: nat;
+   minerCanisterId: principal;
+   paymentTxId: nat;
+ };
+type PurchaseQuote = 
+ record {
+   foundersSlots: nat;
+   icpE8s: nat;
+   tier: text;
+   usdApprox: text;
+   xdrPermyriad: nat64;
+ };
+type ProofOfWork = 
+ record {
+   challengeId: text;
+   computeTimeMs: nat;
+   hash: text;
+   minerCanister: principal;
+   nonce: nat;
+ };
+type NetworkStats = 
+ record {
+   activeMiners: nat;
+   averageBlockTime: float64;
+   currentBlockReward: nat;
+   currentDifficulty: nat;
+   halvingCountdown: nat;
+   maxMinersPerUser: nat;
+   maxSupply: nat;
+   minerCreationCostICP: nat;
+   networkHashRate: nat;
+   nextDifficultyAdjustment: nat;
+   totalBlocks: nat;
+   totalMiners: nat;
+   totalNexusMinted: nat;
+ };
+type MiningTier = 
+ variant {
+   High;
+   Low;
+   Medium;
+ };
+type MiningChallenge = 
+ record {
+   blockHeight: nat;
+   challengeId: text;
+   difficulty: nat;
+   expiresAt: nat64;
+   issuedAt: nat64;
+   previousHash: text;
+   seed: blob;
+ };
+type MinerStatus = 
+ variant {
+   Active;
+   Inactive;
+   Suspended;
+ };
+type MinerRegistration = 
+ record {
+   blocksFound: nat;
+   currentStake: nat;
+   minerCanisterId: principal;
+   miningTier: MiningTier;
+   ownerPrincipal: principal;
+   registeredAt: int;
+   status: MinerStatus;
+   totalRewards: nat;
+ };
+type BlockReward = 
+ record {
+   blockHeight: nat;
+   difficulty: nat;
+   minerCanister: principal;
+   minerPrincipal: principal;
+   reward: nat;
+   timestamp: int;
+ };
+service : {
+  adminAddController: (canisterId: principal) -> (Result_2);
+  adminCreateMiner: (recipient: principal) -> (Result_7);
+  adminGetAllTickets: (statusFilter: opt TicketStatus) -> (Result_10);
+  adminInstallWasm: (canisterId: principal, owner: principal) -> (Result_2);
+  adminRespondTicket: (ticketId: text, response: text) -> (Result_1);
+  adminTransferICP: (to: principal, amount: nat, memo: text) -> (Result_9);
+  getMCCBalance: () -> (nat);
+  getMCCCycles: () -> (nat) query;
+  getMCCPrincipal: () -> (principal) query;
+  getMinerCount: (owner: principal) -> (nat) query;
+  getMinerInfo: (minerCanisterId: principal) -> (opt MinerRegistration) query;
+  getMinersByOwner: (owner: principal) -> (vec MinerRegistration) query;
+  getMyTickets: () -> (vec SupportTicket) query;
+  getNetworkStats: () -> (NetworkStats) query;
+  getPurchaseQuote: () -> (Result_8) query;
+  getRecentBlocks: (limit: nat) -> (vec BlockReward) query;
+  purchaseMiner: (icpTxBlockIndex: nat) -> (Result_7);
+  refreshXdrRate: () -> (Result_6);
+  registerMiner: (minerCanisterId: principal) -> (Result_5);
+  requestChallenge: (minerCanisterId: principal) -> (Result_4);
+  setDifficulty: (newDifficulty: nat) -> (Result_1);
+  setMinerWasm: (wasm: blob) -> (Result_1);
+  submitProof: (proof: ProofOfWork) -> (Result_3);
+  submitTicket: (subject: text, body: text) -> (Result_2);
+  suspendMiner: (minerCanisterId: principal) -> (Result_1);
+  topUpMiner: (icpTxBlockIndex: nat, minerCanisterId: principal,
+   expectedAmount: nat) -> (Result);
+}

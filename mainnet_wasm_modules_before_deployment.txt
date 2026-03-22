@@ -1,0 +1,39 @@
+=== CURRENT MAINNET WASM MODULE IDs (Before Deployment) ===
+Date: October 15, 2025
+
+1.  PolyArt:                      0x2a8cc909befc2b312e9a5605c6f15ba0c97d6201b0a5bc78956e926e07baf214
+2.  Zenlaunch:                    0x3d419451846aabc2de5b71bc1c801c3400b52e746c39f7ee6beb17e513e25c17
+3.  Zenswap:                      0x1e649136fae53468e39b6663f375e59ed6a82a0f80fd200073d36a344735425c
+4.  ai_canister:                  0x9ae2bfb0c464eab14614f8d23b0cbc533ed271102c94964aad1a970c1ad78ff6
+5.  analytics_canister:           0xf4d7d1fdd1fcf3f0fe106353d69806e796d7481b54abf9eccbaa968e09501b1d
+6.  ckbtc_ledger:                 0xc0ff660376c3e17d5c49554a31c937fe55dd385848f7ad0d61e3ac86e5d730cf
+7.  ckdoge_ledger:                None (No WASM module deployed)
+8.  cketh_ledger:                 0x17e48d651aa77876ff4621cee7d4d1739f81a2187ab19b00d68052c027f8d4ba
+9.  ckltc_ledger:                 None (No WASM module deployed)
+10. cksol_ledger:                 0x505376999c1bc439d893cf005addba65d5184726fb8d47e22d9bfe06e729289f
+11. ckusdc_ledger:                0x18de6d1d862dbb43db9d8d3ce6897d2cd3497f66bf615645fcfd1e7c20cb171a
+12. crosschain_indexer_canister:  0xec09ed47648892106f7bba6b09e06b129847b39eb0329d6524138c2c75be599f
+13. dognx_mining_ledger:          None (No WASM module deployed)
+14. funnai_token_canister:        0x71687e48eeac8b1274eede8d6c08649fd6ba0105c05a8d448adbaf541e7b5f1a
+15. jackpot_nest:                 0x2c8c1a4b3dd2a6ea750853f2225b63c646b12593c88413f026eb17889db760a0
+16. ltcnx_mining_ledger:          None (No WASM module deployed)
+17. poly_frontend_canister:       0xf1036e852d2d27418d7b667a9783a38ba84271f5d9730380f1f20b1494d1da82
+18. poly_token_canister:          0xf51a4b767d8c571e3de8e2c8b206aacf6370f8726f934fb9778b2f9bf324dc4c
+19. poly_wallet_canister:         0x336af550cf78d71f02206bb863391bfbb63e505fb6e5b331bfcb3fa6b376755a
+20. polyflow:                     0x250eae4d87effe2baf1a7b63ea75146a03ff3dfd5100fcd085390b2c8e0f3ecb
+21. polyglot_bitcoin_canister:    0x008e2e403c09043a78590dc498a93fcc2466ff7050556ef9b9a388bfe93a39a4
+22. token_indexer_canister:       0xb3941a98debe4355cbeaea6a0da479b532666352c856cac3ba6da7f43ee9815c
+23. website_builder_canister:     0x0178ec857eb2c5d74d931ee14265722e416ccfe9ef05f0ead451e88a93753464
+24. wisemangovern_canister:       0x4844da9c7257bc3ab8b2baf0af84e351e4959649e3f8365b5423521a26344bcc
+25. zenslots:                     0x23cbf71379915b6b4bd410fd3655b4b12923a0cfb65212e3632adfd460698f24
+
+=== NOTES ===
+- 4 canisters have "None" for Module hash (ckdoge_ledger, ckltc_ledger, dognx_mining_ledger, ltcnx_mining_ledger)
+- These may be newer canisters or have different deployment status
+- After deployment with builder_v2, all WASM module IDs should change to new values
+- Save this file to compare against post-deployment hashes
+
+=== KEY CANISTERS TO WATCH ===
+- PolyArt (Domain system): 0x2a8cc909befc2b312e9a5605c6f15ba0c97d6201b0a5bc78956e926e07baf214
+- Zenswap (DEX): 0x1e649136fae53468e39b6663f375e59ed6a82a0f80fd200073d36a344735425c
+- website_builder_canister: 0x0178ec857eb2c5d74d931ee14265722e416ccfe9ef05f0ead451e88a93753464

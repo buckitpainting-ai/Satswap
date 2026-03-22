@@ -2,7 +2,6 @@
 // The Ultimate Cross-Chain NFT Experience with AI-Powered Discovery
 // Date: September 15, 2025
 
-console.log('🚀 Loading Revolutionary NFT Marketplace V2...');
 
 // ================================
 // GLOBAL STATE MANAGEMENT
@@ -57,7 +56,6 @@ const MarketplaceState = {
 // INITIALIZATION
 // ================================
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('🎯 Marketplace V2 Initialized');
     initializeMarketplace();
     loadFeaturedCollections();
     setupEventListeners();
@@ -65,7 +63,6 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 function initializeMarketplace() {
-    console.log('🏗️ Initializing Revolutionary Marketplace...');
     
     // Load real collection data
     loadCanisterCreatures();
@@ -77,14 +74,12 @@ function initializeMarketplace() {
     // Setup ZenSwap integration
     initializeZenSwap();
     
-    console.log('✅ Marketplace initialization complete');
 }
 
 // ================================
 // REAL COLLECTION DATA LOADING
 // ================================
 async function loadCanisterCreatures() {
-    console.log('🐂🐻 Loading Real CanisterCreatures Collection...');
     
     try {
         // Load first 50 creatures for display (from 500 total)
@@ -122,13 +117,11 @@ async function loadCanisterCreatures() {
                 creaturesData.push(creature);
                 
             } catch (error) {
-                console.log(`⚠️ Could not load creature ${i}, using fallback data`);
                 creaturesData.push(generateFallbackCreature(i));
             }
         }
         
         MarketplaceState.canisterCreatures = creaturesData;
-        console.log(`✅ Loaded ${creaturesData.length} CanisterCreatures`);
         
     } catch (error) {
         console.error('❌ Error loading CanisterCreatures:', error);
@@ -138,7 +131,6 @@ async function loadCanisterCreatures() {
 }
 
 async function loadNexusOrdinals() {
-    console.log('🦜🧙 Loading Real NEXUS Ordinals Collection...');
     
     try {
         const nexusData = [];
@@ -192,13 +184,11 @@ async function loadNexusOrdinals() {
                 nexusData.push(nexusNFT);
                 
             } catch (error) {
-                console.log(`⚠️ Could not load ${nexus.id}, using fallback data`);
                 nexusData.push(generateFallbackNexus(nexus));
             }
         }
         
         MarketplaceState.nexusOrdinals = nexusData;
-        console.log(`✅ Loaded ${nexusData.length} NEXUS Ordinals`);
         
     } catch (error) {
         console.error('❌ Error loading NEXUS Ordinals:', error);
@@ -216,7 +206,6 @@ async function performAISearch() {
         return;
     }
     
-    console.log(`🤖 AI Search: "${query}"`);
     showAISearchLoading();
     
     try {
@@ -293,7 +282,6 @@ function calculateRelevance(nft, query) {
 }
 
 async function performAISuggestion(type) {
-    console.log(`🤖 AI Suggestion: ${type}`);
     showAISearchLoading();
     
     let results = [];
@@ -327,7 +315,6 @@ async function performAISuggestion(type) {
 // COLLECTION VIEWING
 // ================================
 function viewCollection(collectionType) {
-    console.log(`🎨 Viewing Collection: ${collectionType}`);
     
     const collectionGrid = document.getElementById('collectionGrid');
     collectionGrid.style.display = 'grid';
@@ -365,7 +352,6 @@ function viewCollection(collectionType) {
 // UNIVERSAL TRADING FLOOR
 // ================================
 async function loadChainNFTs(blockchain) {
-    console.log(`🌐 Loading ${blockchain} NFTs...`);
     
     const tradingGrid = document.getElementById('universalTradingGrid');
     tradingGrid.innerHTML = '<div class="loading-state" style="grid-column: 1 / -1; text-align: center; padding: 4rem;"><div style="font-size: 3rem;">⏳</div><h3>Loading NFTs from ' + blockchain + '...</h3></div>';
@@ -442,7 +428,6 @@ async function listSingleNFT() {
         return;
     }
     
-    console.log('📝 Listing Single NFT:', { blockchain, contractAddress, tokenId, price, priceToken });
     
     try {
         // Verify NFT ownership (simulate)
@@ -495,7 +480,6 @@ async function listCollection() {
         return;
     }
     
-    console.log('🎨 Listing Collection:', { blockchain, contractAddress, collectionName, floorPrice, pricingStrategy });
     
     try {
         // Verify collection ownership
@@ -543,7 +527,6 @@ async function processBulkListing() {
     }
     
     const file = fileInput.files[0];
-    console.log('📁 Processing Bulk Listing:', file.name);
     
     try {
         const fileContent = await readFileContent(file);
@@ -588,7 +571,6 @@ async function processBulkListing() {
 // WALLET CONNECTION
 // ================================
 async function connectWallet() {
-    console.log('🔗 Connecting Wallet...');
     
     try {
         // Show wallet selection modal
@@ -692,7 +674,6 @@ function closeWalletModal() {
 
 // Connect specific wallet type
 async function connectSpecificWallet(walletType) {
-    console.log(`🔗 Connecting ${walletType} wallet...`);
     
     try {
         // Update button to show connecting state
@@ -745,7 +726,6 @@ async function connectSpecificWallet(walletType) {
                 address: MarketplaceState.connectedWallet
             });
             
-            console.log('✅ Wallet Connected:', connection);
         }
         
     } catch (error) {
@@ -766,7 +746,7 @@ async function connectSpecificWallet(walletType) {
 async function connectInternetIdentity() {
     try {
         // Import Internet Identity library
-        const authClient = await import('https://unpkg.com/@dfinity/auth-client@latest/lib/esm/index.js')
+        const authClient = ({ AuthClient: window.AuthClient })
             .then(module => module.AuthClient.create());
         
         return new Promise((resolve, reject) => {
@@ -882,16 +862,13 @@ async function connectPhantom() {
 // ZENSWAP DEX INTEGRATION
 // ================================
 function initializeZenSwap() {
-    console.log('💱 Initializing ZenSwap DEX Integration...');
     
     // Setup ZenSwap for cross-chain payments
     MarketplaceState.zenSwapReady = true;
     
-    console.log('✅ ZenSwap Integration Ready');
 }
 
 async function purchaseWithZenSwap(nft, paymentToken) {
-    console.log(`💱 ZenSwap Purchase: ${nft.name} with ${paymentToken}`);
     
     try {
         // Calculate conversion
@@ -1194,7 +1171,6 @@ function generateFallbackNexus(nexus) {
 // LOAD FEATURED COLLECTIONS
 // ================================
 function loadFeaturedCollections() {
-    console.log('🎨 Loading Featured Collections...');
     // Collections are loaded via viewCollection() when user clicks
 }
 
@@ -1209,18 +1185,15 @@ function setupEventListeners() {
         }
     });
     
-    console.log('👂 Event listeners initialized');
 }
 
 // ================================
 // PLACEHOLDER FUNCTIONS
 // ================================
 function initializeAI() {
-    console.log('🤖 AI Systems Online');
 }
 
 function purchaseNFT(nftId) {
-    console.log(`💰 Purchasing NFT: ${nftId}`);
     alert('Purchase functionality will be connected to ZenSwap DEX');
 }
 
@@ -1356,7 +1329,7 @@ const ICP_CANISTER_CONFIG = {
 // Initialize IC agent for canister calls
 async function initializeICAgent() {
     if (!ICP_CANISTER_CONFIG.agent) {
-        const { HttpAgent } = await import('https://unpkg.com/@dfinity/agent@latest/lib/esm/index.js');
+        const { HttpAgent } = ({ Actor: window.ic.Actor, HttpAgent: window.ic.HttpAgent });
         ICP_CANISTER_CONFIG.agent = new HttpAgent({ 
             host: ICP_CANISTER_CONFIG.host 
         });
@@ -1370,7 +1343,6 @@ async function initializeICAgent() {
 // Real NEXUS Ordinals minting function
 async function mintNexusOrdinal(ordinalId, blockchain, character) {
     try {
-        console.log(`🎯 Starting real mint for ${ordinalId} (${character} on ${blockchain})`);
         
         const button = event.target;
         const originalText = button.textContent;
@@ -1384,8 +1356,8 @@ async function mintNexusOrdinal(ordinalId, blockchain, character) {
         const agent = await initializeICAgent();
         
         // Create actor for NEXUS canister
-        const { Actor, HttpAgent } = await import('https://unpkg.com/@dfinity/agent@latest/lib/esm/index.js');
-        const { Principal } = await import('https://unpkg.com/@dfinity/principal@latest/lib/esm/index.js');
+        const { Actor, HttpAgent } = ({ Actor: window.ic.Actor, HttpAgent: window.ic.HttpAgent });
+        const { Principal } = ({ Principal: window.ic.Principal });
         
         // NEXUS Ordinals canister interface
         const nexusInterface = {
@@ -1452,7 +1424,6 @@ async function mintNexusOrdinal(ordinalId, blockchain, character) {
 // Real CanisterCreatures minting function
 async function mintCanisterCreature(creatureId) {
     try {
-        console.log(`🎯 Starting real mint for CanisterCreature ${creatureId}`);
         
         const button = event.target;
         const originalText = button.textContent;
@@ -1466,7 +1437,7 @@ async function mintCanisterCreature(creatureId) {
         const agent = await initializeICAgent();
         
         // Create actor for CanisterCreatures canister
-        const { Actor } = await import('https://unpkg.com/@dfinity/agent@latest/lib/esm/index.js');
+        const { Actor } = ({ Actor: window.ic.Actor, HttpAgent: window.ic.HttpAgent });
         
         // CanisterCreatures canister interface
         const creaturesInterface = {
@@ -1538,7 +1509,7 @@ async function getCurrentUserPrincipal() {
         // Try to get from connected wallet
         if (MarketplaceState.connectedWallet) {
             // Convert wallet address to Principal if needed
-            const { Principal } = await import('https://unpkg.com/@dfinity/principal@latest/lib/esm/index.js');
+            const { Principal } = ({ Principal: window.ic.Principal });
             return Principal.fromText(MarketplaceState.connectedWallet);
         }
         
@@ -1638,4 +1609,3 @@ function showErrorNotification(message) {
     }, 5000);
 }
 
-console.log('✅ Revolutionary NFT Marketplace V2 Logic with Real ICP Minting Loaded Successfully');

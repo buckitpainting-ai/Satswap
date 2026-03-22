@@ -5,6 +5,9 @@ import Navbar from './components/Navbar';
 import Dashboard from './pages/Dashboard';
 import CrossChainLiquidityDashboard from './components/CrossChainLiquidityDashboard';
 import AnomalyVisualization from './pages/AnomalyVisualization';
+import CCDashboard from './pages/CCDashboard';
+import MarketplacePage from './pages/Marketplace';
+import MyNFTsPage from './pages/MyNFTs';
 
 function App() {
   return (
@@ -15,7 +18,9 @@ function App() {
           <Route path="/" element={<Dashboard />} />
           <Route path="/liquidity" element={<CrossChainLiquidityDashboard />} />
           <Route path="/anomalies" element={<AnomalyVisualization />} />
-          {/* Add more routes as needed */}
+          <Route path="/cc" element={<CCDashboard />} />
+          <Route path="/cc/marketplace" element={<MarketplacePage />} />
+          <Route path="/cc/my-nfts" element={<MyNFTsPage />} />
         </Routes>
       </Container>
     </Box>

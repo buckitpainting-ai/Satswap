@@ -1,0 +1,84 @@
+{
+  "name": "CanisterBull Gen2 #652",
+  "description": "A second-generation bull holding a SOL canister. Part of the authentic 994-piece CanisterCreatures Gen2 Bitcoin Ordinal collection on Polyglot.fi",
+  "image": "ordinal-1206.png",
+  "generation": 2,
+  "attributes": [
+    {
+      "trait_type": "Generation",
+      "value": "Gen2"
+    },
+    {
+      "trait_type": "Creature",
+      "value": "Bull"
+    },
+    {
+      "trait_type": "Color",
+      "value": "Chocolate"
+    },
+    {
+      "trait_type": "Outfit",
+      "value": "Wizard"
+    },
+    {
+      "trait_type": "Stance",
+      "value": "Flexing"
+    },
+    {
+      "trait_type": "Canister Token",
+      "value": "SOL"
+    },
+    {
+      "trait_type": "Background",
+      "value": "BullMarket"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Rare"
+    },
+    {
+      "trait_type": "Aura",
+      "value": "Dark"
+    },
+    {
+      "trait_type": "Eyes",
+      "value": "Normal"
+    },
+    {
+      "trait_type": "Accessory",
+      "value": "Diamond Hands"
+    },
+    {
+      "trait_type": "Market Mood",
+      "value": "Degen"
+    },
+    {
+      "trait_type": "Chain Affinity",
+      "value": "BNB"
+    },
+    {
+      "trait_type": "Special Ability",
+      "value": "Bridging"
+    },
+    {
+      "trait_type": "Chaos Level",
+      "value": "High"
+    },
+    {
+      "trait_type": "Power Level",
+      "value": 48
+    },
+    {
+      "trait_type": "Psychedelic Level",
+      "value": 5
+    }
+  ],
+  "ordinal_number": 1206,
+  "gen2_sequence": 652,
+  "collection": "CanisterCreatures Gen2",
+  "artist": "Polyglot.fi Original",
+  "royalty_percentage": 5.0,
+  "blockchain": "Bitcoin Ordinals",
+  "minted": false,
+  "inscription_ready": true
+}

@@ -1,0 +1,84 @@
+{
+  "name": "CanisterBear Gen2 #041",
+  "description": "A second-generation bear holding a ckETH canister. Part of the authentic 994-piece CanisterCreatures Gen2 Bitcoin Ordinal collection on Polyglot.fi",
+  "image": "ordinal-0595.png",
+  "generation": 2,
+  "attributes": [
+    {
+      "trait_type": "Generation",
+      "value": "Gen2"
+    },
+    {
+      "trait_type": "Creature",
+      "value": "Bear"
+    },
+    {
+      "trait_type": "Color",
+      "value": "Vanilla"
+    },
+    {
+      "trait_type": "Outfit",
+      "value": "Trader"
+    },
+    {
+      "trait_type": "Stance",
+      "value": "Thinking"
+    },
+    {
+      "trait_type": "Canister Token",
+      "value": "ckETH"
+    },
+    {
+      "trait_type": "Background",
+      "value": "Galaxy"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Common"
+    },
+    {
+      "trait_type": "Aura",
+      "value": "Void"
+    },
+    {
+      "trait_type": "Eyes",
+      "value": "Based"
+    },
+    {
+      "trait_type": "Accessory",
+      "value": "Moon Boots"
+    },
+    {
+      "trait_type": "Market Mood",
+      "value": "FUD"
+    },
+    {
+      "trait_type": "Chain Affinity",
+      "value": "Solana"
+    },
+    {
+      "trait_type": "Special Ability",
+      "value": "Yield Farming"
+    },
+    {
+      "trait_type": "Chaos Level",
+      "value": "High"
+    },
+    {
+      "trait_type": "Power Level",
+      "value": 11
+    },
+    {
+      "trait_type": "Psychedelic Level",
+      "value": 10
+    }
+  ],
+  "ordinal_number": 595,
+  "gen2_sequence": 41,
+  "collection": "CanisterCreatures Gen2",
+  "artist": "Polyglot.fi Original",
+  "royalty_percentage": 5.0,
+  "blockchain": "Bitcoin Ordinals",
+  "minted": false,
+  "inscription_ready": true
+}

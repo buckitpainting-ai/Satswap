@@ -79,6 +79,7 @@ type StakingRewards__949790698 =
 type UtilityAccess__472635024 =
   {access_level : Text; enabled : Bool; feature_name : Text};
 actor {
+  stable _adminPrincipal : Principal;
   stable crossChainOrchestrator :
     actor {
       calculateCrossChainFees : shared (Text, Text, Nat) -> async Float;

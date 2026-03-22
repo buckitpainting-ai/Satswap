@@ -57,7 +57,6 @@ class GamingRevenueOptimizer {
         this.startRevenueTracking();
         this.optimizeGameParameters();
         this.setupDynamicPricing();
-        console.log('💰 Gaming Revenue Optimization System initialized');
     }
 
     startRevenueTracking() {
@@ -107,7 +106,6 @@ class GamingRevenueOptimizer {
             this.nftRevenueSharing.totalShared += profit * this.nftRevenueSharing.monthlyBudget;
         }
 
-        console.log(`📊 ${gameType}: Bet ${betAmount} | Profit ${profit.toFixed(4)} | Volume ${game.volume.toFixed(2)}`);
     }
 
     recordTournamentEntry(buyIn, playerCount) {
@@ -117,7 +115,6 @@ class GamingRevenueOptimizer {
         this.tournamentRevenue.totalCollected += totalFees;
         this.tournamentRevenue.monthlyTournaments++;
 
-        console.log(`🏆 Tournament: ${playerCount} players, ${totalFees.toFixed(4)} ckBTC fees collected`);
     }
 
     calculateHourlyMetrics() {
@@ -132,7 +129,6 @@ class GamingRevenueOptimizer {
             timestamp: new Date().toISOString()
         };
 
-        console.log('⏰ Hourly Metrics:', hourlyRevenue);
         return hourlyRevenue;
     }
 
@@ -150,7 +146,6 @@ class GamingRevenueOptimizer {
             }
         });
 
-        console.log('⚙️ Game parameters optimized for current volume');
     }
 
     setupDynamicPricing() {
@@ -161,7 +156,6 @@ class GamingRevenueOptimizer {
         this.dynamicTournamentPrice = basePrice * demandMultiplier;
         
         // Adjust VIP thresholds based on player distribution
-        console.log(`🎯 Dynamic pricing updated: Tournament buy-in ${this.dynamicTournamentPrice.toFixed(2)} ckBTC`);
     }
 
     adjustDynamicParameters() {
@@ -182,7 +176,6 @@ class GamingRevenueOptimizer {
         const winner = this.selectJackpotWinner();
         const winAmount = this.jackpotPool.current * 0.8; // 80% to winner, 20% seeds next jackpot
         
-        console.log(`🎰 JACKPOT WON! ${winner} wins ${winAmount.toFixed(4)} ckBTC!`);
         
         // Reset jackpot with seed money
         this.jackpotPool.current = this.jackpotPool.current * 0.2;
@@ -190,7 +183,6 @@ class GamingRevenueOptimizer {
         
         // This is a major loss for the house, but drives engagement
         const totalLoss = winAmount;
-        console.log(`💸 House loss: ${totalLoss.toFixed(4)} ckBTC (jackpot payout)`);
     }
 
     selectJackpotWinner() {
@@ -252,7 +244,6 @@ class GamingRevenueOptimizer {
             }
         };
 
-        console.log('📈 Daily Revenue Report:', report);
         
         // In production, send to analytics dashboard
         return report;
@@ -263,7 +254,6 @@ class GamingRevenueOptimizer {
         const bestPerformingGame = Object.entries(this.revenueStreams)
             .sort((a, b) => b[1].profit - a[1].profit)[0][0];
             
-        console.log(`🎯 Tomorrow's focus: Promote ${bestPerformingGame} (highest profit game)`);
         
         // Adjust promotional bonuses
         this.promotionalBonuses = {
@@ -284,7 +274,6 @@ class GamingRevenueOptimizer {
             total: (dailyAvg + tournamentDaily - (dailyAvg * this.nftRevenueSharing.monthlyBudget) - 2.0) * days
         };
         
-        console.log(`📊 ${days}-day revenue projection:`, projectedRevenue);
         return projectedRevenue;
     }
 
@@ -295,7 +284,6 @@ class GamingRevenueOptimizer {
         const annualNFTValue = nftRevenueShare * 12;
         
         // This justifies the high NFT prices from the pricing system
-        console.log(`💎 NFT Annual Value from Gaming: ${annualNFTValue.toFixed(0)} ckBTC`);
         return annualNFTValue;
     }
 
@@ -317,7 +305,6 @@ class GamingRevenueOptimizer {
 document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
         window.gamingRevenueOptimizer = new GamingRevenueOptimizer();
-        console.log('💰 Gaming Revenue Optimization loaded!');
         
         // Example usage - track some sample activity
         const optimizer = window.gamingRevenueOptimizer;

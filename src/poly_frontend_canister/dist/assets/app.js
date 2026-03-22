@@ -52,8 +52,6 @@
   }
   // =====================================================================
 
-  console.log('🔥 NEW APP.JS LOADED - HORIZONTAL SCROLL VERSION 🔥');
-  console.log('📍 If you see old canister requests, there is cache interference');
 
   // Catch any errors and log them
   window.addEventListener('error', (e) => {
@@ -74,20 +72,36 @@
     wisemangovern: 'xk2xe-oqaaa-aaaao-a4owq-cai',
     poly_wallet: 'ftjci-eaaaa-aaaan-qz5ya-cai',
     analytics: 'gr47x-uqaaa-aaaan-qz5ta-cai',
-    ai_canister: 'gj8k3-haaaa-aaaan-qz5ra-cai', // PolyglotAI - Main AI processing hub
+    ai_canister: 'sjfbb-7iaaa-aaaan-qz6hq-cai', // PolyglotAI - Main AI processing hub (corrected ID)
+    polyglot_bitcoin_canister: 'qb76e-niaaa-aaaan-qz6lq-cai', // Bitcoin Layer 2 Protocol
+    cc_chain_fusion: 'ohphf-rqaaa-aaaan-q5avq-cai',           // Chain Fusion — native BTC wallet
     crosschain_indexer: 'hsqwr-aiaaa-aaaan-qz5vq-cai',
     token_indexer: 'fuie4-jyaaa-aaaan-qz5yq-cai',
     ckbtc_ledger: 'gw5zd-ziaaa-aaaan-qz5tq-cai',
     cketh_ledger: 'h3t5n-waaaa-aaaan-qz5ua-cai',
     ckusdc_ledger: 'hvrqf-nqaaa-aaaan-qz5va-cai',
     cksol_ledger: 'h4s3z-3yaaa-aaaan-qz5uq-cai',
-    funnai_token: 'hhxh4-baaaa-aaaan-qz5wa-cai',
+    ckdoge_ledger: '7a67z-jqaaa-aaaan-qz7na-cai', // Chain-Key Dogecoin - First ckDOGE!
+    dognx_mining_ledger: '7h7zn-eiaaa-aaaan-qz7nq-cai', // Revolutionary DOGNX Mining+Ledger!
+    ckltc_ledger: '7syia-faaaa-aaaan-qz7oa-cai', // Chain-Key Litecoin - Lightning Fast!
+    ltcnx_mining_ledger: '7vzou-iyaaa-aaaan-qz7oq-cai', // Revolutionary LTCNX Lightning Mining+Ledger!
+    dns_resolver: 'hhxh4-baaaa-aaaan-qz5wa-cai',
     poly_frontend: 'houma-xiaaa-aaaan-qz5xq-cai'
   };
 
-  // Global state for canister actors
+  // Global state for canister actors (also exposed as window.polyActors for service layer)
   let actors = {};
   let agent = null;
+  // Expose actors globally so walletService.js & other services can access them
+  Object.defineProperty(window, 'polyActors', {
+    get: function() { return actors; },
+    configurable: true
+  });
+  // Also expose on global for legacy service code that uses global.actors
+  if (typeof global !== 'undefined') {
+    try { Object.defineProperty(global, 'actors', { get: () => actors, configurable: true }); } catch(_) {}
+  }
+  window.actors = actors;
 
   // Wallet Modal Functions - Make them global
   window.closeWalletModal = function() {
@@ -122,12 +136,17 @@
         actors.ckbtcLedger = await createActor(agent, CANISTERS.ckbtc_ledger);
         actors.ckethLedger = await createActor(agent, CANISTERS.cketh_ledger);
         actors.ckusdcLedger = await createActor(agent, CANISTERS.ckusdc_ledger);
+        actors.ckdogeLedger = await createActor(agent, CANISTERS.ckdoge_ledger);
+        actors.ckltcLedger = await createActor(agent, CANISTERS.ckltc_ledger);
+        actors.dognxMiningLedger = await createActor(agent, CANISTERS.dognx_mining_ledger);
+        actors.ltcnxMiningLedger = await createActor(agent, CANISTERS.ltcnx_mining_ledger);
         actors.zenswap = await createActor(agent, CANISTERS.zenswap);
         actors.zenlaunch = await createActor(agent, CANISTERS.zenlaunch);
-        actors.aiCanister = await createActor(agent, CANISTERS.ai_canister);
+        actors.ai_canister = await createActor(agent, CANISTERS.ai_canister);
+        actors.polyglot_bitcoin_canister = await createActor(agent, CANISTERS.polyglot_bitcoin_canister);
+        actors.ccChainFusion = await createActor(agent, CANISTERS.cc_chain_fusion);
         actors.polyWallet = await createActor(agent, CANISTERS.poly_wallet);
         
-        console.log('✅ Canister actors initialized including ZenSwap, ZenLaunch & PolyglotAI');
         return true;
       }
     } catch (error) {
@@ -136,18 +155,60 @@
     }
   }
 
-  // Create actor helper (simplified for now - would use proper IDL in production)
-  async function createActor(agent, canisterId) {
-    // Simplified actor creation - in production you'd import proper IDL
-    return {
-      canisterId,
-      agent,
-      call: async (method, args = []) => {
-        console.log(`📞 Calling ${canisterId}.${method}`, args);
-        // This would be actual canister call in production
-        return { ok: true, method, args, canisterId };
+  // Create actor helper — uses real IDL from canister-idl.js
+  async function createActor(agentInstance, canisterId) {
+    const registry = window.CANISTER_IDL && window.CANISTER_IDL.registry;
+    const idlFactory = registry && registry[canisterId];
+    if (!idlFactory) {
+      console.warn(`[Polyglot] No IDL factory for canister ${canisterId}. Actor will be limited.`);
+      return { canisterId, call: async () => { throw new Error('No IDL for ' + canisterId); } };
+    }
+    try {
+      // Resolve Actor constructor from available sources
+      const ActorClass = (window.ic && window.ic.plug && window.ic.plug.createActor)
+        ? null  // Plug provides its own createActor
+        : (window.ic && window.ic.agent && window.ic.agent.Actor)
+          ? window.ic.agent.Actor
+          : null;
+
+      let realActor;
+      if (state.walletType === 'plug' && window.ic && window.ic.plug) {
+        // Use Plug wallet's built-in actor creation
+        realActor = await window.ic.plug.createActor({
+          canisterId: canisterId,
+          interfaceFactory: idlFactory
+        });
+      } else if (ActorClass) {
+        realActor = ActorClass.createActor(idlFactory, {
+          agent: agentInstance,
+          canisterId: canisterId
+        });
+      } else {
+        console.warn(`[Polyglot] No Actor class available. Load @dfinity/agent or connect Plug wallet.`);
+        return { canisterId, call: async () => { throw new Error('Agent not loaded'); } };
       }
-    };
+
+      // Return wrapper that supports both .call('method', [args]) and direct .method() patterns
+      const proxy = new Proxy(realActor, {
+        get(target, prop) {
+          if (prop === 'canisterId') return canisterId;
+          if (prop === 'call') {
+            return async (method, args) => {
+              args = args || [];
+              if (typeof target[method] !== 'function') {
+                throw new Error(`Method '${method}' not found on canister ${canisterId}`);
+              }
+              return await target[method](...args);
+            };
+          }
+          return target[prop];
+        }
+      });
+      return proxy;
+    } catch (err) {
+      console.error(`[Polyglot] Failed to create actor for ${canisterId}:`, err);
+      return { canisterId, call: async () => { throw err; } };
+    }
   }
 
   // ========== GLOBAL STATE ==========
@@ -189,8 +250,8 @@
           host: 'https://ic0.app'
         });
 
-        // In development, fetch root key
-        if (process.env.NODE_ENV !== 'production') {
+        // Only fetch root key on local replica (never on mainnet)
+        if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
           await agent.fetchRootKey();
         }
       }
@@ -212,11 +273,9 @@
 
   async function selectWallet(walletType) {
     try {
-      console.log(`Connecting to ${walletType} wallet...`);
       
       // Wait for services to be ready
       if (!window.WalletService) {
-        console.log('WalletService not ready, waiting...');
         await waitForServices();
       }
 
@@ -239,7 +298,6 @@
         await initializeActors();
         await updateBalance();
         
-        console.log(`✅ Successfully connected with ${walletType}`);
       } else {
         alert(`Failed to connect with ${walletType}: ${result.error}`);
       }
@@ -273,11 +331,9 @@
         return;
       }
       
-      console.log('🔄 Updating wallet balances...');
       
       // Get real balances from WalletService
       const balances = await window.WalletService.getBalances();
-      console.log('✅ Retrieved balances:', balances);
       
       // Update POLY balance in state
       state.balance = balances.POLY ? balances.POLY.toFixed(3) : '0.000';
@@ -288,7 +344,6 @@
       // Update UI
       updateWalletUI();
       
-      console.log(`✅ Balance updated: ${state.balance} POLY`);
       
     } catch (error) {
       console.error('Failed to fetch balance:', error);
@@ -301,7 +356,6 @@
     if (window.MarketplaceLogic && (location.pathname.endsWith('marketplace.html') || document.querySelector('.marketplace-page'))) {
       return window.MarketplaceLogic.loadNFTs();
     }
-    console.log('ℹ️ loadNFTs called outside marketplace context – no action');
   }
 
   // Generate sample NFTs for user listings marketplace (multichain)
@@ -567,7 +621,6 @@
 
     // Load page-specific data
     if (pageId === 'nft-marketplace') {
-      console.log('🎨 Navigating to NFT Marketplace - Loading CanisterCreatures...');
   await loadNFTs();
     }
   }
@@ -579,12 +632,15 @@
     if (!state.connected || !actors.polyart) return;
 
     try {
-      const userCreatures = await actors.polyart.call('getUserCanisterCreatures', [
-        state.principal.toString()
-      ]);
+      // Fetch all creatures and filter by current user's principal
+      const allCreatures = await actors.polyart.call('getAllCanisterCreatures', []);
+      const userPrincipal = state.principal.toString();
+      const userCreatures = Array.isArray(allCreatures)
+        ? allCreatures.filter(([_, c]) => c.owner && c.owner.toString() === userPrincipal).map(([_, c]) => c)
+        : [];
 
-      if (userCreatures?.ok && userCreatures.creatures) {
-        state.userCanisterCreatures = userCreatures.creatures;
+      if (userCreatures.length > 0) {
+        state.userCanisterCreatures = userCreatures;
         
         // Calculate user's best trading discount
         let bestDiscount = 0;
@@ -595,7 +651,6 @@
         });
         
         state.tradingFeeDiscount = bestDiscount;
-        console.log(`🎉 User owns ${userCreatures.creatures.length} CanisterCreatures with ${bestDiscount}% trading discount`);
         
         // Update price calculator to show discount
         updatePriceCalculator();
@@ -684,18 +739,13 @@
 
   // ========== INITIALIZATION ==========
   async function init() {
-    console.log('🚀 Polyglot.fi NFT Marketplace - Initializing...');
-    console.log('🔧 Using LOCAL sample data (not fetching from IC)');
     
     await initializeAgent();
     
     // Initialize Security Systems
-    console.log('🛡️ Initializing security systems...');
     if (window.securityMonitor) {
-      console.log('✅ Security Monitor loaded');
     }
     if (window.governanceController) {
-      console.log('✅ Governance Controller loaded');
     }
     
     setupEventListeners();
@@ -729,13 +779,10 @@
     initSampleData();
     renderUserListings();
 
-    console.log('✅ Polyglot.fi NFT Marketplace - Ready!');
-    console.log('🎯 Navigate to NFT Marketplace to see horizontal scroll');
   }
 
   // Initialize with sample multichain NFTs if none exist
   function initSampleData() {
-    console.log('🔄 Initializing sample data...');
     if (userListings.length === 0) {
       // Use the same generateSampleNFTs function for consistency
       try {
@@ -745,7 +792,6 @@
           dateAdded: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000).toISOString()
         }));
         localStorage.setItem('userListings', JSON.stringify(userListings));
-        console.log('✅ Initialized user listings with', userListings.length, 'sample NFTs across multiple rows');
       } catch (error) {
         console.error('❌ Error generating sample NFTs:', error);
         // Fallback: create minimal sample data
@@ -762,21 +808,17 @@
           }
         ];
         localStorage.setItem('userListings', JSON.stringify(userListings));
-        console.log('🔄 Used fallback sample data with', userListings.length, 'items');
       }
     }
   }
 
   // ========== NFT DETAIL MODAL ==========
   function openNFTDetail(listingId) {
-    console.log('🔍 Opening NFT detail for ID:', listingId);
-    console.log('📦 Available listings:', userListings.length);
     
     // Convert to number if it's a string
     const id = typeof listingId === 'string' ? parseInt(listingId) : listingId;
     const listing = userListings.find(l => l.id === id);
     
-    console.log('🎯 Found listing:', listing);
     
     if (!listing) {
       console.error('❌ No listing found for ID:', id);
@@ -892,7 +934,6 @@
 
   // Specialized modal for CanisterCreatures with ecosystem benefits
   function openCanisterCreatureDetail(creature) {
-    console.log('🐂🐻 Opening CanisterCreature detail:', creature.name);
     
     const priceInUSD = parseFloat(creature.price) * 25000; // Approximate BTC to USD
     const monthlyRevenue = calculateMonthlyRevenue(creature.ecosystemBenefits.revenueShareMultiplier);
@@ -1104,13 +1145,11 @@
   }
 
   function buyCanisterCreature(creatureId) {
-    console.log('💰 Buying CanisterCreature:', creatureId);
     // Integration with Bitcoin Ordinal purchase flow
     alert(`🚀 Bitcoin Ordinal purchase initiated for CanisterCreature #${creatureId}!\n\nYou'll be redirected to complete the Bitcoin transaction.`);
   }
 
   function startInscription(creatureId) {
-    console.log('₿ Starting inscription for:', creatureId);
     alert(`₿ Bitcoin Ordinal inscription process started for CanisterCreature #${creatureId}!\n\nThis will create a permanent inscription on the Bitcoin blockchain.`);
   }
 
@@ -1386,8 +1425,6 @@
       rows.push(rowNFTs);
     }
 
-    console.log(`🚀 Dynamic Row System: Created ${rows.length} rows for ${filteredListings.length} NFTs`);
-    console.log(`📊 Row distribution: ${rows.map((row, i) => `Row ${i + 1}: ${row.length} NFTs`).join(', ')}`);
 
     grid.innerHTML = rows.map((row, rowIndex) => `
       <div class="row-container">
@@ -1447,7 +1484,6 @@
         setTimeout(() => updateRowScrollArrows(index), 200);
       });
       
-      console.log(`✨ Rendered ${document.querySelectorAll('.user-listings-row').length} user listing rows with individual scroll controls`);
     }, 100);
   }
 
@@ -1705,18 +1741,30 @@
     try {
       showNotification('🔄 Creating NFT listing...', 'info');
 
-      // Call NFT marketplace canister to create listing
-      const listingResult = await actors.nftMarketplace.call('createListing', [{
-        name: formData.name,
-        description: formData.description,
-        image: formData.image,
-        price: convertToTokenDecimals(parseFloat(formData.price), formData.priceToken),
-        priceToken: formData.priceToken,
-        chain: formData.chain,
-        rarity: formData.rarity,
-        seller: state.principal.toString(),
-        attributes: gatherFormAttributes()
-      }]);
+      // Step 1: Mint the NFT on PolyArt first, then list on marketplace
+      const priceInDecimals = convertToTokenDecimals(parseFloat(formData.price), formData.priceToken);
+      let nftId;
+      try {
+        const mintResult = await actors.polyart.call('mint', [
+          state.principal,  // owner
+          state.principal,  // artist (self-listed)
+          JSON.stringify({ name: formData.name, description: formData.description, rarity: formData.rarity, chain: formData.chain }),
+          formData.image || '',
+          250  // 2.5% royalty (in basis points / 100)
+        ]);
+        if (mintResult && mintResult.ok !== undefined) {
+          nftId = typeof mintResult.ok === 'object' ? mintResult.ok : mintResult.ok;
+        } else {
+          throw new Error(mintResult?.err || 'Mint failed');
+        }
+      } catch (mintErr) {
+        showNotification('Failed to mint NFT: ' + mintErr.message, 'error');
+        return;
+      }
+      // Step 2: List on NFT Marketplace
+      const listingResult = await actors.nftMarketplace.call('listNFT', [
+        nftId, priceInDecimals
+      ]);
 
       if (listingResult.ok) {
         // Add to local state for immediate UI update
@@ -1784,7 +1832,6 @@
           listing.priceToken
         ]);
         
-        console.log(`💰 Distributed ${revenueShare} ${listing.priceToken} to CanisterCreature holders`);
       }
     } catch (error) {
       console.error('Revenue distribution error:', error);
@@ -1849,10 +1896,12 @@
 
       if (transferResult.ok) {
         // Execute purchase on marketplace
-        const purchaseResult = await actors.nftMarketplace.call('purchaseListing', [
-          listing.listingId || listing.id,
-          state.principal.toString(),
-          userDiscount
+        // Call buyNFT with listing ID (canister handles payment verification)
+        const listingId = typeof (listing.listingId || listing.id) === 'number'
+          ? (listing.listingId || listing.id)
+          : parseInt(listing.listingId || listing.id, 10);
+        const purchaseResult = await actors.nftMarketplace.call('buyNFT', [
+          listingId
         ]);
 
         if (purchaseResult.ok) {
@@ -1898,7 +1947,6 @@
           listing.priceToken
         ]);
         
-        console.log(`💰 Distributed ${revenueShare} ${listing.priceToken} to CanisterCreature holders`);
       }
     } catch (error) {
       console.error('Revenue distribution error:', error);
@@ -2012,7 +2060,6 @@
 
   // ========== MODAL FUNCTIONS ==========
   function openNftModal(nftId) {
-    console.log('Opening NFT modal for:', nftId);
     // In a real implementation, this would show an NFT details modal
     // For now, just call the existing showNFTDetails function
     if (typeof showNFTDetails === 'function') {
@@ -2023,7 +2070,6 @@
   }
 
   function closeNftModal() {
-    console.log('Closing NFT modal');
     // In a real implementation, this would hide the modal
     // For now, just log the action
     const modal = document.querySelector('.nft-modal, .modal, [id*="modal"]');
@@ -2397,7 +2443,6 @@
     }
 
     try {
-      console.log(`🚀 Minting launch CanisterCreature to ${recipientPrincipal}`);
       
       const mintResult = await actors.polyart.call('mintLaunchCanisterCreature', [{
         owner: { principal: recipientPrincipal },
@@ -2409,7 +2454,6 @@
       }]);
 
       if (mintResult.ok) {
-        console.log('✅ Launch CanisterCreature minted successfully');
         showNotification(`🎉 Launch CanisterCreature minted to ${recipientPrincipal.substring(0, 8)}...`, 'success');
         
         // Start Bitcoin inscription for the launch creature
@@ -2473,7 +2517,6 @@
     // Reset form progress
     resetFormProgress(formId);
     
-    console.log(`Selected launch type: ${launchType}`);
   };
 
   // Form navigation functions
@@ -2856,7 +2899,6 @@
 
   async function deployCrossChainToken() {
     try {
-      console.log('Deploying cross-chain token with data:', currentLaunchData);
       
       // Validate terms acceptance
       const termsAccepted = document.getElementById('crosschain-terms-agreement')?.checked;
@@ -2882,13 +2924,11 @@
         description: `${currentLaunchData.name} cross-chain token with supply of ${currentLaunchData.supply.toLocaleString()}`
       };
       
-      console.log('Launching cross-chain token with params:', params);
       
       // Use launchICToken for now, but with cross-chain parameters
       const result = await actors.zenlaunch.call('launchICToken', [params]);
       
       if (result && result.ok) {
-        console.log('✅ Cross-chain token launched successfully:', result.ok);
         showLaunchSuccess({
           type: 'Cross-Chain Token',
           name: currentLaunchData.name,
@@ -2908,7 +2948,6 @@
 
   async function deployBitcoinRune() {
     try {
-      console.log('Deploying Bitcoin Rune with data:', currentLaunchData);
       
       // Validate terms acceptance
       const termsAccepted = document.getElementById('rune-terms-agreement')?.checked;
@@ -2935,13 +2974,11 @@
         publicLaunchDelay: null
       };
       
-      console.log('Launching Bitcoin Rune with params:', params);
       
       // Call the dedicated launchBitcoinRune function
       const result = await actors.zenlaunch.call('launchBitcoinRune', [params]);
       
       if (result && result.ok) {
-        console.log('✅ Bitcoin Rune launched successfully:', result.ok);
         showLaunchSuccess({
           type: 'Bitcoin Rune',
           name: currentLaunchData.name,
@@ -2962,7 +2999,6 @@
 
   async function deployNFTCollection() {
     try {
-      console.log('Deploying NFT collection with data:', currentLaunchData);
       
       // Validate terms acceptance
       const termsAccepted = document.getElementById('nft-terms-agreement')?.checked;
@@ -2986,12 +3022,10 @@
         description: `${currentLaunchData.name} NFT Collection with ${currentLaunchData.supply} unique pieces`
       };
       
-      console.log('Launching NFT collection with params:', params);
       
       const result = await actors.zenlaunch.call('launchNFTCollection', [params]);
       
       if (result && result.ok) {
-        console.log('✅ NFT Collection launched successfully:', result.ok);
         showLaunchSuccess({
           type: 'NFT Collection',
           name: currentLaunchData.name,
@@ -3149,7 +3183,6 @@
 
   // Initialize ZenLaunch when page loads
   function initializeZenLaunch() {
-    console.log('🚀 Initializing ZenLaunch platform...');
     
     // Load recent launches when visiting launchpad page
     const launchpadPage = document.getElementById('launchpad-page');
@@ -3287,12 +3320,10 @@
         whitelistConfig: whitelistData ? [whitelistData] : []
       };
       
-      console.log('Launching IC token with whitelist params:', params);
       
       const result = await actors.zenlaunch.call('launchICToken', [params]);
       
       if (result && result.ok) {
-        console.log('✅ IC Token with whitelist launched successfully:', result.ok);
         showLaunchSuccess({
           type: 'IC Token',
           name: currentLaunchData.name,
@@ -3428,12 +3459,10 @@
         publicLaunchDelay: [0] // Launch immediately after presale
       };
       
-      console.log('Launching IC token with whitelist params:', params);
       
       const result = await actors.zenlaunch.call('launchICToken', [params]);
       
       if (result && result.ok) {
-        console.log('✅ IC Token with whitelist launched successfully:', result.ok);
         
         // Show special success message for whitelist
         if (whitelistEnabled) {
@@ -3549,7 +3578,6 @@
 
   async function updateRealTimePricing() {
     try {
-      console.log('🔄 Updating real-time pricing...');
       
       // Simulate demand fluctuation (in production, this would come from the smart contract)
       const demandFactors = {
@@ -3780,7 +3808,6 @@
 
   // ========== PAGE NAVIGATION SYSTEM ==========
   function navigateToPage(pageId) {
-    console.log(`🧭 Navigating to page: ${pageId}`);
     
     // Hide all page sections
     const allPages = document.querySelectorAll('.page-section');
@@ -3792,7 +3819,6 @@
     const targetPage = document.getElementById(`${pageId}-page`);
     if (targetPage) {
       targetPage.classList.add('active');
-      console.log(`✅ Activated page: ${pageId}-page`);
     } else {
       console.error(`❌ Page not found: ${pageId}-page`);
     }
@@ -4356,7 +4382,6 @@
         };
         
         const result = await actors.zenlaunch.call('launchICToken', [params]);
-        console.log('✅ Project added to canister:', result);
         
         // Refresh display from canister
         await updateProjectDisplay();
@@ -4388,7 +4413,6 @@
     const totalReal = realProjects.length;
     const mockNeeded = Math.max(0, PROJECT_THRESHOLD - totalReal);
     
-    console.log(`📊 calculateVisibleProjects: ${totalReal} real projects, need ${mockNeeded} mock projects`);
     
     // Sort real projects by creation date (newest first)
     const sortedReal = [...realProjects].sort((a, b) => 
@@ -4399,7 +4423,6 @@
     const visibleMock = mockProjects.slice(0, mockNeeded);
     
     const result = [...sortedReal, ...visibleMock];
-    console.log(`📊 Returning ${result.length} total projects:`, result.map(p => p.name));
     
     return result;
   }
@@ -4412,9 +4435,7 @@
         const convertedProjects = canisterProjects.map(convertCanisterProject);
         realProjects = convertedProjects;
         
-        console.log(`📊 Loaded ${realProjects.length} real projects from canister`);
       } else {
-        console.log('⚠️ ZenLaunch actor not available, using localStorage fallback');
         realProjects = JSON.parse(localStorage.getItem('realProjects') || '[]');
       }
       
@@ -4551,7 +4572,6 @@
 
     try {
       const visibleProjects = await getVisibleProjectsFromCanister();
-      console.log('📊 Got visible projects:', visibleProjects.length, visibleProjects);
       
       if (visibleProjects.length === 0) {
         console.warn('⚠️ No visible projects, forcing mock data display');
@@ -4564,13 +4584,11 @@
       // Update statistics
       updatePlatformStats(visibleProjects.length > 0 ? visibleProjects : mockProjects.slice(0, 4));
       
-      console.log(`🎯 Displaying ${visibleProjects.length || 4} projects (${realProjects.length} real, ${(visibleProjects.length || 4) - realProjects.length} mock)`);
     } catch (error) {
       console.error('Failed to update project display:', error);
       // Show error state with mock data fallback
       const fallbackProjects = mockProjects.slice(0, 4);
       launchesGrid.innerHTML = fallbackProjects.map(generateProjectCard).join('');
-      console.log('🔄 Showing fallback mock projects');
     }
   }
 
@@ -4619,7 +4637,6 @@
         await initializeActors();
       }
     } catch (error) {
-      console.log('⚠️ Could not initialize actors, will use mock data:', error.message);
     }
     
     // Load and display projects
@@ -4663,7 +4680,6 @@
       }
       
       const newProject = await addRealProject(testProject);
-      console.log('Added real project:', newProject);
       alert(`✅ Added real project: ${testProject.name}\n\nTotal projects: ${realProjects.length + mockProjects.length}`);
       return newProject;
     } catch (error) {
@@ -4687,7 +4703,6 @@
 
   // Force load CanisterCreatures on page load
   window.addEventListener('load', () => {
-    console.log('🎨 Page loaded - Force loading CanisterCreatures...');
     setTimeout(() => {
       if (window.location.hash === '#nft-marketplace' || document.getElementById('nft-marketplace-page')) {
         try {
@@ -4705,7 +4720,6 @@
 
   // Function to open the Universal P2P Marketplace modal
   window.openUniversalP2P = function() {
-    console.log('🚀 Opening Universal P2P Marketplace...');
     
     // Check if wallet is connected
     if (!state.connected) {
@@ -4724,7 +4738,6 @@
       try {
         // Create and show the universal P2P modal
         window.universalP2P.createUniversalBuyModal();
-        console.log('✅ Universal P2P modal opened successfully');
         return false; // Prevent default link behavior
       } catch (error) {
         console.error('❌ Error opening Universal P2P modal:', error);

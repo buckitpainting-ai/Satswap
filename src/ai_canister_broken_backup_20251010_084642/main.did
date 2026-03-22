@@ -1,0 +1,8 @@
+type principal = principal;
+type text = text;
+service : {
+  getArchiveInfo: () -> (text) query;
+  getStatus: () -> (text) query;
+  getVersion: () -> (text) query;
+  healthCheck: () -> (bool) query;
+}

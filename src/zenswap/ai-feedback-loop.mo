@@ -9,11 +9,12 @@ import Array "mo:base/Array";
 import Debug "mo:base/Debug";
 import Error "mo:base/Error";
 
-import DynamicParameterAdjustment "../ai_canister/dynamic_parameter_adjustment/lib";
+// ✅ Files are in same canister - no imports needed!
+// dynamic_parameter_adjustment.mo and route_prediction.mo are automatically available
 
 module {
   // Re-export types from DynamicParameterAdjustment
-  public type ParameterCategory = DynamicParameterAdjustment.ParameterCategory;
+  public type ParameterCategory = DynamicParameterCategory.ParameterCategory;
   public type ParameterAdjustment = DynamicParameterAdjustment.ParameterAdjustment;
   public type SystemPerformanceMetrics = DynamicParameterAdjustment.SystemPerformanceMetrics;
   public type TransactionOutcome = DynamicParameterAdjustment.TransactionOutcome;

@@ -38,8 +38,8 @@
     
     <!-- Dependencies -->
     <script src="./assets/config.js"></script>
-    <script src="https://unpkg.com/@dfinity/agent@0.19.2/lib/index.js"></script>
-    <script src="https://unpkg.com/@dfinity/auth-client@0.19.2/lib/index.js"></script>
+  <script src="./js/canister-idl.js"></script>
+  <script src="./js/dfinity-shim.js"></script>
     <script src="https://unpkg.com/grapesjs@0.20.4/dist/grapes.min.js"></script>
     <link href="https://unpkg.com/grapesjs@0.20.4/dist/css/grapes.min.css" rel="stylesheet">
     
@@ -316,6 +316,7 @@
             }
         }
     </style>
+  <link rel="stylesheet" href="./assets/css/production-badges.css">
 </head>
 <body class="website-builder">
     <div id="site-header"></div>
@@ -495,7 +496,9 @@
     <!-- Scripts -->
     <script src="./assets/website-builder/web3-components.js"></script>
     <script src="./assets/website-builder/builder.js"></script>
-    <script src="./assets/common.js"></script>
+    <script src="./assets/services/walletService.js" defer></script>
+<script src="./assets/scripts/universal-wallet-fix.js" defer></script>
+<script src="./assets/common.js"></script>
     <script src="./assets/app.js"></script>
     
     <script>

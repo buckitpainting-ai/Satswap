@@ -1,0 +1,118 @@
+// Version: 1.0.0
+type AuctionType__181079731 = {#Dutch; #English};
+type Auction__109361130 =
+  {
+    auctionType : AuctionType__181079731;
+    endTime : Int;
+    highBid : Nat;
+    highBidder : ?Principal;
+    listingId : Nat;
+    reservePrice : Nat;
+    settled : Bool;
+    startPrice : Nat
+  };
+type CollectionRecord__730513622 =
+  {
+    bannerUrl : Text;
+    contractId : Text;
+    creator : Principal;
+    description : Text;
+    id : Nat;
+    logoUrl : Text;
+    name : Text;
+    registeredAt : Int;
+    standard : NftStandard__182584709;
+    symbol : Text;
+    verified : Bool
+  };
+type ListingStatus__991495535 = {#Active; #Cancelled; #Expired; #Sold};
+type Listing__130701036 =
+  {
+    collectionId : Text;
+    creatorAddr : Principal;
+    currency : Text;
+    depositAddress : ?Text;
+    expiresAt : ?Int;
+    id : Nat;
+    listedAt : Int;
+    nftStandard : NftStandard__182584709;
+    price : Nat;
+    royaltyBps : Nat;
+    seller : Principal;
+    status : ListingStatus__991495535;
+    tokenId : Text
+  };
+type NftStandard__182584709 =
+  {
+    #Alkane;
+    #Atomical;
+    #BRC20;
+    #BRC20V2;
+    #ERC1155;
+    #ERC721;
+    #Executable;
+    #ICRC7;
+    #Ordinal;
+    #PolyArt;
+    #Rune;
+    #SolanaSPL;
+    #Stamp
+  };
+type Offer__485980990 =
+  {
+    accepted : Bool;
+    amount : Nat;
+    buyer : Principal;
+    createdAt : Int;
+    currency : Text;
+    expiresAt : Int;
+    id : Nat;
+    listingId : Nat
+  };
+type _ListingV1__109826513 =
+  {
+    collectionId : Text;
+    creatorAddr : Principal;
+    currency : Text;
+    expiresAt : ?Int;
+    id : Nat;
+    listedAt : Int;
+    nftStandard : NftStandard__182584709;
+    price : Nat;
+    royaltyBps : Nat;
+    seller : Principal;
+    status : ListingStatus__991495535;
+    tokenId : Text
+  };
+actor {
+  stable BPS_BASE : Nat;
+  stable var BURN_BPS : Nat;
+  stable var BURN_PRINCIPAL : Text;
+  stable CKBTC_LEDGER : Text;
+  stable CKETH_LEDGER : Text;
+  stable CKSOL_LEDGER : Text;
+  stable CKUSDC_LEDGER : Text;
+  stable CREATOR_BPS : Nat;
+  stable ICP_LEDGER : Text;
+  stable MAX_ROYALTY_BPS : Nat;
+  stable OWNER : Principal;
+  stable TREASURY_BPS : Nat;
+  stable TREASURY_PRINCIPAL : Text;
+  stable var assetCanister : Text;
+  stable var auctionEntries : [(Nat, Auction__109361130)];
+  stable var bitcoinIndexer : Text;
+  stable var chainFusionCanister : Text;
+  stable var collectionCan : Text;
+  stable var collectionEntries : [(Nat, CollectionRecord__730513622)];
+  stable var creationToken : Text;
+  stable var feesCollected : Nat;
+  stable var listingEntries : [(Nat, _ListingV1__109826513)];
+  stable var listingEntries_v2 : [(Nat, Listing__130701036)];
+  stable var nextCollectionId : Nat;
+  stable var nextListingId : Nat;
+  stable var nextOfferId : Nat;
+  stable var offerEntries : [(Nat, Offer__485980990)];
+  stable var paused : Bool;
+  stable var paymentHub : Text;
+  stable var totalVolume : Nat
+};

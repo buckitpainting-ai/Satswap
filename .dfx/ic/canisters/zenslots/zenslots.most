@@ -34,7 +34,7 @@ actor {
         shared TransferFromArgs__1063421953 ->
           async TransferFromResult__291450667
     };
-  stable funnaiTokenLedger :
+  stable dnsResolverLedger :
     actor {
       icrc1_balance_of : shared Account__508725632 -> async Nat;
       icrc1_transfer :

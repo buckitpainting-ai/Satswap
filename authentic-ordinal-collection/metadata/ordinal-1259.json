@@ -1,0 +1,84 @@
+{
+  "name": "CanisterBear Gen2 #705",
+  "description": "A second-generation bear holding a DOGE canister. Part of the authentic 994-piece CanisterCreatures Gen2 Bitcoin Ordinal collection on Polyglot.fi",
+  "image": "ordinal-1259.png",
+  "generation": 2,
+  "attributes": [
+    {
+      "trait_type": "Generation",
+      "value": "Gen2"
+    },
+    {
+      "trait_type": "Creature",
+      "value": "Bear"
+    },
+    {
+      "trait_type": "Color",
+      "value": "Sapphire"
+    },
+    {
+      "trait_type": "Outfit",
+      "value": "Business"
+    },
+    {
+      "trait_type": "Stance",
+      "value": "Power Pose"
+    },
+    {
+      "trait_type": "Canister Token",
+      "value": "DOGE"
+    },
+    {
+      "trait_type": "Background",
+      "value": "QuantumVault"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Rare"
+    },
+    {
+      "trait_type": "Aura",
+      "value": "Neon"
+    },
+    {
+      "trait_type": "Eyes",
+      "value": "Diamond"
+    },
+    {
+      "trait_type": "Accessory",
+      "value": "Paper Bag"
+    },
+    {
+      "trait_type": "Market Mood",
+      "value": "FOMO"
+    },
+    {
+      "trait_type": "Chain Affinity",
+      "value": "Solana"
+    },
+    {
+      "trait_type": "Special Ability",
+      "value": "Governance"
+    },
+    {
+      "trait_type": "Chaos Level",
+      "value": "High"
+    },
+    {
+      "trait_type": "Power Level",
+      "value": 28
+    },
+    {
+      "trait_type": "Psychedelic Level",
+      "value": 6
+    }
+  ],
+  "ordinal_number": 1259,
+  "gen2_sequence": 705,
+  "collection": "CanisterCreatures Gen2",
+  "artist": "Polyglot.fi Original",
+  "royalty_percentage": 5.0,
+  "blockchain": "Bitcoin Ordinals",
+  "minted": false,
+  "inscription_ready": true
+}

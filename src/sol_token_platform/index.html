@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Launch your SPL token on Internet Computer — 100% on-chain, powered by ICP canisters. No server. No compromise." />
+  <title>Sol Token Creator — Internet Computer</title>
+
+  <!-- Primary font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- Animated star-field canvas (behind everything) -->
+  <canvas id="star-canvas" aria-hidden="true"></canvas>
+
+  <!-- ── Navigation ─────────────────────────────────────────── -->
+  <nav id="nav" role="navigation" aria-label="Main navigation">
+    <div class="nav-inner">
+
+      <!-- Row 1: Logo + desktop links -->
+      <div class="nav-row-top">
+        <a href="/" class="nav-logo">
+          <img src="images/logo.svg" alt="Polyglot" class="nav-logo-img" />
+          <span class="nav-logo-text gradient-text">Polyglot Token Creator</span>
+        </a>
+        <div class="nav-links">
+          <a href="#features">Features</a>
+          <a href="#explore">Explore</a>
+          <a id="nav-create" href="#create">Create Token</a>
+        </div>
+      </div>
+
+      <!-- Row 2 (mobile: below logo / desktop: inline right) -->
+      <div class="nav-actions">
+        <button id="btn-connect-sol" class="btn btn-sol btn-sm" type="button">
+          <span class="btn-label-full">Connect Solana Wallet</span>
+          <span class="btn-label-short">◎ Solana</span>
+        </button>
+        <button id="btn-connect-ii" class="btn btn-primary btn-sm" type="button">
+          <span class="btn-label-full">Connect Internet Identity</span>
+          <span class="btn-label-short">⚡ Sign In</span>
+        </button>
+        <button id="btn-wallet" class="btn btn-ghost btn-sm" type="button"
+                style="display:none" title="Open wallet panel">
+          💼 Wallet
+        </button>
+      </div>
+
+    </div>
+  </nav>
+
+  <!-- ── Wallet panel (injected by wallet-widget.js) ──────────── -->
+  <div id="wallet-panel-host"></div>
+
+  <!-- ── Hero ───────────────────────────────────────────────── -->
+  <section id="hero">
+    <span class="hero-badge">🔗 Powered by Internet Computer Protocol</span>
+
+    <h1 class="hero-title">
+      Launch Your<br />
+      <span class="gradient-text">SPL Token</span><br />
+      On-Chain, Forever
+    </h1>
+
+    <p class="hero-sub">
+      Create a Solana SPL-compatible token fully governed by Internet Computer canisters.
+      No servers. No secrets. Just code.
+    </p>
+
+    <div class="hero-actions">
+      <button id="hero-cta" class="btn btn-primary btn-lg" type="button">
+        🚀 Create Token
+      </button>
+      <a href="#explore" class="btn btn-ghost btn-lg">
+        Explore Tokens
+      </a>
+    </div>
+
+    <!-- Live stats -->
+    <div id="stats-banner" aria-label="Platform statistics">
+      <div class="stat-item">
+        <span>—</span>Tokens Created
+      </div>
+      <div class="stat-item">
+        <span>—</span>Total Volume
+      </div>
+      <div class="stat-item">
+        <span>—</span>Platform Status
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Features ───────────────────────────────────────────── -->
+  <section id="features">
+    <div class="section-header">
+      <h2>Why use <span class="gradient-text">ICP Token Creator</span>?</h2>
+      <p>Everything runs on-chain. No AWS. No Google Cloud. Pure Internet Computer.</p>
+    </div>
+
+    <div class="features-grid">
+      <div class="glass-card feature-card">
+        <div class="feature-icon">🔐</div>
+        <div class="feature-title">Fully On-Chain</div>
+        <div class="feature-desc">
+          Token metadata, governance rules, and mint authority are stored in tamper-proof canisters — not on centralized servers.
+        </div>
+      </div>
+
+      <div class="glass-card feature-card">
+        <div class="feature-icon">⚡</div>
+        <div class="feature-title">Pay in Any Token</div>
+        <div class="feature-desc">
+          Pay your creation fee with ICP, ckBTC, ckETH, ckUSDC, ckSOL, NEXUS AI, NEXUS STABLE, POLY, or SYNAPSES — you choose.
+        </div>
+      </div>
+
+      <div class="glass-card feature-card">
+        <div class="feature-icon">🌊</div>
+        <div class="feature-title">Zenswap Listing</div>
+        <div class="feature-desc">
+          Instantly add Zenswap DEX liquidity as a premium add-on during token creation. No extra steps.
+        </div>
+      </div>
+
+      <div class="glass-card feature-card">
+        <div class="feature-icon">🌐</div>
+        <div class="feature-title">Solana ↔ ICP Bridge</div>
+        <div class="feature-desc">
+          Solana SPL token data is wired to ICP cross-chain indexers, enabling unified multi-chain tracking.
+        </div>
+      </div>
+
+      <div class="glass-card feature-card">
+        <div class="feature-icon">🔎</div>
+        <div class="feature-title">Public Explorer</div>
+        <div class="feature-desc">
+          Browse all tokens created on the platform with rich metadata, links to Solscan and ICP dashboard.
+        </div>
+      </div>
+
+      <div class="glass-card feature-card">
+        <div class="feature-icon">🛡️</div>
+        <div class="feature-title">Tier-Based Control</div>
+        <div class="feature-desc">
+          Choose Starter, Standard, or Premium based on your needs. Each tier unlocks additional features and capabilities.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Token Explorer ─────────────────────────────────────── -->
+  <section id="explore">
+    <div class="section-header">
+      <h2><span class="gradient-text">Token Explorer</span></h2>
+      <p>All tokens created through the platform — live from the canister.</p>
+    </div>
+
+    <div class="explorer-toolbar">
+      <button id="tab-all-tokens" class="explorer-tab active" type="button">All Tokens</button>
+      <button id="tab-my-tokens"  class="explorer-tab"        type="button"
+              style="display:none">My Tokens</button>
+    </div>
+
+    <!-- Grid populated by token-explorer.js -->
+    <div id="token-grid" aria-live="polite">
+      <div id="explorer-empty" class="hidden text-muted text-center">
+        No tokens found.
+      </div>
+    </div>
+
+    <div id="explorer-load-more">
+      <button id="btn-load-more" class="btn btn-ghost" type="button" style="display:none">
+        Load More
+      </button>
+    </div>
+  </section>
+
+  <!-- ── Footer ─────────────────────────────────────────────── -->
+  <footer>
+    <div class="footer-links">
+      <a href="https://internetcomputer.org" target="_blank" rel="noopener">Internet Computer</a>
+      <a href="https://solana.com" target="_blank" rel="noopener">Solana</a>
+      <a href="https://dashboard.internetcomputer.org/canister/xe7q7-baaaa-aaaan-q4yia-cai"
+         target="_blank" rel="noopener">Platform Canister</a>
+      <a href="#explore">Explore Tokens</a>
+    </div>
+    <p>© 2026 Polyglot.fi · Built on Internet Computer</p>
+  </footer>
+
+  <!-- ── Scripts (order matters) ───────────────────────────── -->
+  <!--
+    Load order:
+      1. dfinity-shim  — fetches @dfinity libs from esm.sh, sets window.__dfinityReady
+      2. constants     — window.APP.CONSTANTS (token metadata, tier defs, helpers)
+      3. platform-service — Candid IDL + actors for sol_token_platform_canister
+      4. icp-auth      — Internet Identity AuthClient wrapper
+      5. solana-wallet — Phantom/Solflare/Backpack detection & sign
+      6. multi-ledger  — ICRC-1/ICRC-2 balance + approve helpers
+      7. wallet-widget — floating wallet panel
+      8. create-wizard — 3-step token create modal
+      9. token-explorer — paginated token grid
+     10. app           — init glue, star field, toasts, confetti, nav
+  -->
+  <script src="js/dfinity-shim.js"></script>
+  <script src="js/constants.js"></script>
+  <script src="js/platform-service.js"></script>
+  <script src="js/icp-auth.js"></script>
+  <script src="js/solana-wallet.js"></script>
+  <script src="js/multi-ledger.js"></script>
+  <script src="js/wallet-widget.js"></script>
+  <script src="js/create-wizard.js"></script>
+  <script src="js/token-explorer.js"></script>
+  <script src="js/marketplace-service.js"></script>
+  <script src="js/token-detail.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>

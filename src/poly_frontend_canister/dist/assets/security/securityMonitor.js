@@ -22,11 +22,9 @@ class SecurityMonitor {
     }
 
     async init() {
-        console.log('🛡️ Security Monitor initializing...');
         this.startRealTimeMonitoring();
         this.setupThreatDetection();
         this.initializeCircuitBreakers();
-        console.log('✅ Security Monitor active - 24/7 protection enabled');
     }
 
     // Real-time monitoring dashboard
@@ -81,7 +79,6 @@ class SecurityMonitor {
 
     // Automatic circuit breakers
     async triggerCircuitBreaker(reason, severity = 'medium') {
-        console.log(`🚨 CIRCUIT BREAKER ACTIVATED: ${reason}`);
         
         const actions = {
             low: {
@@ -124,7 +121,6 @@ class SecurityMonitor {
 
         // Store pause state
         localStorage.setItem(`pause_${systemType}`, JSON.stringify(pauseConfig));
-        console.log(`⏸️ System paused: ${systemType} for ${duration/1000} seconds`);
         
         // Notify UI to show maintenance mode
         this.broadcastSystemStatus(systemType, 'paused', duration);
@@ -142,7 +138,6 @@ class SecurityMonitor {
         };
 
         this.alerts.push(alert);
-        console.log(`🚨 Security Alert: ${type}`, alert);
 
         // Send to monitoring dashboard
         this.updateMonitoringDashboard(alert);
@@ -221,7 +216,6 @@ class SecurityMonitor {
     // Incident response procedures
     async initiateIncidentResponse(alertType, data) {
         const incidentId = `INC_${Date.now()}`;
-        console.log(`🚨 INCIDENT RESPONSE INITIATED: ${incidentId}`);
 
         const responseProtocol = {
             id: incidentId,
@@ -256,7 +250,6 @@ class SecurityMonitor {
         protocol.steps.push('Notifying security team');
         
         // Implement actual response logic here
-        console.log('🔍 Suspicious activity protocol executed', protocol);
     }
 
     // Public API for integration
@@ -298,7 +291,6 @@ class SecurityMonitor {
 
     sendAlertNotifications(alert) {
         // Integration points for external notifications
-        console.log(`📧 Alert notification sent: ${alert.type}`);
         // Could integrate with Slack, Discord, email, etc.
     }
 

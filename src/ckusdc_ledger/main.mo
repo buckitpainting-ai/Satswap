@@ -43,7 +43,9 @@ persistent actor CkUSDC_Ledger {
   private let TOKEN_SYMBOL = "ckUSDC";
   private let DECIMALS : Nat8 = 6;
   private let FEE : Nat = 10_000; // 0.01 USDC
-  private let TOTAL_SUPPLY : Nat = 1_000_000_000_000_000; // 1B ckUSDC
+  private let _TOTAL_SUPPLY : Nat = 1_000_000_000_000_000; // 1B ckUSDC max cap
+  private stable var TOTAL_SUPPLY : Nat = 1_000_000_000_000_000; // Preserve for upgrade compatibility
+  private var _circulatingSupply : Nat = 0;
 
   // Business logic constants for profit sharing and rewards
   private let _BASIS_POINTS : Nat = 10000;
@@ -55,7 +57,9 @@ persistent actor CkUSDC_Ledger {
   private let TIER_2_MULTIPLIER : Nat = 200; // 2x rewards
   private let _TOTAL_FEE_RATE : Nat = 100;
   private var networkOutagesSurvived : Nat = 0;
-  private let _platformProfitsPrincipal : Principal = Principal.fromText("b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae");
+  private let _platformProfitsPrincipal : Principal = Principal.fromText("u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae");
+  // crosschain_indexer_canister is also authorized to mint ckUSDC when bridging USDC from Solana
+  private let _crosschainIndexerPrincipal : Principal = Principal.fromText("hsqwr-aiaaa-aaaan-qz5vq-cai");
   private var stablecoinWhales : Nat = 0;
   private var totalFeesCollected : Nat = 0;
   private var totalPolyRewardsDistributed : Nat = 0;
@@ -91,9 +95,23 @@ persistent actor CkUSDC_Ledger {
   public query func icrc1_symbol() : async Text { TOKEN_SYMBOL };
   public query func icrc1_decimals() : async Nat8 { DECIMALS };
   public query func icrc1_fee() : async Nat { FEE };
-  public query func icrc1_total_supply() : async Nat { TOTAL_SUPPLY };
+  public query func icrc1_total_supply() : async Nat { _circulatingSupply };
+
+  public query func icrc1_metadata() : async [(Text, { #Nat : Nat; #Int : Int; #Text : Text; #Blob : Blob })] {
+    [
+      ("icrc1:name", #Text(TOKEN_NAME)),
+      ("icrc1:symbol", #Text(TOKEN_SYMBOL)),
+      ("icrc1:decimals", #Nat(6)),
+      ("icrc1:fee", #Nat(FEE))
+    ]
+  };
 
   public query func icrc1_balance_of(account : Account) : async Nat {
+    _getBalance(account)
+  };
+
+  // Synchronous balance lookup to avoid race conditions
+  private func _getBalance(account : Account) : Nat {
     switch (balances.get(account)) {
       case (?balance) { balance };
       case null { 0 };
@@ -102,7 +120,7 @@ persistent actor CkUSDC_Ledger {
 
   public shared(_msg) func icrc1_transfer(args : TransferArgs) : async TransferResult {
     let caller_account = { owner = _msg.caller; subaccount = args.from_subaccount };
-    let caller_balance = await icrc1_balance_of(caller_account);
+    let caller_balance = _getBalance(caller_account);
     
     let total_amount = args.amount + FEE;
     
@@ -113,7 +131,7 @@ persistent actor CkUSDC_Ledger {
     // Update balances
     balances.put(caller_account, caller_balance - total_amount);
     
-    let to_balance = await icrc1_balance_of(args.to);
+    let to_balance = _getBalance(args.to);
     balances.put(args.to, to_balance + args.amount);
 
     // Process fee distribution (85% platform, 15% POLY rewards)
@@ -126,18 +144,18 @@ persistent actor CkUSDC_Ledger {
 
   // Fee distribution logic implementing the 85/15 split
   private func distributeFeeRewards(feeAmount : Nat, user : Principal) : async () {
-    let platformShare = (feeAmount * NET_PROFIT_RATE) / _BASIS_POINTS * 100;
-    let rewardShare = (feeAmount * POLY_REWARD_RATE) / _BASIS_POINTS * 100;
+    let platformShare = (feeAmount * NET_PROFIT_RATE) / 100;
+    let rewardShare = (feeAmount * POLY_REWARD_RATE) / 100;
     
     // Transfer platform share to profits principal
     if (platformShare > 0) {
       let profitsAccount = { owner = _platformProfitsPrincipal; subaccount = null };
-      let currentBalance = await icrc1_balance_of(profitsAccount);
+      let currentBalance = _getBalance(profitsAccount);
       balances.put(profitsAccount, currentBalance + platformShare);
     };
     
     // Calculate user tier multiplier based on their balance
-    let userBalance = await icrc1_balance_of({ owner = user; subaccount = null });
+    let userBalance = _getBalance({ owner = user; subaccount = null });
     let multiplier = if (userBalance >= USDC_TIER_2_THRESHOLD) { TIER_2_MULTIPLIER }
                     else if (userBalance >= USDC_TIER_1_THRESHOLD) { TIER_1_MULTIPLIER }
                     else { 100 };
@@ -157,10 +175,14 @@ persistent actor CkUSDC_Ledger {
     };
   };
 
-  // Additional helper functions for minting (for testing)
-  public shared(_msg) func mint(to: Account, amount: Nat) : async TransferResult {
-    let current_balance = await icrc1_balance_of(to);
+  // Minting (restricted to authorized minters: platformProfitsPrincipal and crosschainIndexerCanister)
+  public shared(msg) func mint(to: Account, amount: Nat) : async TransferResult {
+    if (msg.caller != _platformProfitsPrincipal and msg.caller != _crosschainIndexerPrincipal) {
+      return #err(#GenericError { error_code = 401; message = "Unauthorized: only authorized minters can mint" });
+    };
+    let current_balance = _getBalance(to);
     balances.put(to, current_balance + amount);
+    _circulatingSupply += amount;
     
     // Track user minting history for POLY rewards
     updateUserMintedTotal(to.owner, amount);

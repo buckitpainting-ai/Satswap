@@ -6,7 +6,9 @@ export interface Account {
   'owner' : Principal,
   'subaccount' : [] | [Uint8Array | number[]],
 }
-export type Result = { 'ok' : bigint } |
+export type Result = { 'ok' : null } |
+  { 'err' : string };
+export type Result_1 = { 'ok' : bigint } |
   { 'err' : string };
 export interface TransferArgs {
   'to' : Account,
@@ -29,17 +31,33 @@ export type TransferError = {
 export type TransferResult = { 'ok' : bigint } |
   { 'err' : TransferError };
 export interface _SERVICE {
-  'daoReleaseTokens' : ActorMethod<[bigint], Result>,
+  'adminMint' : ActorMethod<[Account, bigint, string], TransferResult>,
+  'daoReleaseTokens' : ActorMethod<[bigint], Result_1>,
   'getFee' : ActorMethod<[bigint], bigint>,
+  'getOwner' : ActorMethod<[], Principal>,
   'getProfitsPrincipal' : ActorMethod<[], Principal>,
+  'getTreasuryPrincipal' : ActorMethod<[], Principal>,
   'icrc1_balance_of' : ActorMethod<[Account], bigint>,
   'icrc1_decimals' : ActorMethod<[], number>,
   'icrc1_fee' : ActorMethod<[], bigint>,
+  'icrc1_metadata' : ActorMethod<
+    [],
+    Array<
+      [
+        string,
+        { 'Int' : bigint } |
+          { 'Nat' : bigint } |
+          { 'Blob' : Uint8Array | number[] } |
+          { 'Text' : string },
+      ]
+    >
+  >,
   'icrc1_name' : ActorMethod<[], string>,
   'icrc1_symbol' : ActorMethod<[], string>,
   'icrc1_total_supply' : ActorMethod<[], bigint>,
   'icrc1_transfer' : ActorMethod<[TransferArgs], TransferResult>,
   'mint' : ActorMethod<[Account, bigint], TransferResult>,
+  'setTreasuryPrincipal' : ActorMethod<[Principal], Result>,
 }
 export declare const idlFactory: IDL.InterfaceFactory;
 export declare const init: (args: { IDL: typeof IDL }) => IDL.Type[];

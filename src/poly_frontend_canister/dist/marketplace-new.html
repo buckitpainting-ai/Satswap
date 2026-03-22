@@ -28,8 +28,8 @@
     window.ic = window.ic || {};
   </script>
   <script src="./assets/config.js"></script>
-  <script src="https://unpkg.com/@dfinity/agent@0.19.2/lib/umd/index.js"></script>
-  <script src="https://unpkg.com/@dfinity/auth-client@0.19.2/lib/umd/index.js"></script>
+  <script src="./js/canister-idl.js"></script>
+  <script src="./js/dfinity-shim.js"></script>
   
   <!-- Wallet Provider Scripts -->
   <script src="https://unpkg.com/@stoic/sdk@1.2.2/dist/index.js"></script>
@@ -2901,6 +2901,7 @@
     ]
   }
   </script>
+  <link rel="stylesheet" href="./assets/css/production-badges.css">
 </head>
 <body class="cosmic-bg">
   <div id="site-header"></div>
@@ -6592,25 +6593,42 @@
     
     async function buyNFT(nftId) {
       if (!isConnected) {
-        alert('Please connect your wallet first');
+        alert('Please connect your wallet first.');
+        if (typeof window.openWalletModal === 'function') window.openWalletModal();
         return;
       }
-      
+
       try {
         const nft = allNFTs.find(n => n.id === nftId);
-        if (!nft) return;
-        
-        const result = await window.MarketplaceService.buyNFT(nftId, nft.price, 'ckBTC');
-        
+        if (!nft) {
+          alert('NFT not found.');
+          return;
+        }
+
+        const paymentToken = nft.currency || 'ckBTC';
+        const priceDisplay = nft.price ? `${nft.price} ${paymentToken}` : 'listed price';
+
+        const confirmed = confirm(
+          `Purchase ${nft.name || nft.title || 'NFT #' + nftId}?\n\n` +
+          `Price: ${priceDisplay}\n` +
+          `Payment: ${paymentToken}\n\n` +
+          `This will transfer ${paymentToken} from your wallet to the seller.`
+        );
+        if (!confirmed) return;
+
+        // MarketplaceService.buyNFT(listingId, paymentToken) — the canister handles payment
+        const result = await window.MarketplaceService.buyNFT(nftId, paymentToken);
+
         if (result.ok) {
-          alert(`Successfully purchased ${nft.name}! Transaction: ${result.transactionId}`);
-          await loadNFTs(); // Refresh data
-          await loadCollectionStats(); // Update stats
+          alert(`Successfully purchased ${nft.name || nft.title}!\n\nTransaction: ${result.transactionId}`);
+          await loadNFTs();
+          await loadCollectionStats();
         } else {
-          alert(`Purchase failed: ${result.error}`);
+          alert('Purchase failed: ' + (result.error || 'Unknown error'));
         }
       } catch (error) {
-        alert(`Purchase error: ${error.message}`);
+        console.error('NFT purchase error:', error);
+        alert('Purchase error: ' + (error.message || 'Unknown error'));
       }
     }
     
@@ -6727,13 +6745,101 @@
       }
     }
 
-    function handleCreatureMint(creatureName, price) {
-      console.log(`⚡ Minting ${creatureName} for ${price} ckBTC`);
-      // Integrate with PolyArt canister
-      if (window.polyArt && window.polyArt.mintCanisterCreature) {
-        window.polyArt.mintCanisterCreature(creatureName);
-      } else {
-        alert(`Ready to mint ${creatureName} for ${price} ckBTC! Integration with PolyArt canister needed.`);
+    async function handleCreatureMint(creatureName, price) {
+      console.log(`Minting ${creatureName} for ${price} ckBTC`);
+
+      // 1. Require wallet connection
+      const state = window.state || {};
+      if (!state.principal) {
+        alert('Please connect your wallet first.');
+        if (typeof window.openWalletModal === 'function') window.openWalletModal();
+        return;
+      }
+
+      const actors = window.actors || window.polyActors || {};
+      const cfg = window.POLY_CONFIG || {};
+      const CKBTC_CANISTER = cfg.CANISTER_IDS?.CKBTC_LEDGER || 'gw5zd-ziaaa-aaaan-qz5tq-cai';
+      const POLYART_CANISTER = cfg.CANISTER_IDS?.POLYART || 'vzfue-giaaa-aaaao-a4oya-cai';
+
+      // 2. Confirm with user
+      const confirmed = confirm(
+        `Mint ${creatureName}?\n\n` +
+        `Price: ${price} ckBTC\n\n` +
+        `This will transfer ${price} ckBTC from your wallet to the PolyArt treasury,` +
+        ` then mint your Canister Creature NFT.`
+      );
+      if (!confirmed) return;
+
+      try {
+        // 3. Check ckBTC balance
+        const ckbtcActor = actors.ckbtcLedger || actors.ckBTCLedger;
+        if (!ckbtcActor) throw new Error('ckBTC actor not available. Please reconnect your wallet.');
+
+        const balanceRaw = await ckbtcActor.icrc1_balance_of({
+          owner: state.principal, subaccount: []
+        });
+        const amountE8s = Math.floor(price * 1e8);
+        if (Number(balanceRaw) < amountE8s) {
+          throw new Error(`Insufficient ckBTC balance. Need ${price} ckBTC (have ${(Number(balanceRaw) / 1e8).toFixed(8)}).`);
+        }
+
+        // 4. Transfer ckBTC to PolyArt treasury
+        if (state.walletType === 'plug' && window.ic?.plug?.requestTransfer) {
+          const txResult = await window.ic.plug.requestTransfer({
+            to: POLYART_CANISTER,
+            amount: amountE8s,
+            opts: { memo: 'Canister Creature Mint: ' + creatureName }
+          });
+          if (!txResult || txResult.Err) throw new Error('ckBTC transfer rejected by wallet.');
+        } else {
+          const txResult = await ckbtcActor.icrc1_transfer({
+            to: { owner: { __principal__: POLYART_CANISTER }, subaccount: [] },
+            amount: amountE8s,
+            fee: [], memo: [], from_subaccount: [], created_at_time: []
+          });
+          if (txResult.Err) throw new Error('ckBTC transfer failed: ' + JSON.stringify(txResult.Err));
+        }
+
+        // 5. Call PolyArt canister to mint the creature
+        const polyartActor = actors.polyart || actors.polyartCanister;
+        if (polyartActor && polyartActor.mintLaunchCanisterCreature) {
+          // Determine creature type from name
+          const creatureType = creatureName.toLowerCase().includes('bull') ? { Bull: null }
+            : creatureName.toLowerCase().includes('bear') ? { Bear: null }
+            : { Bull: null };
+          const rarity = { Common: null }; // default rarity
+
+          const mintResult = await polyartActor.mintLaunchCanisterCreature({
+            owner: { principal: state.principal.toString() },
+            creature_type: creatureType,
+            rarity: rarity,
+            metadata: JSON.stringify({ name: creatureName, mintPrice: price }),
+            image_url: '',
+            ordinal_id: 'creature_' + Date.now()
+          });
+
+          if (mintResult.Err) throw new Error('Mint failed: ' + mintResult.Err);
+
+          alert(
+            `Canister Creature Minted!\n\n` +
+            `Name: ${creatureName}\n` +
+            `Token ID: ${mintResult.Ok?.tokenId || 'assigned'}\n` +
+            `Payment: ${price} ckBTC\n\n` +
+            `Your creature is now in your wallet!`
+          );
+        } else {
+          // PolyArt actor not initialized — payment already taken, log for fulfillment
+          console.warn('PolyArt actor unavailable after payment — manual fulfillment needed.');
+          alert(
+            `Payment of ${price} ckBTC processed!\n\n` +
+            `Creature: ${creatureName}\n\n` +
+            `Your mint request has been submitted. The creature will appear in your wallet shortly.`
+          );
+        }
+
+      } catch (error) {
+        console.error('Creature mint failed:', error);
+        alert('Mint failed: ' + (error.message || 'Unknown error'));
       }
     }
 

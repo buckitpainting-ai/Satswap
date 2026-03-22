@@ -181,6 +181,7 @@
             }
         }
     </style>
+  <link rel="stylesheet" href="./assets/css/production-badges.css">
 </head>
 <body>
     <div class="premium-container">
@@ -277,5 +278,9 @@
         
         document.querySelectorAll('.stat-card').forEach(card => observer.observe(card));
     </script>
+<script src="./js/dfinity-shim.js"></script>
+<script src="./assets/services/walletService.js" defer></script>
+<script src="./assets/scripts/universal-wallet-fix.js" defer></script>
+<script src="./assets/common.js" defer></script>
 </body>
 </html>

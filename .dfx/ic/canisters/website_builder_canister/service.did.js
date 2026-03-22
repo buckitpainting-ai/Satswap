@@ -1,5 +1,27 @@
 export const idlFactory = ({ IDL }) => {
   const Result = IDL.Variant({ 'ok' : IDL.Text, 'err' : IDL.Text });
+  const DomainProcessingRequest = IDL.Record({
+    'voiceData' : IDL.Opt(IDL.Text),
+    'context' : IDL.Text,
+    'language' : IDL.Opt(IDL.Text),
+    'useAI' : IDL.Bool,
+    'input' : IDL.Text,
+  });
+  const SmartDomainResult = IDL.Record({
+    'tld' : IDL.Text,
+    'suggestions' : IDL.Vec(IDL.Text),
+    'domain' : IDL.Text,
+    'source' : IDL.Text,
+    'processingTimeMs' : IDL.Nat,
+    'confidence' : IDL.Float64,
+  });
+  const Result_6 = IDL.Variant({
+    'ok' : IDL.Record({
+      'websiteId' : IDL.Text,
+      'domainResult' : SmartDomainResult,
+    }),
+    'err' : IDL.Text,
+  });
   const SubscriptionInfo = IDL.Record({
     'status' : IDL.Text,
     'nextBillingDate' : IDL.Int,
@@ -8,7 +30,7 @@ export const idlFactory = ({ IDL }) => {
     'lastPaymentTx' : IDL.Opt(IDL.Text),
     'autoRenew' : IDL.Bool,
   });
-  const Result_4 = IDL.Variant({ 'ok' : SubscriptionInfo, 'err' : IDL.Text });
+  const Result_5 = IDL.Variant({ 'ok' : SubscriptionInfo, 'err' : IDL.Text });
   const Template = IDL.Record({
     'id' : IDL.Text,
     'js' : IDL.Text,
@@ -20,6 +42,14 @@ export const idlFactory = ({ IDL }) => {
     'category' : IDL.Text,
     'web3Features' : IDL.Vec(IDL.Text),
   });
+  const UserPreferences = IDL.Record({
+    'preferredLanguage' : IDL.Text,
+    'aiConfidenceThreshold' : IDL.Float64,
+    'voiceInputEnabled' : IDL.Bool,
+    'fallbackBehavior' : IDL.Text,
+    'enableAI' : IDL.Bool,
+  });
+  const Result_4 = IDL.Variant({ 'ok' : UserPreferences, 'err' : IDL.Text });
   const Asset = IDL.Record({
     'id' : IDL.Text,
     'contentType' : IDL.Text,
@@ -107,9 +137,16 @@ export const idlFactory = ({ IDL }) => {
   });
   const Result_1 = IDL.Variant({ 'ok' : IDL.Bool, 'err' : IDL.Text });
   return IDL.Service({
+    'checkAIAvailability' : IDL.Func([], [IDL.Bool], []),
     'createWebsite' : IDL.Func([IDL.Text, IDL.Text], [Result], []),
-    'getSubscriptionStatus' : IDL.Func([], [Result_4], []),
+    'createWebsiteWithSmartDomain' : IDL.Func(
+        [IDL.Text, DomainProcessingRequest],
+        [Result_6],
+        [],
+      ),
+    'getSubscriptionStatus' : IDL.Func([], [Result_5], []),
     'getTemplates' : IDL.Func([], [IDL.Vec(Template)], []),
+    'getUserPreferences' : IDL.Func([], [Result_4], []),
     'getUserWebsites' : IDL.Func([], [IDL.Vec(Website)], []),
     'getWebsite' : IDL.Func([IDL.Text], [Result_3], []),
     'http_request' : IDL.Func(
@@ -136,6 +173,7 @@ export const idlFactory = ({ IDL }) => {
     'publishWebsite' : IDL.Func([IDL.Text], [Result], []),
     'purchaseICVPS' : IDL.Func([IDL.Text, IDL.Text, IDL.Text], [Result_2], []),
     'purchaseSubscription' : IDL.Func([IDL.Text, IDL.Text], [Result], []),
+    'setUserPreferences' : IDL.Func([UserPreferences], [Result_1], []),
     'updateWebsite' : IDL.Func([IDL.Text, WebsiteContent], [Result_1], []),
     'uploadAsset' : IDL.Func(
         [IDL.Text, IDL.Text, IDL.Text, IDL.Vec(IDL.Nat8)],

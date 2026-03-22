@@ -20,13 +20,29 @@ type StakingPosition =
    totalRewards: nat;
    user: principal;
  };
-type Result_5 = 
+type Result_6 = 
  variant {
    err: text;
    ok: record {
          message: text;
          polyReceived: nat;
        };
+ };
+type Result_5 = 
+ variant {
+   err: text;
+   ok:
+    record {
+      bullsBearsShareRate: nat;
+      currentPolyBalance: nat;
+      emergencyPauseStatus: bool;
+      platformLaunchTime: int;
+      platformShareRate: nat;
+      stakerShareRate: nat;
+      totalRewardsDistributed: nat;
+      totalUsersServed: nat;
+      totalValueLocked: nat;
+    };
  };
 type Result_4 = 
  variant {
@@ -61,9 +77,9 @@ type Result =
  };
 service : {
   buyPolyForPolyFlow: (paymentToken: principal, paymentAmount: nat) ->
-   (Result_5);
+   (Result_6);
   buyPolyForStaking: (paymentToken: principal, paymentAmount: nat) ->
-   (Result_5);
+   (Result_6);
   deposit: (amount: nat) -> (Result_1);
   emergencyWithdraw: (amount: nat) -> (TransferResult);
   getBalance: () -> (nat);
@@ -74,6 +90,7 @@ service : {
       revenueShareRate: nat;
       totalDistributed: nat;
     });
+  getPolyFlowAnalytics: () -> (Result_5);
   getPolyQuoteForStaking: (paymentToken: principal, paymentAmount: nat) ->
    (Result_4);
   getStats: () ->
@@ -93,9 +110,12 @@ service : {
   polyFlowGetStats: () ->
    (record {
       averageAPY: nat;
+      emergencyPauseStatus: bool;
+      platformLaunchTime: int;
       totalPolyStaked: nat;
       totalRewardsDistributed: nat;
       totalUsers: nat;
+      totalValueLocked: nat;
     }) query;
   polyFlowGetSupportedTokens: () -> (Result_2);
   polyFlowGetUserPositions: () -> (vec StakingPosition) query;

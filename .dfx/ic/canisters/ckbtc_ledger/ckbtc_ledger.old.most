@@ -11,9 +11,11 @@ actor {
   stable TIER_2_MULTIPLIER : Nat;
   stable TOKEN_NAME : Text;
   stable TOKEN_SYMBOL : Text;
-  stable TOTAL_SUPPLY : Nat;
+  stable var TOTAL_SUPPLY : Nat;
   stable _BASIS_POINTS : Nat;
   stable _TOTAL_FEE_RATE : Nat;
+  stable _TOTAL_SUPPLY : Nat;
+  stable var _circulatingSupply : Nat;
   stable _platformProfitsPrincipal : Principal;
   stable var balances_entries : [(Account__899031860, Nat)];
   stable var bitcoinWhales : Nat;

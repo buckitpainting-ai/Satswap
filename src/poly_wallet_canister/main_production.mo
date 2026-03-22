@@ -89,7 +89,7 @@ actor PolyWallet {
       Principal.fromText("h4s3z-3yaaa-aaaan-qz5uq-cai"), // ckSOL
       Principal.fromText("hvrqf-nqaaa-aaaan-qz5va-cai"), // ckUSDC
       Principal.fromText("xn3rq-diaaa-aaaao-a4owa-cai"), // POLY
-      Principal.fromText("hhxh4-baaaa-aaaan-qz5wa-cai")  // FunnAI
+      Principal.fromText("hhxh4-baaaa-aaaan-qz5wa-cai")  // DNS Resolver
     ]
   };
 
@@ -311,7 +311,7 @@ actor PolyWallet {
     if (tokenText == "cksol_ledger") { return 200_000_000_000; };
     if (tokenText == "cketh_ledger") { return 4000_000_000_000; };
     if (tokenText == "ckusdc_ledger") { return 1_000_000_000; };
-    if (tokenText == "funnai_token_canister") { return 500_000_000; }; // Placeholder price for FunnAI
+    if (tokenText == "dns_resolver_canister") { return 500_000_000; }; // Placeholder price for DNS Resolver
     return 1_000_000; // Default price
   };
 

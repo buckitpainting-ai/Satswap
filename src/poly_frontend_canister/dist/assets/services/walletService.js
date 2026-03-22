@@ -4,37 +4,67 @@
   
   let currentPrincipal = null;
   let authClient = null;
-  
+
+  // ── Persistence helpers ──────────────────────────────────────────
+  var STORAGE_KEY_TYPE    = 'poly_wallet_type';
+  var STORAGE_KEY_ADDR    = 'poly_wallet_address';
+
+  function persistWallet(kind, principal) {
+    try {
+      localStorage.setItem(STORAGE_KEY_TYPE, kind);
+      localStorage.setItem(STORAGE_KEY_ADDR, principal);
+    } catch(e){}
+  }
+  function clearPersistedWallet() {
+    try {
+      localStorage.removeItem(STORAGE_KEY_TYPE);
+      localStorage.removeItem(STORAGE_KEY_ADDR);
+    } catch(e){}
+  }
+  function getPersistedWallet() {
+    try {
+      var t = localStorage.getItem(STORAGE_KEY_TYPE);
+      var a = localStorage.getItem(STORAGE_KEY_ADDR);
+      return t ? { type: t, address: a } : null;
+    } catch(e){ return null; }
+  }
+
   const service = {
     async connect(kind='plug'){
       if (cfg.USE_MOCKS) {
-        return { ok: true, walletType: kind, principal: 'aaaa-bbbb-cccc-mock', balances: { ICP: 123.456, ckBTC: 0.42 } };
+        return { ok: true, walletType: kind, principal: 'aaaa-bbbb-cccc-mock', balances: { ICP: 123.456, ckBTC: 0.42, ckDOGE: 69420.0 } };
       }
       
       try {
+        var result;
         switch(kind) {
           case 'internet-identity':
           case 'ii':
-            return await connectInternetIdentity();
+            result = await connectInternetIdentity(); break;
           case 'plug':
-            return await connectPlug();
+            result = await connectPlug(); break;
           case 'stoic':
-            return await connectStoic();
+            result = await connectStoic(); break;
           case 'bitfinity':
-            return await connectBitfinity();
+            result = await connectBitfinity(); break;
           case 'nfid':
-            return await connectNFID();
+            result = await connectNFID(); break;
           case 'astrox':
-            return await connectAstroX();
+            result = await connectAstroX(); break;
           case 'phantom':
-            return await connectPhantom();
+            result = await connectPhantom(); break;
           case 'metamask':
-            return await connectMetaMask();
+            result = await connectMetaMask(); break;
           case 'walletconnect':
-            return await connectWalletConnect();
+            result = await connectWalletConnect(); break;
           default:
             return { ok: false, error: 'Unsupported wallet type: ' + kind };
         }
+        // Persist on success so other pages can auto-reconnect
+        if (result.ok) {
+          persistWallet(kind, result.principal || result.crossChainAddress || '');
+        }
+        return result;
       } catch (error) {
         return { ok: false, error: error.message };
       }
@@ -46,7 +76,7 @@
           const res = await fetch('./assets/mocks/balances.json');
           if (res.ok) return res.json();
         } catch(e) {}
-        return { ICP: 123.456, ckBTC: 0.42, POLY: 9999 };
+        return { ICP: 123.456, ckBTC: 0.42, ckDOGE: 69420.0, POLY: 9999 };
       }
       
       if (!currentPrincipal) {
@@ -67,6 +97,92 @@
     
     isConnected() {
       return !!currentPrincipal;
+    },
+
+    // Disconnect + clear persisted session
+    disconnect() {
+      currentPrincipal = null;
+      authClient = null;
+      clearPersistedWallet();
+      // Update global state
+      if (global.WALLET_STATE) {
+        global.WALLET_STATE.connected = false;
+        global.WALLET_STATE.address = null;
+        global.WALLET_STATE.type = null;
+      }
+    },
+
+    // Auto-reconnect using persisted wallet type
+    // Called once on page load; silently restores session if possible
+    async autoReconnect() {
+      var saved = getPersistedWallet();
+      if (!saved) return null;
+
+      try {
+        // Internet Identity: AuthClient stores delegation in IndexedDB
+        if (saved.type === 'internet-identity' || saved.type === 'ii') {
+          var AC = global.AuthClient
+              || (global.ic && global.ic.authClient && global.ic.authClient.AuthClient);
+          if (!AC) return null;
+          var ac = await AC.create();
+          if (await ac.isAuthenticated()) {
+            authClient = ac;
+            currentPrincipal = ac.getIdentity().getPrincipal().toString();
+            return { ok: true, walletType: saved.type, principal: currentPrincipal };
+          }
+          // Delegation expired – clear
+          clearPersistedWallet();
+          return null;
+        }
+
+        // Plug: stays connected across pages on same origin
+        if (saved.type === 'plug' && global.ic && global.ic.plug) {
+          var isConn = await global.ic.plug.isConnected();
+          if (isConn) {
+            currentPrincipal = (await global.ic.plug.agent.getPrincipal()).toString();
+            return { ok: true, walletType: 'plug', principal: currentPrincipal };
+          }
+          clearPersistedWallet();
+          return null;
+        }
+
+        // MetaMask: check if still authorised (no popup)
+        if (saved.type === 'metamask' && global.ethereum && global.ethereum.isMetaMask) {
+          var accts = await global.ethereum.request({ method: 'eth_accounts' });
+          if (accts && accts.length > 0) {
+            currentPrincipal = saved.address || accts[0];
+            return { ok: true, walletType: 'metamask', principal: currentPrincipal, crossChainAddress: accts[0] };
+          }
+          clearPersistedWallet();
+          return null;
+        }
+
+        // Phantom: try silent reconnect
+        if (saved.type === 'phantom' && global.phantom && global.phantom.solana) {
+          if (global.phantom.solana.isConnected) {
+            currentPrincipal = saved.address;
+            return { ok: true, walletType: 'phantom', principal: currentPrincipal };
+          }
+          try {
+            var resp = await global.phantom.solana.connect({ onlyIfTrusted: true });
+            if (resp.publicKey) {
+              currentPrincipal = saved.address || resp.publicKey.toString();
+              return { ok: true, walletType: 'phantom', principal: currentPrincipal };
+            }
+          } catch(e) {}
+          clearPersistedWallet();
+          return null;
+        }
+
+        // For other wallet types just restore the address (best-effort)
+        if (saved.address) {
+          currentPrincipal = saved.address;
+          return { ok: true, walletType: saved.type, principal: currentPrincipal };
+        }
+      } catch(e) {
+        console.warn('Auto-reconnect failed:', e);
+      }
+      return null;
     },
     
     // Add wallet-specific functionality
@@ -127,7 +243,6 @@
       try {
         AuthClient = global.require('@dfinity/auth-client').AuthClient;
       } catch (e) {
-        console.log('Could not require @dfinity/auth-client');
       }
     }
     
@@ -318,7 +433,54 @@
         balances.ckUSDC = 0;
       }
       
-      console.log('✅ Real wallet balances loaded:', balances);
+      // Get ckDOGE balance 🐕
+      try {
+        const ckdogeBalance = await global.actors.ckdogeLedger.icrc1_balance_of({
+          owner: principalObj,
+          subaccount: []
+        });
+        balances.ckDOGE = Number(ckdogeBalance) / 1e8; // Convert from dogeoshis (8 decimals like BTC)
+      } catch (error) {
+        console.warn('Failed to get ckDOGE balance:', error);
+        balances.ckDOGE = 0;
+      }
+
+      // Get ckLTC balance ⚡
+      try {
+        const ckltcBalance = await global.actors.ckltcLedger.icrc1_balance_of({
+          owner: principalObj,
+          subaccount: []
+        });
+        balances.ckLTC = Number(ckltcBalance) / 1e8; // Convert from litoshis (8 decimals like BTC)
+      } catch (error) {
+        console.warn('Failed to get ckLTC balance:', error);
+        balances.ckLTC = 0;
+      }
+
+      // Get DOGNX balance 🐕⛏️
+      try {
+        const dognxBalance = await global.actors.dognxMiningLedger.icrc1_balance_of({
+          owner: principalObj,
+          subaccount: []
+        });
+        balances.DOGNX = Number(dognxBalance) / 1e8; // Convert from dognx units (8 decimals)
+      } catch (error) {
+        console.warn('Failed to get DOGNX balance:', error);
+        balances.DOGNX = 0;
+      }
+
+      // Get LTCNX balance ⚡⛏️
+      try {
+        const ltcnxBalance = await global.actors.ltcnxMiningLedger.icrc1_balance_of({
+          owner: principalObj,
+          subaccount: []
+        });
+        balances.LTCNX = Number(ltcnxBalance) / 1e8; // Convert from ltcnx units (8 decimals)
+      } catch (error) {
+        console.warn('Failed to get LTCNX balance:', error);
+        balances.LTCNX = 0;
+      }
+      
       
     } catch (error) {
       console.error('Error fetching real balances:', error);
@@ -331,14 +493,12 @@
   async function connectPhantom() {
     if (global.phantom?.solana) {
       try {
-        console.log('🦄 Connecting to Phantom wallet...');
         
         // Connect to Phantom
         const response = await global.phantom.solana.connect();
         
         if (response.publicKey) {
           const phantomAddress = response.publicKey.toString();
-          console.log('✅ Phantom connected:', phantomAddress);
           
           // Create a derived IC principal from Phantom address
           // This allows Phantom users to access IC features
@@ -364,14 +524,12 @@
   async function connectMetaMask() {
     if (global.ethereum?.isMetaMask) {
       try {
-        console.log('🦊 Connecting to MetaMask wallet...');
         
         // Request account access
         const accounts = await global.ethereum.request({ method: 'eth_requestAccounts' });
         
         if (accounts && accounts.length > 0) {
           const ethAddress = accounts[0];
-          console.log('✅ MetaMask connected:', ethAddress);
           
           // Create a derived IC principal from Ethereum address
           // This allows MetaMask users to access IC features
@@ -400,7 +558,6 @@
   // WalletConnect integration (Mobile + Multi-chain)
   async function connectWalletConnect() {
     try {
-      console.log('📱 Initializing WalletConnect...');
       
       // Simple WalletConnect v2 implementation
       if (typeof window.WalletConnectModal !== 'undefined') {
@@ -413,7 +570,6 @@
         
         if (session && session.accounts && session.accounts.length > 0) {
           const address = session.accounts[0].split(':').pop(); // Extract address from CAIP-10
-          console.log('✅ WalletConnect connected:', address);
           
           // Create a derived IC principal from WalletConnect address
           currentPrincipal = await deriveICPrincipalFromAddress(address, 'walletconnect');
@@ -472,7 +628,6 @@
       // Format as IC principal with dashes
       const formatted = `${principal.substring(0, 5)}-${principal.substring(5, 10)}-${principal.substring(10, 15)}-${principal.substring(15, 20)}-${principal.substring(20, 25)}-${walletType.substring(0, 3)}`;
       
-      console.log(`🌉 Cross-chain bridge: ${address} (${walletType}) -> ${formatted}`);
       return formatted;
       
     } catch (error) {
@@ -483,4 +638,44 @@
   }
   
   global.WalletService = service;
+
+  // ── Auto-reconnect on page load ──────────────────────────────────
+  function runAutoReconnect() {
+    // Wait for dfinity shim if present
+    var ready = global.__dfinityReady || Promise.resolve();
+    ready.then(function() {
+      service.autoReconnect().then(function(result) {
+        if (result && result.ok) {
+          console.log('Wallet auto-reconnected:', result.walletType);
+          // Update WALLET_STATE
+          if (global.WALLET_STATE) {
+            global.WALLET_STATE.connected = true;
+            global.WALLET_STATE.address = result.principal || result.crossChainAddress;
+            global.WALLET_STATE.type = result.walletType;
+          }
+          // Update header UI if present
+          var btn = document.getElementById('connect-wallet');
+          if (btn) {
+            var shortAddr = (result.principal || '').substring(0, 8);
+            btn.innerHTML = '<span class="wallet-icon">\u2705</span><span class="wallet-text">' + shortAddr + '...</span>';
+            btn.style.background = 'linear-gradient(45deg, #4ade80, #22c55e)';
+            btn.classList.add('connected');
+          }
+          var info = document.getElementById('wallet-info');
+          if (info) info.classList.remove('hidden');
+          var addr = document.getElementById('wallet-address');
+          if (addr) addr.textContent = result.principal || '';
+          // Notify other page scripts that wallet is reconnected
+          global.dispatchEvent(new CustomEvent('poly:wallet-reconnected', { detail: result }));
+        }
+      }).catch(function(e){ console.warn('Auto-reconnect error:', e); });
+    });
+  }
+
+  // Run after header partial may have loaded (common.js fetches it)
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function(){ setTimeout(runAutoReconnect, 300); });
+  } else {
+    setTimeout(runAutoReconnect, 300);
+  }
 })(window);

@@ -35,7 +35,6 @@
     }
 
     async init() {
-      console.log('🎙️ Initializing AI Voice Deploy System...');
       
       // Initialize Web Speech API
       this.initSpeechRecognition();
@@ -49,7 +48,6 @@
       // Initialize payment system
       await this.initPaymentSystem();
       
-      console.log('✅ Voice Deploy System Ready!');
     }
 
     // ========================================================================
@@ -68,7 +66,6 @@
     }
     
     async handleDeploymentPlan(plan) {
-      console.log('🎯 Handling deployment plan:', plan);
       
       // Display deployment plan to user
       this.showDeploymentPlan(plan);
@@ -188,7 +185,6 @@
 
       // Speech recognition event handlers
       this.recognition.onstart = () => {
-        console.log('🎤 Voice recognition started');
         this.updateStatus('Listening for voice commands...');
         this.isRecording = true;
         this.updateRecordButton();
@@ -221,7 +217,6 @@
       };
 
       this.recognition.onend = () => {
-        console.log('🎤 Voice recognition ended');
         this.isRecording = false;
         this.updateRecordButton();
         this.updateStatus('Click microphone to start voice deployment');
@@ -326,7 +321,6 @@
     // ========================================================================
     
     async processVoiceCommand(transcript) {
-      console.log('🎙️ Processing voice command:', transcript);
       
       try {
         // Show processing indicator
@@ -346,7 +340,6 @@
         );
         
         if (deploymentPlan.ok) {
-          console.log('✅ AI Voice processing successful:', deploymentPlan.ok);
           await this.handleDeploymentPlan(deploymentPlan.ok);
         } else {
           throw new Error(deploymentPlan.err);
@@ -356,7 +349,6 @@
         const intent = await this.parseWeb3Intent(transcript);
         
         if (intent.confidence > 0.7) {
-          console.log('✅ High confidence Web3 intent detected:', intent);
           
           // Show parsed intent to user
           this.showParsedIntent(intent);
@@ -365,7 +357,6 @@
           await this.generateDeploymentPreview(intent);
           
         } else {
-          console.log('⚠️ Low confidence intent, asking for clarification');
           this.askForClarification(transcript);
         }
         
@@ -616,7 +607,6 @@
     // ========================================================================
     
     async initPaymentSystem() {
-      console.log('💰 Initializing payment system...');
       
       // Update payment amounts based on current prices
       await this.updatePaymentAmounts();
@@ -651,15 +641,11 @@
       });
     }
 
-    async processVoicePayment() {
-
-    
     // ========================================================================
     // 🧠 VOICE COMMAND PROCESSING 
     // ========================================================================
     
     async processVoiceCommand(transcript) {
-      console.log('🎙️ Processing voice command:', transcript);
       
       try {
         // Show processing indicator
@@ -669,11 +655,9 @@
         const result = await VoiceDeployService.processVoiceDeploymentCommand(transcript, this.currentLanguage);
         
         if (result.success) {
-          console.log('✅ Voice processing successful:', result.plan);
           await this.handleDeploymentPlan(result.plan);
         } else {
           // Fallback to local parsing
-          console.log('⚠️ AI processing failed, using fallback:', result.error);
           const intent = await this.parseWeb3Intent(transcript);
           this.displayParsedIntent(intent);
         }
@@ -685,7 +669,6 @@
     }
     
     async handleDeploymentPlan(plan) {
-      console.log('🎯 Handling deployment plan:', plan);
       
       // Display deployment plan to user  
       this.showDeploymentPlan(plan);
@@ -781,6 +764,7 @@
       const confirmBtn = document.getElementById('confirmPaymentBtn');
       const selectedPayment = document.querySelector('input[name="paymentMethod"]:checked');
       
+      if (!selectedPayment) {
         this.showError('Please select a payment method');
         return;
       }
@@ -890,6 +874,8 @@
       // Start recording
       this.startRecording();
     }
+
+    async processCosmosVoicePayment() {
       const confirmBtn = document.getElementById('confirmPaymentBtn');
       const selectedPayment = document.querySelector('input[name="paymentMethod"]:checked');
       
@@ -911,14 +897,7 @@
         const paymentInfo = this.paymentMethods[paymentMethod];
         const usdAmount = this.currentPrice;
         const tokenAmount = this.calculateTokenAmount(usdAmount, paymentInfo.price, paymentInfo.decimals);
-        
-        console.log('Processing payment:', {
-          method: paymentMethod,
-          usdAmount: usdAmount,
-          tokenAmount: tokenAmount.toString(),
-          service: this.currentService
-        });
-        
+
         // Process payment through appropriate ledger
         const paymentResult = await this.executePayment(paymentMethod, tokenAmount);
         
@@ -950,48 +929,10 @@
         confirmBtn.textContent = 'Activate Voice Deploy';
       }
     }
-        confirmBtn.textContent = 'Processing Payment...';
-
-        // Connect wallet if not connected
-        if (!global.state?.principal) {
-          await global.WalletService.connectWallet();
-        }
-
-        const paymentToken = selectedPayment.value;
-        const tokenConfig = this.paymentMethods[paymentToken];
-        const amount = this.currentPrice / tokenConfig.price;
-
-        console.log(`💰 Processing payment: ${amount} ${paymentToken} for ${this.currentService}`);
-
-        // Process payment through wallet service
-        const paymentResult = await this.processTokenPayment(paymentToken, amount);
-        
-        if (paymentResult.success) {
-          console.log('✅ Payment successful!');
-          
-          // Activate voice deploy service
-          await this.activateVoiceService(this.currentService, paymentResult.transactionId);
-          
-          this.closePaymentModal();
-          this.showSuccessMessage('Voice Deploy activated! Start speaking your commands.');
-          
-        } else {
-          throw new Error(paymentResult.error || 'Payment failed');
-        }
-
-      } catch (error) {
-        console.error('❌ Payment error:', error);
-        this.showError(`Payment failed: ${error.message}`);
-      } finally {
-        confirmBtn.disabled = false;
-        confirmBtn.textContent = 'Activate Voice Deploy';
-      }
-    }
 
     async processTokenPayment(token, amount) {
       try {
         // Mock payment processing - integrate with actual wallet service
-        console.log(`Processing ${amount} ${token} payment...`);
         
         // Simulate payment delay
         await new Promise(resolve => setTimeout(resolve, 2000));
@@ -1012,7 +953,6 @@
     }
 
     async activateVoiceService(service, transactionId) {
-      console.log(`🎤 Activating voice service: ${service}`);
       
       // Store service activation
       global.sessionStorage.setItem('voiceServiceActive', JSON.stringify({
@@ -1070,7 +1010,6 @@
           return;
         }
 
-        console.log('🎤 Starting voice recording...');
         
         // Start audio capture
         await this.startAudioCapture();
@@ -1085,7 +1024,6 @@
     }
 
     stopRecording() {
-      console.log('🛑 Stopping voice recording...');
       
       if (this.recognition) {
         this.recognition.stop();
@@ -1529,7 +1467,6 @@
     }
 
     showSuccessMessage(message) {
-      console.log('✅', message);
       // You could implement a toast notification system here
       alert(message);
     }
@@ -1576,7 +1513,6 @@
   
   // Initialize Voice Deploy System when DOM is loaded
   document.addEventListener('DOMContentLoaded', () => {
-    console.log('🎙️ Initializing Voice Deploy System...');
     global.VoiceDeploySystem = new VoiceDeploySystem();
   });
 

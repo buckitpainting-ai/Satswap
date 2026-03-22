@@ -2,9 +2,7 @@
 // Universal TLD Blockchain Domain System (.com, .btc, .eth, .zen, .org, ANY TLD)
 // First Decentralized Domain Registry in Crypto History
 
-// IC Agent imports for blockchain connectivity
-import { Actor, HttpAgent } from '@dfinity/agent';
-import { Principal } from '@dfinity/principal';
+// Uses globals from dfinity-shim.js (no ES module imports — loaded as regular script)
 
 // PolyArt canister interface for domain registration
 const polyartCanisterId = 'vzfue-giaaa-aaaao-a4oya-cai';
@@ -16,15 +14,26 @@ const polyartIdl = ({ IDL }) => {
     });
 };
 
-// Initialize IC agent and PolyArt canister connection
-const agent = new HttpAgent({
-    host: window.location.hostname === 'localhost' ? 'http://localhost:4943' : 'https://ic0.app'
-});
+// Initialize IC agent and PolyArt canister connection (deferred until dfinity-shim loads)
+let agent = null;
+let polyartCanister = null;
 
-const polyartCanister = Actor.createActor(polyartIdl, {
-    agent,
-    canisterId: polyartCanisterId,
-});
+async function initDomainRegistryAgent() {
+    if (window.__dfinityReady) await window.__dfinityReady;
+    const HttpAgent = window.ic && window.ic.HttpAgent;
+    const Actor = window.ic && window.ic.Actor;
+    if (!HttpAgent || !Actor) {
+        console.error('[domainRegistryService] @dfinity/agent not loaded');
+        return;
+    }
+    agent = new HttpAgent({
+        host: window.location.hostname === 'localhost' ? 'http://localhost:4943' : 'https://ic0.app'
+    });
+    polyartCanister = Actor.createActor(polyartIdl, {
+        agent,
+        canisterId: polyartCanisterId,
+    });
+}
 
 class DomainRegistryService {
     constructor() {
@@ -59,9 +68,8 @@ class DomainRegistryService {
         this.initializePricingTiers();
         this.initializePremiumAuctions();
         
-        console.log('🚀 Revolutionary Domain Registry initialized!');
-        console.log('📊 Supported TLDs:', this.supportedTLDs.length);
-        console.log('♾️ Lifetime ownership: ENABLED');
+        // Initialize IC agent connection asynchronously
+        this._agentReady = initDomainRegistryAgent();
     }
 
     // 🏗️ INITIALIZATION METHODS
@@ -78,7 +86,6 @@ class DomainRegistryService {
             });
         });
         
-        console.log('✅ Reserved', this.reservedDomains.size, 'ecosystem domains');
     }
 
     initializePricingTiers() {
@@ -165,7 +172,6 @@ class DomainRegistryService {
             });
         });
         
-        console.log('🔥 Initialized', premiumDomains.length, 'premium auction domains');
     }
 
     // 🔍 DOMAIN AVAILABILITY & VALIDATION
@@ -193,6 +199,7 @@ class DomainRegistryService {
         
         // Check if already owned (blockchain query)
         try {
+            await this._agentReady;
             const isAvailable = await polyartCanister.isDomainAvailable(domainName, tld);
             
             if (!isAvailable) {
@@ -344,6 +351,7 @@ class DomainRegistryService {
             ];
             
             // Register domain on blockchain via PolyArt canister
+            await this._agentReady;
             const registrationResult = await polyartCanister.registerSingleDomain(
                 domainName,
                 tld,
@@ -384,7 +392,6 @@ class DomainRegistryService {
             // Store domain NFT locally for fast UI access
             this.domainNFTs.set(fullDomain, domainNFT);
             
-            console.log('✅ Domain registered on blockchain:', fullDomain, 'ID:', registrationResult.Ok);
             
             return {
                 success: true,
@@ -435,7 +442,6 @@ class DomainRegistryService {
                 auction.endTime += 5 * 60 * 1000; // Extend by 5 minutes
             }
             
-            console.log('✅ Bid placed:', domainName, bidAmount);
             
             return {
                 success: true,
@@ -498,7 +504,6 @@ class DomainRegistryService {
 
     async addToMarketplace(domainNFT) {
         // Integration with NFT marketplace will be added
-        console.log('📦 Domain NFT added to marketplace:', domainNFT.domain);
         return true;
     }
 
@@ -537,7 +542,6 @@ class DomainRegistryService {
 // Initialize global domain registry service
 if (typeof window !== 'undefined') {
     window.DomainRegistryService = new DomainRegistryService();
-    console.log('🌐 Global Domain Registry Service initialized');
 }
 
 // Export for Node.js environments

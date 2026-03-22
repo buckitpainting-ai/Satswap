@@ -1,7 +1,7 @@
 // Version: 1.0.0
 type Account__768395257 = {owner : Principal; subaccount : ?Blob};
 actor {
-  stable BASIS_POINTS : Nat;
+  stable var BASIS_POINTS : Nat;
   stable DECIMALS : Nat8;
   stable FEE : Nat;
   stable NET_PROFIT_RATE : Nat;
@@ -13,8 +13,12 @@ actor {
   stable TOKEN_NAME : Text;
   stable TOKEN_SYMBOL : Text;
   stable TOTAL_FEE_RATE : Nat;
-  stable TOTAL_SUPPLY : Nat;
+  stable var TOTAL_SUPPLY : Nat;
+  stable _BASIS_POINTS : Nat;
+  stable _TOTAL_SUPPLY : Nat;
+  stable var _circulatingSupply : Nat;
   stable var balances_entries : [(Account__768395257, Nat)];
+  stable crosschainIndexerPrincipal : Principal;
   stable var networkOutagesSurvived : Nat;
   stable var next_tx_id : Nat;
   stable platformProfitsPrincipal : Principal;

@@ -167,25 +167,45 @@ export type Result_1 = {
     'ok' : { 'fee' : bigint, 'txId' : bigint, 'amountOut' : bigint }
   } |
   { 'err' : string };
+export type Result_10 = { 'ok' : OrdinalData } |
+  { 'err' : string };
+export type Result_11 = { 'ok' : PBTCTransaction } |
+  { 'err' : string };
+export type Result_12 = {
+    'ok' : {
+      'market_trend' : string,
+      'estimated_value' : number,
+      'confidence' : number,
+    }
+  } |
+  { 'err' : string };
 export type Result_2 = { 'ok' : { 'apy' : number, 'rewards' : string } } |
   { 'err' : string };
 export type Result_3 = { 'ok' : QuantumSignature } |
   { 'err' : string };
-export type Result_4 = { 'ok' : CarbonCredit } |
+export type Result_4 = {
+    'ok' : {
+      'optimal_timing' : bigint,
+      'optimal_chain' : string,
+      'estimated_fees' : number,
+    }
+  } |
   { 'err' : string };
-export type Result_5 = {
+export type Result_5 = { 'ok' : CarbonCredit } |
+  { 'err' : string };
+export type Result_6 = {
     'ok' : { 'id' : bigint, 'metadata' : NexusOrdinalMetadata }
   } |
   { 'err' : string };
-export type Result_6 = { 'ok' : PostQuantumKeyPair } |
-  { 'err' : string };
 export type Result_7 = {
-    'ok' : { 'txId' : bigint, 'aiSavings' : number, 'mevPrevented' : boolean }
+    'ok' : { 'recommendations' : Array<string>, 'risk_profile' : string }
   } |
   { 'err' : string };
-export type Result_8 = { 'ok' : OrdinalData } |
+export type Result_8 = { 'ok' : PostQuantumKeyPair } |
   { 'err' : string };
-export type Result_9 = { 'ok' : PBTCTransaction } |
+export type Result_9 = {
+    'ok' : { 'txId' : bigint, 'aiSavings' : number, 'mevPrevented' : boolean }
+  } |
   { 'err' : string };
 export type RiskLevel = { 'Low' : null } |
   { 'High' : null } |
@@ -242,11 +262,12 @@ export interface YieldFarmInfo {
 }
 export interface _SERVICE {
   'analyzeBitcoinAddress' : ActorMethod<[PBTCAddress], ArchaeologyReport>,
+  'analyzeNFTMarketValue' : ActorMethod<[string, Array<string>], Result_12>,
   'calculateCarbonNeutralBitcoin' : ActorMethod<[bigint], number>,
   'calculateVintagePremium' : ActorMethod<[PBTCAddress], number>,
   'createAIOptimizedTransaction' : ActorMethod<
     [Array<PBTCInput>, Array<PBTCOutput>, AIOptimizationLevel],
-    Result_9
+    Result_11
   >,
   'createCrossRealityOrdinal' : ActorMethod<
     [
@@ -254,7 +275,7 @@ export interface _SERVICE {
       { 'x' : number, 'y' : number, 'z' : number },
       Array<string>,
     ],
-    Result_8
+    Result_10
   >,
   'createTimeLockedContract' : ActorMethod<
     [bigint, ContractTrigger, Principal],
@@ -262,9 +283,9 @@ export interface _SERVICE {
   >,
   'executeAIOptimizedBitcoinTransfer' : ActorMethod<
     [Principal, bigint, AIOptimizationLevel],
-    Result_7
+    Result_9
   >,
-  'generateQuantumResistantKeys' : ActorMethod<[Principal], Result_6>,
+  'generateQuantumResistantKeys' : ActorMethod<[Principal], Result_8>,
   'getCarbonOffset' : ActorMethod<[], number>,
   'getCollectionStats' : ActorMethod<
     [],
@@ -280,14 +301,19 @@ export interface _SERVICE {
   'getNeuralConsensusState' : ActorMethod<[], NeuralConsensusState>,
   'getNexusOrdinal' : ActorMethod<[bigint], [] | [NexusOrdinal]>,
   'getOwnedNexusOrdinals' : ActorMethod<[Principal], Array<NexusOrdinal>>,
+  'getPersonalizedBitcoinRecommendations' : ActorMethod<
+    [Principal, Array<string>],
+    Result_7
+  >,
   'getSmartContract' : ActorMethod<[string], [] | [SmartContractExecution]>,
   'getTotalTransactions' : ActorMethod<[], bigint>,
   'getTransaction' : ActorMethod<[string], [] | [PBTCTransaction]>,
   'mintNexusOrdinal' : ActorMethod<
     [Principal, BlockchainVariant, CharacterType],
-    Result_5
+    Result_6
   >,
-  'offsetBitcoinMining' : ActorMethod<[number, string], Result_4>,
+  'offsetBitcoinMining' : ActorMethod<[number, string], Result_5>,
+  'optimizeCrossChainBitcoinTransfer' : ActorMethod<[string, bigint], Result_4>,
   'predictBitcoinPrice' : ActorMethod<
     [bigint],
     { 'predicted_price' : number, 'confidence' : number }

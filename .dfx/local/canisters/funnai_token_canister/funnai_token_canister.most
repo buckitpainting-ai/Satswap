@@ -1,0 +1,17 @@
+// Version: 1.0.0
+type DNSRecord__181668393 =
+  {
+    authority : Bool;
+    domain : Text;
+    record_type : Text;
+    timestamp : Int;
+    ttl : Nat;
+    value : Text
+  };
+actor {
+  stable var authorized_resolvers : [Principal];
+  stable var cache_hits : Nat;
+  stable var cache_misses : Nat;
+  stable var dns_cache_entries : [(Text, DNSRecord__181668393)];
+  stable var total_queries : Nat
+};

@@ -228,7 +228,6 @@
     // Protect features that exist on this page
     featureMap.forEach(feature => {
       if (document.getElementById(feature.id)) {
-        console.log(`Adding wallet protection to ${feature.name}`);
         protectFeature(feature.id);
       }
     });

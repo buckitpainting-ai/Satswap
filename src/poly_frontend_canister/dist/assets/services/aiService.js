@@ -9,16 +9,14 @@
     
     async initializeAI() {
       try {
-        if (!global.actors || !global.actors.aiCanister) {
+        if (!global.actors || !global.actors.ai_canister) {
           throw new Error('AI canister not available. Please connect wallet first.');
         }
 
-        console.log('🤖 Initializing PolyglotAI system...');
         
-        const initResult = await global.actors.aiCanister.initializeAISystem();
+        const initResult = await global.actors.ai_canister.initializeAISystem();
         
         if (initResult.ok) {
-          console.log('✅ AI System Initialized:', initResult.ok);
           global.dispatchEvent(new CustomEvent('polyai:initialized', { 
             detail: { status: initResult.ok } 
           }));
@@ -34,12 +32,12 @@
 
     async checkAIStatus() {
       try {
-        if (!global.actors?.aiCanister) {
+        if (!global.actors?.ai_canister) {
           return { active: false, error: 'AI canister not connected' };
         }
 
-        const isActive = await global.actors.aiCanister.isAISystemActive();
-        const status = await global.actors.aiCanister.getAISystemStatus();
+        const isActive = await global.actors.ai_canister.isAISystemActive();
+        const status = await global.actors.ai_canister.getAISystemStatus();
         
         return {
           active: isActive,
@@ -60,7 +58,7 @@
 
     async processAIRequest(requestType, data, context = null) {
       try {
-        if (!global.actors?.aiCanister) {
+        if (!global.actors?.ai_canister) {
           throw new Error('AI canister not available');
         }
 
@@ -73,7 +71,7 @@
           context: context ? [context] : []
         };
 
-        const result = await global.actors.aiCanister.processAIRequest(request);
+        const result = await global.actors.ai_canister.processAIRequest(request);
         
         if (result.ok) {
           return {
@@ -192,12 +190,10 @@
 
   // Auto-initialize AI when actors are ready
   global.addEventListener('poly:services-ready', async () => {
-    console.log('🤖 Auto-initializing PolyglotAI system...');
     
     setTimeout(async () => {
       const initResult = await service.initializeAI();
       if (initResult.success) {
-        console.log('🎉 PolyglotAI is ready for production!');
       } else {
         console.warn('⚠️ AI initialization had issues:', initResult.error);
       }
@@ -211,6 +207,5 @@
   global.PolyglotAI = service;
   global.AIService = service; // Alternative name
 
-  console.log('✅ PolyglotAI service loaded');
 
 })(window);

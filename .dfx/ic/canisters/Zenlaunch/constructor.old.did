@@ -11,20 +11,38 @@ type TokenLaunchParams =
    totalSupply: nat;
    whitelistAddresses: vec principal;
  };
-type Result_4 = 
+type Result_6 = 
  variant {
    err: text;
-   ok: nat;
+   ok: record {
+         text;
+         text;
+         text;
+         text;
+       };
  };
-type Result_3 = 
+type Result_5 = 
+ variant {
+   err: text;
+   ok: record {
+         text;
+         text;
+       };
+ };
+type Result_4 = 
  variant {
    err: text;
    ok: vec principal;
  };
-type Result_2 = 
+type Result_3 = 
  variant {
    err: text;
    ok: LaunchedProject;
+ };
+type Result_2 = 
+ variant {
+   err: text;
+   ok: nat;
  };
 type Result_1 = 
  variant {
@@ -35,6 +53,38 @@ type Result =
  variant {
    err: text;
    ok;
+ };
+type PendingInscription = 
+ record {
+   btcNetwork: text;
+   commitAddress: text;
+   commitP2trScript: vec nat8;
+   controlBlock: vec nat8;
+   createdAt: int;
+   etchAddress: text;
+   etchKeyX: vec nat8;
+   etchP2trScript: vec nat8;
+   inscriptionContent: InscriptionContent;
+   inscriptionId: nat;
+   inscriptionKeyX: vec nat8;
+   inscriptionScript: vec nat8;
+   keyName: text;
+   params: BitcoinRuneParams;
+   phase: InscriptionPhase;
+   runeCanisterId: principal;
+ };
+type PendingEtching = 
+ record {
+   btcNetwork: text;
+   createdAt: int;
+   keyName: text;
+   p2trAddress: text;
+   p2trScript: vec nat8;
+   params: BitcoinRuneParams;
+   pendingId: nat;
+   premineScript: opt vec nat8;
+   runeCanisterId: principal;
+   xOnlyKey: vec nat8;
  };
 type PaymentToken = 
  variant {
@@ -90,6 +140,73 @@ type LaunchType =
    ICToken;
    NFTCollection;
  };
+type InscriptionPhase = 
+ variant {
+   awaitingEtch: record {revealTxid: vec nat8;};
+   awaitingFunding: record {};
+   awaitingReveal: record {commitTxid: vec nat8;};
+ };
+type InscriptionContent = 
+ record {
+   content: vec nat8;
+   contentType: text;
+ };
+type FairLaunchTokenType = 
+ variant {
+   Alkane;
+   BRC20;
+   BitcoinRune;
+   ERC20;
+   ICRC;
+   SolanaSPL;
+ };
+type FairLaunchPool = 
+ record {
+   basePriceE8s: nat;
+   btcDivisibility: opt nat;
+   createdAt: int;
+   creator: principal;
+   description: text;
+   graduatedInfo: opt text;
+   id: nat;
+   imageUrl: text;
+   isActive: bool;
+   isGraduated: bool;
+   name: text;
+   payCurrency: opt FairLaunchPayCurrency;
+   premineAddress: opt text;
+   raisedAmountE8s: nat;
+   solMintAuthority: opt text;
+   symbol: text;
+   targetAmountE8s: nat;
+   tokenDecimals: opt nat8;
+   tokenType: opt FairLaunchTokenType;
+   tokensSold: nat;
+   totalSupply: nat;
+ };
+type FairLaunchPayCurrency = 
+ variant {
+   ICP;
+   ckBTC;
+   ckETH;
+   ckSOL;
+ };
+type FairLaunchParams = 
+ record {
+   basePriceE8s: nat;
+   btcDivisibility: opt nat;
+   description: text;
+   imageUrl: text;
+   name: text;
+   payCurrency: FairLaunchPayCurrency;
+   premineAddress: opt text;
+   solMintAuthority: opt text;
+   symbol: text;
+   targetAmountE8s: nat;
+   tokenDecimals: nat8;
+   tokenType: FairLaunchTokenType;
+   totalSupply: nat;
+ };
 type CrossChainLaunchParams = 
  record {
    chains: vec text;
@@ -102,6 +219,11 @@ type CrossChainLaunchParams =
    totalSupply: nat;
    whitelistAddresses: vec principal;
  };
+type BuyerPosition = 
+ record {
+   tokensHeld: nat;
+   totalCostE8s: nat;
+ };
 type BitcoinRuneParams = 
  record {
    divisibility: nat;
@@ -110,6 +232,7 @@ type BitcoinRuneParams =
    owner: principal;
    paymentToken: PaymentToken;
    premine: nat;
+   premineAddress: opt text;
    presaleDuration: opt nat;
    publicLaunchDelay: opt nat;
    symbol: text;
@@ -119,6 +242,41 @@ type BitcoinRuneParams =
 service : {
   addToWhitelist: (canisterId: principal, addresses: vec principal) ->
    (Result_1);
+  adminBuildEtchForConfirmedReveal: (revealTxidDisplayBE: vec nat8,
+   revealVout0Value: nat64, revealVout1Value: nat64, feeRate: nat64) ->
+   (Result_5);
+  adminCancelAllPendingInscriptions: () -> (text);
+  adminCancelPendingInscription: (inscriptionId: nat) -> (Result_1);
+  adminFindBtcAddressOwner: (targetAddress: text) -> (text);
+  adminFindBtcAddressOwnerFast: (targetAddress: text) -> (text);
+  adminForceEtch: (inscriptionId: nat, txidBE: vec nat8, vout: nat32,
+   valueSat: nat64) -> (Result_1);
+  adminForceReveal: (inscriptionId: nat, txidBE: vec nat8, vout: nat32,
+   valueSat: nat64) -> (Result_1);
+  adminGetEtchAddressForKey: (keyName: text) -> (Result_1);
+  adminGetRevealAndEtchHex: (jpegContent: blob, commitTxidBE: vec nat8,
+   commitVout: nat32, commitValueSat: nat64) -> (Result_6);
+  adminGetRevealAndEtchHexWithFee: (jpegContent: blob, commitTxidBE:
+   vec nat8, commitVout: nat32, commitValueSat: nat64, feeTxidBE: vec nat8,
+   feeVout: nat32, feeValueSat: nat64, packageFeeRate: nat64) -> (Result_6);
+  adminInscribeAndEtch: (params: BitcoinRuneParams, content:
+   InscriptionContent) -> (Result_1);
+  adminInscribeAndEtchWithUtxo: (params: BitcoinRuneParams, content:
+   InscriptionContent, txidBE: vec nat8, vout: nat32, valueSat: nat64) ->
+   (Result_1);
+  adminLaunchBitcoinRune: (params: BitcoinRuneParams) -> (Result_3);
+  adminProbeKey: (keyName: text, derivPath: text, canisterId: text) ->
+   (Result_1);
+  adminSendInscriptionToWallet: (utxoTxidDisplayBE: vec nat8, utxoVout:
+   nat32, utxoValueSat: nat64, destAddress: text, feeRate: nat64) ->
+   (Result_5);
+  adminSetBuyerPosition: (poolId: nat, buyer: principal, tokensHeld: 
+   nat, totalCostE8s: nat) -> (Result);
+  adminSweepBtcFromKey: (fromKeyName: text, fromDerivPath: text) ->
+   (Result_1);
+  adminTransferCkBtc: (toPrincipal: text, amountSat: nat64) -> (Result_1);
+  adminWithdrawCkBtcToEtchAddress: (amountSat: nat64) -> (Result_1);
+  buyFairLaunch: (poolId: nat, amountE8s: nat) -> (Result_2);
   calculateLaunchCost: (launchType: LaunchType, paymentToken: PaymentToken,
    includeAddOns: vec text) ->
    (record {
@@ -126,8 +284,18 @@ service : {
       feeUSD: nat;
       savings: nat;
     });
-  distributeProfits: () -> (Result_4);
+  createFairLaunch: (params: FairLaunchParams) -> (Result_2);
+  debugRawKeys: () ->
+   (record {
+      etchLen: nat;
+      etchRaw: text;
+      inscLen: nat;
+      inscRaw: text;
+    });
+  distributeProfits: () -> (Result_2);
   getAllProjects: () -> (vec LaunchedProject) query;
+  getBitcoinEtchTxid: (canisterId: principal) -> (opt text) query;
+  getBtcGasSat: () -> (nat64) query;
   getBullsBearsRevenueShare: () ->
    (record {
       accumulatedProfits: nat;
@@ -135,8 +303,14 @@ service : {
       revenueShareRate: nat;
       totalDistributed: nat;
     }) query;
+  getBuyerPosition: (poolId: nat) -> (opt BuyerPosition) query;
+  getBuyerPositionFor: (poolId: nat, buyer: principal) ->
+   (opt BuyerPosition) query;
+  getCkBtcGasPoolBalance: () -> (nat);
   getEstimatedLaunchCost: (launchType: LaunchType, paymentToken:
    PaymentToken) -> (nat);
+  getFairLaunchPool: (id: nat) -> (opt FairLaunchPool) query;
+  getFairLaunchPools: () -> (vec FairLaunchPool) query;
   getLaunchStats: () ->
    (record {
       activeProjects: nat;
@@ -146,6 +320,9 @@ service : {
       totalRevenue: nat;
     }) query;
   getLaunchedProjects: () -> (vec LaunchedProject) query;
+  getPendingEtchings: () -> (vec PendingEtching) query;
+  getPendingEtchingsByOwner: (owner: principal) -> (vec PendingEtching) query;
+  getPendingInscriptions: () -> (vec PendingInscription) query;
   getProjectById: (canisterId: principal) -> (opt LaunchedProject) query;
   getProjectByNumericId: (projectId: nat) -> (opt LaunchedProject) query;
   getProjectsByOwner: (owner: principal) -> (vec LaunchedProject) query;
@@ -157,6 +334,7 @@ service : {
       totalProfitsDistributed: nat;
       totalRevenue: nat;
     }) query;
+  getRuneEtchAddress: () -> (text);
   getStats: () ->
    (record {
       activeProjects: nat;
@@ -167,22 +345,32 @@ service : {
       totalRaised: nat;
       zenswapIntegrations: nat;
     }) query;
+  getTreasuryPrincipal: () -> (principal) query;
   getTrendingProjects: (limit: nat) -> (vec LaunchedProject) query;
-  getWhitelist: (canisterId: principal) -> (Result_3) query;
+  getWhitelist: (canisterId: principal) -> (Result_4) query;
+  graduateFairLaunch: (poolId: nat) -> (Result_1);
+  hasIcrcTemplateWasm: () -> (bool) query;
   isWhitelisted: (canisterId: principal, address: principal) -> (bool) query;
-  launchBitcoinRune: (params: BitcoinRuneParams) -> (Result_2);
-  launchCrossChainToken: (params: CrossChainLaunchParams) -> (Result_2);
-  launchICToken: (params: TokenLaunchParams) -> (Result_2);
-  launchNFTCollection: (params: NFTLaunchParams) -> (Result_2);
+  launchBitcoinRune: (params: BitcoinRuneParams) -> (Result_3);
+  launchCrossChainToken: (params: CrossChainLaunchParams) -> (Result_3);
+  launchICToken: (params: TokenLaunchParams) -> (Result_3);
+  launchNFTCollection: (params: NFTLaunchParams) -> (Result_3);
+  pollPendingEtchings: () -> (nat);
+  pollPendingInscriptions: () -> (text);
   registerZenSwapIntegration: (projectId: nat, _tradingPairId: text) ->
    (Result);
   removeFromWhitelist: (canisterId: principal, addresses: vec principal) ->
    (Result_1);
   searchProjects: (searchTerm: text, maxResults: nat) ->
    (vec LaunchedProject) query;
+  sellFairLaunch: (poolId: nat, tokenAmount: nat) -> (Result_2);
+  setBtcGasSat: (sats: nat64) -> (Result);
   setCustomPricing: (_launchType: LaunchType, _basePrice: nat) -> (Result);
+  setRuneBtcConfig: (keyName: text, network: text) -> (Result);
+  setTreasuryPrincipal: (newTreasury: principal) -> (Result);
   togglePresale: (canisterId: principal, isActive: bool) -> (Result_1);
   updateDemandMetrics: () -> (float64);
   updateProjectStatus: (projectId: nat, isActive: bool, raisedAmount:
    opt nat) -> (Result);
+  uploadIcrcTemplateWasm: (wasm: blob) -> (Result);
 }

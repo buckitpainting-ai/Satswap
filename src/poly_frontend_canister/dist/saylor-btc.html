@@ -298,179 +298,25 @@
       .nav-links { display: none; }
       .cta-buttons { flex-direction: column; align-items: center; }
     }
-<<<<<<< HEAD
-    /* 🔗 WALLET INTEGRATION STYLES */
-    .nav-links {
-      align-items: center;
-    }
-
-    .wallet-connect-btn {
-      background: linear-gradient(45deg, #F7931A, #FF8445) !important;
-      color: #000000 !important;
-      font-weight: bold;
-      padding: 0.7rem 1.5rem !important;
-      border-radius: 50px;
-      border: none;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      font-size: 0.9rem;
-      min-width: 140px;
-      text-align: center;
-    }
-
-    .wallet-connect-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 25px rgba(247, 147, 26, 0.4);
-      background: linear-gradient(45deg, #FF8445, #FFA500) !important;
-    }
-
-    .wallet-connect-btn.connected {
-      background: linear-gradient(45deg, #00C851, #00A041) !important;
-      color: #FFFFFF !important;
-    }
-
-    .wallet-modal {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0, 0, 0, 0.95);
-      z-index: 10000;
-      backdrop-filter: blur(15px);
-    }
-
-    .wallet-modal.show {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .wallet-modal-content {
-      background: linear-gradient(135deg, #1A1A2E, #16213E);
-      border: 2px solid #F7931A;
-      border-radius: 20px;
-      padding: 2rem;
-      max-width: 500px;
-      width: 90%;
-      position: relative;
-      animation: modalSlideIn 0.3s ease;
-      box-shadow: 0 20px 60px rgba(247, 147, 26, 0.3);
-    }
-
-    @keyframes modalSlideIn {
-      from { transform: scale(0.9) translateY(-50px); opacity: 0; }
-      to { transform: scale(1) translateY(0); opacity: 1; }
-    }
-
-    .wallet-modal-header {
-      text-align: center;
-      margin-bottom: 2rem;
-    }
-
-    .wallet-modal-title {
-      color: #F7931A;
-      font-size: 1.8rem;
-      font-weight: bold;
-      margin-bottom: 0.5rem;
-      text-shadow: 0 2px 10px rgba(247, 147, 26, 0.3);
-    }
-
-    .wallet-modal-subtitle {
-      color: #CCCCCC;
-      font-size: 0.9rem;
-    }
-
-    .wallet-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 1rem;
-      margin-bottom: 2rem;
-    }
-
-    .wallet-option {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(247, 147, 26, 0.4);
-      border-radius: 12px;
-      padding: 1rem;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.3s ease;
-    }
-
-    .wallet-option:hover {
-      background: rgba(247, 147, 26, 0.2);
-      border-color: #F7931A;
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(247, 147, 26, 0.2);
-    }
-
-    .wallet-option.recommended {
-      border-color: #00C851;
-      background: rgba(0, 200, 81, 0.15);
-    }
-
-    .wallet-icon {
-      width: 40px;
-      height: 40px;
-      margin: 0 auto 0.5rem;
-      background: #F7931A;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.2rem;
-    }
-
-    .wallet-name {
-      color: #FFFFFF;
-      font-weight: bold;
-      margin-bottom: 0.3rem;
-      font-size: 0.9rem;
-    }
-
-    .wallet-description {
-      color: #CCCCCC;
-      font-size: 0.8rem;
-    }
-
-    .modal-close {
-      position: absolute;
-      top: 1rem;
-      right: 1rem;
-      background: none;
-      border: none;
-      color: #CCCCCC;
-      font-size: 1.5rem;
-      cursor: pointer;
-      transition: color 0.3s;
-    }
-
-    .modal-close:hover {
-      color: #F7931A;
-    }
-
-    .wallet-status {
-      text-align: center;
-      padding: 1rem;
-      border-radius: 8px;
-      margin-top: 1rem;
-      display: none;
-    }
-
-    .wallet-status.success {
-      background: rgba(0, 200, 81, 0.2);
-      color: #00C851;
-    }
-
-    .wallet-status.error {
-      background: rgba(255, 0, 80, 0.2);
-      color: #FF0050;
-    }
-=======
->>>>>>> wellness-platform
   </style>
+  <!-- Include existing ecosystem assets -->
+  <link rel="stylesheet" href="./assets/core.css?v=20250827-2" />
+  <link rel="stylesheet" href="./assets/styles.css?v=20250827-2" />
+  <link rel="stylesheet" href="./assets/universal-p2p-marketplace.css" />
+  
+  <!-- ICP & ZenSwap Integration -->
+  <script src="./assets/config.js"></script>
+  <script src="./js/canister-idl.js"></script>
+  <script src="./js/dfinity-shim.js"></script>
+  <script src="./assets/services/productionCanisterService.js" defer></script>
+  <script src="./assets/services/tradingService.js" defer></script>
+  <script src="./assets/services/walletService.js" defer></script>
+  
+  <!-- Bitcoin L2 Integration -->
+  <script src="./assets/services/bitcoinL2Service.js" defer></script>
+  <script src="./assets/services/bitcoinL2PricingService.js" defer></script>
+
+  <link rel="stylesheet" href="./assets/css/production-badges.css">
 </head>
 <body>
   <div class="bitcoin-bg"></div>
@@ -485,20 +331,8 @@
       <div class="logo">Saylor.btc</div>
       <ul class="nav-links">
         <li><a href="#" class="active">Vision</a></li>
-<<<<<<< HEAD
-        <li><a href="./bitcoin-l2-architecture.html">Architecture</a></li>
-        <li><a href="#features">Features</a></li>
-        <li><a href="zenswap-widget.html">ZenSwap DEX</a></li>
-        <li><a href="wallet.html">Universal Wallet</a></li>
-        <li>
-          <button class="wallet-connect-btn" id="walletConnectBtn" onclick="openWalletModal()">
-            🔗 Connect Wallet
-          </button>
-        </li>
-=======
         <li><a href="./wozniak-btc.html">Architecture</a></li>
         <li><a href="#features">Features</a></li>
->>>>>>> wellness-platform
         <li><a href="./index.html">← Back to Polyglot.fi</a></li>
       </ul>
     </div>
@@ -676,93 +510,5 @@
       });
     });
   </script>
-<<<<<<< HEAD
-  <!-- 🎯 SAYLOR.BTC WALLET CONNECT MODAL -->
-  <div id="walletModal" class="wallet-modal">
-    <div class="wallet-modal-content">
-      <button class="modal-close" onclick="closeWalletModal()">×</button>
-      
-      <div class="wallet-modal-header">
-        <h2 class="wallet-modal-title">🏆 Connect to Saylor.BTC</h2>
-        <p class="wallet-modal-subtitle">Access Bitcoin's greatest advocate tribute with Layer 2 DeFi</p>
-      </div>
-
-      <div class="wallet-grid">
-        <!-- Internet Identity (Recommended) -->
-        <div class="wallet-option recommended" onclick="connectWallet('internetIdentity')">
-          <div class="wallet-icon">🛡️</div>
-          <div class="wallet-name">Internet Identity</div>
-          <div class="wallet-description">Recommended • Zero-knowledge</div>
-        </div>
-
-        <!-- Plug Wallet -->
-        <div class="wallet-option" onclick="connectWallet('plug')">
-          <div class="wallet-icon">🔌</div>
-          <div class="wallet-name">Plug</div>
-          <div class="wallet-description">ICP Native</div>
-        </div>
-
-        <!-- Stoic Wallet -->
-        <div class="wallet-option" onclick="connectWallet('stoic')">
-          <div class="wallet-icon">🏛️</div>
-          <div class="wallet-name">Stoic</div>
-          <div class="wallet-description">Web-based</div>
-        </div>
-
-        <!-- Bitfinity -->
-        <div class="wallet-option" onclick="connectWallet('bitfinity')">
-          <div class="wallet-icon">♾️</div>
-          <div class="wallet-name">Bitfinity</div>
-          <div class="wallet-description">Multi-chain</div>
-        </div>
-
-        <!-- NFID -->
-        <div class="wallet-option" onclick="connectWallet('nfid')">
-          <div class="wallet-icon">🎭</div>
-          <div class="wallet-name">NFID</div>
-          <div class="wallet-description">Social Login</div>
-        </div>
-
-        <!-- AstroX ME -->
-        <div class="wallet-option" onclick="connectWallet('astrox')">
-          <div class="wallet-icon">🚀</div>
-          <div class="wallet-name">AstroX ME</div>
-          <div class="wallet-description">Mobile First</div>
-        </div>
-
-        <!-- MetaMask -->
-        <div class="wallet-option" onclick="connectWallet('metamask')">
-          <div class="wallet-icon">🦊</div>
-          <div class="wallet-name">MetaMask</div>
-          <div class="wallet-description">Ethereum</div>
-        </div>
-
-        <!-- Phantom -->
-        <div class="wallet-option" onclick="connectWallet('phantom')">
-          <div class="wallet-icon">👻</div>
-          <div class="wallet-name">Phantom</div>
-          <div class="wallet-description">Solana</div>
-        </div>
-
-        <!-- WalletConnect -->
-        <div class="wallet-option" onclick="connectWallet('walletconnect')">
-          <div class="wallet-icon">🔗</div>
-          <div class="wallet-name">WalletConnect</div>
-          <div class="wallet-description">Mobile Bridge</div>
-        </div>
-      </div>
-
-      <div id="walletStatus" class="wallet-status">
-        <span id="walletStatusMessage"></span>
-      </div>
-    </div>
-  </div>
-
-  <script src="./assets/services/walletService.js"></script>
-  <script src="./assets/scripts/wallet-integration.js"></script>
-  <script src="./assets/scripts/nexus-ai.js"></script>
-
-=======
->>>>>>> wellness-platform
 </body>
 </html>

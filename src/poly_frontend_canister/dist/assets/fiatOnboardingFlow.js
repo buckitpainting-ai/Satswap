@@ -586,7 +586,6 @@ class ZenFiatOnboarding {
   async saveStepData() {
     try {
       // Implement API call to save user data
-      console.log('Saving step data:', this.userData);
     } catch (error) {
       console.error('Failed to save step data:', error);
     }

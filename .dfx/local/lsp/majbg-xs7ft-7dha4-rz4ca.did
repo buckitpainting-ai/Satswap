@@ -1,0 +1,153 @@
+type Result_2 = 
+ variant {
+   err: Error;
+   ok: text;
+ };
+type Result_1 = 
+ variant {
+   err: Error;
+   ok: nat;
+ };
+type Result = 
+ variant {
+   err: Error;
+   ok;
+ };
+type Offer = 
+ record {
+   accepted: bool;
+   amount: nat;
+   buyer: principal;
+   createdAt: int;
+   currency: text;
+   expiresAt: int;
+   id: nat;
+   listingId: nat;
+ };
+type NftStandard = 
+ variant {
+   Alkane;
+   Atomical;
+   BRC20;
+   BRC20V2;
+   ERC1155;
+   ERC721;
+   Executable;
+   ICRC7;
+   Ordinal;
+   PolyArt;
+   Rune;
+   SolanaSPL;
+   Stamp;
+ };
+type MarketplaceStats = 
+ record {
+   activeListings: nat;
+   feesCollected: nat;
+   totalCreators: nat;
+   totalListings: nat;
+   totalNFTs: nat;
+   totalVolume: nat;
+ };
+type ListingStatus = 
+ variant {
+   Active;
+   Cancelled;
+   Expired;
+   Sold;
+ };
+type Listing = 
+ record {
+   collectionId: text;
+   creatorAddr: principal;
+   currency: text;
+   expiresAt: opt int;
+   id: nat;
+   listedAt: int;
+   nftStandard: NftStandard;
+   price: nat;
+   royaltyBps: nat;
+   seller: principal;
+   status: ListingStatus;
+   tokenId: text;
+ };
+type Error = 
+ variant {
+   AlreadyListed;
+   AuctionEnded;
+   AuctionNotEnded;
+   BelowReserve;
+   Expired;
+   InsufficientFunds;
+   InvalidCurrency;
+   InvalidPrice;
+   InvalidStandard;
+   NotFound;
+   NotOwner;
+   OwnershipVerificationFailed;
+   TransferFailed: text;
+   Unauthorized;
+ };
+type AuctionType = 
+ variant {
+   Dutch;
+   English;
+ };
+type Auction = 
+ record {
+   auctionType: AuctionType;
+   endTime: int;
+   highBid: nat;
+   highBidder: opt principal;
+   listingId: nat;
+   reservePrice: nat;
+   settled: bool;
+   startPrice: nat;
+ };
+/// cc_marketplace_canister — Canister Creations NFT Marketplace
+/// Production-ready, ICP-native, cross-chain NFT marketplace canister.
+/// Supports: ICRC-7, Bitcoin Ordinals, Runes, BRC-20, BRC-2.0, Alkanes/Orbitals,
+///           Solana SPL, ERC-721/1155, Atomicals, Stamps, and Executable Canister NFTs.
+/// Fee model: 150 BPS total (0.5% ecosystem treasury, 0.5% creator pool, 0.5% burn).
+/// Owner: u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae (BUILDER_V2)
+service : {
+  acceptOffer: (offerId: nat) -> (Result);
+  /// Buy an active, fixed-price listing.
+  /// Pulls payment from buyer via cc_payment_hub pre-approved escrow,
+  /// distributes fees atomically, transfers NFT ownership record.
+  buyNFT: (listingId: nat) -> (Result);
+  cancelListing: (listingId: nat) -> (Result);
+  createAuction: (listingId: nat, auctionType: AuctionType, startPrice: 
+   nat, reservePrice: nat, durationSecs: nat) -> (Result);
+  getAuction: (listingId: nat) -> (opt Auction) query;
+  /// Returns the chain fusion deposit address for a listing.
+  /// `chain` must be "eth" or "sol".
+  /// The seller should send their ERC-721/SolanaSPL NFT to this address.
+  getDepositAddress: (listingId: nat, chain: text) -> (Result_2);
+  getListing: (id: nat) -> (opt Listing) query;
+  /// Paginated listing query (skip + take for frontend pagination).
+  getListings: (skip: nat, take: nat, chainFilter: opt text) ->
+   (vec Listing) query;
+  getListingsBySeller: (seller: principal) -> (vec Listing) query;
+  getOffer: (id: nat) -> (opt Offer) query;
+  getStats: () -> (MarketplaceStats) query;
+  /// List an NFT for fixed-price sale.
+  /// For ICRC-7: collectionId = canister principal text, tokenId = Nat as Text.
+  /// For Bitcoin: collectionId = inscription/rune/BRC-20 identifier, tokenId = "".
+  /// For Solana: collectionId = SPL mint address, tokenId = "".
+  /// Ownership is verified via cc_bitcoin_indexer for Bitcoin standards.
+  listNFT: (nftStandard: NftStandard, collectionId: text, tokenId: text,
+   price: nat, currency: text, royaltyBps: nat, expiresAt: opt int) ->
+   (Result_1);
+  makeOffer: (listingId: nat, amount: nat, currency: text, ttlSecs: nat) ->
+   (Result_1);
+  placeAuctionBid: (listingId: nat, amount: nat) -> (Result);
+  setAssetCanister: (canId: text) -> (Result);
+  setBitcoinIndexer: (canId: text) -> (Result);
+  setChainFusion: (canId: text) -> (Result);
+  setCollectionCanister: (canId: text) -> (Result);
+  setCreationToken: (canId: text) -> (Result);
+  setPaused: (p: bool) -> (Result);
+  setPaymentHub: (canId: text) -> (Result);
+  settleAuction: (listingId: nat) -> (Result);
+}

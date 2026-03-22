@@ -1,0 +1,31 @@
+.stats-heading {
+  font-size: 2rem;
+  font-weight: 900;
+  margin-bottom: 32px;
+  text-align: center;
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.stat-card:hover { border-color: var(--gold-dim); transform: translateY(-2px); }
+.stat-card.accent { border-color: rgba(230,57,70,0.4); }
+.stat-icon { font-size: 1.4rem; }
+.stat-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.07em; }
+.stat-value { font-size: 1.3rem; font-weight: 700; color: var(--gold); }
+.stat-loading {
+  display: inline-block;
+  width: 80px; height: 18px;
+  background: linear-gradient(90deg, var(--bg3) 25%, var(--border) 50%, var(--bg3) 75%);
+  background-size: 200% 100%;
+  border-radius: 4px;
+  animation: shimmer 1.2s infinite;
+}
+@keyframes shimmer { to { background-position: -200% 0; } }

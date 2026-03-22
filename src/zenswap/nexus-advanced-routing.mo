@@ -14,10 +14,10 @@ import Time "mo:base/Time";
 import Buffer "mo:base/Buffer";
 
 // Import required modules
-import AdvancedMultiHopRouting "../ai_canister/advanced_multi_hop_routing";
+import AdvancedMultiHopRouting "./advanced_multi_hop_routing";
 import RoutingIntegration "./advanced-routing-integration";
-import AIPrediction "../ai_canister/route_prediction";
-import DynamicParams "../ai_canister/dynamic_parameter_adjustment";
+import AIPrediction "./route_prediction";
+import DynamicParams "./dynamic_parameter_adjustment";
 
 module {
   // ============================================================================

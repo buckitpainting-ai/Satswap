@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1a1a2e"/>
+      <stop offset="100%" stop-color="#0d0d1a"/>
+    </radialGradient>
+    <style>
+      .float { animation: float 3s ease-in-out infinite; transform-origin: 100px 100px; }
+      .blink { animation: blink 4s step-end infinite; }
+      .pulse { animation: pulse 2s ease-in-out infinite; transform-origin: 100px 100px; }
+      .spin  { animation: spin 6s linear infinite; transform-origin: 100px 100px; }
+      .laser { animation: laser 1.5s ease-in-out infinite alternate; }
+      .shake { animation: shake 0.5s ease-in-out infinite alternate; }
+      @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+      @keyframes blink { 0%,95%,100% { opacity:1; } 96%,99% { opacity:0; } }
+      @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+      @keyframes spin  { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes laser { 0% { opacity:0.6; filter:blur(1px); } 100% { opacity:1; filter:blur(0); } }
+      @keyframes shake { 0% { transform: rotate(-1deg); } 100% { transform: rotate(1deg); } }
+    </style>
+  </defs>
+  <!-- background -->
+  <rect width="200" height="200" rx="20" fill="url(#bg)"/>
+  
+  <g class="float">
+    <!-- blazer -->
+    <rect x="55" y="128" width="90" height="65" rx="8" fill="#9c27b0"/>
+    <!-- neck -->
+    <rect x="87" y="113" width="26" height="18" rx="4" fill="#ffccbc"/>
+    <!-- head -->
+    <ellipse cx="100" cy="90" rx="38" ry="40" fill="#ffccbc"/>
+    <!-- Karen hair (signature) -->
+    <path d="M62 80 Q65 50 100 52 Q135 50 138 80 Q128 58 100 60 Q72 58 62 80Z" fill="#f5f5f5"/>
+    <path d="M62 80 Q58 95 62 110 Q64 95 66 80Z" fill="#f5f5f5"/>
+    <path d="M138 80 Q142 95 138 110 Q136 95 134 80Z" fill="#f5f5f5"/>
+    <!-- angry eyes -->
+    <ellipse cx="84" cy="88" rx="8" ry="6" fill="white" class="blink"/>
+    <ellipse cx="116" cy="88" rx="8" ry="6" fill="white" class="blink"/>
+    <circle cx="84" cy="89" r="4" fill="#880e4f"/>
+    <circle cx="116" cy="89" r="4" fill="#880e4f"/>
+    <!-- angry brows -->
+    <rect x="76" y="78" width="18" height="4" rx="2" fill="#6d4c41" transform="rotate(15,85,80)"/>
+    <rect x="106" y="78" width="18" height="4" rx="2" fill="#6d4c41" transform="rotate(-15,115,80)"/>
+    <!-- yelling mouth -->
+    <path d="M86 110 Q100 105 114 110 Q108 122 100 124 Q92 122 86 110Z" fill="#880e4f"/>
+    <!-- newspaper "CRYPTO SCAM" -->
+    <rect x="28" y="95" width="42" height="30" rx="2" fill="white" stroke="#9c27b0" stroke-width="1.5" class="shake"/>
+    <text x="49" y="106" text-anchor="middle" font-size="5" fill="red" font-weight="bold">CRYPTO</text>
+    <text x="49" y="115" text-anchor="middle" font-size="5" fill="red" font-weight="bold">IS A SCAM!</text>
+    <text x="100" y="192" text-anchor="middle" font-size="11" fill="#ce93d8" font-family="sans-serif" font-weight="bold">CRYPTO KAREN</text>
+  </g>
+
+</svg>

@@ -1,0 +1,24 @@
+// Version: 1.0.0
+type Account__791239685 =
+  {owner : Principal; subaccount : ?Subaccount__35411586};
+type Allowance__97139384 = {allowance : Nat; expires_at : ?Nat64};
+type Subaccount__35411586 = Blob;
+type Transaction__516504491 =
+  {
+    amount : Nat;
+    fee : ?Nat;
+    from : ?Account__791239685;
+    kind : Text;
+    memo : ?Blob;
+    spender : ?Account__791239685;
+    timestamp : Nat64;
+    to : ?Account__791239685
+  };
+actor {
+  stable var allowEntries_ :
+    [((Account__791239685, Account__791239685), Allowance__97139384)];
+  stable var balEntries_ : [(Account__791239685, Nat)];
+  stable var totalSupply_ : Nat;
+  stable var txEntries_ : [Transaction__516504491];
+  stable var txIndex_ : Nat
+};

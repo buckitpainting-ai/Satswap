@@ -1,0 +1,69 @@
+// Version: 1.0.0
+type Account__840724408 = {owner : Principal; subaccount : ?Blob};
+type ChallengeRecord__1037597557 =
+  {
+    challengeId : Text;
+    difficulty : Nat;
+    nonce : ?Nat;
+    receivedAt : Int;
+    reward : Nat;
+    solutionHash : ?Text;
+    solved : Bool;
+    solvedAt : ?Int
+  };
+type TransferArgs__12581576 =
+  {
+    amount : Nat;
+    created_at_time : ?Nat64;
+    fee : ?Nat;
+    from_subaccount : ?Blob;
+    memo : ?Blob;
+    to : Account__840724408
+  };
+type TransferError__464261034 =
+  {
+    #BadBurn : {min_burn_amount : Nat};
+    #BadFee : {expected_fee : Nat};
+    #CreatedInFuture : {ledger_time : Nat64};
+    #Duplicate : {duplicate_of : Nat};
+    #GenericError : {error_code : Nat; message : Text};
+    #InsufficientFunds : {balance : Nat};
+    #TemporarilyUnavailable;
+    #TooOld
+  };
+type TransferResult__417131235 = {#Err : TransferError__464261034; #Ok : Nat};
+type WalletTransaction__314469840 =
+  {
+    amount : Nat;
+    counterparty : Principal;
+    direction : {#Deposit; #Withdrawal};
+    memo : ?Text;
+    timestamp : Int;
+    tokenLedger : Principal;
+    txId : ?Nat
+  };
+actor {
+  stable var challengeHistory : [ChallengeRecord__1037597557];
+  stable var controllerCanister : Principal;
+  stable var createdAt : Int;
+  stable icpLedger :
+    actor {
+      icrc1_balance_of : shared Account__840724408 -> async Nat;
+      icrc1_transfer :
+        shared TransferArgs__12581576 -> async TransferResult__417131235
+    };
+  stable var initialized : Bool;
+  stable var lastActivityAt : Int;
+  stable nexusLedger :
+    actor {
+      icrc1_balance_of : shared Account__840724408 -> async Nat;
+      icrc1_transfer :
+        shared TransferArgs__12581576 -> async TransferResult__417131235
+    };
+  stable var owner : Principal;
+  stable var status : {#Active; #LowCycles; #Paused; #Suspended};
+  stable var totalChallenges : Nat;
+  stable var totalRewards : Nat;
+  stable var totalSolved : Nat;
+  stable var walletHistory : [WalletTransaction__314469840]
+};

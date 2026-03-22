@@ -5,6 +5,7 @@
 import Text "mo:base/Text";
 import Result "mo:base/Result";
 import Debug "mo:base/Debug";
+import Blob "mo:base/Blob";
 
 // 🎯 ALL 32 SUPPORTED TLDs
 private let SUPPORTED_TLDS : [Text] = [
@@ -20,11 +21,26 @@ private let ECOSYSTEM_DOMAINS : [(Text, Text)] = [
     ("polyglot.zen", "houma-xiaaa-aaaan-qz5xq-cai.icp0.io"),
     ("wellness.zen", "houma-xiaaa-aaaan-qz5xq-cai.icp0.io"),
     
-    // ₿ CORE ECOSYSTEM PLATFORMS (.btc domains - Live Production)
-    ("marketplace.btc", "vzfue-giaaa-aaaao-a4oya-cai.icp0.io"),      // NFT Marketplace
-    ("launchpad.btc", "g76s7-paaaa-aaaan-qz5sa-cai.icp0.io"),        // Web3 Launchpad 
+    // 🎯 PREMIUM FRONTEND DOMAINS - Direct Frontend Integration
+    ("trading.btc", "houma-xiaaa-aaaan-qz5xq-cai.icp0.io/trading.html"),     // ZenSwap Trading Interface
+    ("wallet.btc", "houma-xiaaa-aaaan-qz5xq-cai.icp0.io/wallet.html"),       // Multi-Chain Wallet Interface
+    ("marketplace.btc", "houma-xiaaa-aaaan-qz5xq-cai.icp0.io/marketplace.html"), // NFT Marketplace Interface
+    ("launchpad.btc", "houma-xiaaa-aaaan-qz5xq-cai.icp0.io/launchpad.html"), // Token Launchpad Interface
+    ("stake.btc", "houma-xiaaa-aaaan-qz5xq-cai.icp0.io/stake-btc-app.html"), // Staking Platform Interface
+    
+    // 💎 PREMIUM PERSONALITY DOMAINS (.btc) - Individual Pages
+    ("satoshi.btc", "houma-xiaaa-aaaan-qz5xq-cai.icp0.io/satoshi-btc.html"), // Bitcoin Creator Tribute
+    ("dorsey.btc", "houma-xiaaa-aaaan-qz5xq-cai.icp0.io/dorsey-btc.html"),   // Twitter Founder Tribute
+    ("bezos.btc", "houma-xiaaa-aaaan-qz5xq-cai.icp0.io/bezos-btc.html"),     // Amazon Founder Domain
+    ("buffett.btc", "houma-xiaaa-aaaan-qz5xq-cai.icp0.io/buffett-btc.html"), // Investment Legend Domain
+    ("gates.btc", "houma-xiaaa-aaaan-qz5xq-cai.icp0.io/gates-btc.html"),     // Microsoft Founder Domain
+    ("saylor.btc", "houma-xiaaa-aaaan-qz5xq-cai.icp0.io/saylor-btc.html"),   // Bitcoin Advocate Domain
+    
+    // 🚀 PREMIUM INNOVATION DOMAINS (.musk) - Tesla Authority
+    ("tesla.musk", "houma-xiaaa-aaaan-qz5xq-cai.icp0.io/tesla-musk.html"),   // Tesla Innovation Authority
+    
+    // ₿ LEGACY CORE ECOSYSTEM PLATFORMS (.btc domains)
     ("analytics.btc", "gr47x-uqaaa-aaaan-qz5ta-cai.icp0.io"),        // DeFi Analytics
-    ("wallet.btc", "ftjci-eaaaa-aaaan-qz5ya-cai.icp0.io"),           // Multi-Chain Wallet
     ("gaming.btc", "f5lpa-7qaaa-aaaan-qz5za-cai.icp0.io"),           // Gaming Platform
     ("bitcoin.btc", "qb76e-niaaa-aaaan-qz6lq-cai.icp0.io"),          // Bitcoin L2 Revolution
     
@@ -106,7 +122,39 @@ private func extractDomainAndTLD(host: Text) : ?{domain: Text; tld: Text} {
         };
     };
     null
-}
+};
+
+// 📄 SERVE FRONTEND FILE (Direct HTML serving for premium domains)
+private func serveFrontendFile(filePath: Text, domain: Text) : {
+    status_code: Nat16;
+    headers: [(Text, Text)];
+    body: [Nat8];
+    streaming_strategy: ?{callback: shared () -> async ()};
+} {
+    // Extract filename from full path
+    let pathParts = Text.split(filePath, #char('/'));
+    var fileName = "";
+    for (part in pathParts) {
+        fileName := part; // Get the last part (filename)
+    };
+    
+    // Create redirect response to the frontend canister with the specific file
+    let redirectUrl = "https://" # filePath;
+    
+    Debug.print("📄 Serving frontend file: " # fileName # " for domain: " # domain);
+    
+    {
+        status_code = 302; // Temporary redirect
+        headers = [
+            ("Location", redirectUrl),
+            ("Cache-Control", "public, max-age=300"), // 5 minutes cache
+            ("X-Domain-Type", "premium-frontend"),
+            ("X-Served-Domain", domain)
+        ];
+        body = Text.encodeUtf8("Redirecting to " # domain # " frontend...") |> Blob.toArray(_);
+        streaming_strategy = null;
+    }
+};
 
 // 🎯 HANDLE DOMAIN REQUEST (Main Routing Logic)
 private func handleDomainRequest(domain: Text, tld: Text, url: Text) : async {
@@ -116,18 +164,24 @@ private func handleDomainRequest(domain: Text, tld: Text, url: Text) : async {
     streaming_strategy: ?{callback: shared () -> async ()};
 } {
     
-    // 1. Check if it's an ecosystem domain (priority routing)
-    if (tld == "zen") {
-        for ((ecosystemDomain, targetCanister) in ECOSYSTEM_DOMAINS.vals()) {
-            if (domain == ecosystemDomain) {
-                Debug.print("🏠 Routing ecosystem domain: " # domain # ".zen → " # targetCanister);
+    // 1. Check if it's an ecosystem domain (HIGHEST PRIORITY - All TLDs)
+    let fullDomain = domain # "." # tld;
+    for ((ecosystemDomain, targetCanister) in ECOSYSTEM_DOMAINS.vals()) {
+        if (fullDomain == ecosystemDomain) {
+            Debug.print("� Routing ecosystem domain: " # fullDomain # " → " # targetCanister);
+            
+            // Check if it's a frontend file path (contains .html)
+            if (Text.contains(targetCanister, #text(".html"))) {
+                Debug.print("📄 Serving frontend file for: " # fullDomain);
+                return serveFrontendFile(targetCanister, fullDomain);
+            } else {
+                Debug.print("🔗 Redirecting to canister: " # fullDomain);
                 return redirectTo("https://" # targetCanister # url);
             };
         };
     };
     
     // 2. Check if domain is registered in PolyArt
-    let fullDomain = domain # "." # tld;
     switch(await verifyDomainRegistration(fullDomain)) {
         case(#registered(owner)) {
             Debug.print("✅ Domain registered: " # fullDomain # " Owner: " # debug_show(owner));

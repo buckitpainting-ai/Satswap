@@ -12,14 +12,24 @@ actor ZenSwap {
   // Core Configuration
   private let TRANSACTION_FEE_BASIS_POINTS : Nat = 4; // 0.04% = 4/10000
   
-  // System Principals
-  private let profitsPrincipal: Principal = Principal.fromText("b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae");
-  private let ownerPrincipal: Principal = Principal.fromText("b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae");
+  // ============== ECOSYSTEM ACCESS CONTROL ==============
+  private let OWNER : Principal = Principal.fromText(
+      "u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae"
+  );
+
+  // Treasury principal — where all fees are routed
+  private stable var treasuryPrincipal : Principal = Principal.fromText(
+      "u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae"
+  );
+
+  // Legacy aliases
+  private let profitsPrincipal: Principal = Principal.fromText("u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae");
+  private let ownerPrincipal: Principal = Principal.fromText("u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae");
   
   // Token Registry with Chain Fusion Support
   private stable let supportedTokens : [(Text, Principal)] = [
     ("POLY", Principal.fromText("vu5yx-eh777-77774-qaaga-cai")),
-    ("FunnAI", Principal.fromText("vqkvj-3y777-77774-qaaga-cai")),
+    ("DNSRES", Principal.fromText("vqkvj-3y777-77774-qaaga-cai")),
     ("ckBTC", Principal.fromText("v67mp-ra777-77774-qaaaq-cai")),
     ("ckETH", Principal.fromText("vy3mh-xy777-77774-qaaaq-cai")),
     ("ckUSDC", Principal.fromText("vq4dd-dx777-77774-qaaaq-cai")),
@@ -45,7 +55,7 @@ actor ZenSwap {
     let tokenText = Principal.toText(token);
     let price = switch (tokenText) {
       case "vu5yx-eh777-77774-qaaga-cai" { 150_000_000 }; // POLY: $1.50
-      case "vqkvj-3y777-77774-qaaga-cai" { 250_000_000 }; // FunnAI: $2.50
+      case "vqkvj-3y777-77774-qaaga-cai" { 250_000_000 }; // DNSRES: $2.50
       case "v67mp-ra777-77774-qaaaq-cai" { 6500000000000 }; // ckBTC: $65,000
       case "vy3mh-xy777-77774-qaaaq-cai" { 350000000000 }; // ckETH: $3,500
       case "vq4dd-dx777-77774-qaaaq-cai" { 100000000 }; // ckUSDC: $1.00
@@ -147,7 +157,7 @@ actor ZenSwap {
     // This would involve:
     // 1. icrc2_transfer_from(fromToken, caller, this_canister, amount)
     // 2. icrc1_transfer(toToken, this_canister, caller, amountOut)
-    // 3. icrc1_transfer(fromToken, this_canister, profitsPrincipal, fee)
+    // 3. icrc1_transfer(fromToken, this_canister, treasuryPrincipal, fee)
     
     // Update statistics
     totalSwapsExecuted += 1;

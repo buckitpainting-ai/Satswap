@@ -3,7 +3,7 @@
     "poly_token_canister": {
       "type": "motoko",
       "main": "src/poly_token_canister/main.mo",
-      "init_arg": "(record {token_name = \"Polyglot.fi Token\"; token_symbol = \"POLY\"; owner = principal \"b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae\"; profits_principal = principal \"b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae\"; first_mint_amount = 100000000000000000; profits_allocation = 1000000000000000; total_supply_cap = 535000000000000000; transaction_fee_percent = 0.04; archive_options = opt record {trigger_threshold = 2000; num_blocks_to_archive = 1000; controller_id = principal \"b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae\"; }; feature_flags = opt record {icrc2 = true; };})",
+      "init_arg": "(record {token_name = \"Polyglot.fi Token\"; token_symbol = \"POLY\"; owner = principal \"u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae\"; profits_principal = principal \"u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae\"; first_mint_amount = 100000000000000000; profits_allocation = 1000000000000000; total_supply_cap = 535000000000000000; transaction_fee_percent = 0.04; archive_options = opt record {trigger_threshold = 2000; num_blocks_to_archive = 1000; controller_id = principal \"u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae\"; }; feature_flags = opt record {icrc2 = true; };})",
       "candid": "src/poly_token_canister/main.did"
     },
     "wisemangovern_canister": {
@@ -19,7 +19,9 @@
     "PolyArt": {
       "type": "motoko",
       "main": "src/polyart/main.mo",
+      "wasm_memory_persistence": "keep",
       "dependencies": [
+        "ai_canister",
         "poly_token_canister",
         "wisemangovern_canister",
         "ckbtc_ledger",
@@ -59,11 +61,16 @@
       "type": "motoko",
       "main": "src/zenswap/main.mo",
       "dependencies": [
+        "ai_canister",
         "poly_token_canister",
         "ckbtc_ledger",
         "cketh_ledger",
         "ckusdc_ledger",
-        "cksol_ledger"
+        "cksol_ledger",
+        "ckdoge_ledger",
+        "dognx_mining_ledger",
+        "ckltc_ledger",
+        "ltcnx_mining_ledger"
       ]
     },
     "poly_wallet_canister": {
@@ -90,8 +97,7 @@
       "type": "motoko",
       "main": "src/ai_canister/main.mo",
       "dependencies": [
-        "PolyArt",
-        "Zenswap",
+        "poly_token_canister",
         "ckbtc_ledger",
         "cketh_ledger",
         "ckusdc_ledger",
@@ -130,11 +136,42 @@
         "poly_token_canister"
       ]
     },
+    "spl_token_ledger_template": {
+      "type": "motoko",
+      "main": "src/spl_token_ledger_template/main.mo"
+    },
+    "sol_token_platform_canister": {
+      "type": "motoko",
+      "main": "src/sol_token_platform_canister/main.mo",
+      "dependencies": [
+        "nexus_chainkey_manager",
+        "cksol_ledger",
+        "ckusdc_ledger",
+        "ckbtc_ledger",
+        "cketh_ledger",
+        "nexus_ai_ledger",
+        "nexus_stable_ledger",
+        "synapses_ledger",
+        "poly_token_canister",
+        "ecosystem_treasury",
+        "spl_token_ledger_template",
+        "crosschain_indexer_canister"
+      ]
+    },
+    "sol_token_platform": {
+      "type": "assets",
+      "source": ["src/sol_token_platform"]
+    },
     "crosschain_indexer_canister": {
       "type": "motoko",
       "main": "src/crosschain_indexer_canister/main.mo",
       "dependencies": [
-        "poly_token_canister"
+        "poly_token_canister",
+        "nexus_chainkey_manager",
+        "cksol_ledger",
+        "ckusdc_ledger",
+        "spl_token_ledger_template",
+        "ecosystem_treasury"
       ]
     },
     "token_indexer_canister": {
@@ -152,9 +189,9 @@
         "Zenswap"
       ]
     },
-    "funnai_token_canister": {
+    "dns_resolver_canister": {
       "type": "motoko",
-      "main": "src/funnai_token_canister/main.mo"
+      "main": "src/dns_resolver_canister/main.mo"
     },
     "poly_frontend_canister": {
       "type": "assets",
@@ -168,6 +205,177 @@
         "PolyArt",
         "Zenswap"
       ]
+    },
+    "ckdoge_ledger": {
+      "type": "motoko",
+      "main": "src/ckdoge_ledger/main.mo"
+    },
+    "dognx_mining_ledger": {
+      "type": "motoko",
+      "main": "src/dognx_mining_ledger/main.mo"
+    },
+    "ckltc_ledger": {
+      "type": "motoko",
+      "main": "src/ckltc_ledger/main.mo"
+    },
+    "ltcnx_mining_ledger": {
+      "type": "motoko",
+      "main": "src/ltcnx_mining_ledger/main.mo"
+    },
+    "icrc_token_template": {
+      "type": "motoko",
+      "main": "src/icrc_token_template/main.mo"
+    },
+    "nexus_ai_ledger": {
+      "type": "motoko",
+      "main": "src/nexus_ai_ledger/main.mo"
+    },
+    "nexus_stable_ledger": {
+      "type": "motoko",
+      "main": "src/nexus_stable_ledger/main.mo"
+    },
+    "synapses_ledger": {
+      "type": "motoko",
+      "main": "src/synapses_ledger/main.mo"
+    },
+    "nexus_chainkey_manager": {
+      "type": "motoko",
+      "main": "src/nexus_chainkey_manager/main.mo"
+    },
+    "ecosystem_treasury": {
+      "type": "motoko",
+      "main": "src/ecosystem_treasury/main.mo",
+      "dependencies": [
+        "poly_token_canister",
+        "ckbtc_ledger",
+        "cketh_ledger",
+        "ckusdc_ledger",
+        "cksol_ledger"
+      ]
+    },
+    "nexus_mining_controller": {
+      "type": "motoko",
+      "main": "src/nexus_mining_controller/main.mo",
+      "dependencies": [
+        "nexus_ai_ledger",
+        "ecosystem_treasury"
+      ]
+    },
+    "nexus_miner_template": {
+      "type": "motoko",
+      "main": "src/nexus_miner_template/main.mo",
+      "dependencies": [
+        "nexus_ai_ledger"
+      ]
+    },
+    "wlfi_ledger": {
+      "type": "motoko",
+      "main": "src/wlfi_ledger/main.mo",
+      "candid": "src/wlfi_ledger/main.did"
+    },
+    "wlfi_frontend": {
+      "type": "assets",
+      "source": ["src/wlfi_frontend/dist"]
+    },
+
+    "cc_creation_token": {
+      "type": "motoko",
+      "main": "src/cc_creation_token/main.mo",
+      "wasm_memory_persistence": "keep",
+      "init_arg": "(record { owner = principal \"u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae\"; treasury = principal \"mauj5-iiaaa-aaaan-q4rja-cai\"; })"
+    },
+
+    "cc_asset_canister": {
+      "type": "motoko",
+      "main": "src/cc_asset_canister/main.mo",
+      "wasm_memory_persistence": "keep",
+      "init_arg": "(principal \"u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae\")"
+    },
+
+    "cc_bitcoin_indexer": {
+      "type": "rust",
+      "package": "cc_bitcoin_indexer",
+      "candid": "src/cc_bitcoin_indexer/cc_bitcoin_indexer.did"
+    },
+
+    "cc_chain_fusion_canister": {
+      "type": "rust",
+      "package": "cc_chain_fusion_canister",
+      "candid": "src/cc_chain_fusion_canister/cc_chain_fusion_canister.did",
+      "init_arg": "(\"u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae\", \"y5muf-hyaaa-aaaan-q46ra-cai\")"
+    },
+
+    "cc_collection_canister": {
+      "type": "motoko",
+      "main": "src/cc_collection_canister/main.mo",
+      "wasm_memory_persistence": "keep",
+      "dependencies": [
+        "cc_asset_canister"
+      ],
+      "init_arg": "(principal \"u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae\", principal \"mauj5-iiaaa-aaaan-q4rja-cai\")"
+    },
+
+    "cc_payment_hub": {
+      "type": "motoko",
+      "main": "src/cc_payment_hub/main.mo",
+      "wasm_memory_persistence": "keep",
+      "dependencies": [
+        "ckbtc_ledger",
+        "cketh_ledger",
+        "ckusdc_ledger",
+        "cksol_ledger"
+      ],
+      "init_arg": "(principal \"u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae\", principal \"mauj5-iiaaa-aaaan-q4rja-cai\")"
+    },
+
+    "cc_marketplace_canister": {
+      "type": "motoko",
+      "main": "src/cc_marketplace_canister/main.mo",
+      "wasm_memory_persistence": "keep",
+      "dependencies": [
+        "cc_collection_canister",
+        "cc_payment_hub",
+        "cc_bitcoin_indexer",
+        "cc_chain_fusion_canister",
+        "cc_creation_token",
+        "ckbtc_ledger",
+        "cketh_ledger",
+        "ckusdc_ledger",
+        "cksol_ledger",
+        "crosschain_indexer_canister"
+      ],
+      "init_arg": "(record { owner = principal \"u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae\"; treasury = principal \"mauj5-iiaaa-aaaan-q4rja-cai\"; })"
+    },
+
+    "cc_executable_nft_template": {
+      "type": "motoko",
+      "main": "src/cc_executable_nft_template/main.mo",
+      "wasm_memory_persistence": "keep",
+      "dependencies": [
+        "cc_marketplace_canister",
+        "cc_collection_canister"
+      ]
+    },
+
+    "cc_frontend_canister": {
+      "type": "assets",
+      "source": [
+        "src/cc_frontend_canister/dist"
+      ]
+    },
+    "upbit_ledger": {
+      "type": "motoko",
+      "main": "src/upbit_ledger/main.mo"
+    },
+    "polyglot_ai_tweeting_canister": {
+      "type": "motoko",
+      "main": "src/polyglot_ai_tweeting_canister/main.mo",
+      "dependencies": ["ckbtc_ledger", "cketh_ledger", "ckusdc_ledger", "cksol_ledger"]
+    },
+    "polyglot_ai_tweeting_frontend": {
+      "type": "assets",
+      "source": ["src/polyglot_ai_tweeting_frontend/dist"],
+      "dependencies": ["polyglot_ai_tweeting_canister"]
     }
   },
   "defaults": {

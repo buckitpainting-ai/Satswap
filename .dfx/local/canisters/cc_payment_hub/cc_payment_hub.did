@@ -1,0 +1,67 @@
+type Result_1 = 
+ variant {
+   err: text;
+   ok: EscrowId;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok;
+ };
+type EscrowStatus = 
+ variant {
+   Disputed;
+   Pending;
+   Refunded;
+   Released;
+ };
+type EscrowId = nat;
+type Escrow = 
+ record {
+   amount: nat;
+   buyer: principal;
+   createdAt: int;
+   creator: principal;
+   currency: text;
+   id: EscrowId;
+   listingId: nat;
+   refundedAt: opt int;
+   releasedAt: opt int;
+   royaltyBps: nat;
+   seller: principal;
+   status: EscrowStatus;
+ };
+type AuditEntry = 
+ record {
+   action: text;
+   amount: nat;
+   currency: text;
+   escrowId: EscrowId;
+   participant: principal;
+   timestamp: int;
+ };
+/// cc_payment_hub — Multi-Token Escrow & Atomic Fee Router
+/// Handles multi-token escrow for NFT purchases, provides re-entrancy protection,
+/// atomic 3-way fee splits (treasury 50bps / creator 50bps / burn 50bps),
+/// Threshold Schnorr for Bitcoin-native payments, and full stable audit history.
+/// Owner: u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae
+service : {
+  /// Called by marketplace after buyer has approved this canister.
+  /// Pulls funds from buyer into escrow using ICRC-2 transfer_from.
+  createEscrow: (buyer: principal, seller: principal, creator: principal,
+   amount: nat, currency: text, royaltyBps: nat, listingId: nat) ->
+   (Result_1);
+  getAuditLog: (skip: nat, take: nat) -> (vec AuditEntry) query;
+  getEscrow: (id: EscrowId) -> (opt Escrow) query;
+  getStats: () ->
+   (record {
+      escrowCount: nat;
+      pendingCount: nat;
+      totalVolume: nat;
+    }) query;
+  /// Refund escrow back to buyer (e.g. listing cancelled, auction failed).
+  refundEscrow: (escrowId: EscrowId) -> (Result);
+  /// Release escrow to seller + fee distribution. Re-entrancy protected.
+  releaseEscrow: (escrowId: EscrowId) -> (Result);
+  setMarketplaceCanister: (canId: text) -> (Result);
+}

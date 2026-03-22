@@ -21,10 +21,8 @@ class GovernanceSecurityController {
     }
 
     async init() {
-        console.log('🏛️ Governance Security Controller initializing...');
         await this.loadPendingOperations();
         this.startTimelockProcessor();
-        console.log('✅ Multi-signature governance active');
     }
 
     // Multi-signature operation proposal
@@ -49,7 +47,6 @@ class GovernanceSecurityController {
         this.pendingOperations.set(proposalId, proposal);
         await this.storePendingOperation(proposal);
 
-        console.log(`📋 Governance proposal created: ${proposalId}`, proposal);
         
         // Notify other admins
         this.notifyAdminCouncil(proposal);
@@ -78,7 +75,6 @@ class GovernanceSecurityController {
         // Check if enough signatures collected
         if (proposal.signatures.length >= this.requiredSignatures) {
             proposal.status = 'approved';
-            console.log(`✅ Proposal approved: ${proposalId} (${proposal.signatures.length}/${this.requiredSignatures})`);
             
             // Still need to wait for timelock
             if (Date.now() >= proposal.executeAt) {
@@ -114,7 +110,6 @@ class GovernanceSecurityController {
 
     // Execute approved operations after timelock
     async executeApprovedOperation(proposal) {
-        console.log(`⚡ Executing approved operation: ${proposal.id}`);
         
         const { operation } = proposal;
         
@@ -145,7 +140,6 @@ class GovernanceSecurityController {
             proposal.status = 'executed';
             proposal.executedAt = Date.now();
             
-            console.log(`✅ Operation executed successfully: ${proposal.id}`);
             this.logGovernanceAction(proposal);
             
         } catch (error) {
@@ -177,7 +171,6 @@ class GovernanceSecurityController {
             }
         }
 
-        console.log('🔧 Security parameters updated:', params);
     }
 
     // System pause/resume (multi-sig required)
@@ -201,7 +194,6 @@ class GovernanceSecurityController {
             pausedBy: 'admin_council'
         }));
 
-        console.log(`⏸️ System component paused by governance: ${component}`);
     }
 
     // Emergency pause (single admin can trigger)
@@ -223,8 +215,6 @@ class GovernanceSecurityController {
         // Immediate pause without timelock
         localStorage.setItem(`emergency_pause_${component}`, JSON.stringify(emergencyAction));
         
-        console.log(`🚨 EMERGENCY PAUSE ACTIVATED: ${component}`);
-        console.log(`Reason: ${reason}`);
         
         // Notify all admins immediately
         this.notifyEmergencyAction(emergencyAction);
@@ -255,7 +245,6 @@ class GovernanceSecurityController {
             status: 'active'
         };
 
-        console.log('🗳️ Community vote initiated:', vote.id);
         return vote;
     }
 
@@ -297,7 +286,6 @@ class GovernanceSecurityController {
 
     notifyAdminCouncil(proposal, eventType = 'new_proposal') {
         // Integration point for admin notifications
-        console.log(`📧 Admin council notified: ${eventType} for proposal ${proposal.id}`);
         // Could integrate with Slack, email, etc.
     }
 
@@ -318,7 +306,6 @@ class GovernanceSecurityController {
                 }
             }
         }
-        console.log(`📋 Loaded ${this.pendingOperations.size} pending governance operations`);
     }
 
     // Public API for integration

@@ -12,7 +12,6 @@ class NexusAI {
   init() {
     this.createAssistantUI();
     this.bindEvents();
-    console.log('🤖 NEXUS AI Assistant initialized');
   }
 
   initializeKnowledgeBase() {
@@ -409,7 +408,7 @@ class NexusAI {
     this.sendMessage();
   }
 
-  sendMessage() {
+  async sendMessage() {
     const input = document.getElementById('nexusInput');
     const question = input.value.trim();
     
@@ -419,11 +418,20 @@ class NexusAI {
     this.addMessage(question, 'user');
     input.value = '';
 
+    // Add thinking indicator
+    this.addMessage('🤖 Analyzing with Bitcoin L2 AI...', 'assistant');
+
     // Generate AI response
-    setTimeout(() => {
-      const response = this.generateResponse(question);
-      this.addMessage(response, 'assistant');
-    }, 500);
+    try {
+      const response = await this.generateResponse(question);
+      // Replace thinking message with actual response
+      const conversation = document.getElementById('nexusConversation');
+      const lastMessage = conversation.lastElementChild;
+      lastMessage.querySelector('.nexus-content').textContent = response;
+    } catch (error) {
+      console.error('Response generation failed:', error);
+      this.addMessage('⚠️ Sorry, I encountered an issue. Please try again.', 'assistant');
+    }
   }
 
   addMessage(content, type) {
@@ -441,17 +449,34 @@ class NexusAI {
     conversation.scrollTop = conversation.scrollHeight;
   }
 
-  generateResponse(question) {
+  async generateResponse(question) {
     const q = question.toLowerCase();
+    
+    // Try to get real AI response first
+    if (typeof BitcoinL2Service !== 'undefined' && global.actors?.ai_canister) {
+      try {
+        const aiResponse = await this.getAIResponse(question);
+        if (aiResponse.success) {
+          return aiResponse.response;
+        }
+      } catch (error) {
+      }
+    }
     
     // Wallet-related questions
     if (q.includes('wallet') || q.includes('connect')) {
       return this.getWalletGuidance(q);
     }
     
-    // Bitcoin L2 questions
+    // Check for specialized Bitcoin L2 features first
+    const specializedResponse = await this.handleSpecializedQuestions(question);
+    if (specializedResponse) {
+      return specializedResponse;
+    }
+
+    // Bitcoin L2 questions with real data integration
     if (q.includes('bitcoin l2') || q.includes('layer 2') || q.includes('l2')) {
-      return this.getBitcoinL2Info();
+      return await this.getBitcoinL2Info();
     }
     
     // Trading questions
@@ -615,6 +640,94 @@ class NexusAI {
       • "How do I start yield farming?"<br>
       • "Security tips for DeFi?"
     `;
+  }
+
+  // ========================================================================
+  // 🤖 REAL AI CANISTER INTEGRATION
+  // ========================================================================
+
+  async getAIResponse(question) {
+    try {
+      if (!global.actors?.ai_canister) {
+        throw new Error('AI canister not connected');
+      }
+
+      // Process question through AI canister
+      const aiResult = await global.actors.ai_canister.processAIRequest({
+        domainExtraction: question
+      });
+
+      if (aiResult.ok) {
+        return {
+          success: true,
+          response: `🤖 **AI Analysis**: ${aiResult.ok.data}\n\n**Confidence**: ${aiResult.ok.confidence}%\n\n**Recommendations**: ${aiResult.ok.recommendations?.join(', ') || 'None'}`
+        };
+      } else {
+        throw new Error(aiResult.err);
+      }
+    } catch (error) {
+      console.error('AI canister response failed:', error);
+      return { success: false, error: error.message };
+    }
+  }
+
+  async getBitcoinL2Info() {
+    try {
+      // Get real Bitcoin L2 system stats
+      if (typeof BitcoinL2Service !== 'undefined') {
+        const stats = await BitcoinL2Service.getSystemStats();
+        const consensus = await BitcoinL2Service.getNeuralConsensusState();
+        
+        if (stats.success && consensus.success) {
+          return `🟠 **Bitcoin L2 Live Status**\n\n` +
+                 `📊 **Total Transactions**: ${stats.totalTransactions.toLocaleString()}\n` +
+                 `🧱 **Current Block**: ${stats.currentBlock.toLocaleString()}\n` +
+                 `🌍 **Carbon Offset**: ${stats.totalCarbonOffset} tons CO₂\n` +
+                 `🧠 **AI Confidence**: ${consensus.aiConfidence}%\n` +
+                 `⚛️ **Quantum Ready**: ${consensus.quantumReadiness ? 'Yes' : 'No'}\n\n` +
+                 `💡 **Try asking**: "Generate quantum keys", "Analyze Bitcoin address", "Offset carbon", "Create time contract"`;
+        }
+      }
+
+      // Fallback to static info
+      return this.knowledgeBase.bitcoinL2.description;
+    } catch (error) {
+      console.error('Bitcoin L2 info failed:', error);
+      return this.knowledgeBase.bitcoinL2.description;
+    }
+  }
+
+  // Enhanced response handling with real canister integration
+  async handleSpecializedQuestions(question) {
+    const q = question.toLowerCase();
+
+    // Quantum security questions
+    if (q.includes('quantum') && typeof BitcoinL2Service !== 'undefined') {
+      try {
+        const keys = await BitcoinL2Service.generateQuantumKeys();
+        if (keys.success) {
+          return `⚛️ **Quantum Keys Generated!**\n\nAlgorithm: ${keys.algorithm}\nStrength: ${keys.keyStrength}\nQuantum Resistance: ${keys.quantumResistance}%\n\nYour Bitcoin is now future-proof against quantum computers!`;
+        }
+      } catch (error) {
+      }
+    }
+
+    // Bitcoin archaeology questions
+    if ((q.includes('analyze') || q.includes('archaeology')) && q.includes('address')) {
+      return `🏛️ **Bitcoin Archaeology Available!**\n\nI can analyze any Bitcoin address for:\n• Historical significance\n• Dormancy analysis\n• Recovery probability\n• Vintage premium calculation\n\n💡 Try: "Analyze address 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"`;
+    }
+
+    // Carbon offset questions
+    if (q.includes('carbon') || q.includes('environment')) {
+      return `🌍 **Carbon-Negative Bitcoin**\n\nMake your Bitcoin eco-friendly:\n• Real-time carbon offsetting\n• Verified carbon certificates\n• Tree planting projects\n• Renewable energy credits\n\n💡 Try: "Offset 0.1 Bitcoin carbon footprint"`;
+    }
+
+    // Streaming payments
+    if (q.includes('stream') || q.includes('micropayment')) {
+      return `💧 **Streaming Bitcoin Payments**\n\nPay-per-second Bitcoin streaming:\n• Satoshi-level precision\n• Real-time payments\n• Content monetization\n• Service subscriptions\n\n💡 Try: "Start streaming 100 sats per second"`;
+    }
+
+    return null; // No specialized handling
   }
 }
 

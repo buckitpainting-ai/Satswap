@@ -9,8 +9,8 @@ The JavaScript bridge connects your ZenSwap frontend to Internet Computer (IC) c
 Edit `/js/config.js` and replace the example canister IDs with your actual deployed canister IDs:
 
 ```javascript
-CROSSCHAIN_INDEXER_CANISTER_ID: 'your-actual-crosschain-indexer-canister-id',
-ZENSWAP_CANISTER_ID: 'your-actual-zenswap-canister-id',
+CROSSCHAIN_INDEXER_CANISTER_ID: 'hsqwr-aiaaa-aaaan-qz5vq-cai',
+ZENSWAP_CANISTER_ID: 'gy7ul-cyaaa-aaaan-qz5sq-cai',
 ```
 
 ### 2. Deploy Canisters (if not already deployed)

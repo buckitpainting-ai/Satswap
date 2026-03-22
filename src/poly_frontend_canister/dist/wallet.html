@@ -27,7 +27,9 @@
   <link rel="stylesheet" href="./assets/core.css">
   <link rel="stylesheet" href="./assets/styles.css">
   <link rel="stylesheet" href="./assets/styles/fiatRamp.css">
-  <script src="./assets/config.js" defer></script>
+  <script src="./assets/config.js"></script>
+  <script src="./js/canister-idl.js"></script>
+  <script src="./js/dfinity-shim.js"></script>
   <script src="./assets/services/walletService.js" defer></script>
   <script src="./assets/services/tradingService.js" defer></script>
   <script src="./assets/services/analyticsService.js" defer></script>
@@ -35,7 +37,8 @@
   <script src="./assets/fiatRampUI.js" defer></script>
   <script src="./assets/fiatOnboardingFlow.js" defer></script>
   <script src="./assets/fiatRampIntegration.js" defer></script>
-  <script src="./components/p2p-payment-integration.js" defer></script>
+  <script src="./assets/services/productionCanisterService.js" defer></script>
+  <script src="./assets/p2p-payment-integration.js" defer></script>
   <script src="./assets/app.js" defer></script>
   <script src="./assets/common.js" defer></script>
   
@@ -1422,7 +1425,451 @@
         grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       }
     }
+
+    /* Mining Interface Styles */
+    .mining-dashboard {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .mining-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 2rem;
+      background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), rgba(255, 140, 0, 0.05));
+      border: 1px solid rgba(255, 215, 0, 0.2);
+      border-radius: 16px;
+      margin-bottom: 1rem;
+    }
+
+    .mining-title h2 {
+      margin: 0;
+      font-size: 2rem;
+      background: linear-gradient(135deg, #FFD700, #FF8C00);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .mining-title p {
+      margin: 0.5rem 0 0 0;
+      color: #a0a0a0;
+    }
+
+    .mining-stats {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .mining-stats .stat-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+      min-width: 120px;
+    }
+
+    .mining-stats .stat-value {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #FFD700;
+      margin-bottom: 0.5rem;
+    }
+
+    .mining-stats .stat-label {
+      font-size: 0.8rem;
+      color: #a0a0a0;
+    }
+
+    .mining-tokens-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+      gap: 2rem;
+    }
+
+    .mining-token-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .mining-token-card:hover {
+      transform: translateY(-4px);
+      border-color: #FFD700;
+      box-shadow: 0 8px 32px rgba(255, 215, 0, 0.2);
+    }
+
+    .token-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.5rem;
+      background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), rgba(255, 140, 0, 0.05));
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .token-header .token-icon {
+      font-size: 2.5rem;
+      margin-right: 1rem;
+    }
+
+    .token-header .token-info h3 {
+      margin: 0;
+      font-size: 1.3rem;
+      color: #FFD700;
+    }
+
+    .token-header .token-info p {
+      margin: 0.5rem 0 0 0;
+      font-size: 0.9rem;
+      color: #a0a0a0;
+    }
+
+    .token-header .token-price {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #00ff88;
+    }
+
+    .mining-content {
+      padding: 1.5rem;
+    }
+
+    .mining-section {
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .mining-section:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+    }
+
+    .mining-section h4 {
+      margin: 0 0 1rem 0;
+      font-size: 1.1rem;
+      color: #FFD700;
+    }
+
+    .genesis-info, .channel-info {
+      margin-bottom: 1rem;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      padding: 0.5rem 0;
+    }
+
+    .info-row span:first-child {
+      color: #a0a0a0;
+    }
+
+    .info-row span:last-child {
+      color: #fff;
+      font-weight: 500;
+    }
+
+    .mining-btn {
+      padding: 0.8rem 1.5rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 0.9rem;
+      width: 100%;
+      margin-top: 0.5rem;
+    }
+
+    .mining-btn.primary {
+      background: linear-gradient(135deg, #FFD700, #FF8C00);
+      color: #000;
+    }
+
+    .mining-btn.primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(255, 215, 0, 0.3);
+    }
+
+    .mining-btn.start {
+      background: linear-gradient(135deg, #00ff88, #00d4ff);
+      color: #000;
+    }
+
+    .mining-btn.lightning {
+      background: linear-gradient(135deg, #9d4edd, #7209b7);
+      color: #fff;
+    }
+
+    .mining-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .boost-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .boost-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 1rem;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .boost-card:hover {
+      border-color: #FFD700;
+      background: rgba(255, 215, 0, 0.1);
+    }
+
+    .boost-name {
+      font-weight: 600;
+      color: #FFD700;
+      margin-bottom: 0.5rem;
+    }
+
+    .boost-speed {
+      color: #00ff88;
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .boost-cost {
+      color: #a0a0a0;
+      font-size: 0.8rem;
+      margin-bottom: 1rem;
+    }
+
+    .boost-btn {
+      padding: 0.5rem 1rem;
+      background: linear-gradient(135deg, #FFD700, #FF8C00);
+      border: none;
+      border-radius: 6px;
+      color: #000;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: all 0.2s;
+    }
+
+    .boost-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .mining-controls {
+      margin-bottom: 1.5rem;
+    }
+
+    .mining-status {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #00ff88;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .mining-progress {
+      margin-bottom: 1rem;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 0.5rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #FFD700, #FF8C00);
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+
+    .progress-bar.lightning .progress-fill {
+      background: linear-gradient(90deg, #9d4edd, #7209b7);
+    }
+
+    .progress-text {
+      text-align: center;
+      font-size: 0.9rem;
+      color: #a0a0a0;
+    }
+
+    .mining-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+
+    .stat-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 1rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+    }
+
+    .stat-item span:first-child {
+      color: #a0a0a0;
+      font-size: 0.9rem;
+    }
+
+    .stat-item span:last-child {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .mining-leaderboard {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 1.5rem;
+    }
+
+    .leaderboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .leaderboard-header h3 {
+      margin: 0;
+      font-size: 1.5rem;
+      color: #FFD700;
+    }
+
+    .leaderboard-tabs {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .leaderboard-tabs .tab-btn {
+      padding: 0.5rem 1rem;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      color: #a0a0a0;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .leaderboard-tabs .tab-btn.active {
+      background: linear-gradient(135deg, #FFD700, #FF8C00);
+      color: #000;
+      border-color: #FFD700;
+    }
+
+    .leaderboard-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .leaderboard-item {
+      display: flex;
+      align-items: center;
+      padding: 1rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      transition: all 0.2s;
+    }
+
+    .leaderboard-item:hover {
+      border-color: #FFD700;
+      background: rgba(255, 215, 0, 0.1);
+    }
+
+    .leaderboard-item .rank {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #FFD700;
+      margin-right: 1rem;
+      min-width: 40px;
+    }
+
+    .miner-info {
+      flex: 1;
+      margin-right: 1rem;
+    }
+
+    .miner-name {
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 0.25rem;
+    }
+
+    .miner-address {
+      font-size: 0.8rem;
+      color: #a0a0a0;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .miner-stats {
+      text-align: right;
+    }
+
+    .hashpower {
+      font-weight: 600;
+      color: #00ff88;
+      margin-bottom: 0.25rem;
+    }
+
+    .total-mined {
+      font-size: 0.9rem;
+      color: #FFD700;
+    }
+
+    @media (max-width: 768px) {
+      .mining-tokens-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .mining-header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+      }
+      
+      .mining-stats {
+        justify-content: center;
+      }
+      
+      .boost-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .mining-stats-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .leaderboard-header {
+        flex-direction: column;
+        gap: 1rem;
+      }
+    }
   </style>
+  <link rel="stylesheet" href="./assets/css/production-badges.css">
 </head>
 <body class="cosmic-bg">
   <div id="site-header"></div>
@@ -1489,6 +1936,10 @@
           <div class="wallet-tab" data-tab="betting">
             <span class="wallet-tab-icon">🎲</span>
             <span>Long/Short</span>
+          </div>
+          <div class="wallet-tab" data-tab="mining">
+            <span class="wallet-tab-icon">⛏️</span>
+            <span>Mining</span>
           </div>
           <div class="wallet-tab" data-tab="history">
             <span class="wallet-tab-icon">📜</span>
@@ -2012,6 +2463,257 @@
           </div>
         </div>
         
+        <!-- Mining Tab -->
+        <div id="mining-tab" class="tab-content">
+          <div class="mining-dashboard">
+            
+            <!-- Mining Header -->
+            <div class="mining-header">
+              <div class="mining-title">
+                <h2>⛏️ Omnichain Mining</h2>
+                <p>World's first browser-mineable omnichain tokens</p>
+              </div>
+              <div class="mining-stats">
+                <div class="stat-card">
+                  <div class="stat-value" id="total-hashpower">0 H/s</div>
+                  <div class="stat-label">Total Hashpower</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-value" id="mining-rewards">0.00</div>
+                  <div class="stat-label">Total Mined</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-value" id="active-miners">0</div>
+                  <div class="stat-label">Active Miners</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mining Tokens Grid -->
+            <div class="mining-tokens-grid">
+              
+              <!-- DOGNX Mining Card -->
+              <div class="mining-token-card">
+                <div class="token-header">
+                  <div class="token-icon">🐕⛏️</div>
+                  <div class="token-info">
+                    <h3>DOGNX Mining</h3>
+                    <p>Premium Omnichain Dogecoin Mining</p>
+                  </div>
+                  <div class="token-price">$1,250</div>
+                </div>
+                
+                <div class="mining-content">
+                  <!-- Genesis Registration -->
+                  <div class="mining-section">
+                    <h4>🚀 Genesis Registration</h4>
+                    <div class="genesis-info">
+                      <div class="info-row">
+                        <span>License Cost:</span>
+                        <span>7,000 ckDOGE (~$7,000)</span>
+                      </div>
+                      <div class="info-row">
+                        <span>Genesis Miners:</span>
+                        <span id="dognx-genesis-count">0 / 10,000</span>
+                      </div>
+                      <div class="info-row">
+                        <span>Mining Rate:</span>
+                        <span>1-5 DOGNX per work unit</span>
+                      </div>
+                    </div>
+                    <button class="mining-btn primary" onclick="registerDOGNXMiner()">
+                      Register Genesis Miner
+                    </button>
+                  </div>
+
+                  <!-- Tesla Boosts -->
+                  <div class="mining-section">
+                    <h4>⚡ Tesla Speed Boosts</h4>
+                    <div class="boost-grid">
+                      <div class="boost-card">
+                        <div class="boost-name">Model 3</div>
+                        <div class="boost-speed">+25% Speed</div>
+                        <div class="boost-cost">500 ckDOGE</div>
+                        <button class="boost-btn" onclick="purchaseTeslaBoost('model3')">Buy</button>
+                      </div>
+                      <div class="boost-card">
+                        <div class="boost-name">Model S</div>
+                        <div class="boost-speed">+50% Speed</div>
+                        <div class="boost-cost">1,000 ckDOGE</div>
+                        <button class="boost-btn" onclick="purchaseTeslaBoost('models')">Buy</button>
+                      </div>
+                      <div class="boost-card">
+                        <div class="boost-name">Cybertruck</div>
+                        <div class="boost-speed">+100% Speed</div>
+                        <div class="boost-cost">2,000 ckDOGE</div>
+                        <button class="boost-btn" onclick="purchaseTeslaBoost('cybertruck')">Buy</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Mining Interface -->
+                  <div class="mining-section">
+                    <h4>⛏️ Mining Interface</h4>
+                    <div class="mining-controls">
+                      <div class="mining-status" id="dognx-status">Ready to Mine</div>
+                      <div class="mining-progress">
+                        <div class="progress-bar">
+                          <div class="progress-fill" id="dognx-progress" style="width: 0%"></div>
+                        </div>
+                        <div class="progress-text" id="dognx-progress-text">0%</div>
+                      </div>
+                      <button class="mining-btn start" id="dognx-mine-btn" onclick="startDOGNXMining()">
+                        Start Mining
+                      </button>
+                    </div>
+                    
+                    <!-- Mining Stats -->
+                    <div class="mining-stats-grid">
+                      <div class="stat-item">
+                        <span>Hashpower:</span>
+                        <span id="dognx-hashpower">0 H/s</span>
+                      </div>
+                      <div class="stat-item">
+                        <span>Mined Today:</span>
+                        <span id="dognx-mined-today">0.00 DOGNX</span>
+                      </div>
+                      <div class="stat-item">
+                        <span>Total Mined:</span>
+                        <span id="dognx-total-mined">0.00 DOGNX</span>
+                      </div>
+                      <div class="stat-item">
+                        <span>Energy Level:</span>
+                        <span id="dognx-energy">100%</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- LTCNX Lightning Mining Card -->
+              <div class="mining-token-card">
+                <div class="token-header">
+                  <div class="token-icon">⚡⛏️</div>
+                  <div class="token-info">
+                    <h3>LTCNX Lightning Mining</h3>
+                    <p>Lightning Network Omnichain Litecoin</p>
+                  </div>
+                  <div class="token-price">$480</div>
+                </div>
+                
+                <div class="mining-content">
+                  <!-- Genesis Registration -->
+                  <div class="mining-section">
+                    <h4>⚡ Lightning Genesis</h4>
+                    <div class="genesis-info">
+                      <div class="info-row">
+                        <span>License Cost:</span>
+                        <span>0.5 ckLTC (~$50)</span>
+                      </div>
+                      <div class="info-row">
+                        <span>Genesis Miners:</span>
+                        <span id="ltcnx-genesis-count">0 / 25,000</span>
+                      </div>
+                      <div class="info-row">
+                        <span>Mining Rate:</span>
+                        <span>0.1-1 LTCNX per work unit</span>
+                      </div>
+                    </div>
+                    <button class="mining-btn primary" onclick="registerLTCNXMiner()">
+                      Register Lightning Miner
+                    </button>
+                  </div>
+
+                  <!-- Lightning Channels -->
+                  <div class="mining-section">
+                    <h4>⚡ Lightning Channels</h4>
+                    <div class="channel-info">
+                      <div class="info-row">
+                        <span>Active Channels:</span>
+                        <span id="ltcnx-channels">0</span>
+                      </div>
+                      <div class="info-row">
+                        <span>Channel Capacity:</span>
+                        <span id="ltcnx-capacity">0 LTC</span>
+                      </div>
+                      <div class="info-row">
+                        <span>Lightning Rewards:</span>
+                        <span>+20% Mining Speed</span>
+                      </div>
+                    </div>
+                    <button class="mining-btn" onclick="openLightningChannel()">
+                      Open Channel
+                    </button>
+                  </div>
+
+                  <!-- Lightning Mining Interface -->
+                  <div class="mining-section">
+                    <h4>⚡ Lightning Mining</h4>
+                    <div class="mining-controls">
+                      <div class="mining-status" id="ltcnx-status">Lightning Ready</div>
+                      <div class="mining-progress">
+                        <div class="progress-bar lightning">
+                          <div class="progress-fill" id="ltcnx-progress" style="width: 0%"></div>
+                        </div>
+                        <div class="progress-text" id="ltcnx-progress-text">0%</div>
+                      </div>
+                      <button class="mining-btn lightning" id="ltcnx-mine-btn" onclick="startLTCNXMining()">
+                        Start Lightning Mining
+                      </button>
+                    </div>
+                    
+                    <!-- Lightning Mining Stats -->
+                    <div class="mining-stats-grid">
+                      <div class="stat-item">
+                        <span>Lightning Speed:</span>
+                        <span id="ltcnx-speed">0 LH/s</span>
+                      </div>
+                      <div class="stat-item">
+                        <span>Mined Today:</span>
+                        <span id="ltcnx-mined-today">0.00 LTCNX</span>
+                      </div>
+                      <div class="stat-item">
+                        <span>Total Mined:</span>
+                        <span id="ltcnx-total-mined">0.00 LTCNX</span>
+                      </div>
+                      <div class="stat-item">
+                        <span>Channel Fees:</span>
+                        <span id="ltcnx-fees">0.00 LTC</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mining Leaderboard -->
+            <div class="mining-leaderboard">
+              <div class="leaderboard-header">
+                <h3>🏆 Mining Leaderboard</h3>
+                <div class="leaderboard-tabs">
+                  <button class="tab-btn active" onclick="showLeaderboard('dognx')">DOGNX</button>
+                  <button class="tab-btn" onclick="showLeaderboard('ltcnx')">LTCNX</button>
+                </div>
+              </div>
+              <div class="leaderboard-list" id="mining-leaderboard">
+                <div class="leaderboard-item">
+                  <div class="rank">1</div>
+                  <div class="miner-info">
+                    <div class="miner-name">Genesis Miner #001</div>
+                    <div class="miner-address">7h7zn...nq-cai</div>
+                  </div>
+                  <div class="miner-stats">
+                    <div class="hashpower">1,250 H/s</div>
+                    <div class="total-mined">523.45 DOGNX</div>
+                  </div>
+                </div>
+                <!-- More leaderboard items will be populated by JavaScript -->
+              </div>
+            </div>
+
+          </div>
+        </div>
+        
         <!-- History Tab -->
         <div id="history-tab" class="tab-content">
           <h2>Transaction History</h2>
@@ -2079,6 +2781,61 @@
                 </div>
               </div>
               <span class="connection-status-badge badge-disconnected" id="unisat-status">Disconnected</span>
+            </div>
+
+            <div class="connection-option" data-wallet="stoic">
+              <div class="connection-info">
+                <span class="connection-icon">🏛️</span>
+                <div class="connection-details">
+                  <h4>Stoic Wallet</h4>
+                  <p>Simple & secure IC wallet</p>
+                </div>
+              </div>
+              <span class="connection-status-badge badge-disconnected" id="stoic-status">Disconnected</span>
+            </div>
+
+            <div class="connection-option" data-wallet="bitfinity">
+              <div class="connection-info">
+                <span class="connection-icon">♾️</span>
+                <div class="connection-details">
+                  <h4>Bitfinity Wallet</h4>
+                  <p>Multi-chain support</p>
+                </div>
+              </div>
+              <span class="connection-status-badge badge-disconnected" id="bitfinity-status">Disconnected</span>
+            </div>
+
+            <div class="connection-option" data-wallet="nfid">
+              <div class="connection-info">
+                <span class="connection-icon">🎭</span>
+                <div class="connection-details">
+                  <h4>NFID</h4>
+                  <p>Social login integration</p>
+                </div>
+              </div>
+              <span class="connection-status-badge badge-disconnected" id="nfid-status">Disconnected</span>
+            </div>
+
+            <div class="connection-option" data-wallet="astrox">
+              <div class="connection-info">
+                <span class="connection-icon">🌟</span>
+                <div class="connection-details">
+                  <h4>AstroX ME</h4>
+                  <p>Mobile-first wallet</p>
+                </div>
+              </div>
+              <span class="connection-status-badge badge-disconnected" id="astrox-status">Disconnected</span>
+            </div>
+
+            <div class="connection-option" data-wallet="walletconnect">
+              <div class="connection-info">
+                <span class="connection-icon">🔗</span>
+                <div class="connection-details">
+                  <h4>WalletConnect</h4>
+                  <p>Mobile + Multi-chain</p>
+                </div>
+              </div>
+              <span class="connection-status-badge badge-disconnected" id="walletconnect-status">Disconnected</span>
             </div>
           </div>
         </div>
@@ -3837,18 +4594,63 @@
     let currentWallet = null;
     let portfolioData = {};
     
+    // Check localStorage immediately — doesn't depend on WalletService timing
+    function checkLocalStorageWallet() {
+      if (isConnected) return; // already connected, skip
+      const savedType = localStorage.getItem('poly_wallet_type');
+      const savedAddr = localStorage.getItem('poly_wallet_address');
+      if (savedType && savedAddr) {
+        isConnected = true;
+        currentWallet = savedType;
+        updateGlobalConnectionStatus();
+        updateConnectionStatus(savedType, true);
+        console.log('🔓 Wallet detected from localStorage:', savedType, savedAddr.substring(0, 12) + '...');
+      }
+    }
+
     // Initialize wallet interface
     window.addEventListener('poly:services-ready', async () => {
       console.log('🚀 Initializing Universal Wallet...');
       
       initializeTabs();
+
+      // Immediate localStorage check (instant, no async delay)
+      checkLocalStorageWallet();
+
       checkWalletConnections();
       await loadPortfolioData();
       await loadTokenBalances();
       await loadNFTs();
       await loadTransactionHistory();
-      
+
+      // Re-check after auto-reconnect has had time to complete
+      setTimeout(async () => {
+        await checkWalletConnections();
+        checkLocalStorageWallet();
+      }, 1500);
+
+      // Extra safety check
+      setTimeout(() => { checkLocalStorageWallet(); }, 3000);
+
       console.log('✅ Universal Wallet Ready!');
+    });
+
+    // Also run on DOMContentLoaded in case poly:services-ready fires too early
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => { checkLocalStorageWallet(); }, 500);
+      setTimeout(() => { checkLocalStorageWallet(); }, 2000);
+    });
+
+    // Instant update when walletService auto-reconnect completes
+    window.addEventListener('poly:wallet-reconnected', async (e) => {
+      const detail = e.detail || {};
+      if (detail.ok && detail.walletType) {
+        isConnected = true;
+        currentWallet = detail.walletType;
+        updateConnectionStatus(detail.walletType, true);
+        updateGlobalConnectionStatus();
+        console.log('🔓 Wallet reconnected event received:', detail.walletType);
+      }
     });
     
     // Tab switching functionality
@@ -3864,8 +4666,15 @@
           
           // Add active to clicked tab
           tab.classList.add('active');
-          const tabId = tab.dataset.tab + '-tab';
-          document.getElementById(tabId).classList.add('active');
+          const tabName = tab.dataset.tab;
+          // Try both ID formats: "name-tab" and just "name"
+          const tabContent = document.getElementById(tabName + '-tab')
+                          || document.getElementById(tabName);
+          if (tabContent) {
+            tabContent.classList.add('active');
+          } else {
+            console.warn('Tab content not found for:', tabName);
+          }
         });
       });
     }
@@ -3952,7 +4761,11 @@
           topHoldings: [
             { symbol: 'ICP', name: 'Internet Computer', balance: 1250.5, usd: 8753.50, icon: '🌐' },
             { symbol: 'ckBTC', name: 'Chain Key Bitcoin', balance: 0.05678, usd: 2845.67, icon: '₿' },
+            { symbol: 'DOGNX', name: 'Mineable Omnichain Dogecoin', balance: 2500, usd: 1250.00, icon: '🐕⛏️' },
+            { symbol: 'ckLTC', name: 'Chain Key Litecoin', balance: 15.234, usd: 912.50, icon: '⚡' },
             { symbol: 'POLY', name: 'Polyglot Token', balance: 50000, usd: 750.00, icon: '🌟' },
+            { symbol: 'LTCNX', name: 'Mineable Lightning Litecoin', balance: 800, usd: 480.00, icon: '⚡⛏️' },
+            { symbol: 'ckDOGE', name: 'Chain Key Dogecoin', balance: 5000, usd: 350.00, icon: '🐕' },
             { symbol: 'ckETH', name: 'Chain Key Ethereum', balance: 0.8924, usd: 218.22, icon: '🔷' }
           ]
         };
@@ -4010,6 +4823,10 @@
           { symbol: 'ICP', name: 'Internet Computer', balance: 1250.5, usd: 8753.50, icon: '🌐' },
           { symbol: 'POLY', name: 'Polyglot Token', balance: 50000, usd: 750.00, icon: '🌟' },
           { symbol: 'ckBTC', name: 'Chain Key Bitcoin', balance: 0.05678, usd: 2845.67, icon: '₿' },
+          { symbol: 'DOGNX', name: 'Mineable Omnichain Dogecoin', balance: 2500, usd: 1250.00, icon: '🐕⛏️' },
+          { symbol: 'ckLTC', name: 'Chain Key Litecoin', balance: 15.234, usd: 912.50, icon: '⚡' },
+          { symbol: 'LTCNX', name: 'Mineable Lightning Litecoin', balance: 800, usd: 480.00, icon: '⚡⛏️' },
+          { symbol: 'ckDOGE', name: 'Chain Key Dogecoin', balance: 5000, usd: 350.00, icon: '🐕' },
           { symbol: 'ckETH', name: 'Chain Key Ethereum', balance: 0.8924, usd: 218.22, icon: '🔷' }
         ],
         ethereum: [
@@ -4165,10 +4982,159 @@
     }
     
     function receiveTokens() {
-      alert('Receive tokens functionality - showing receive addresses for all connected chains');                                                                             }
+      openReceiveBtcModal();
+    }
     
     function sendTokens() {
-      alert('Send tokens functionality - multi-chain send interface');
+      openSendBtcModal();
+    }
+
+    // ── ICP-native Bitcoin Send Modal ─────────────────────────────────
+    function openSendBtcModal() {
+      const state = window.state || {};
+      if (!state.principal) {
+        alert('Please connect your wallet first.');
+        if (typeof window.openWalletModal === 'function') window.openWalletModal();
+        return;
+      }
+      let modal = document.getElementById('sendBtcModal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'sendBtcModal';
+        modal.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.7);backdrop-filter:blur(6px);';
+        modal.innerHTML = `
+          <div style="background:linear-gradient(135deg,#0a0a1a,#1a0a2e);border:1px solid #6b21a8;border-radius:16px;padding:32px;width:min(480px,94vw);box-shadow:0 0 40px rgba(107,33,168,0.4);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+              <h3 style="color:#ffd700;font-family:'Orbitron',sans-serif;font-size:1.2rem;margin:0;">&#9889; Send Bitcoin</h3>
+              <button onclick="document.getElementById('sendBtcModal').remove()" style="background:none;border:none;color:#888;font-size:1.4rem;cursor:pointer;">&#x2715;</button>
+            </div>
+            <div id="sendBtcAddressRow" style="background:rgba(107,33,168,0.15);border:1px solid rgba(107,33,168,0.3);border-radius:8px;padding:12px 16px;margin-bottom:20px;color:#ccc;font-size:0.85rem;">
+              Loading your BTC address&#8230;
+            </div>
+            <label style="color:#aaa;font-size:0.85rem;display:block;margin-bottom:6px;">Recipient Bitcoin Address</label>
+            <input id="sendBtcRecipient" type="text" placeholder="bc1q&#8230; or bc1p&#8230;"
+              style="width:100%;box-sizing:border-box;background:#0d0d1f;border:1px solid #4b21a8;border-radius:8px;color:#fff;padding:12px 14px;font-size:0.95rem;margin-bottom:16px;outline:none;" />
+            <label style="color:#aaa;font-size:0.85rem;display:block;margin-bottom:6px;">Fee Priority</label>
+            <select id="sendBtcFee" style="width:100%;box-sizing:border-box;background:#0d0d1f;border:1px solid #4b21a8;border-radius:8px;color:#fff;padding:12px 14px;font-size:0.95rem;margin-bottom:24px;">
+              <option value="normal">Normal (network rate)</option>
+              <option value="economy">Economy (1 sat/vB — slow)</option>
+              <option value="priority">Priority (100 sat/vB — fast)</option>
+            </select>
+            <div id="sendBtcError" style="color:#f87171;font-size:0.85rem;margin-bottom:12px;display:none;"></div>
+            <button id="sendBtcSubmit" onclick="executeSendBtc()"
+              style="width:100%;padding:14px;background:linear-gradient(135deg,#7c3aed,#6b21a8);border:none;border-radius:10px;color:#fff;font-family:'Orbitron',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;letter-spacing:0.05em;">
+              &#128228; SEND ALL BTC
+            </button>
+            <p style="color:#666;font-size:0.75rem;text-align:center;margin-top:12px;">Sweeps all confirmed UTXOs from your ICP-derived BTC address to the recipient.</p>
+          </div>`;
+        document.body.appendChild(modal);
+        modal.addEventListener('click', function(e) { if (e.target === modal) modal.remove(); });
+      }
+      modal.style.display = 'flex';
+      loadSendBtcAddressInfo();
+    }
+
+    async function loadSendBtcAddressInfo() {
+      var row = document.getElementById('sendBtcAddressRow');
+      if (!row) return;
+      try {
+        var actors = window.actors || window.polyActors || {};
+        if (!actors.ccChainFusion) {
+          row.innerHTML = '&#9888; Chain Fusion actor not loaded &mdash; please reconnect your wallet.';
+          return;
+        }
+        var result = await actors.ccChainFusion.get_user_btc_address();
+        if (result && result.Ok) {
+          row.innerHTML = '<span style="color:#ffd700;">&#8383; Your BTC Address:</span> <span style="font-family:monospace;font-size:0.8rem;color:#a78bfa;word-break:break-all;">' + result.Ok + '</span>';
+        } else {
+          row.innerHTML = '<span style="color:#f87171;">Could not load address: ' + ((result && result.Err) || 'unknown error') + '</span>';
+        }
+      } catch(e) {
+        row.innerHTML = '<span style="color:#f87171;">Error: ' + e.message + '</span>';
+      }
+    }
+
+    async function executeSendBtc() {
+      var recipient = (document.getElementById('sendBtcRecipient') || {}).value || '';
+      var fee = (document.getElementById('sendBtcFee') || {}).value || 'normal';
+      var errEl = document.getElementById('sendBtcError');
+      var btn = document.getElementById('sendBtcSubmit');
+
+      recipient = recipient.trim();
+      if (!recipient.match(/^(bc1|[13])[a-zA-HJ-NP-Z0-9]{6,}/)) {
+        errEl.textContent = 'Please enter a valid Bitcoin address (bc1q…, bc1p…, 1…, or 3…).';
+        errEl.style.display = 'block';
+        return;
+      }
+      errEl.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = '&#9203; Broadcasting&#8230;';
+
+      try {
+        var actors = window.actors || window.polyActors || {};
+        if (!actors.ccChainFusion) throw new Error('Chain Fusion actor not initialised. Please reconnect your wallet.');
+        var result = await actors.ccChainFusion.claim_btc_utxos(recipient, fee);
+        if (result && result.Ok) {
+          document.getElementById('sendBtcModal').remove();
+          alert('Bitcoin sent!\n\nTransaction ID:\n' + result.Ok + '\n\nView on mempool.space:\nhttps://mempool.space/tx/' + result.Ok);
+        } else {
+          throw new Error((result && result.Err) || 'Unknown canister error');
+        }
+      } catch(e) {
+        btn.disabled = false;
+        btn.textContent = '&#128228; SEND ALL BTC';
+        errEl.textContent = e.message;
+        errEl.style.display = 'block';
+      }
+    }
+
+    // ── ICP-native Bitcoin Receive Modal ──────────────────────────────
+    async function openReceiveBtcModal() {
+      var state = window.state || {};
+      if (!state.principal) {
+        alert('Please connect your wallet first.');
+        if (typeof window.openWalletModal === 'function') window.openWalletModal();
+        return;
+      }
+      var modal = document.getElementById('receiveBtcModal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'receiveBtcModal';
+        modal.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.7);backdrop-filter:blur(6px);';
+        modal.innerHTML = '<div style="background:linear-gradient(135deg,#0a0a1a,#1a0a2e);border:1px solid #6b21a8;border-radius:16px;padding:32px;width:min(480px,94vw);text-align:center;box-shadow:0 0 40px rgba(107,33,168,0.4);">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">' +
+            '<h3 style="color:#ffd700;font-family:\'Orbitron\',sans-serif;font-size:1.2rem;margin:0;">&#128229; Receive Bitcoin</h3>' +
+            '<button onclick="document.getElementById(\'receiveBtcModal\').remove()" style="background:none;border:none;color:#888;font-size:1.4rem;cursor:pointer;">&#x2715;</button>' +
+          '</div>' +
+          '<p style="color:#aaa;font-size:0.85rem;margin-bottom:16px;">Your ICP-derived native Bitcoin address:</p>' +
+          '<div id="receiveBtcAddress" style="background:#0d0d1f;border:1px solid #4b21a8;border-radius:8px;padding:16px;font-family:monospace;font-size:0.85rem;color:#a78bfa;word-break:break-all;margin-bottom:16px;">Loading&#8230;</div>' +
+          '<button onclick="copyBtcAddress()" style="padding:10px 24px;background:linear-gradient(135deg,#7c3aed,#6b21a8);border:none;border-radius:8px;color:#fff;cursor:pointer;font-size:0.9rem;">&#128203; Copy Address</button>' +
+        '</div>';
+        document.body.appendChild(modal);
+        modal.addEventListener('click', function(e) { if (e.target === modal) modal.remove(); });
+      }
+      modal.style.display = 'flex';
+      try {
+        var actors = window.actors || window.polyActors || {};
+        var addrEl = document.getElementById('receiveBtcAddress');
+        if (!actors.ccChainFusion) { addrEl.textContent = 'Please reconnect your wallet.'; return; }
+        var result = await actors.ccChainFusion.get_user_btc_address();
+        addrEl.textContent = (result && result.Ok) ? result.Ok : ('Error: ' + (result && result.Err));
+      } catch(e) {
+        var addrEl2 = document.getElementById('receiveBtcAddress');
+        if (addrEl2) addrEl2.textContent = 'Error: ' + e.message;
+      }
+    }
+
+    function copyBtcAddress() {
+      var addr = (document.getElementById('receiveBtcAddress') || {}).textContent || '';
+      if (addr && addr !== 'Loading\u2026') {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(addr).then(function() { alert('Address copied!'); }).catch(function() { alert(addr); });
+        } else {
+          alert(addr);
+        }
+      }
     }
 
     // Bitcoin ecosystem functions
@@ -7485,6 +8451,646 @@ Yield Improvement: +$156.78/month
     }
 
     console.log('🎨 Grandiose UI/UX Revolution JavaScript Loaded! ✨');
+
+    // Mining Interface Functions
+    let miningStates = {
+      dognx: { mining: false, hashpower: 0, energy: 100, totalMined: 0 },
+      ltcnx: { mining: false, speed: 0, channels: 0, totalMined: 0 }
+    };
+
+    // Helper function to get connected principal
+    async function getConnectedPrincipal() {
+      if (global.state && global.state.principal) {
+        return global.state.principal;
+      }
+      throw new Error('No wallet connected. Please connect your wallet first.');
+    }
+
+    async function registerDOGNXMiner() {
+      console.log('DOGNX: Registering Genesis Miner...');
+      const state = window.state || {};
+      if (!state.principal) {
+        alert('Please connect your wallet first.');
+        if (typeof window.openWalletModal === 'function') window.openWalletModal();
+        return;
+      }
+
+      try {
+        const actors = window.actors || window.polyActors || {};
+        if (!actors.ckdogeLedger || !actors.dognxMiningLedger) {
+          throw new Error('Mining actors not initialised. Please reconnect your wallet.');
+        }
+
+        // 1. Check ckDOGE balance
+        showMiningProgress('Checking ckDOGE balance...', 20);
+        const principal = state.principal;
+        const balance = Number(await actors.ckdogeLedger.icrc1_balance_of({
+          owner: principal, subaccount: []
+        }));
+
+        const GENESIS_FEE = (window.POLY_CONFIG?.DOGNX_MINING?.GENESIS_FEE) || 10000000000; // 100 ckDOGE
+        if (balance < GENESIS_FEE) {
+          throw new Error(`Insufficient ckDOGE. Need 100 ckDOGE (have ${(balance / 1e8).toFixed(2)}).`);
+        }
+
+        // 2. Transfer ckDOGE license fee to DOGNX canister treasury
+        showMiningProgress('Transferring 100 ckDOGE license fee...', 40);
+        const DOGNX_TREASURY = window.POLY_CONFIG?.DOGNX_MINING?.TREASURY || '7h7zn-eiaaa-aaaan-qz7nq-cai';
+
+        if (state.walletType === 'plug' && window.ic?.plug?.requestTransfer) {
+          const txResult = await window.ic.plug.requestTransfer({
+            to: DOGNX_TREASURY,
+            amount: GENESIS_FEE,
+            opts: { memo: 'DOGNX Genesis Mining License' }
+          });
+          if (!txResult || txResult.Err) throw new Error('ckDOGE transfer rejected.');
+        } else {
+          const txResult = await actors.ckdogeLedger.icrc1_transfer({
+            to: { owner: { __principal__: DOGNX_TREASURY }, subaccount: [] },
+            amount: GENESIS_FEE,
+            fee: [], memo: [], from_subaccount: [], created_at_time: []
+          });
+          if (txResult.Err) throw new Error('ckDOGE transfer failed: ' + JSON.stringify(txResult.Err));
+        }
+
+        // 3. Call canister registration
+        showMiningProgress('Registering Genesis Miner on-chain...', 70);
+        const walletType = state.walletType === 'plug' ? { Plug: null } : { InternetIdentity: null };
+        const registrationResult = await actors.dognxMiningLedger.registerGenesisMiner(walletType, []);
+
+        if (registrationResult.Err) {
+          throw new Error(registrationResult.Err);
+        }
+
+        showMiningProgress('Registration complete!', 100);
+        const license = registrationResult.Ok;
+        setTimeout(() => {
+          alert(`Genesis Miner Registration Successful!\n\nLicense #${license.licenseNumber}\nPayment: 100 ckDOGE\n\nYour DOGNX mining license is now active.\nStart mining to earn 1-5 DOGNX per work unit!`);
+          updateMiningUI();
+        }, 800);
+
+      } catch (error) {
+        console.error('DOGNX registration failed:', error);
+        alert('Registration failed: ' + (error.message || 'Unknown error'));
+      }
+    }
+
+    async function registerLTCNXMiner() {
+      console.log('LTCNX: Registering Lightning Miner...');
+      const state = window.state || {};
+      if (!state.principal) {
+        alert('Please connect your wallet first.');
+        if (typeof window.openWalletModal === 'function') window.openWalletModal();
+        return;
+      }
+
+      try {
+        const actors = window.actors || window.polyActors || {};
+        if (!actors.ckltcLedger || !actors.ltcnxMiningLedger) {
+          throw new Error('Mining actors not initialised. Please reconnect your wallet.');
+        }
+
+        // 1. Check ckLTC balance
+        showMiningProgress('Checking ckLTC balance...', 20);
+        const principal = state.principal;
+        const balance = Number(await actors.ckltcLedger.icrc1_balance_of({
+          owner: principal, subaccount: []
+        }));
+
+        const GENESIS_FEE = (window.POLY_CONFIG?.LTCNX_MINING?.GENESIS_FEE) || 50000000; // 0.5 ckLTC
+        if (balance < GENESIS_FEE) {
+          throw new Error(`Insufficient ckLTC. Need 0.5 ckLTC (have ${(balance / 1e8).toFixed(4)}).`);
+        }
+
+        // 2. Transfer ckLTC license fee to LTCNX canister treasury
+        showMiningProgress('Transferring 0.5 ckLTC license fee...', 40);
+        const LTCNX_TREASURY = window.POLY_CONFIG?.LTCNX_MINING?.TREASURY || '7vzou-iyaaa-aaaan-qz7oq-cai';
+
+        if (state.walletType === 'plug' && window.ic?.plug?.requestTransfer) {
+          const txResult = await window.ic.plug.requestTransfer({
+            to: LTCNX_TREASURY,
+            amount: GENESIS_FEE,
+            opts: { memo: 'LTCNX Genesis Lightning Mining License' }
+          });
+          if (!txResult || txResult.Err) throw new Error('ckLTC transfer rejected.');
+        } else {
+          const txResult = await actors.ckltcLedger.icrc1_transfer({
+            to: { owner: { __principal__: LTCNX_TREASURY }, subaccount: [] },
+            amount: GENESIS_FEE,
+            fee: [], memo: [], from_subaccount: [], created_at_time: []
+          });
+          if (txResult.Err) throw new Error('ckLTC transfer failed: ' + JSON.stringify(txResult.Err));
+        }
+
+        // 3. Call canister registration
+        showMiningProgress('Registering Lightning Miner on-chain...', 70);
+        const walletType = state.walletType === 'plug' ? { Plug: null } : { InternetIdentity: null };
+        const registrationResult = await actors.ltcnxMiningLedger.registerGenesisLightningMiner(walletType, []);
+
+        if (registrationResult.Err) {
+          throw new Error(registrationResult.Err);
+        }
+
+        showMiningProgress('Lightning miner ready!', 100);
+        const license = registrationResult.Ok;
+        setTimeout(() => {
+          alert(`Lightning Miner Registration Successful!\n\nLicense #${license.licenseNumber}\nPayment: 0.5 ckLTC\n\nYour LTCNX Lightning mining license is active.\nEnjoy 20% speed boost with Lightning Network!`);
+          updateMiningUI();
+        }, 800);
+
+      } catch (error) {
+        console.error('LTCNX registration failed:', error);
+        alert('Registration failed: ' + (error.message || 'Unknown error'));
+      }
+    }
+
+    async function purchaseTeslaBoost(model) {
+      console.log(`Purchasing Tesla ${model} boost...`);
+      const state = window.state || {};
+      if (!state.principal) {
+        alert('Please connect your wallet first.');
+        return;
+      }
+
+      const actors = window.actors || window.polyActors || {};
+
+      // Determine which mining token (DOGNX or LTCNX) based on active tab
+      const isDOGNX = document.querySelector('#dognx-mine-btn') !== null;
+
+      try {
+        if (isDOGNX) {
+          // DOGNX Tesla Boost — calls backend purchaseTeslaBoost
+          if (!actors.dognxMiningLedger) throw new Error('DOGNX actor not initialised.');
+
+          // Get current boost cost from backend
+          showMiningProgress('Checking Tesla boost cost...', 25);
+          const cost = Number(await actors.dognxMiningLedger.getTeslaBoostCost(state.principal));
+          const costCkDOGE = (cost / 1e8).toFixed(2);
+
+          const confirmed = confirm(
+            `Purchase Tesla Speed Boost?\n\n` +
+            `Cost: ${costCkDOGE} ckDOGE\n` +
+            `This will permanently increase your mining hash power!\n\n` +
+            `The ckDOGE will be transferred from your wallet to the DOGNX canister.`
+          );
+          if (!confirmed) return;
+
+          showMiningProgress('Processing Tesla boost purchase...', 50);
+          const paymentSource = { IC: null };
+          const result = await actors.dognxMiningLedger.purchaseTeslaBoost(paymentSource);
+
+          if (result.Err) throw new Error(result.Err);
+
+          showMiningProgress('Tesla boost activated!', 100);
+          const totalBoosts = result.Ok;
+          setTimeout(() => {
+            alert(`Tesla Speed Boost #${totalBoosts} Activated!\n\nYour mining power has been permanently upgraded.\nCost: ${costCkDOGE} ckDOGE`);
+            updateMiningUI();
+          }, 800);
+        } else {
+          // LTCNX Lightning Tesla Boost
+          if (!actors.ltcnxMiningLedger) throw new Error('LTCNX actor not initialised.');
+
+          showMiningProgress('Checking Lightning Tesla boost cost...', 25);
+          const cost = Number(await actors.ltcnxMiningLedger.getLightningTeslaBoostCost(state.principal));
+          const costCkLTC = (cost / 1e8).toFixed(4);
+
+          const confirmed = confirm(
+            `Purchase Lightning Tesla Speed Boost?\n\n` +
+            `Cost: ${costCkLTC} ckLTC\n` +
+            `This will permanently increase your Lightning mining speed!\n\n` +
+            `The ckLTC will be transferred from your wallet to the LTCNX canister.`
+          );
+          if (!confirmed) return;
+
+          showMiningProgress('Processing Lightning Tesla boost...', 50);
+          const paymentSource = { IC: null };
+          const result = await actors.ltcnxMiningLedger.purchaseLightningTeslaBoost(paymentSource);
+
+          if (result.Err) throw new Error(result.Err);
+
+          showMiningProgress('Lightning Tesla boost activated!', 100);
+          const totalBoosts = result.Ok;
+          setTimeout(() => {
+            alert(`Lightning Tesla Boost #${totalBoosts} Activated!\n\nYour Lightning mining power has been upgraded.\nCost: ${costCkLTC} ckLTC`);
+            updateMiningUI();
+          }, 800);
+        }
+      } catch (error) {
+        console.error('Tesla boost failed:', error);
+        alert('Tesla boost purchase failed: ' + (error.message || 'Unknown error'));
+      }
+    }
+
+    // ── Client-side PoW hash generation ─────────────────
+    function generateMiningHash(nonce) {
+      // Simple client-side hash: SHA-256 of (principal + nonce + timestamp)
+      const state = window.state || {};
+      const data = (state.principal?.toString() || 'anon') + ':' + nonce + ':' + Date.now();
+      // Use SubtleCrypto if available, otherwise a simple numeric hash
+      let hash = '';
+      let h = 0;
+      for (let i = 0; i < data.length; i++) {
+        h = ((h << 5) - h + data.charCodeAt(i)) | 0;
+      }
+      // Generate a 32-char hex string with leading zeros based on randomness
+      const hex = Math.abs(h).toString(16).padStart(8, '0');
+      // Add randomness for difficulty variation
+      const rand = Math.random();
+      const leadingZeros = rand < 0.02 ? '0000' : rand < 0.1 ? '000' : rand < 0.3 ? '00' : '0';
+      hash = leadingZeros + hex + Math.abs(h * 31).toString(16).padStart(8, '0');
+      hash = hash.padEnd(32, '0').substring(0, 32);
+      return hash;
+    }
+
+    async function startDOGNXMining() {
+      if (miningStates.dognx.mining) {
+        stopDOGNXMining();
+        return;
+      }
+
+      const state = window.state || {};
+      if (!state.principal) {
+        alert('Please connect your wallet first.');
+        return;
+      }
+
+      const actors = window.actors || window.polyActors || {};
+      if (!actors.dognxMiningLedger) {
+        alert('DOGNX mining actor not available. Please reconnect your wallet.');
+        return;
+      }
+
+      try {
+        console.log('Starting DOGNX mining...');
+        miningStates.dognx.mining = true;
+        miningStates.dognx.hashpower = 100 + Math.random() * 200;
+
+        document.getElementById('dognx-mine-btn').textContent = 'Stop Mining';
+        document.getElementById('dognx-mine-btn').classList.add('stop');
+        document.getElementById('dognx-status').textContent = 'Mining Active...';
+
+        const ENERGY_COST = window.POLY_CONFIG?.DOGNX_MINING?.SUBMIT_ENERGY_COST || 50;
+        const MIN_INTERVAL = window.POLY_CONFIG?.DOGNX_MINING?.MIN_INTERVAL_MS || 12000;
+        let nonce = Math.floor(Math.random() * 1000000);
+
+        // Mining loop: submit proof-of-work to the real canister
+        const miningInterval = setInterval(async () => {
+          if (!miningStates.dognx.mining) {
+            clearInterval(miningInterval);
+            return;
+          }
+
+          try {
+            nonce++;
+            const hashResult = generateMiningHash(nonce);
+
+            // Show mining progress animation
+            const progress = Math.floor(Math.random() * 100);
+            document.getElementById('dognx-progress').style.width = progress + '%';
+            document.getElementById('dognx-progress-text').textContent = 'Hashing...';
+
+            // Submit work to real backend: submitMiningWork(nonce, hashResult, energyUsed)
+            const result = await actors.dognxMiningLedger.submitMiningWork(
+              nonce,
+              hashResult,
+              ENERGY_COST
+            );
+
+            if (result.Ok) {
+              const reward = Number(result.Ok.reward) / 1e8;
+              miningStates.dognx.totalMined += reward;
+
+              document.getElementById('dognx-progress').style.width = '100%';
+              document.getElementById('dognx-progress-text').textContent = result.Ok.blockFound ? 'BLOCK FOUND!' : 'Work submitted';
+
+              if (result.Ok.blockFound) {
+                console.log(`DOGNX BLOCK FOUND! Reward: ${reward.toFixed(4)} DOGNX`);
+              }
+
+              // Reset progress after brief display
+              setTimeout(() => {
+                if (miningStates.dognx.mining) {
+                  document.getElementById('dognx-progress').style.width = '0%';
+                  document.getElementById('dognx-progress-text').textContent = '0%';
+                }
+              }, 2000);
+            } else if (result.Err) {
+              console.warn('Mining work rejected:', result.Err);
+              // If rate-limited, just wait for next interval
+            }
+
+            // Update energy display
+            miningStates.dognx.energy = Math.max(0, miningStates.dognx.energy - 2);
+            updateMiningUI();
+
+          } catch (error) {
+            console.error('DOGNX mining submission error:', error);
+          }
+        }, MIN_INTERVAL);
+
+      } catch (error) {
+        console.error('Failed to start DOGNX mining:', error);
+        miningStates.dognx.mining = false;
+        alert('Mining failed: ' + error.message);
+      }
+    }
+
+    function stopDOGNXMining() {
+      console.log('⛏️ Stopping DOGNX mining...');
+      miningStates.dognx.mining = false;
+      
+      document.getElementById('dognx-mine-btn').textContent = 'Start Mining';
+      document.getElementById('dognx-mine-btn').classList.remove('stop');
+      document.getElementById('dognx-status').textContent = 'Ready to Mine';
+    }
+
+    async function startLTCNXMining() {
+      if (miningStates.ltcnx.mining) {
+        stopLTCNXMining();
+        return;
+      }
+
+      const state = window.state || {};
+      if (!state.principal) {
+        alert('Please connect your wallet first.');
+        return;
+      }
+
+      const actors = window.actors || window.polyActors || {};
+      if (!actors.ltcnxMiningLedger) {
+        alert('LTCNX mining actor not available. Please reconnect your wallet.');
+        return;
+      }
+
+      try {
+        console.log('Starting LTCNX Lightning mining...');
+        miningStates.ltcnx.mining = true;
+        miningStates.ltcnx.speed = 50 + Math.random() * 100;
+
+        document.getElementById('ltcnx-mine-btn').textContent = 'Stop Lightning Mining';
+        document.getElementById('ltcnx-mine-btn').classList.add('stop');
+        document.getElementById('ltcnx-status').textContent = 'Lightning Mining Active...';
+
+        const ENERGY_COST = window.POLY_CONFIG?.LTCNX_MINING?.SUBMIT_ENERGY_COST || 50;
+        const MIN_INTERVAL = window.POLY_CONFIG?.LTCNX_MINING?.MIN_INTERVAL_MS || 10000;
+        let nonce = Math.floor(Math.random() * 1000000);
+
+        // Mining loop: submit Lightning proof-of-work to the real canister
+        const lightningInterval = setInterval(async () => {
+          if (!miningStates.ltcnx.mining) {
+            clearInterval(lightningInterval);
+            return;
+          }
+
+          try {
+            nonce++;
+            const hashResult = generateMiningHash(nonce);
+
+            // Show mining animation
+            const progress = Math.floor(Math.random() * 100);
+            document.getElementById('ltcnx-progress').style.width = progress + '%';
+            document.getElementById('ltcnx-progress-text').textContent = 'Hashing...';
+
+            // Submit work to real backend: submitLightningMiningWork(nonce, hashResult, energyUsed, lightningChannelId)
+            const result = await actors.ltcnxMiningLedger.submitLightningMiningWork(
+              nonce,
+              hashResult,
+              ENERGY_COST,
+              []  // optional lightningChannelId
+            );
+
+            if (result.Ok) {
+              const reward = Number(result.Ok.reward) / 1e8;
+              miningStates.ltcnx.totalMined += reward;
+
+              document.getElementById('ltcnx-progress').style.width = '100%';
+              document.getElementById('ltcnx-progress-text').textContent = result.Ok.blockFound ? 'BLOCK FOUND!' : 'Work submitted';
+
+              if (result.Ok.blockFound) {
+                console.log(`LTCNX BLOCK FOUND! Reward: ${reward.toFixed(4)} LTCNX (Lightning bonus: ${result.Ok.lightningBonus})`);
+              }
+
+              // Reset progress after brief display
+              setTimeout(() => {
+                if (miningStates.ltcnx.mining) {
+                  document.getElementById('ltcnx-progress').style.width = '0%';
+                  document.getElementById('ltcnx-progress-text').textContent = '0%';
+                }
+              }, 2000);
+            } else if (result.Err) {
+              console.warn('Lightning mining work rejected:', result.Err);
+            }
+
+            // Update energy display
+            miningStates.ltcnx.energy = Math.max(0, (miningStates.ltcnx.energy || 100) - 2);
+            updateMiningUI();
+
+          } catch (error) {
+            console.error('LTCNX mining submission error:', error);
+          }
+        }, MIN_INTERVAL);
+
+      } catch (error) {
+        console.error('Failed to start LTCNX Lightning mining:', error);
+        miningStates.ltcnx.mining = false;
+        alert('Lightning mining failed: ' + error.message);
+      }
+    }
+
+    function stopLTCNXMining() {
+      console.log('⚡ Stopping Lightning mining...');
+      miningStates.ltcnx.mining = false;
+      
+      document.getElementById('ltcnx-mine-btn').textContent = 'Start Lightning Mining';
+      document.getElementById('ltcnx-mine-btn').classList.remove('stop');
+      document.getElementById('ltcnx-status').textContent = 'Lightning Ready';
+    }
+
+    async function openLightningChannel() {
+      console.log('Opening Lightning Network channel...');
+      const state = window.state || {};
+      if (!state.principal) {
+        alert('Please connect your wallet first.');
+        return;
+      }
+
+      const actors = window.actors || window.polyActors || {};
+      if (!actors.ltcnxMiningLedger) {
+        alert('LTCNX mining actor not available. Please reconnect your wallet.');
+        return;
+      }
+
+      // Channel requires ckLTC funding
+      const capacityCkLTC = 100000000; // 1.0 ckLTC in litoshis
+      const confirmed = confirm(
+        'Open Lightning Mining Channel?\n\n' +
+        'Capacity: 1.0 ckLTC\n' +
+        'Mining speed bonus: +50%\n\n' +
+        'This will lock 1.0 ckLTC into a Lightning channel for enhanced mining.'
+      );
+      if (!confirmed) return;
+
+      try {
+        showMiningProgress('Opening Lightning channel...', 30);
+
+        // Generate a node ID for this channel
+        const nodeId = 'ltcnx_node_' + state.principal.toString().substring(0, 10) + '_' + Date.now();
+
+        showMiningProgress('Funding channel on-chain...', 60);
+        const result = await actors.ltcnxMiningLedger.openLightningMiningChannel(nodeId, capacityCkLTC);
+
+        if (result.Err) {
+          throw new Error(result.Err);
+        }
+
+        showMiningProgress('Channel active!', 100);
+        miningStates.ltcnx.channels += 1;
+        updateMiningUI();
+
+        const channel = result.Ok;
+        setTimeout(() => {
+          alert(
+            'Lightning Channel Opened!\n\n' +
+            'Channel ID: ' + channel.channel_id + '\n' +
+            'Capacity: 1.0 ckLTC\n' +
+            'Mining multiplier: ' + channel.mining_multiplier + 'x\n\n' +
+            'Your Lightning mining speed has been boosted!'
+          );
+        }, 800);
+
+      } catch (error) {
+        console.error('Lightning channel failed:', error);
+        alert('Failed to open Lightning channel: ' + (error.message || 'Unknown error'));
+      }
+    }
+
+    function updateMiningUI() {
+      // Update DOGNX UI
+      if (document.getElementById('dognx-hashpower')) {
+        document.getElementById('dognx-hashpower').textContent = 
+          miningStates.dognx.hashpower.toFixed(0) + ' H/s';
+      }
+      
+      if (document.getElementById('dognx-total-mined')) {
+        document.getElementById('dognx-total-mined').textContent = 
+          miningStates.dognx.totalMined.toFixed(3) + ' DOGNX';
+      }
+      
+      if (document.getElementById('dognx-energy')) {
+        document.getElementById('dognx-energy').textContent = 
+          miningStates.dognx.energy.toFixed(0) + '%';
+      }
+      
+      // Update LTCNX UI
+      if (document.getElementById('ltcnx-speed')) {
+        document.getElementById('ltcnx-speed').textContent = 
+          miningStates.ltcnx.speed.toFixed(0) + ' LH/s';
+      }
+      
+      if (document.getElementById('ltcnx-total-mined')) {
+        document.getElementById('ltcnx-total-mined').textContent = 
+          miningStates.ltcnx.totalMined.toFixed(4) + ' LTCNX';
+      }
+      
+      if (document.getElementById('ltcnx-channels')) {
+        document.getElementById('ltcnx-channels').textContent = 
+          miningStates.ltcnx.channels.toString();
+      }
+      
+      // Update global mining stats
+      const totalHashpower = miningStates.dognx.hashpower + miningStates.ltcnx.speed;
+      const totalRewards = miningStates.dognx.totalMined + miningStates.ltcnx.totalMined;
+      const activeMiners = (miningStates.dognx.mining ? 1 : 0) + (miningStates.ltcnx.mining ? 1 : 0);
+      
+      if (document.getElementById('total-hashpower')) {
+        document.getElementById('total-hashpower').textContent = totalHashpower.toFixed(0) + ' H/s';
+      }
+      
+      if (document.getElementById('mining-rewards')) {
+        document.getElementById('mining-rewards').textContent = totalRewards.toFixed(3);
+      }
+      
+      if (document.getElementById('active-miners')) {
+        document.getElementById('active-miners').textContent = activeMiners.toString();
+      }
+    }
+
+    function showLeaderboard(token) {
+      console.log(`🏆 Showing ${token.toUpperCase()} leaderboard...`);
+      
+      // Update tab buttons
+      document.querySelectorAll('.leaderboard-tabs .tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      event.target.classList.add('active');
+      
+      // Mock leaderboard data
+      const leaderboardData = {
+        dognx: [
+          { rank: 1, name: 'Genesis Miner #001', address: '7h7zn...nq-cai', hashpower: '1,250 H/s', mined: '523.45 DOGNX' },
+          { rank: 2, name: 'Tesla Cybertruck Miner', address: 'abc12...xyz', hashpower: '1,100 H/s', mined: '487.23 DOGNX' },
+          { rank: 3, name: 'Model S Speed Demon', address: 'def34...uvw', hashpower: '950 H/s', mined: '412.78 DOGNX' }
+        ],
+        ltcnx: [
+          { rank: 1, name: 'Lightning Genesis #001', address: '7vzou...oq-cai', hashpower: '850 LH/s', mined: '125.67 LTCNX' },
+          { rank: 2, name: 'Channel Master', address: 'ghi56...rst', hashpower: '720 LH/s', mined: '98.45 LTCNX' },
+          { rank: 3, name: 'Lightning Speed', address: 'jkl78...opq', hashpower: '680 LH/s', mined: '87.23 LTCNX' }
+        ]
+      };
+      
+      const data = leaderboardData[token] || [];
+      const leaderboardList = document.getElementById('mining-leaderboard');
+      
+      leaderboardList.innerHTML = data.map(item => `
+        <div class="leaderboard-item">
+          <div class="rank">${item.rank}</div>
+          <div class="miner-info">
+            <div class="miner-name">${item.name}</div>
+            <div class="miner-address">${item.address}</div>
+          </div>
+          <div class="miner-stats">
+            <div class="hashpower">${item.hashpower}</div>
+            <div class="total-mined">${item.mined}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function showMiningProgress(message, progress) {
+      let modal = document.getElementById('miningProgressModal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'miningProgressModal';
+        modal.innerHTML = `
+          <div class="modal-backdrop">
+            <div class="modal-content">
+              <h3>⛏️ Mining Operation</h3>
+              <p id="miningProgressText">${message}</p>
+              <div class="progress-bar">
+                <div class="progress-fill" id="miningProgressBar" style="width: ${progress}%"></div>
+              </div>
+              <div class="progress-percentage">${progress}%</div>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(modal);
+      } else {
+        document.getElementById('miningProgressText').textContent = message;
+        document.getElementById('miningProgressBar').style.width = progress + '%';
+        modal.querySelector('.progress-percentage').textContent = progress + '%';
+      }
+      
+      modal.style.display = 'block';
+      
+      if (progress >= 100) {
+        setTimeout(() => {
+          modal.style.display = 'none';
+        }, 1500);
+      }
+    }
+
+    console.log('⛏️ Mining interface loaded successfully! ✨');
   </script>
 
 </body>

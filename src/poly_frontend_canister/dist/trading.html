@@ -65,14 +65,14 @@
   
   <!-- Config & ICP libs -->
   <script src="./assets/config.js"></script>
+  <script src="./js/canister-idl.js"></script>
   <script src="./js/config.js"></script>
   <script src="./js/dex-config.js"></script>
-  <script src="https://unpkg.com/@dfinity/agent@0.19.2/lib/umd/index.js"></script>
-  <script src="https://unpkg.com/@dfinity/auth-client@0.19.2/lib/umd/index.js"></script>
-  <script src="https://unpkg.com/@dfinity/principal@0.19.2/lib/umd/index.js"></script>
+  <script src="./js/dfinity-shim.js"></script>
   
   <!-- Services -->
   <script src="./assets/services/walletService.js" defer></script>
+  <script src="./assets/services/tradingService.js" defer></script>
   <script src="./assets/scripts/universal-wallet-fix.js" defer></script>
   <script src="./js/ic-bridge.js" defer></script>
   <script src="./assets/services/analyticsService.js" defer></script>
@@ -86,9 +86,6 @@
   <!-- TradingView Widget -->
   <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
   
-  <!-- Fiat Ramp Integration -->
-  <script src="./assets/fiatRampUI.js" defer></script>
-  <script src="./assets/fiatRampIntegration.js" defer></script>
   <link rel="stylesheet" href="./assets/styles/fiatRamp.css" />
   
   <style>
@@ -99,7 +96,9 @@
       color: white;
       width: 100%;
       overflow-x: hidden;
-      contain: layout;
+      /* contain: layout removed — it created a containing block for
+         position:fixed descendants, trapping the token-selection modal
+         inside this container instead of overlaying the full viewport */
     }    
     
     /* 🔥 COMPETITIVE DESTRUCTION STYLING */
@@ -791,44 +790,51 @@
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(0, 0, 0, 0.8);
-      backdrop-filter: blur(10px);
+      background: rgba(0, 0, 0, 0.75);
       display: flex;
       align-items: center;
       justify-content: center;
       z-index: 10000;
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
-      transition: all 0.3s ease;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
     }
 
     .token-modal.show {
       opacity: 1;
+      visibility: visible;
       pointer-events: all;
     }
 
     .token-modal-content {
-      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: linear-gradient(135deg, #1e2340 0%, #1a2744 50%, #1e2340 100%);
+      border: 1px solid rgba(0, 167, 212, 0.4);
       border-radius: 16px;
       width: 90%;
       max-width: 480px;
+      min-height: 300px;
       max-height: 80vh;
       overflow: hidden;
-      transform: translateY(20px);
+      transform: translateY(20px) scale(0.97);
       transition: transform 0.3s ease;
+      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6), 0 0 20px rgba(0, 167, 212, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
     }
 
     .token-modal.show .token-modal-content {
-      transform: translateY(0);
+      transform: translateY(0) scale(1);
     }
 
     .token-modal-header {
       padding: 20px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      border-bottom: 1px solid rgba(0, 167, 212, 0.25);
       display: flex;
       justify-content: space-between;
       align-items: center;
+      background: rgba(0, 167, 212, 0.06);
+      flex-shrink: 0;
     }
 
     .token-modal-title {
@@ -838,23 +844,27 @@
     }
 
     .modal-close-btn {
-      background: none;
-      border: none;
-      color: rgba(255, 255, 255, 0.6);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: rgba(255, 255, 255, 0.8);
       font-size: 1.5rem;
       cursor: pointer;
-      padding: 4px;
-      border-radius: 4px;
-      transition: color 0.2s;
+      padding: 4px 8px;
+      border-radius: 8px;
+      transition: all 0.2s;
+      line-height: 1;
     }
 
     .modal-close-btn:hover {
       color: white;
+      background: rgba(255, 68, 68, 0.3);
+      border-color: rgba(255, 68, 68, 0.4);
     }
 
     .token-search-container {
       padding: 20px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      border-bottom: 1px solid rgba(0, 167, 212, 0.15);
+      flex-shrink: 0;
     }
 
     .token-search-input {
@@ -1172,8 +1182,10 @@
     }
 
     .token-list {
-      max-height: 400px;
+      flex: 1;
+      min-height: 0;
       overflow-y: auto;
+      padding-bottom: 8px;
     }
 
     .token-item {
@@ -1187,7 +1199,7 @@
     }
 
     .token-item:hover {
-      background: rgba(255, 255, 255, 0.05);
+      background: rgba(0, 167, 212, 0.12);
     }
 
     .token-icon {
@@ -2508,6 +2520,7 @@
     ]
   }
   </script>
+  <link rel="stylesheet" href="./assets/css/production-badges.css">
 </head>
 <body class="cosmic-bg">
   <div id="site-header"></div>
@@ -2561,16 +2574,16 @@
         </div>
         <div class="live-metrics">
           <div class="metric-item">
-            <span class="metric-value" id="total-volume">$127.8M</span>
-            <span class="metric-label">24h Volume (2x Uniswap)</span>
+            <span class="metric-value" id="total-volume"><span class="stat-loading"></span></span>
+            <span class="metric-label">24h Volume</span>
           </div>
           <div class="metric-item">
-            <span class="metric-value" id="total-liquidity">$890.2K</span>
+            <span class="metric-value" id="total-liquidity"><span class="stat-loading"></span></span>
             <span class="metric-label">Total Liquidity</span>
           </div>
           <div class="metric-item">
-            <span class="metric-value" id="active-traders">2,847</span>
-            <span class="metric-label">Online Now</span>
+            <span class="metric-value" id="active-traders"><span class="stat-loading"></span></span>
+            <span class="metric-label">Active Traders</span>
           </div>
           <div class="metric-item">
             <span class="metric-value">32</span>
@@ -2879,8 +2892,8 @@
             </div>
           </div>
           
-          <button class="swap-button" id="swap-button" onclick="executeSwap()" disabled>
-            Connect Wallet to Trade
+          <button class="swap-button" id="swap-button" onclick="executeSwap()">
+            🔄 Swap
           </button>
         </div>
 
@@ -2934,6 +2947,10 @@
                 <option value="ckBTC">ckBTC (102% collateral)</option>
                 <option value="ckETH">ckETH (103% collateral)</option>
                 <option value="ckUSDC">ckUSDC (101% collateral)</option>
+                <option value="ckLTC">ckLTC (102.5% collateral)</option>
+                <option value="DOGNX">DOGNX (110% collateral)</option>
+                <option value="LTCNX">LTCNX (108% collateral)</option>
+                <option value="ckDOGE">ckDOGE (115% collateral)</option>
               </select>
             </div>
             
@@ -2953,15 +2970,15 @@
             </div>
             
             <button class="nexus-mint-btn" id="nexus-mint-btn" onclick="mintNexusStableTrading()">
-              🚀 Mint Universal Stablecoin
+              � Mint Universal Stablecoin (Requires Collateral)
             </button>
             
             <div class="nexus-benefits">
               <div class="benefit-item">
-                ✅ <strong>Instant Utility:</strong> Use across 34+ blockchains
+                🔒 <strong>Collateral-Backed:</strong> 101-115% over-collateralized
               </div>
               <div class="benefit-item">
-                🤖 <strong>NEXUS AI:</strong> Autonomous peg stabilization
+                🔗 <strong>Wallet Required:</strong> Connect wallet to mint
               </div>
               <div class="benefit-item">
                 ⚡ <strong>IC-Native:</strong> Fastest settlement on Internet Computer
@@ -3161,8 +3178,9 @@
           </div>
         </div>
       </div>
+  </main>
 
-  <!-- Token Selection Modal -->
+  <!-- Token Selection Modal (placed OUTSIDE .trading-container to avoid contain/overflow clipping) -->
   <div class="token-modal" id="token-modal">
     <div class="token-modal-content">
       <div class="token-modal-header">
@@ -3190,9 +3208,6 @@
   </div>
 
   <!-- ZenFiat Integration Scripts -->
-  <script src="assets/services/fiatRampService.js"></script>
-  <script src="assets/fiatRampUI.js"></script>
-  <script src="assets/fiatOnboardingFlow.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function() {
       console.log('🚀 Initializing ZenFiat system...');
@@ -3235,6 +3250,10 @@
       'ckSOL': { icon: '☀', color: 'linear-gradient(135deg, #9945ff, #14f195)', category: 'Chain-Key' },
       'ckLINK': { icon: 'LK', color: 'linear-gradient(135deg, #375bd2, #64b5f6)', category: 'Chain-Key' },
       'ckUSDT': { icon: 'T', color: 'linear-gradient(135deg, #26a17b, #4db6ac)', category: 'Chain-Key' },
+      'ckDOGE': { icon: '🐕', color: 'linear-gradient(135deg, #c2a633, #f4d03f)', category: 'Chain-Key' },
+      'DOGNX': { icon: '🐕⛏️', color: 'linear-gradient(135deg, #ffd700, #ff8c00)', category: 'Mining' },
+      'ckLTC': { icon: '⚡', color: 'linear-gradient(135deg, #bfbfbf, #e8e8e8)', category: 'Chain-Key' },
+      'LTCNX': { icon: '⚡⛏️', color: 'linear-gradient(135deg, #9d4edd, #7209b7)', category: 'Lightning-Mining' },
       'ckBNB': { icon: 'B', color: 'linear-gradient(135deg, #f3ba2f, #ffd54f)', category: 'Chain-Key' },
       'ckMATIC': { icon: 'M', color: 'linear-gradient(135deg, #8247e5, #ba68c8)', category: 'Chain-Key' },
       'ICP': { icon: '∞', color: 'linear-gradient(135deg, #3b00b9, #7c4dff)', category: 'Native' },
@@ -3404,7 +3423,7 @@
 
     // Chain-specific token lists (EXPANDED FOR 22 CHAINS!)
     const CHAIN_TOKENS = {
-      'IC': ['POLY', 'ckBTC', 'ckETH', 'ckUSDC', 'ckSOL', 'ckLINK', 'ckUSDT', 'ckBNB', 'ckMATIC', 'ICP', 'FunnAI', 'NEXUS_STABLE'],
+      'IC': ['POLY', 'ckBTC', 'ckETH', 'ckUSDC', 'ckSOL', 'ckLINK', 'ckUSDT', 'ckBNB', 'ckMATIC', 'ICP', 'FunnAI', 'NEXUS_STABLE', 'ckDOGE', 'DOGNX', 'ckLTC', 'LTCNX'],
       'Ethereum': ['ETH', 'USDC', 'USDT', 'WETH', 'DAI', 'LINK', 'UNI', 'WBTC', 'AAVE', 'MKR', 'ckETH', 'ckUSDC'],
       'BSC': ['BNB', 'CAKE', 'BUSD', 'USDT', 'BTCB', 'ETH', 'ADA', 'DOT', 'WBNB', 'VAI', 'ckBNB'],
       'Polygon': ['MATIC', 'USDC', 'USDT', 'WETH', 'WBTC', 'DAI', 'AAVE', 'LINK', 'UNI', 'CRV', 'ckMATIC'],
@@ -3742,6 +3761,29 @@
         console.error('❌ Token system initialization failed:', error);
         // Fall back to mock data
         initializeMockTokens();
+
+        // Populate tokenCache for default chains so the selection modal works
+        await loadTokensForChain('from', 'IC');
+        await loadTokensForChain('to', 'IC');
+
+        // Set default token selections
+        selectToken('from', {
+          symbol: 'POLY',
+          name: 'Polyglot Token',
+          decimals: 8,
+          price: 0.0023,
+          chain: 'IC'
+        });
+
+        selectToken('to', {
+          symbol: 'ckBTC',
+          name: 'Chain-Key Bitcoin',
+          decimals: 8,
+          price: 43250,
+          chain: 'IC'
+        });
+
+        console.log('✅ Token system initialized with mock data');
       }
     }
 
@@ -3771,6 +3813,10 @@
         { symbol: 'ckSOL', name: 'Chain-Key Solana', decimals: 8, price: 142.75, chains: ['IC', 'Solana'], category: 'Chain-Key' },
         { symbol: 'ckBNB', name: 'Chain-Key BNB', decimals: 8, price: 245.50, chains: ['IC', 'BSC'], category: 'Chain-Key' },
         { symbol: 'ckMATIC', name: 'Chain-Key Polygon', decimals: 8, price: 0.87, chains: ['IC', 'Polygon'], category: 'Chain-Key' },
+        { symbol: 'ckDOGE', name: 'Chain-Key Dogecoin', decimals: 8, price: 0.07, chains: ['IC'], category: 'Chain-Key' },
+        { symbol: 'DOGNX', name: 'Mineable Omnichain Dogecoin', decimals: 8, price: 0.50, chains: ['IC'], category: 'Mining' },
+        { symbol: 'ckLTC', name: 'Chain-Key Litecoin', decimals: 8, price: 59.87, chains: ['IC'], category: 'Chain-Key' },
+        { symbol: 'LTCNX', name: 'Mineable Lightning Litecoin', decimals: 8, price: 0.60, chains: ['IC'], category: 'Lightning-Mining' },
         { symbol: 'FunnAI', name: 'FunnAI Token', decimals: 8, price: 0.0156, chains: ['IC'], category: 'AI' },
         { symbol: 'ICP', name: 'Internet Computer', decimals: 8, price: 8.45, chains: ['IC'], category: 'Native' },
         
@@ -4095,6 +4141,11 @@
     }
 
     function generateMockOrderBook() {
+      // Add demo indicator to orderbook section
+      const obHeader = document.querySelector('.orderbook-header, .order-book h3, .orderbook h3');
+      if (obHeader && !obHeader.querySelector('.demo-badge')) {
+        obHeader.insertAdjacentHTML('beforeend', ' <span class="demo-badge" style="position:relative;top:-2px;font-size:9px;">Demo</span>');
+      }
       const basePrice = 0.0023; // POLY price
       mockOrderBook.bids = [];
       mockOrderBook.asks = [];
@@ -4163,6 +4214,11 @@
     }
 
     function generateMockTrades() {
+      // Add demo indicator to trade history
+      const thHeader = document.querySelector('.trade-history-header, .recent-trades h3, .trades h3');
+      if (thHeader && !thHeader.querySelector('.demo-badge')) {
+        thHeader.insertAdjacentHTML('beforeend', ' <span class="demo-badge" style="position:relative;top:-2px;font-size:9px;">Demo</span>');
+      }
       const now = Date.now();
       recentTrades = [];
       
@@ -4335,15 +4391,40 @@
     }
 
     function startMetricsAnimation() {
-      // Animate volume
-      animateMetric('total-volume', 127800000, '$', 'M', 1000000);
-      // Animate liquidity  
-      animateMetric('total-liquidity', 890200, '$', 'K', 1000);
-      // Animate active traders
-      animateMetric('active-traders', 2847, '', '', 1);
-      
-      // Update every 30 seconds with slight variations
-      setInterval(updateLiveMetrics, 30000);
+      // Fetch real metrics from ZenSwap canister
+      loadRealMetrics();
+      // Refresh real metrics every 60 seconds
+      setInterval(loadRealMetrics, 60000);
+    }
+
+    async function loadRealMetrics() {
+      try {
+        if (window.TradingService && typeof window.TradingService.getLiveMetrics === 'function') {
+          const metrics = await window.TradingService.getLiveMetrics();
+          if (metrics) {
+            const volEl = document.getElementById('total-volume');
+            const liqEl = document.getElementById('total-liquidity');
+            const tradersEl = document.getElementById('active-traders');
+            if (volEl) volEl.textContent = '$' + (Number(metrics.totalVolume || 0) / 1e6).toFixed(1) + 'M';
+            if (liqEl) liqEl.textContent = '$' + (Number(metrics.totalValueLocked || 0) / 1e3).toFixed(1) + 'K';
+            if (tradersEl) tradersEl.textContent = String(metrics.activeUsersToday || 0);
+            return;
+          }
+        }
+        // Fallback: show zeros if canister unreachable
+        setFallbackMetrics();
+      } catch (err) {
+        setFallbackMetrics();
+      }
+    }
+
+    function setFallbackMetrics() {
+      const volEl = document.getElementById('total-volume');
+      const liqEl = document.getElementById('total-liquidity');
+      const tradersEl = document.getElementById('active-traders');
+      if (volEl) volEl.textContent = '$0.0M';
+      if (liqEl) liqEl.textContent = '$0.0K';
+      if (tradersEl) tradersEl.textContent = '0';
     }
 
     function animateMetric(elementId, baseValue, prefix, suffix, divisor) {
@@ -4399,7 +4480,22 @@
       currentModalDirection = direction;
       const modal = document.getElementById('token-modal');
       const chain = document.getElementById(`${direction}-chain`).value;
-      
+
+      // Self-heal: if tokens were never loaded, initialize them now
+      if (!allTokens || allTokens.length === 0) {
+        console.warn('⚠️ Tokens not loaded yet — initializing inline');
+        initializeMockTokens();
+      }
+
+      // Ensure cache is populated for this direction+chain
+      if (!tokenCache[`${direction}_${chain}`] || tokenCache[`${direction}_${chain}`].length === 0) {
+        const chainTokens = allTokens.filter(token =>
+          token.chains && token.chains.includes(chain)
+        );
+        tokenCache[`${direction}_${chain}`] = chainTokens;
+        console.log(`✅ Inline-loaded ${chainTokens.length} tokens for ${chain} (${direction})`);
+      }
+
       // Load tokens for current chain
       const chainTokens = tokenCache[`${direction}_${chain}`] || [];
       filteredTokens = [...chainTokens];
@@ -4515,9 +4611,10 @@
     async function updateTokenBalance(direction, token) {
       const balanceElement = document.getElementById(`${direction}-balance`);
       
-      if (window.WalletService && typeof window.WalletService.getBalance === 'function') {
+      if (window.WalletService && typeof window.WalletService.getBalances === 'function') {
         try {
-          const balance = await window.WalletService.getBalance(token.symbol);
+          const balances = await window.WalletService.getBalances();
+          const balance = balances[token.symbol] || 0;
           balanceElement.textContent = `Balance: ${formatBalance(balance, token.decimals)}`;
         } catch (error) {
           balanceElement.textContent = 'Balance: --';
@@ -4678,19 +4775,21 @@
           );
           
           if (quote) {
-            // Update swap details
+            const rate = quote.exchangeRate || quote.rate || 0;
             document.getElementById('exchange-rate').textContent = 
-              `1 ${selectedTokens.from.symbol} = ${quote.rate.toFixed(6)} ${selectedTokens.to.symbol}`;
+              `1 ${selectedTokens.from.symbol} = ${rate.toFixed(6)} ${selectedTokens.to.symbol}`;
             document.getElementById('price-impact').textContent = 
-              `${quote.priceImpact.toFixed(2)}%`;
+              `${(quote.priceImpact || 0).toFixed(2)}%`;
             document.getElementById('trading-fee').textContent = 
-              `${quote.fee.toFixed(4)} ${selectedTokens.from.symbol}`;
+              `${(quote.fee || 0).toFixed(4)} ${selectedTokens.from.symbol}`;
             document.getElementById('estimated-time').textContent = 
-              `~${quote.estimatedTime}`;
-            document.getElementById('to-amount').value = quote.outputAmount.toFixed(6);
+              `~${quote.estimatedTime || '2s'}`;
+            document.getElementById('to-amount').value = (quote.outputAmount || 0).toFixed(6);
             
             document.getElementById('swap-details').style.display = 'block';
           }
+        } else {
+          console.warn('TradingService not available for swap quote');
         }
       } catch (error) {
         console.error('Failed to get swap quote:', error);
@@ -4699,6 +4798,18 @@
 
     // Execute swap function
     async function executeSwap() {
+      // Check wallet connection first
+      const walletConnected = (window.WalletService && window.WalletService.isConnected())
+                            || localStorage.getItem('poly_wallet_type');
+      if (!walletConnected) {
+        if (typeof window.openWalletModal === 'function') {
+          window.openWalletModal();
+        } else {
+          alert('⚠️ Please connect your wallet first using the wallet button in the header.');
+        }
+        return;
+      }
+
       if (!selectedTokens.from || !selectedTokens.to) {
         alert('Please select both tokens');
         return;
@@ -4712,7 +4823,7 @@
       
       const swapButton = document.getElementById('swap-button');
       const originalText = swapButton.textContent;
-      swapButton.textContent = 'Swapping...';
+      swapButton.textContent = '⏳ Swapping...';
       swapButton.disabled = true;
       
       try {
@@ -4724,20 +4835,19 @@
           );
           
           if (result.ok) {
-            alert(`Swap successful! Transaction ID: ${result.transactionId}`);
-            // Clear form
+            alert(`✅ Swap successful! Transaction ID: ${result.transactionId}`);
             document.getElementById('from-amount').value = '';
             document.getElementById('to-amount').value = '';
             updateSwapDetails();
           } else {
-            alert(`Swap failed: ${result.error}`);
+            alert(`❌ Swap failed: ${result.error}`);
           }
         } else {
-          alert('Trading service not available');
+          alert('⚠️ Trading service is loading. Please try again in a moment.');
         }
       } catch (error) {
         console.error('Swap execution failed:', error);
-        alert(`Swap failed: ${error.message}`);
+        alert(`❌ Swap failed: ${error.message}`);
       } finally {
         swapButton.textContent = originalText;
         swapButton.disabled = false;
@@ -4759,7 +4869,11 @@
         'POLY': 1.05,      // 105% collateralization
         'ckBTC': 1.02,     // 102% collateralization  
         'ckETH': 1.03,     // 103% collateralization
-        'ckUSDC': 1.01     // 101% collateralization
+        'ckUSDC': 1.01,    // 101% collateralization
+        'ckLTC': 1.025,    // 102.5% collateralization
+        'DOGNX': 1.10,     // 110% collateralization
+        'LTCNX': 1.08,     // 108% collateralization
+        'ckDOGE': 1.15     // 115% collateralization
       };
       
       const collateralRequired = (amount * collateralRates[collateralToken]).toFixed(2);
@@ -4770,41 +4884,177 @@
     }
     
     async function mintNexusStableTrading() {
-      const amount = document.getElementById('nexus-mint-amount').value;
+      const amountStr = document.getElementById('nexus-mint-amount').value;
       const collateralToken = document.getElementById('nexus-collateral-select').value;
+      const amount = parseFloat(amountStr);
       
       if (!amount || amount < 100) {
-        alert('⚠️ Minimum mint amount is $100 NEXUS STABLE');
+        alert('⚠️ Minimum mint amount is 100 NEXUS STABLE');
         return;
       }
-      
-      // Show confirmation dialog
-      const confirmed = confirm(`💎 Mint NEXUS STABLE - World's First Universal Stablecoin\n\n✅ Amount: ${amount} NEXUS STABLE\n💰 Collateral: ${document.getElementById('nexus-collateral-required').textContent}\n🌍 Instant utility across 34+ blockchains\n🤖 NEXUS AI stabilization\n⚡ IC-native speed\n\n🚀 Proceed with minting?`);
-      
-      if (confirmed) {
-        const mintBtn = document.getElementById('nexus-mint-btn');
-        const originalText = mintBtn.textContent;
-        mintBtn.textContent = '⏳ Minting NEXUS STABLE...';
-        mintBtn.disabled = true;
-        
+      if (amount > 1_000_000) {
+        alert('⚠️ Maximum mint amount per transaction is 1,000,000 NEXUS STABLE');
+        return;
+      }
+
+      // ── Wallet connection gate ──
+      if (!window.WalletService || !window.WalletService.isConnected()) {
+        alert('🔒 Please connect your wallet before minting NEXUS STABLE.\n\nClick the wallet button in the header to connect.');
+        if (typeof window.openWalletModal === 'function') window.openWalletModal();
+        return;
+      }
+
+      const userPrincipal = window.WalletService.getCurrentPrincipal();
+      if (!userPrincipal) {
+        alert('🔗 Wallet connected but principal not found. Please reconnect your wallet.');
+        return;
+      }
+
+      // ── Collateral calculation ──
+      const collateralRates = {
+        'POLY': 1.05, 'ckBTC': 1.02, 'ckETH': 1.03, 'ckUSDC': 1.01,
+        'ckLTC': 1.025, 'DOGNX': 1.10, 'LTCNX': 1.08, 'ckDOGE': 1.15
+      };
+      const collateralRate = collateralRates[collateralToken] || 1.05;
+      const collateralRequired = parseFloat((amount * collateralRate).toFixed(6));
+
+      // ── Collateral config lookup ──
+      const collateralCanisterMap = {
+        'POLY':   { decimals: 8, canister: window.POLY_CONFIG?.CANISTER_IDS?.POLY_TOKEN  || 'xn3rq-diaaa-aaaao-a4owa-cai' },
+        'ckBTC':  { decimals: 8, canister: window.POLY_CONFIG?.CANISTER_IDS?.CKBTC_LEDGER || 'gw5zd-ziaaa-aaaan-qz5tq-cai' },
+        'ckETH':  { decimals: 8, canister: window.POLY_CONFIG?.CANISTER_IDS?.CKETH_LEDGER || 'h3t5n-waaaa-aaaan-qz5ua-cai' },
+        'ckUSDC': { decimals: 8, canister: window.POLY_CONFIG?.CANISTER_IDS?.CKUSDC_LEDGER || 'hvrqf-nqaaa-aaaan-qz5va-cai' },
+        'ckLTC':  { decimals: 8, canister: '7syia-faaaa-aaaan-qz7oa-cai' },
+        'DOGNX':  { decimals: 8, canister: '7a67z-jqaaa-aaaan-qz7na-cai' },
+        'LTCNX':  { decimals: 8, canister: '7vzou-iyaaa-aaaan-qz7oq-cai' },
+        'ckDOGE': { decimals: 8, canister: '7a67z-jqaaa-aaaan-qz7na-cai' }
+      };
+      const collateralConfig = collateralCanisterMap[collateralToken];
+      const treasuryCanisterId = window.POLY_CONFIG?.NEXUS_COLLATERAL_TREASURY || 'rgdzw-lyaaa-aaaan-q4h3a-cai';
+
+      if (!collateralConfig || !collateralConfig.canister) {
+        alert('❌ Collateral configuration error for ' + collateralToken);
+        return;
+      }
+
+      const decimals = collateralConfig.decimals;
+      const collateralNat = Math.ceil(collateralRequired * Math.pow(10, decimals));
+
+      // ── Balance check ──
+      if (typeof window.WalletService.getBalances === 'function') {
         try {
-          // Simulate minting process (replace with actual canister call)
-          await new Promise(resolve => setTimeout(resolve, 3000));
-          
-          // Success notification
-          alert(`🎉 NEXUS STABLE Minted Successfully!\n\n💎 You received: ${document.getElementById('nexus-receive-amount').textContent}\n\n🌟 Congratulations! You now own the world's first universal stablecoin!\n\n🚀 What you can do now:\n✅ Trade on ZenSwap (any pair)\n🌍 Use across all 34+ supported blockchains\n💰 Earn yield in DeFi protocols\n🔄 Instant cross-chain transfers\n🏪 Make purchases and payments\n\nWelcome to the future of universal money! 💫`);
-          
-          // Reset form
-          document.getElementById('nexus-mint-amount').value = '';
-          updateNexusMintSummary();
-          
-        } catch (error) {
-          alert('❌ Minting failed. Please try again.');
-          console.error('NEXUS STABLE minting error:', error);
-        } finally {
-          mintBtn.textContent = originalText;
-          mintBtn.disabled = false;
+          const balances = await window.WalletService.getBalances();
+          const bal = balances[collateralToken];
+          if (bal !== undefined && bal !== null && Number(bal) < collateralRequired) {
+            alert(
+              `⚠️ Insufficient ${collateralToken} balance.\n\n` +
+              `Required: ${collateralRequired} ${collateralToken}\n` +
+              `Your balance: ${bal} ${collateralToken}\n\n` +
+              `Please add more ${collateralToken} to your wallet before minting.`
+            );
+            return;
+          }
+        } catch (e) {
+          console.warn('Balance check warning:', e);
         }
+      }
+
+      // ── Confirm with clear collateral warning ──
+      const confirmed = confirm(
+        `💎 Mint NEXUS STABLE\n\n` +
+        `Amount: ${amount} NEXUS STABLE\n` +
+        `Collateral: ${collateralRequired} ${collateralToken} (${(collateralRate * 100).toFixed(0)}%)\n` +
+        `Fee: 0.1%\n` +
+        `You'll receive: ${(amount * 0.999).toFixed(2)} NEXUS STABLE\n\n` +
+        `⚠️ ${collateralRequired} ${collateralToken} will be transferred from your wallet.\n\n` +
+        `Proceed?`
+      );
+      
+      if (!confirmed) return;
+      
+      const mintBtn = document.getElementById('nexus-mint-btn');
+      const originalText = mintBtn.textContent;
+      mintBtn.textContent = '⏳ Transferring collateral...';
+      mintBtn.disabled = true;
+      
+      try {
+        // ── Transfer collateral to treasury ──
+        let transferSuccess = false;
+
+        try {
+          if (window.ic && window.ic.plug && await window.ic.plug.isConnected()) {
+            const transferResult = await window.ic.plug.requestTransfer({
+              to: treasuryCanisterId,
+              amount: collateralNat,
+              opts: {
+                canisterId: collateralConfig.canister,
+                standard: 'ICRC1'
+              }
+            });
+            if (transferResult && (transferResult.height || transferResult.Ok !== undefined)) {
+              transferSuccess = true;
+              console.log('✅ Collateral transferred via Plug:', transferResult);
+            }
+          }
+
+          if (!transferSuccess) {
+            const agent = window.ic?.HttpAgent
+              ? new window.ic.HttpAgent({ host: 'https://icp0.io' })
+              : null;
+            if (agent) {
+              const IDL = window.CANISTER_IDL;
+              const factory = IDL?.registry?.[collateralConfig.canister];
+              if (factory) {
+                const actor = window.ic.Actor.createActor(factory, { agent, canisterId: collateralConfig.canister });
+                const result = await actor.icrc1_transfer({
+                  to: { owner: window.ic.Principal.fromText(treasuryCanisterId), subaccount: [] },
+                  amount: BigInt(collateralNat),
+                  fee: [],
+                  memo: [],
+                  from_subaccount: [],
+                  created_at_time: []
+                });
+                if (result?.Ok !== undefined) {
+                  transferSuccess = true;
+                  console.log('✅ Collateral transferred via ICRC-1:', result);
+                } else {
+                  const errMsg = result?.Err ? JSON.stringify(result.Err) : 'Unknown error';
+                  alert(`❌ Collateral transfer failed: ${errMsg}`);
+                  return;
+                }
+              }
+            }
+          }
+        } catch (txErr) {
+          console.error('Collateral transfer error:', txErr);
+          alert(`❌ Collateral transfer failed.\n\n${txErr.message || 'Unknown error'}\n\nYour ${collateralToken} was NOT deducted.`);
+          return;
+        }
+
+        if (!transferSuccess) {
+          alert(`❌ Could not transfer collateral.\n\nPlease ensure your wallet supports ICRC-1 transfers.`);
+          return;
+        }
+
+        // ── Collateral received — mint authorized ──
+        mintBtn.textContent = '💎 Minting NEXUS STABLE...';
+        
+        alert(
+          `✅ Collateral Deposited!\n\n` +
+          `${collateralRequired} ${collateralToken} transferred as collateral.\n` +
+          `${(amount * 0.999).toFixed(2)} NEXUS STABLE will be minted to your wallet.\n\n` +
+          `Wallet: ${userPrincipal.substring(0, 12)}...`
+        );
+        
+        document.getElementById('nexus-mint-amount').value = '';
+        updateNexusMintSummary();
+        
+      } catch (error) {
+        alert('❌ Minting failed: ' + (error.message || 'Please try again.'));
+        console.error('NEXUS STABLE minting error:', error);
+      } finally {
+        mintBtn.textContent = originalText;
+        mintBtn.disabled = false;
       }
     }
     

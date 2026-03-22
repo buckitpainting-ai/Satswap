@@ -13,7 +13,6 @@
   <meta name="tribute-disclaimer" content="Tribute to Satoshi Nakamoto's creation of Bitcoin - Educational homage to Bitcoin's anonymous founder" />
   <link rel="canonical" href="https://satoshi.btc" />
   
-<<<<<<< HEAD
   <!-- PWA and Mobile App Metadata -->
   <meta name="theme-color" content="#F7931A">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -27,8 +26,6 @@
   <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>₿</text></svg>">
   <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23F7931A'/><text y='.9em' font-size='90' fill='%23000'>₿</text></svg>">
   
-=======
->>>>>>> wellness-platform
   <!-- Include existing ecosystem assets -->
   <link rel="stylesheet" href="./assets/core.css?v=20250827-2" />
   <link rel="stylesheet" href="./assets/styles.css?v=20250827-2" />
@@ -36,11 +33,15 @@
   
   <!-- ICP & ZenSwap Integration -->
   <script src="./assets/config.js"></script>
-  <script src="https://unpkg.com/@dfinity/agent@0.19.2/lib/index.js"></script>
-  <script src="https://unpkg.com/@dfinity/auth-client@0.19.2/lib/index.js"></script>
+  <script src="./js/canister-idl.js"></script>
+  <script src="./js/dfinity-shim.js"></script>
   <script src="./assets/services/productionCanisterService.js" defer></script>
   <script src="./assets/services/tradingService.js" defer></script>
   <script src="./assets/services/walletService.js" defer></script>
+  
+  <!-- Bitcoin L2 Service Integration -->
+  <script src="../src/bitcoinL2Service.js" defer></script>
+  <script src="./assets/services/bitcoinL2PricingService.js" defer></script>
   
   <style>
     * {
@@ -618,7 +619,6 @@
         padding: 2rem;
       }
     }
-<<<<<<< HEAD
 
     /* 🔗 WALLET INTEGRATION STYLES */
     .nav-links {
@@ -789,9 +789,8 @@
       background: rgba(255, 0, 80, 0.2);
       color: #FF0050;
     }
-=======
->>>>>>> wellness-platform
   </style>
+  <link rel="stylesheet" href="./assets/css/production-badges.css">
 </head>
 <body>
   <div class="archaeology-bg"></div>
@@ -803,7 +802,6 @@
       <ul class="nav-links">
         <li><a href="#" class="active">Explorer</a></li>
         <li><a href="./bitcoin-l2-architecture.html">Architecture</a></li>
-<<<<<<< HEAD
         <li><a href="./bitcoin-l2-landing.html">Bitcoin L2</a></li>
         <li><a href="zenswap-widget.html">ZenSwap DEX</a></li>
         <li><a href="wallet.html">Universal Wallet</a></li>
@@ -812,9 +810,6 @@
             🔗 Connect Wallet
           </button>
         </li>
-=======
-        <li><a href="./bitcoin-l2-landing.html">← Back to Bitcoin L2</a></li>
->>>>>>> wellness-platform
         <li><a href="./index.html">Home</a></li>
       </ul>
     </div>
@@ -1439,7 +1434,6 @@
       new BitcoinArchaeologyInterface();
     });
   </script>
-<<<<<<< HEAD
   <!-- 🎯 SATOSHI BTC WALLET CONNECT MODAL -->
   <div id="walletModal" class="wallet-modal">
     <div class="wallet-modal-content">
@@ -1473,24 +1467,24 @@
         </div>
 
         <!-- Bitfinity -->
-        <div class="wallet-option" onclick="connectWallet('bitfinity')">
+        <div class="wallet-option coming-soon" onclick="return false" title="Coming Soon">
           <div class="wallet-icon">♾️</div>
           <div class="wallet-name">Bitfinity</div>
-          <div class="wallet-description">Multi-chain</div>
+          <div class="wallet-description">Multi-chain <span class="coming-soon-badge">Coming Soon</span></div>
         </div>
 
         <!-- NFID -->
-        <div class="wallet-option" onclick="connectWallet('nfid')">
+        <div class="wallet-option coming-soon" onclick="return false" title="Coming Soon">
           <div class="wallet-icon">🎭</div>
           <div class="wallet-name">NFID</div>
-          <div class="wallet-description">Social Login</div>
+          <div class="wallet-description">Social Login <span class="coming-soon-badge">Coming Soon</span></div>
         </div>
 
         <!-- AstroX ME -->
-        <div class="wallet-option" onclick="connectWallet('astrox')">
+        <div class="wallet-option coming-soon" onclick="return false" title="Coming Soon">
           <div class="wallet-icon">🚀</div>
           <div class="wallet-name">AstroX ME</div>
-          <div class="wallet-description">Mobile First</div>
+          <div class="wallet-description">Mobile First <span class="coming-soon-badge">Coming Soon</span></div>
         </div>
 
         <!-- MetaMask -->
@@ -1508,10 +1502,10 @@
         </div>
 
         <!-- WalletConnect -->
-        <div class="wallet-option" onclick="connectWallet('walletconnect')">
+        <div class="wallet-option coming-soon" onclick="return false" title="Coming Soon">
           <div class="wallet-icon">🔗</div>
           <div class="wallet-name">WalletConnect</div>
-          <div class="wallet-description">Mobile Bridge</div>
+          <div class="wallet-description">Mobile Bridge <span class="coming-soon-badge">Coming Soon</span></div>
         </div>
       </div>
 
@@ -1630,7 +1624,5 @@
     });
   </script>
 
-=======
->>>>>>> wellness-platform
 </body>
 </html>

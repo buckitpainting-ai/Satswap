@@ -1,0 +1,219 @@
+type WalletType = 
+ variant {
+   BitfinityWallet;
+   InternetIdentity;
+   LightningWallet;
+   MetaMaskBridge;
+   PlugWallet;
+   StoicWallet;
+   UniversalWallet;
+   WalletConnect;
+ };
+type Value = 
+ variant {
+   Blob: blob;
+   Int: int;
+   Nat: nat;
+   Text: text;
+ };
+type TransferResult = 
+ variant {
+   err: TransferError;
+   ok: nat;
+ };
+type TransferError = 
+ variant {
+   BadBurn: record {min_burn_amount: nat;};
+   BadFee: record {expected_fee: nat;};
+   CreatedInFuture: record {ledger_time: nat64;};
+   Duplicate: record {duplicate_of: nat;};
+   GenericError: record {
+                   error_code: nat;
+                   message: text;
+                 };
+   InsufficientFunds: record {balance: nat;};
+   TemporarilyUnavailable;
+   TooOld;
+ };
+type TransferArgs = 
+ record {
+   amount: nat;
+   created_at_time: opt nat64;
+   fee: opt nat;
+   from_subaccount: opt vec nat8;
+   memo: opt vec nat8;
+   to: Account;
+ };
+type Result_4 = 
+ variant {
+   err: text;
+   ok: LightningInvoice;
+ };
+type Result_3 = 
+ variant {
+   err: text;
+   ok: LightningChannel;
+ };
+type Result_2 = 
+ variant {
+   err: text;
+   ok: nat;
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok: GenesisLicense;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok: record {
+         blockFound: bool;
+         lightningBonus: float64;
+         reward: nat;
+       };
+ };
+type MiningStat = 
+ record {
+   achievementBonus: float64;
+   activeMiningTime: int;
+   averageHashrate: float64;
+   bestDifficulty: nat;
+   blocksFound: nat;
+   lifetimeEarnings: nat;
+   lightningPayments: nat;
+   referralRewards: nat;
+   segwitTransactions: nat;
+   totalHashSubmitted: nat;
+   totalRewards: nat;
+ };
+type MiningPower = 
+ record {
+   achievementBonus: float64;
+   activityBonus: float64;
+   basePower: float64;
+   equipmentBonus: float64;
+   lightningMultiplier: float64;
+   poolBonus: float64;
+   segwitBonus: float64;
+   totalPower: float64;
+ };
+type LightningInvoice = 
+ record {
+   amount_msat: nat64;
+   description: opt text;
+   expiry: nat64;
+   mining_bonus: float64;
+   payment_hash: vec nat8;
+   payment_request: text;
+ };
+type LightningChannel = 
+ record {
+   capacity_sat: nat64;
+   channel_id: text;
+   is_active: bool;
+   local_balance: nat64;
+   mining_multiplier: float64;
+   node_id: text;
+   remote_balance: nat64;
+ };
+type GenesisLicense = 
+ record {
+   achievements: vec Achievement;
+   activationTime: int;
+   expirationTime: opt int;
+   isActive: bool;
+   licenseNumber: nat;
+   licensee: principal;
+   lightningBoosts: nat;
+   lightningChannels: vec text;
+   paymentTxHash: text;
+   referralUsed: opt text;
+   walletType: WalletType;
+ };
+type EnergySystem = 
+ record {
+   currentEnergy: nat;
+   lastMiningTime: int;
+   lastRegenTime: int;
+   lightningBonus: float64;
+   maxEnergy: nat;
+   regenRate: nat;
+ };
+type ChainType = 
+ variant {
+   Arbitrum;
+   BSC;
+   Base;
+   Bitcoin;
+   Dogecoin;
+   Ethereum;
+   ICP;
+   Lightning;
+   Litecoin;
+   Polygon;
+   Solana;
+ };
+type Achievement = 
+ variant {
+   CrossChainPioneer;
+   EnergyEfficient;
+   FirstBlock;
+   GenesisElite;
+   GenesisMinor;
+   HundredBlocks;
+   LightningEnthusiast;
+   LightningMaster;
+   LightningPioneer;
+   LightningPowerhouse;
+   MarathonMiner;
+   PoolFounder;
+   ReferralMaster;
+   SegWitAdopter;
+   ThousandBlocks;
+   WhaleInvestor;
+ };
+type Account = 
+ record {
+   owner: principal;
+   subaccount: opt vec nat8;
+ };
+service : {
+  createLightningMiningInvoice: (amount_ltcnx: nat, description: opt text) ->
+   (Result_4);
+  getCurrentGenesisLightningFee: () -> (nat) query;
+  getGenesisLightningLicense: (user: opt principal) -> (opt GenesisLicense);
+  getGlobalLightningMiningInfo: () ->
+   (record {
+      blockReward: nat;
+      currentDifficulty: nat;
+      genesisLicenseFee: nat;
+      genesisMinerCount: nat;
+      lightningChannelsActive: nat;
+      maxGenesisMiners: nat;
+      totalBlocksMined: nat;
+      totalSupply: nat;
+    }) query;
+  getLightningEnergySystem: (user: opt principal) -> (opt EnergySystem);
+  getLightningMinerStats: (user: opt principal) -> (opt MiningStat);
+  getLightningMiningPower: (user: opt principal) -> (opt MiningPower);
+  getLightningTeslaBoostCost: (user: principal) -> (nat) query;
+  icrc1_balance_of: (account: Account) -> (nat) query;
+  icrc1_decimals: () -> (nat8) query;
+  icrc1_fee: () -> (nat) query;
+  icrc1_metadata: () -> (vec record {
+                               text;
+                               Value;
+                             }) query;
+  icrc1_name: () -> (text) query;
+  icrc1_symbol: () -> (text) query;
+  icrc1_total_supply: () -> (nat) query;
+  icrc1_transfer: (args: TransferArgs) -> (TransferResult);
+  openLightningMiningChannel: (node_id: text, capacity_ckltc: nat) ->
+   (Result_3);
+  purchaseLightningTeslaBoost: (_paymentSource: ChainType) -> (Result_2);
+  registerGenesisLightningMiner: (walletType: WalletType, referralCode:
+   opt text) -> (Result_1);
+  submitLightningMiningWork: (_nonce: nat, hashResult: text, energyUsed: 
+   nat, lightningChannelId: opt text) -> (Result);
+}

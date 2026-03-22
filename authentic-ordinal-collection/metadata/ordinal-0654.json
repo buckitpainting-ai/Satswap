@@ -1,0 +1,84 @@
+{
+  "name": "CanisterBull Gen2 #100",
+  "description": "A second-generation bull holding a ETH canister. Part of the authentic 994-piece CanisterCreatures Gen2 Bitcoin Ordinal collection on Polyglot.fi",
+  "image": "ordinal-0654.png",
+  "generation": 2,
+  "attributes": [
+    {
+      "trait_type": "Generation",
+      "value": "Gen2"
+    },
+    {
+      "trait_type": "Creature",
+      "value": "Bull"
+    },
+    {
+      "trait_type": "Color",
+      "value": "Chocolate"
+    },
+    {
+      "trait_type": "Outfit",
+      "value": "Royal"
+    },
+    {
+      "trait_type": "Stance",
+      "value": "Waving"
+    },
+    {
+      "trait_type": "Canister Token",
+      "value": "ETH"
+    },
+    {
+      "trait_type": "Background",
+      "value": "CryptoCity"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Common"
+    },
+    {
+      "trait_type": "Aura",
+      "value": "None"
+    },
+    {
+      "trait_type": "Eyes",
+      "value": "Laser"
+    },
+    {
+      "trait_type": "Accessory",
+      "value": "Moon Boots"
+    },
+    {
+      "trait_type": "Market Mood",
+      "value": "WAGMI"
+    },
+    {
+      "trait_type": "Chain Affinity",
+      "value": "Polygon"
+    },
+    {
+      "trait_type": "Special Ability",
+      "value": "Bridging"
+    },
+    {
+      "trait_type": "Chaos Level",
+      "value": "Low"
+    },
+    {
+      "trait_type": "Power Level",
+      "value": 14
+    },
+    {
+      "trait_type": "Psychedelic Level",
+      "value": 8
+    }
+  ],
+  "ordinal_number": 654,
+  "gen2_sequence": 100,
+  "collection": "CanisterCreatures Gen2",
+  "artist": "Polyglot.fi Original",
+  "royalty_percentage": 5.0,
+  "blockchain": "Bitcoin Ordinals",
+  "minted": false,
+  "inscription_ready": true
+}

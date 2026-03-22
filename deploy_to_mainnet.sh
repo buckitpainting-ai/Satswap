@@ -4,6 +4,23 @@
 echo "🌐 Deploying Polyglot.fi Payment System Updates to IC Mainnet"
 echo "=============================================================="
 
+DEPLOY_IDENTITY="${DFX_IDENTITY:-builder_v2}"
+
+ensure_identity_ready() {
+    if dfx identity use "$DEPLOY_IDENTITY" >/dev/null 2>&1; then
+        return 0
+    fi
+
+    if [ ! -t 0 ]; then
+        echo "❌ Unable to unlock DFX identity '$DEPLOY_IDENTITY' in non-interactive mode."
+        echo "   Use an unencrypted automation identity, or run this script from a terminal"
+        echo "   and unlock '$DEPLOY_IDENTITY' once before re-running."
+        return 1
+    fi
+
+    dfx identity use "$DEPLOY_IDENTITY"
+}
+
 # Check if dfx is installed
 if ! command -v dfx &> /dev/null; then
     echo "❌ dfx not found. Please install IC SDK first."
@@ -11,12 +28,12 @@ if ! command -v dfx &> /dev/null; then
 fi
 
 # Check if we have mainnet identity
-dfx identity use builder_v2
-echo "🔑 Using identity: $(dfx identity whoami)"
+ensure_identity_ready || exit 1
+echo "🔑 Using identity: $DEPLOY_IDENTITY"
 
 # Switch to mainnet network
-dfx ledger --network ic account-id
-echo "💰 Mainnet wallet: $(dfx ledger --network ic account-id)"
+dfx ledger --identity "$DEPLOY_IDENTITY" --network ic account-id
+echo "💰 Mainnet wallet: $(dfx ledger --identity "$DEPLOY_IDENTITY" --network ic account-id)"
 
 echo ""
 echo "🎯 DEPLOYMENT PLAN:"
@@ -37,7 +54,7 @@ echo ""
 
 # Deploy PolyArt with payment integration
 echo "1️⃣ Deploying PolyArt Canister with ZenSwap Integration..."
-dfx deploy --network ic PolyArt --yes
+dfx deploy --identity "$DEPLOY_IDENTITY" --network ic PolyArt --yes
 if [ $? -eq 0 ]; then
     echo "✅ PolyArt deployed successfully"
 else
@@ -48,7 +65,7 @@ fi
 # Deploy Website Builder with IC-VPS payments  
 echo ""
 echo "2️⃣ Deploying Website Builder with IC-VPS Payment System..."
-dfx deploy --network ic website_builder_canister --yes
+dfx deploy --identity "$DEPLOY_IDENTITY" --network ic website_builder_canister --yes
 if [ $? -eq 0 ]; then
     echo "✅ Website Builder deployed successfully"
 else
@@ -62,13 +79,13 @@ echo "======================================"
 
 # Test PolyArt domain registration with payment
 echo "Testing domain purchase with payment..."
-DOMAIN_TEST=$(dfx canister --network ic call polyart purchaseDomain '("test.zen", "lifetime", 2500, variant { POLY })')
+DOMAIN_TEST=$(dfx canister --identity "$DEPLOY_IDENTITY" --network ic call polyart purchaseDomain '("test.zen", "lifetime", 2500, variant { POLY })')
 echo "Domain purchase test: $DOMAIN_TEST"
 
 # Test IC-VPS creation
 echo ""
 echo "Testing IC-VPS creation..."
-ICVPS_TEST=$(dfx canister --network ic call website_builder_canister getICVPSPlans '()')
+ICVPS_TEST=$(dfx canister --identity "$DEPLOY_IDENTITY" --network ic call website_builder_canister getICVPSPlans '()')
 echo "IC-VPS plans test: $ICVPS_TEST"
 
 echo ""

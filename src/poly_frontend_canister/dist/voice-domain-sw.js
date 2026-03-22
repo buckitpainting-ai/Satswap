@@ -34,19 +34,16 @@ const DYNAMIC_ASSETS = [
 
 // 🎯 INSTALL EVENT - CACHE CRITICAL ASSETS
 self.addEventListener('install', (event) => {
-  console.log('🎯 Voice Domain SW: Installing...');
   
   event.waitUntil(
     Promise.all([
       // Cache static assets
       caches.open(STATIC_CACHE_NAME).then((cache) => {
-        console.log('📦 Caching static assets...');
         return cache.addAll(STATIC_ASSETS);
       }),
       
       // Initialize AI agents cache
       caches.open(AI_CACHE_NAME).then((cache) => {
-        console.log('🤖 Initializing AI agents cache...');
         return cache.put('/ai-agents-status', new Response(JSON.stringify({
           initialized: true,
           agents: 18,
@@ -54,7 +51,6 @@ self.addEventListener('install', (event) => {
         })));
       })
     ]).then(() => {
-      console.log('✅ Voice Domain SW: Installation complete');
       self.skipWaiting();
     })
   );
@@ -62,7 +58,6 @@ self.addEventListener('install', (event) => {
 
 // 🔄 ACTIVATE EVENT - CLEANUP OLD CACHES
 self.addEventListener('activate', (event) => {
-  console.log('🎯 Voice Domain SW: Activating...');
   
   event.waitUntil(
     caches.keys().then((cacheNames) => {
@@ -71,13 +66,11 @@ self.addEventListener('activate', (event) => {
           if (cacheName !== STATIC_CACHE_NAME && 
               cacheName !== DYNAMIC_CACHE_NAME && 
               cacheName !== AI_CACHE_NAME) {
-            console.log('🗑️ Deleting old cache:', cacheName);
             return caches.delete(cacheName);
           }
         })
       );
     }).then(() => {
-      console.log('✅ Voice Domain SW: Activation complete');
       self.clients.claim();
     })
   );
@@ -136,7 +129,6 @@ async function handleVoiceDomainRequest(request) {
     
     throw new Error('Network response not ok');
   } catch (error) {
-    console.log('📱 Voice Domain: Serving from cache due to network error');
     
     // Fallback to cache
     const cachedResponse = await caches.match(request);
@@ -169,7 +161,6 @@ async function handleAICanisterRequest(request) {
     
     throw new Error('AI canister network error');
   } catch (error) {
-    console.log('🤖 AI Agent: Using cached response for', agentType);
     
     // Check cache for AI agent
     const cachedResponse = await caches.match(request);
@@ -207,7 +198,6 @@ async function handleDomainAPIRequest(request) {
     
     throw new Error('Domain API network error');
   } catch (error) {
-    console.log('📋 Domain API: Using cached/offline response');
     
     // Check cache first
     const cachedResponse = await caches.match(request);
@@ -243,7 +233,6 @@ async function handleStaticAsset(request) {
     }
     return networkResponse;
   } catch (error) {
-    console.log('🌐 Static asset fetch failed:', request.url);
     return new Response('Asset unavailable offline', { status: 503 });
   }
 }
@@ -271,7 +260,6 @@ async function handleDynamicContent(request) {
 
 // 📱 BACKGROUND SYNC - DOMAIN COMMANDS
 self.addEventListener('sync', (event) => {
-  console.log('🔄 Background sync triggered:', event.tag);
   
   if (event.tag === 'domain-command-sync') {
     event.waitUntil(processPendingDomainCommands());
@@ -285,7 +273,6 @@ self.addEventListener('sync', (event) => {
 // 🔄 PROCESS PENDING DOMAIN COMMANDS
 async function processPendingDomainCommands() {
   try {
-    console.log('🔄 Processing pending domain commands...');
     
     // Get pending commands from IndexedDB or localStorage
     const pendingCommands = await getPendingCommands();
@@ -295,7 +282,6 @@ async function processPendingDomainCommands() {
         // Process each command
         await processVoiceDomainCommand(command);
         await removePendingCommand(command.id);
-        console.log('✅ Processed pending command:', command.transcript);
       } catch (error) {
         console.error('❌ Failed to process command:', command.transcript, error);
       }
@@ -308,7 +294,6 @@ async function processPendingDomainCommands() {
 // 🤖 SYNC AI AGENT DATA
 async function syncAIAgentData() {
   try {
-    console.log('🤖 Syncing AI agent data...');
     
     const agentTypes = [
       'universal_language_processor',
@@ -325,7 +310,6 @@ async function syncAIAgentData() {
           cache.put(`/ai-agent/${agentType}`, response.clone());
         }
       } catch (error) {
-        console.log(`🤖 Failed to sync ${agentType}:`, error);
       }
     }
   } catch (error) {
@@ -335,7 +319,6 @@ async function syncAIAgentData() {
 
 // 📨 PUSH NOTIFICATIONS - DOMAIN UPDATES
 self.addEventListener('push', (event) => {
-  console.log('📨 Push notification received');
   
   let notificationData = {
     title: '🎯 Voice Domains',
@@ -349,7 +332,6 @@ self.addEventListener('push', (event) => {
     try {
       notificationData = { ...notificationData, ...event.data.json() };
     } catch (error) {
-      console.log('📨 Push data parse error:', error);
     }
   }
   
@@ -376,7 +358,6 @@ self.addEventListener('push', (event) => {
 
 // 🎯 NOTIFICATION CLICK HANDLER
 self.addEventListener('notificationclick', (event) => {
-  console.log('🎯 Notification clicked:', event.action);
   
   event.notification.close();
   
@@ -453,12 +434,10 @@ async function getPendingCommands() {
 
 async function removePendingCommand(commandId) {
   // This would remove from IndexedDB or localStorage
-  console.log('🗑️ Removing pending command:', commandId);
 }
 
 async function processVoiceDomainCommand(command) {
   // This would process the voice command when back online
-  console.log('🎯 Processing voice command:', command.transcript);
   
   // Send to domain API
   return fetch('/api/domains/voice-command', {
@@ -468,4 +447,3 @@ async function processVoiceDomainCommand(command) {
   });
 }
 
-console.log('🎯 Advanced Voice Domain Service Worker loaded!');

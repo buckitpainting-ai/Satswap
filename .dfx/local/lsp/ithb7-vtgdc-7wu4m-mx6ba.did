@@ -1,0 +1,78 @@
+type Result_4 = 
+ variant {
+   err: text;
+   ok: text;
+ };
+type Result_3 = 
+ variant {
+   err: text;
+   ok: vec DNSRecord;
+ };
+type Result_2 = 
+ variant {
+   err: text;
+   ok: DNSRecord;
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok: nat;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok;
+ };
+type QueryStats = 
+ record {
+   avg_response_time_ms: nat;
+   cache_hits: nat;
+   cache_misses: nat;
+   total_queries: nat;
+ };
+type DNSRecord = 
+ record {
+   authority: bool;
+   domain: text;
+   record_type: text;
+   timestamp: int;
+   ttl: nat;
+   value: text;
+ };
+service : {
+  addAuthorizedResolver: (resolver: principal) -> (Result);
+  clearExpiredRecords: () -> (Result_1);
+  getCachedDomains: () -> (vec text) query;
+  getDNSRecord: (domain: text) -> (opt DNSRecord) query;
+  getResolverInfo: () ->
+   (record {
+      authorized_resolvers: vec principal;
+      cached_domains: nat;
+      canister_id: text;
+      version: text;
+    }) query;
+  getResolverStats: () -> (QueryStats) query;
+  healthCheck: () ->
+   (record {
+      cache_size: nat;
+      status: text;
+      uptime: int;
+    }) query;
+  migrateDomain: (oldDomain: text, newDomain: text, migrationStrategy:
+   text) -> (Result_4);
+  resolveBulk: (domains: vec text) ->
+   (vec record {
+          text;
+          opt DNSRecord;
+        }) query;
+  resolveByType: (domain: text, recordType: text) -> (Result_3) query;
+  resolveDomain: (domain: text) -> (Result_2) query;
+  updateBulkDNS: (records: vec record {
+                                 text;
+                                 text;
+                                 text;
+                                 nat;
+                               }) -> (Result_1);
+  updateDNSRecord: (domain: text, record_type: text, value: text, ttl:
+   nat) -> (Result);
+}

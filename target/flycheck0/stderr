@@ -1,0 +1,7 @@
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   /Polyglot.fi/src/cc_bitcoin_indexer/Cargo.toml
+workspace: /Polyglot.fi/Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   /Polyglot.fi/src/cc_chain_fusion_canister/Cargo.toml
+workspace: /Polyglot.fi/Cargo.toml
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.34s

@@ -18,16 +18,13 @@ const STATIC_CACHE_URLS = [
 
 // Install event - cache static assets
 self.addEventListener('install', event => {
-  console.log('🚀 Satoshi.BTC Service Worker: Installing...');
   
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => {
-        console.log('📦 Caching static assets...');
         return cache.addAll(STATIC_CACHE_URLS);
       })
       .then(() => {
-        console.log('✅ Static assets cached successfully');
         return self.skipWaiting();
       })
       .catch(error => {
@@ -38,7 +35,6 @@ self.addEventListener('install', event => {
 
 // Activate event - cleanup old caches
 self.addEventListener('activate', event => {
-  console.log('🔄 Satoshi.BTC Service Worker: Activating...');
   
   event.waitUntil(
     caches.keys()
@@ -47,13 +43,11 @@ self.addEventListener('activate', event => {
           cacheNames
             .filter(cacheName => cacheName.startsWith('satoshi-btc-') && cacheName !== CACHE_NAME)
             .map(cacheName => {
-              console.log(`🗑️ Deleting old cache: ${cacheName}`);
               return caches.delete(cacheName);
             })
         );
       })
       .then(() => {
-        console.log('✅ Service Worker activated');
         return self.clients.claim();
       })
   );
@@ -180,4 +174,3 @@ function createOfflineFallback() {
   });
 }
 
-console.log('🚀 Satoshi.BTC Service Worker loaded successfully!');

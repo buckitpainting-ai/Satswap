@@ -8,7 +8,7 @@
 
 class PolyFlowIntegration {
   constructor() {
-    this.canisterId = 'YOUR_JACKPOT_NEST_CANISTER_ID'; // JackpotNest with PolyFlow integration
+    this.canisterId = 'hawbi-myaaa-aaaan-qz5wq-cai'; // JackpotNest with PolyFlow integration
     this.polyTokenId = 'bkyz2-fmaaa-aaaah-qaaaq-cai'; // POLY token canister ID
     this.actor = null;
     this.userPositions = [];
@@ -28,7 +28,6 @@ class PolyFlowIntegration {
       // Setup UI event listeners
       this.setupEventListeners();
       
-      console.log('PolyFlow integration initialized successfully');
     } catch (error) {
       console.error('Failed to initialize PolyFlow:', error);
     }
@@ -36,7 +35,6 @@ class PolyFlowIntegration {
 
   async initializeActor() {
     try {
-      console.log('Initializing PolyFlow actor with JackpotNest canister...');
       
       // Use existing Polyglot.fi authentication if available
       if (window.ic && window.ic.plug) {
@@ -82,7 +80,6 @@ class PolyFlowIntegration {
         }
       }
       
-      console.log('PolyFlow actor initialized successfully');
     } catch (error) {
       console.error('Failed to initialize actor:', error);
       this.updateConnectionStatus(false);
@@ -100,7 +97,6 @@ class PolyFlowIntegration {
       { symbol: 'CHAT', name: 'OpenChat Token', decimals: 8 }
     ];
     
-    console.log('Supported tokens loaded:', this.supportedTokens.length);
     this.populateTokenDropdown();
   }
 
@@ -371,7 +367,6 @@ class PolyFlowIntegration {
   showMessage(message, type) {
     const messageContainer = document.getElementById('polyflow-messages');
     if (!messageContainer) {
-      console.log(`${type.toUpperCase()}: ${message}`);
       return;
     }
 

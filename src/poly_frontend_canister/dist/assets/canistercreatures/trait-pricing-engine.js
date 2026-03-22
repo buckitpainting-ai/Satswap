@@ -107,9 +107,6 @@ class CanisterCreaturesPricingEngine {
     }
     
     initializePricingEngine() {
-        console.log('🐂🐻 CanisterCreatures Pricing Engine Initialized');
-        console.log('📊 Collection Size:', this.collectionSize);
-        console.log('💰 Price Range: ', this.floorPrice, 'to', this.maxPrice, 'ckBTC');
     }
     
     // 🎯 CALCULATE NFT PRICE BASED ON TRAITS
@@ -130,7 +127,6 @@ class CanisterCreaturesPricingEngine {
                 totalMultiplier *= traitMultiplier;
                 rarityScore += traitRarity;
                 
-                console.log(`Trait ${category}: ${traitValue} - Rarity: ${traitData.rarity}% - Multiplier: ${traitMultiplier}x`);
             }
         });
         
@@ -231,7 +227,6 @@ class CanisterCreaturesPricingEngine {
     
     // 📈 GENERATE COLLECTION PRICING DATA
     generateCollectionPricing() {
-        console.log('🎯 Generating full collection pricing...');
         
         const pricingData = [];
         
@@ -320,7 +315,6 @@ class CanisterCreaturesPricingEngine {
 // 🚀 INITIALIZE GLOBAL PRICING ENGINE
 if (typeof window !== 'undefined') {
     window.CanisterCreaturesPricing = new CanisterCreaturesPricingEngine();
-    console.log('🐂🐻 Global CanisterCreatures Pricing Engine initialized');
 }
 
 // Export for Node.js compatibility

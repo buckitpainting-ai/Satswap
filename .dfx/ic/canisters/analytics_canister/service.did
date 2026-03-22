@@ -17,40 +17,75 @@ type TokenPrice =
    symbol: text;
    timestamp: int;
  };
-type Result_7 = 
- variant {
-   err: text;
-   ok: vec CrossChainFlow;
- };
-type Result_6 = 
+type Result_9 = 
  variant {
    err: text;
    ok: vec MarketTrend;
  };
-type Result_5 = 
+type Result_8 = 
  variant {
    err: text;
    ok: PortfolioAnalytics;
  };
-type Result_4 = 
+type Result_7 = 
  variant {
    err: text;
    ok: vec ArbitrageOpportunity;
  };
-type Result_3 = 
+type Result_6 = 
  variant {
    err: text;
    ok: vec TradingSignal;
  };
-type Result_2 = 
+type Result_5 = 
+ variant {
+   err: text;
+   ok:
+    record {
+      chain_distribution: vec record {
+                                text;
+                                float64;
+                              };
+      cross_chain_volume_24h: float64;
+      indexer_status: text;
+      total_chains_monitored: nat;
+    };
+ };
+type Result_4 = 
  variant {
    err: text;
    ok: vec TokenPrice;
  };
-type Result_1 = 
+type Result_3 = 
+ variant {
+   err: text;
+   ok:
+    record {
+      chains_active: vec text;
+      last_updated: int;
+      positions: vec PortfolioPosition;
+      total_positions: nat;
+    };
+ };
+type Result_2 = 
  variant {
    err: text;
    ok: text;
+ };
+type Result_10 = 
+ variant {
+   err: text;
+   ok: vec CrossChainFlow;
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok:
+    record {
+      performance_24h: float64;
+      risk_score: float64;
+      total_value: float64;
+    };
  };
 type Result = 
  variant {
@@ -114,11 +149,11 @@ type ArbitrageOpportunity =
    tokenSymbol: text;
  };
 service : {
-  analyzeCrossChainFlows: () -> (Result_7);
-  analyzeMarketTrends: () -> (Result_6);
-  analyzePortfolio: (userPositions: vec PortfolioPosition) -> (Result_5);
-  detectArbitrageOpportunities: () -> (Result_4);
-  generateTradingSignals: () -> (Result_3);
+  analyzeCrossChainFlows: () -> (Result_10);
+  analyzeMarketTrends: () -> (Result_9);
+  analyzePortfolio: (userPositions: vec PortfolioPosition) -> (Result_8);
+  detectArbitrageOpportunities: () -> (Result_7);
+  generateTradingSignals: () -> (Result_6);
   getArbitrageOpportunities: () -> (vec ArbitrageOpportunity);
   getComprehensiveDashboard: () ->
    (record {
@@ -131,15 +166,19 @@ service : {
       marketTrends: vec MarketTrend;
       tradingSignals: vec TradingSignal;
     });
+  getCrossChainAnalytics: () -> (Result_5);
   getCrossChainFlows: () -> (vec CrossChainFlow);
   getLatestPrices: () -> (vec record {
                                 text;
                                 TokenPrice;
                               });
   getMarketTrends: () -> (vec MarketTrend);
-  getTokenPriceHistory: (tokenSymbol: text) -> (Result_2);
+  getTokenPriceHistory: (tokenSymbol: text) -> (Result_4);
   getTradingSignals: () -> (vec TradingSignal);
-  initializeAnalytics: () -> (Result_1);
+  getUserPortfolioDashboard: (user: principal) -> (Result_3) query;
+  initializeAnalytics: () -> (Result_2);
+  trackUserPortfolio: (user: principal, positions: vec PortfolioPosition) ->
+   (Result_1);
   updateTokenPrice: (tokenSymbol: text, price: float64, chain: text, source:
    text) -> (Result);
 }

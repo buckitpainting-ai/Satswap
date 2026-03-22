@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1a1a2e"/>
+      <stop offset="100%" stop-color="#0d0d1a"/>
+    </radialGradient>
+    <style>
+      .float { animation: float 3s ease-in-out infinite; transform-origin: 100px 100px; }
+      .blink { animation: blink 4s step-end infinite; }
+      .pulse { animation: pulse 2s ease-in-out infinite; transform-origin: 100px 100px; }
+      .spin  { animation: spin 6s linear infinite; transform-origin: 100px 100px; }
+      .laser { animation: laser 1.5s ease-in-out infinite alternate; }
+      .shake { animation: shake 0.5s ease-in-out infinite alternate; }
+      @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+      @keyframes blink { 0%,95%,100% { opacity:1; } 96%,99% { opacity:0; } }
+      @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+      @keyframes spin  { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes laser { 0% { opacity:0.6; filter:blur(1px); } 100% { opacity:1; filter:blur(0); } }
+      @keyframes shake { 0% { transform: rotate(-1deg); } 100% { transform: rotate(1deg); } }
+    </style>
+  </defs>
+  <!-- background -->
+  <rect width="200" height="200" rx="20" fill="url(#bg)"/>
+  
+  <g class="float">
+    <!-- suit -->
+    <rect x="55" y="130" width="90" height="65" rx="8" fill="#1a1a2e"/>
+    <polygon points="100,128 90,155 100,158 110,155" fill="#f7931a"/>
+    <rect x="94" y="128" width="12" height="26" fill="white"/>
+    <!-- neck -->
+    <rect x="87" y="113" width="26" height="20" rx="4" fill="#d4a574"/>
+    <!-- head -->
+    <ellipse cx="100" cy="92" rx="36" ry="38" fill="#d4a574"/>
+    <!-- hair (dark receding) -->
+    <path d="M64 80 Q100 55 136 80 Q120 68 100 70 Q80 68 64 80Z" fill="#1a1a1a"/>
+    <!-- confident smile / smirk -->
+    <path d="M84 112 Q100 124 116 112" stroke="#b07030" stroke-width="3" fill="none"/>
+    <!-- eyes (confident) -->
+    <ellipse cx="85" cy="90" rx="8" ry="7" fill="white" class="blink"/>
+    <ellipse cx="115" cy="90" rx="8" ry="7" fill="white" class="blink"/>
+    <circle cx="85" cy="91" r="4" fill="#2a1a0a"/>
+    <circle cx="115" cy="91" r="4" fill="#2a1a0a"/>
+    <!-- chart going up (holding a tablet) -->
+    <rect x="130" y="80" width="48" height="36" rx="4" fill="#0d0d1a" stroke="#f7931a" stroke-width="1.5"/>
+    <polyline points="135,110 142,102 150,106 158,94 166,88 170,82" stroke="#f7931a" stroke-width="2" fill="none" class="pulse"/>
+    <!-- chart arrow -->
+    <text x="168" y="84" font-size="10" fill="#f7931a">↑</text>
+    <text x="100" y="192" text-anchor="middle" font-size="11" fill="#f7931a" font-family="sans-serif" font-weight="bold">SAYLOR</text>
+  </g>
+
+</svg>

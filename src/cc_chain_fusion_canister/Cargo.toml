@@ -1,0 +1,46 @@
+[package]
+name    = "cc_chain_fusion_canister"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+# ICP CDK
+candid              = "0.10"
+ic-cdk              = "0.17"
+ic-cdk-macros       = "0.17"
+ic-cdk-timers       = "0.9"
+ic-stable-structures = "0.6"
+
+# Serialisation
+serde               = { version = "1", features = ["derive"] }
+serde_json          = "1"
+
+# Hex / bytes
+hex                 = "0.4"
+
+# Base64 encoding for storing content bytes in inscription records
+base64              = "0.22"
+
+# Keccak-256 for ETH address derivation (pure Rust, WASM-safe)
+tiny-keccak         = { version = "2", features = ["keccak"] }
+
+# secp256k1 point decompression + ECDSA recovery for v determination
+k256                = { version = "0.13", default-features = false, features = ["arithmetic", "ecdsa"] }
+
+# SHA-256
+sha2                = { version = "0.10", default-features = false }
+
+# RIPEMD-160 for Bitcoin hash160 (P2WPKH address derivation)
+ripemd              = { version = "0.1", default-features = false }
+
+# Big-integer arithmetic for base58 encoding (Solana addresses)
+num-bigint          = { version = "0.4", default-features = false }
+
+[profile.release]
+lto           = true
+opt-level     = "z"
+codegen-units = 1
+strip         = true

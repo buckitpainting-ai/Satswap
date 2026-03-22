@@ -8,6 +8,8 @@ import Iter "mo:base/Iter";
 import Debug "mo:base/Debug";
 import Nat "mo:base/Nat";
 import Int "mo:base/Int";
+import Float "mo:base/Float";
+import Option "mo:base/Option";
 import Error "mo:base/Error";
 import Blob "mo:base/Blob";
 
@@ -20,7 +22,7 @@ persistent actor WebsiteBuilder {
     
     // ZenSwap integration for subscription payments
     let zenswapCanister = actor("gy7ul-cyaaa-aaaan-qz5sq-cai") : actor {
-        executeSwap: (Nat, Text, Text, Principal) -> async Result.Result<{
+        executeSwap: (Nat, Text, Text, ?Principal) -> async Result.Result<{
             amountOut: Nat;
             fee: Nat; 
             txId: Nat;
@@ -31,10 +33,37 @@ persistent actor WebsiteBuilder {
         }, Text>;
     };
 
-    // PolyArt integration for domain ownership verification
+    // PolyArt integration for domain ownership verification and advanced routing
     let polyartCanister = actor("vzfue-giaaa-aaaao-a4oya-cai") : actor {
         getDomainOwner: query (Text) -> async ?Principal;
         isDomainRegistered: query (Text) -> async Bool;
+        verifyDomainOwnership: (Text, Principal) -> async Bool;
+        
+        // Advanced routing and ICANN breaker functionality
+        http_request: ({
+            method: Text;
+            url: Text;
+            headers: [(Text, Text)];
+            body: [Nat8];
+        }) -> async {
+            status_code: Nat16;
+            headers: [(Text, Text)];
+            body: [Nat8];
+            streaming_strategy: ?{callback: shared () -> async ()};
+        };
+    };
+
+    // 🤖 AI Canister Integration (Optional Enhancement with Fallback)
+    private let aiCanister = actor("sjfbb-7iaaa-aaaan-qz6hq-cai") : actor {
+        processVoiceDomainCommand: (Text, Text, Text, Text) -> async Result.Result<{
+            intent: Text;
+            domain: Text;
+            tld: Text;
+            confidence: Float;
+            suggestions: [Text];
+        }, Text>;
+        getOptimalRoute: (Text, Text, Nat) -> async Text;
+        analyzeTradingPair: (Text, Text) -> async Result.Result<{liquidity: Float; volatility: Float; recommendation: Text}, Text>;
     };
 
     // 🎯 IC-VPS PRICING (90% cheaper than traditional VPS!)
@@ -167,6 +196,32 @@ persistent actor WebsiteBuilder {
         web3Features: [Text];
         isPremium: Bool;
     };
+
+    // 🎯 HYBRID AI + TRADITIONAL DOMAIN PROCESSING TYPES
+    public type UserPreferences = {
+        enableAI: Bool;
+        preferredLanguage: Text; // "en", "es", "fr", "de", "ja", etc.
+        voiceInputEnabled: Bool;
+        aiConfidenceThreshold: Float; // 0.0-1.0, minimum confidence to use AI results
+        fallbackBehavior: Text; // "auto", "ask", "traditional"
+    };
+
+    public type SmartDomainResult = {
+        domain: Text;
+        tld: Text;
+        confidence: Float;
+        suggestions: [Text];
+        source: Text; // "ai", "traditional", "hybrid"
+        processingTimeMs: Nat;
+    };
+
+    public type DomainProcessingRequest = {
+        input: Text;
+        voiceData: ?Text;
+        useAI: Bool;
+        language: ?Text;
+        context: Text; // "website_creation", "domain_search", "voice_command"
+    };
     
     // Stable storage with migration support
     private var nextWebsiteId: Nat = 1;
@@ -179,11 +234,13 @@ persistent actor WebsiteBuilder {
     private var websitesEntries_v2: [(Text, Website)] = [];
     private var templatesEntries: [(Text, Template)] = [];
     private var userSubscriptionsEntries: [(Principal, SubscriptionInfo)] = [];
+    private var _userPreferencesEntries: [(Principal, UserPreferences)] = [];
     
     // Runtime storage
     private transient var websites = Map.HashMap<Text, Website>(0, Text.equal, Text.hash);
     private transient var templates = Map.HashMap<Text, Template>(0, Text.equal, Text.hash);
     private transient var userWebsites = Map.HashMap<Principal, [Text]>(0, Principal.equal, Principal.hash);
+    private transient var userPreferences = Map.HashMap<Principal, UserPreferences>(0, Principal.equal, Principal.hash);
     private transient var userSubscriptions = Map.HashMap<Principal, SubscriptionInfo>(0, Principal.equal, Principal.hash);
 
     // 💰 SUBSCRIPTION PAYMENT PROCESSING
@@ -206,7 +263,7 @@ persistent actor WebsiteBuilder {
                 planPrice,
                 paymentToken,  // User's chosen payment token
                 "ckUSDC",      // Convert to ckUSDC for unified payment
-                user
+                ?user
             );
             
             switch(paymentResult) {
@@ -357,7 +414,10 @@ persistent actor WebsiteBuilder {
                     case (_) { 999 };
                 };
                 
-                #ok("✅ Subscription activated! Plan: " # plan # " | Payment: " # paymentToken # " | Transaction: " # transactionId)
+                // Log payment processing for business analytics
+                Debug.print("💰 IC-VPS Purchase: " # plan # " ($" # Nat.toText(planPrice/100) # "." # Nat.toText(planPrice%100) # ") via " # paymentToken);
+                
+                #ok("✅ Subscription activated! Plan: " # plan # " ($" # Nat.toText(planPrice/100) # "." # Nat.toText(planPrice%100) # ") | Payment: " # paymentToken # " | Transaction: " # transactionId)
             };
         }
     };
@@ -709,15 +769,12 @@ persistent actor WebsiteBuilder {
     
     private func verifyDomainOwnership(domain: Text, owner: Principal): async Bool {
         // 🌐 REAL DOMAIN VERIFICATION - Connect to PolyArt domain registry
-        let polyart_canister = actor("vzfue-giaaa-aaaao-a4oya-cai") : actor {
-            verifyDomainOwnership: (Text, Principal) -> async Bool;
-        };
-        
+        // Use shared PolyArt canister declaration for domain verification
         try {
-            await polyart_canister.verifyDomainOwnership(domain, owner)
+            await polyartCanister.verifyDomainOwnership(domain, owner)
         } catch (error) {
             // Fallback: if canister call fails, deny access for security
-            Debug.print("Domain verification failed");
+            Debug.print("🚨 Domain Verification Error: " # Error.message(error) # " - denying access for security");
             false
         }
     };
@@ -749,17 +806,15 @@ persistent actor WebsiteBuilder {
 
     // Verify domain registration status using PolyArt's getDomainOwner
     private func verifyDomainRegistration(domain: Text): async DomainVerificationResult {
-        let polyart_canister = actor("vzfue-giaaa-aaaao-a4oya-cai") : actor {
-            getDomainOwner: (Text) -> async ?Principal;
-        };
-        
+        // Use shared PolyArt canister declaration
         try {
-            switch(await polyart_canister.getDomainOwner(domain)) {
+            switch(await polyartCanister.getDomainOwner(domain)) {
                 case(?owner) { #registered(owner) };
                 case(null) { #available };
             }
         } catch (error) {
-            #error("Failed to verify domain registration")
+            Debug.print("🚨 Domain Registration Verification Error: " # Error.message(error));
+            #error("Failed to verify domain registration: " # Error.message(error))
         }
     };
 
@@ -943,7 +998,11 @@ persistent actor WebsiteBuilder {
             };
             case(#available) {
                 Debug.print("🔓 Available domain: " # fullDomain);
-                return domainAvailableResponse(fullDomain);
+                
+                // 🚀 FALLBACK: Try PolyArt's advanced routing for unregistered domains
+                // This leverages PolyArt's ICANN breaker for traditional domains like google.com
+                Debug.print("🔄 Attempting PolyArt advanced routing fallback for: " # fullDomain);
+                return await delegateToPolyArtRouting(fullDomain, request.url);
             };
             case(#error(msg)) {
                 Debug.print("❌ Domain verification error: " # msg);
@@ -982,7 +1041,9 @@ persistent actor WebsiteBuilder {
             if (website.domain == domain and website.isPublished) {
                 // Verify the owner has access to this website
                 if (website.owner == owner) {
+                    // Log request analytics for production monitoring
                     Debug.print("🚀 Serving IC-VPS content for: " # domain # " (owner: " # Principal.toText(owner) # ")");
+                    Debug.print("📊 Request Analytics - Method: " # request.method # ", URL: " # request.url # ", Time: " # Int.toText(requestTime));
                     
                     let html = "<!DOCTYPE html><html><head>" #
                               "<title>" # website.settings.seoTitle # "</title>" #
@@ -1019,9 +1080,78 @@ persistent actor WebsiteBuilder {
         };
     };
     
-    // Helper function to extract domain and TLD from host
+    // 🔄 HYBRID AI + TRADITIONAL DOMAIN PROCESSING WITH INTELLIGENT FALLBACK
+    private func smartExtractDomainAndTLD(
+        input: Text, 
+        useAI: Bool, 
+        language: ?Text
+    ) : async SmartDomainResult {
+        let startTime = Time.now();
+        
+        if (useAI) {
+            // 🎯 TRY AI ENHANCEMENT FIRST
+            try {
+                let aiResult = await aiCanister.processVoiceDomainCommand(
+                    input, 
+                    Option.get(language, "en"), 
+                    "web",
+                    "website_creation"
+                );
+                switch (aiResult) {
+                    case (#ok(result)) {
+                        Debug.print("✨ AI enhanced domain parsing successful");
+                        let processingTime = Int.abs(Time.now() - startTime) / 1_000_000; // Convert to milliseconds
+                        return {
+                            domain = result.domain;
+                            tld = result.tld;
+                            confidence = result.confidence;
+                            suggestions = result.suggestions;
+                            source = "ai";
+                            processingTimeMs = processingTime;
+                        };
+                    };
+                    case (#err(error)) {
+                        Debug.print("⚠️ AI parsing failed, falling back to traditional: " # error);
+                        // Fall through to traditional processing
+                    };
+                };
+            } catch (e) {
+                Debug.print("🔄 AI canister unavailable, using fallback: " # Error.message(e));
+                // Fall through to traditional processing
+            };
+        };
+        
+        // 🛡️ RELIABLE TRADITIONAL FALLBACK (Always Works)
+        let traditionalResult = extractDomainAndTLD(input);
+        let processingTime = Int.abs(Time.now() - startTime) / 1_000_000;
+        
+        switch (traditionalResult) {
+            case (?result) {
+                {
+                    domain = result.domain;
+                    tld = result.tld;
+                    confidence = 0.85; // High confidence for exact matches
+                    suggestions = generateTraditionalSuggestions(result.domain, result.tld);
+                    source = if (useAI) { "hybrid" } else { "traditional" };
+                    processingTimeMs = processingTime;
+                }
+            };
+            case null {
+                // Smart defaults for malformed input
+                {
+                    domain = if (input.size() > 0) { input } else { "website" };
+                    tld = "btc"; // Default to .btc TLD
+                    confidence = 0.60; // Lower confidence for defaults
+                    suggestions = ["Try: " # input # ".btc", "Try: " # input # ".com", "Try: my" # input # ".btc"];
+                    source = "fallback";
+                    processingTimeMs = processingTime;
+                }
+            };
+        };
+    };
+
+    // 🛡️ TRADITIONAL DOMAIN EXTRACTION (Reliable Fallback)
     private func extractDomainAndTLD(host: Text) : ?{domain: Text; tld: Text} {
-        // Find the last dot in the host
         let hostChars = Text.toArray(host);
         var lastDotIndex: ?Nat = null;
         
@@ -1036,46 +1166,296 @@ persistent actor WebsiteBuilder {
         
         switch (lastDotIndex) {
             case (?dotIndex) {
-                // Extract domain (everything before the last dot) - safe arithmetic
                 let hostSize = hostChars.size();
-                if (dotIndex > 0 and dotIndex < hostSize) {
-                    switch (hostSize - dotIndex - 1) {
-                        case (tldSize) {
-                            if (tldSize > 0) {
-                                let domainChars = Array.tabulate<Char>(dotIndex, func(i) = hostChars[i]);
-                                let tldChars = Array.tabulate<Char>(tldSize, func(i) = hostChars[dotIndex + 1 + i]);
-                                
-                                let domain = Text.fromArray(domainChars);
-                                let tld = Text.fromArray(tldChars);
-                                
-                                // Validate that we have both domain and TLD
-                                if (domain.size() > 0 and tld.size() > 0) {
-                                    return ?{domain = domain; tld = tld};
+                if (dotIndex > 0 and dotIndex < hostSize and hostSize > dotIndex + 1) {
+                    let tldSize = Int.abs(hostSize - dotIndex - 1); // Safe arithmetic
+                    if (tldSize > 0) {
+                        let domainChars = Array.tabulate<Char>(dotIndex, func(i) { 
+                            assert(i < hostSize);
+                            hostChars[i] 
+                        });
+                        let tldChars = Array.tabulate<Char>(tldSize, func(i) { 
+                            let index = dotIndex + 1 + i;
+                            assert(index < hostSize);
+                            hostChars[index] 
+                        });
+                        
+                        let domain = Text.fromArray(domainChars);
+                        let tld = Text.fromArray(tldChars);
+                        
+                        // Validate supported TLD
+                        if (domain.size() > 0 and tld.size() > 0) {
+                            var isValidTLD = false;
+                            for (supportedTLD in SUPPORTED_TLDS.vals()) {
+                                if (tld == supportedTLD) {
+                                    isValidTLD := true;
                                 };
+                            };
+                            if (isValidTLD) {
+                                return ?{domain = domain; tld = tld};
                             };
                         };
                     };
                 };
+                return null;
             };
             case null {
-                // No dot found - treat as single domain with implicit TLD
+                // Single domain without dot - default to .btc
                 if (host.size() > 0) {
-                    return ?{domain = host; tld = "btc"}; // Default to .btc for single names
+                    var isBtcSupported = false;
+                    for (supportedTLD in SUPPORTED_TLDS.vals()) {
+                        if ("btc" == supportedTLD) {
+                            isBtcSupported := true;
+                        };
+                    };
+                    if (isBtcSupported) {
+                        return ?{domain = host; tld = "btc"};
+                    };
                 };
+                return null;
             };
         };
-        return null;
+    };
+
+        // 💡 GENERATE TRADITIONAL SUGGESTIONS
+    private func generateTraditionalSuggestions(domain: Text, tld: Text) : [Text] {
+        [
+            domain # ".btc",
+            domain # ".com", 
+            domain # ".org",
+            "my" # domain # ".btc",
+            domain # "site.btc"
+        ]
+    };
+
+    // 🎛️ USER PREFERENCES MANAGEMENT
+    public shared(msg) func setUserPreferences(preferences: UserPreferences): async Result.Result<Bool, Text> {
+        let caller = msg.caller;
+        userPreferences.put(caller, preferences);
+        Debug.print("✅ Updated preferences for user: " # Principal.toText(caller));
+        #ok(true)
+    };
+
+    public shared(msg) func getUserPreferences(): async Result.Result<UserPreferences, Text> {
+        let caller = msg.caller;
+        switch (userPreferences.get(caller)) {
+            case (?prefs) { #ok(prefs) };
+            case null { 
+                // Return default preferences
+                let defaultPrefs: UserPreferences = {
+                    enableAI = false; // Conservative default
+                    preferredLanguage = "en";
+                    voiceInputEnabled = false;
+                    aiConfidenceThreshold = 0.80;
+                    fallbackBehavior = "auto";
+                };
+                #ok(defaultPrefs)
+            };
+        }
+    };
+
+    // 🚀 SMART WEBSITE CREATION WITH AI + TRADITIONAL FALLBACK
+    public shared(msg) func createWebsiteWithSmartDomain(
+        templateId: Text,
+        domainRequest: DomainProcessingRequest
+    ) : async Result.Result<{websiteId: Text; domainResult: SmartDomainResult}, Text> {
+        let caller = msg.caller;
+        
+        // Check subscription first
+        let hasValidSubscription = await checkSubscription(caller);
+        if (not hasValidSubscription) {
+            return #err("Valid subscription required");
+        };
+        
+        // Get user preferences
+        let userPrefs = switch (userPreferences.get(caller)) {
+            case (?prefs) { prefs };
+            case null { 
+                {
+                    enableAI = false;
+                    preferredLanguage = "en"; 
+                    voiceInputEnabled = false;
+                    aiConfidenceThreshold = 0.80;
+                    fallbackBehavior = "auto";
+                }
+            };
+        };
+        
+        // 🎯 SMART DOMAIN PROCESSING
+        let useAI = domainRequest.useAI and userPrefs.enableAI;
+        let domainResult = await smartExtractDomainAndTLD(
+            domainRequest.input, 
+            useAI, 
+            domainRequest.language
+        );
+        
+        // Confidence check - use traditional if AI confidence too low
+        let finalDomainResult = if (useAI and domainResult.confidence < userPrefs.aiConfidenceThreshold) {
+            Debug.print("⚠️ AI confidence " # Float.toText(domainResult.confidence) # " below threshold " # Float.toText(userPrefs.aiConfidenceThreshold));
+            await smartExtractDomainAndTLD(domainRequest.input, false, null)
+        } else {
+            domainResult
+        };
+        
+        // Get template
+        switch (templates.get(templateId)) {
+            case null { #err("Template not found") };
+            case (?template) {
+                let websiteId = "ws_" # Nat.toText(nextWebsiteId);
+                nextWebsiteId += 1;
+                
+                let now = Time.now();
+                let website: Website = {
+                    id = websiteId;
+                    owner = caller;
+                    domain = finalDomainResult.domain # "." # finalDomainResult.tld;
+                    template = templateId;
+                    content = {
+                        html = template.html;
+                        css = template.css;
+                        js = template.js;
+                        assets = [];
+                    };
+                    settings = {
+                        seoTitle = "My Web3 Website - " # finalDomainResult.domain;
+                        seoDescription = "Built with AI-powered create.zen - " # finalDomainResult.domain # "." # finalDomainResult.tld;
+                        favicon = "";
+                        customCode = "<!-- Generated with " # finalDomainResult.source # " processing -->";
+                    };
+                    subscription = switch (userSubscriptions.get(caller)) {
+                        case null {
+                            {
+                                plan = "none";
+                                status = "expired";
+                                expiresAt = now;
+                                autoRenew = false;
+                                lastPaymentTx = null;
+                                nextBillingDate = now;
+                            }
+                        };
+                        case (?sub) { sub };
+                    };
+                    vpsConfig = {
+                        plan = #Starter;
+                        memoryMB = 512;
+                        storageMB = 1024;
+                        bandwidthGB = 10;
+                        cyclesPerSecond = 1000000;
+                        features = [#StaticHosting, #CustomDomain];
+                        cacheEnabled = true;
+                        compressionEnabled = true;
+                        cdnEnabled = false;
+                        httpsOnly = true;
+                        rateLimitRPS = ?100;
+                        corsEnabled = false;
+                        customDomainEnabled = true;
+                        apiHostingEnabled = false;
+                        databaseEnabled = false;
+                    };
+                    performance = createDefaultPerformanceStats();
+                    isPublished = false;
+                    createdAt = now;
+                    updatedAt = now;
+                };
+                
+                websites.put(websiteId, website);
+                
+                // Update user's website list
+                switch (userWebsites.get(caller)) {
+                    case null { 
+                        userWebsites.put(caller, [websiteId]);
+                    };
+                    case (?existingWebsites) {
+                        userWebsites.put(caller, Array.append(existingWebsites, [websiteId]));
+                    };
+                };
+                
+                Debug.print("🎉 Created website with " # finalDomainResult.source # " domain processing: " # websiteId);
+                #ok({websiteId = websiteId; domainResult = finalDomainResult})
+            };
+        }
+    };
+
+    // 🔍 AI AVAILABILITY CHECK
+    public func checkAIAvailability(): async Bool {
+        try {
+            let testResult = await aiCanister.getOptimalRoute("test", "route", 1000);
+            true
+        } catch (e) {
+            Debug.print("🤖 AI canister not available: " # Error.message(e));
+            false
+        }
+    };
+
+    // 🚀 ADVANCED DOMAIN RESOLUTION (Leverages PolyArt's Revolutionary DNS System)
+    private func delegateToPolyArtRouting(fullDomain: Text, url: Text) : async {
+        status_code: Nat16;
+        headers: [(Text, Text)];
+        body: [Nat8];
+        streaming_strategy: ?{callback: shared () -> async ()};
+    } {
+        try {
+            // Call PolyArt's advanced HTTP handler for complex domain routing
+            // This leverages PolyArt's ICANN breaker and revolutionary DNS system
+            Debug.print("🔄 Delegating " # fullDomain # " to PolyArt's advanced routing system");
+            
+            // Create a mock request for PolyArt's http_request handler
+            let polyartRequest = {
+                method = "GET";
+                url = url;
+                headers = [("host", fullDomain)];
+                body = ([] : [Nat8]);
+            };
+            
+            // PolyArt's http_request function will handle the advanced routing
+            return await polyartCanister.http_request(polyartRequest);
+            
+        } catch (error) {
+            Debug.print("❌ Failed to delegate to PolyArt routing: " # Error.message(error));
+            
+            // Fallback to simple redirect
+            {
+                status_code = 302;
+                headers = [
+                    ("location", "https://vzfue-giaaa-aaaao-a4oya-cai.ic0.app"),
+                    ("cache-control", "no-cache"),
+                    ("x-fallback-reason", "polyart-delegation-failed")
+                ];
+                body = blobToBytes(Text.encodeUtf8("Redirecting to PolyArt domain system..."));
+                streaming_strategy = null;
+            }
+        }
     };
 
     // Helper function to get ecosystem domain routes
+
+    // 🎯 PREMIUM ECOSYSTEM DOMAIN ROUTES (Synced with PolyArt Advanced Domain System)
     private func getEcosystemRoute(domain: Text) : ?Text {
         switch (domain) {
-            case ("marketplace") { ?"hjvku-2qaaa-aaaan-qz5xa-cai.ic0.app" };
-            case ("wallet") { ?"ftjci-eaaaa-aaaan-qz5ya-cai.ic0.app" };
+            // 🎯 PREMIUM FRONTEND DOMAINS - Direct Frontend Integration
+            case ("trading") { ?"houma-xiaaa-aaaan-qz5xq-cai.ic0.app/trading.html" };     // ZenSwap Trading Interface
+            case ("wallet") { ?"houma-xiaaa-aaaan-qz5xq-cai.ic0.app/wallet.html" };       // Multi-Chain Wallet Interface
+            case ("marketplace") { ?"houma-xiaaa-aaaan-qz5xq-cai.ic0.app/marketplace.html" }; // NFT Marketplace Interface
+            case ("launchpad") { ?"houma-xiaaa-aaaan-qz5xq-cai.ic0.app/launchpad.html" }; // Token Launchpad Interface
+            case ("stake") { ?"houma-xiaaa-aaaan-qz5xq-cai.ic0.app/stake-btc-app.html" }; // Staking Platform Interface
+            
+            // 💎 PREMIUM PERSONALITY DOMAINS - Individual Tribute Pages
+            case ("satoshi") { ?"houma-xiaaa-aaaan-qz5xq-cai.ic0.app/satoshi-btc.html" }; // Bitcoin Creator Tribute
+            case ("dorsey") { ?"houma-xiaaa-aaaan-qz5xq-cai.ic0.app/dorsey-btc.html" };   // Twitter Founder Tribute
+            case ("bezos") { ?"houma-xiaaa-aaaan-qz5xq-cai.ic0.app/bezos-btc.html" };     // Amazon Founder Domain
+            case ("buffett") { ?"houma-xiaaa-aaaan-qz5xq-cai.ic0.app/buffett-btc.html" }; // Investment Legend Domain
+            case ("gates") { ?"houma-xiaaa-aaaan-qz5xq-cai.ic0.app/gates-btc.html" };     // Microsoft Founder Domain
+            case ("saylor") { ?"houma-xiaaa-aaaan-qz5xq-cai.ic0.app/saylor-btc.html" };   // Bitcoin Advocate Domain
+            
+            // 🚀 PREMIUM INNOVATION DOMAINS (.musk TLD handled specially)
+            case ("tesla") { ?"houma-xiaaa-aaaan-qz5xq-cai.ic0.app/tesla-musk.html" };    // Tesla Innovation Authority
+            
+            // 🌐 LEGACY ECOSYSTEM SERVICES (Maintained for Compatibility)
             case ("gaming") { ?"f5lpa-7qaaa-aaaan-qz5za-cai.ic0.app" };
             case ("analytics") { ?"gr47x-uqaaa-aaaan-qz5ta-cai.ic0.app" };
-            case ("satoshi") { ?"g76s7-paaaa-aaaan-qz5sa-cai.ic0.app" };
             case ("polyglot") { ?"houma-xiaaa-aaaan-qz5xq-cai.ic0.app" };
+            case ("wellness") { ?"houma-xiaaa-aaaan-qz5xq-cai.ic0.app" };
+            
             case (_) { null };
         };
     };
@@ -1115,6 +1495,9 @@ persistent actor WebsiteBuilder {
         body: [Nat8];
         streaming_strategy: ?{callback: shared () -> async ()};
     } {
+        // Log URL routing for analytics and debugging
+        Debug.print("🔗 Custom Website Request - Domain: " # domain # ", URL Path: " # url);
+        
         // Find website by domain
         for ((websiteId, website) in websites.entries()) {
             if (website.domain == domain and website.isPublished) {

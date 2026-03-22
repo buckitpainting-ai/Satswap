@@ -34,7 +34,6 @@ class P2PPaymentIntegration {
                     ];
                 },
                 postBuyRequest: async (tokenId, cryptoAmount, fiatAmount, userPrincipal) => {
-                    console.log('📝 Mock P2P buy request:', { tokenId, cryptoAmount, fiatAmount, userPrincipal });
                     return { success: true, requestId: Date.now() };
                 },
                 getUserStakeInfo: async (userPrincipal) => {
@@ -45,7 +44,6 @@ class P2PPaymentIntegration {
     }
 
     async initialize() {
-        console.log('🚀 Initializing P2P Payment Integration...');
         
         // Initialize production canisters
         const canistersReady = await this.initializeCanisters();
@@ -64,11 +62,9 @@ class P2PPaymentIntegration {
         await this.loadOpenRequests();
         
         this.isInitialized = true;
-        console.log('✅ P2P Payment Integration ready!');
     }
 
     async initializeCanisters() {
-        console.log('🚀 Initializing PRODUCTION canisters...');
         
         // Initialize production canister connections
         const initialized = await this.canisterService.initialize();
@@ -77,7 +73,6 @@ class P2PPaymentIntegration {
             return false;
         }
         
-        console.log('✅ Production canisters connected successfully');
         
         // Set up canister references for easy access (all from wallet canister)
         this.paymentMatcherCanister = {
@@ -718,17 +713,13 @@ class P2PPaymentIntegration {
                 const connected = await window.ic.plug.isConnected();
                 if (connected) {
                     this.currentUser = await window.ic.plug.agent.getPrincipal();
-                    console.log('✅ User principal loaded:', this.currentUser.toString());
                 } else {
-                    console.log('⚠️ Wallet not connected, using anonymous principal');
                     this.currentUser = null;
                 }
             } else if (window.principalId) {
                 // Fallback to global principal if available
                 this.currentUser = window.principalId;
-                console.log('✅ User principal from global:', this.currentUser);
             } else {
-                console.log('⚠️ No principal available, user needs to connect wallet');
                 this.currentUser = null;
             }
             
@@ -751,12 +742,10 @@ class P2PPaymentIntegration {
         try {
             // Check if user is already a validator using real principal
             this.isValidator = await this.validatorStakingCanister.isValidatorEligible(this.currentUser);
-            console.log('🔍 Validator status checked:', this.isValidator);
             
             // Load stake info if validator
             if (this.isValidator) {
                 this.userStakeInfo = await this.canisterService.getStakeRecord(this.currentUser);
-                console.log('💎 Stake info loaded:', this.userStakeInfo);
             }
         } catch (error) {
             console.error('❌ Error checking validator status:', error);

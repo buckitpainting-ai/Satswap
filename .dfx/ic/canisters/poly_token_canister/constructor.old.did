@@ -26,10 +26,15 @@ type TransferArgs =
    memo: opt blob;
    to: Account;
  };
-type Result = 
+type Result_1 = 
  variant {
    err: text;
    ok: nat;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok;
  };
 type Account = 
  record {
@@ -37,15 +42,29 @@ type Account =
    subaccount: opt blob;
  };
 service : {
-  daoReleaseTokens: (amount: nat) -> (Result);
+  adminMint: (to: Account, amount: nat, _purpose: text) -> (TransferResult);
+  daoReleaseTokens: (_amount: nat) -> (Result_1);
   getFee: (amount: nat) -> (nat) query;
+  getOwner: () -> (principal) query;
   getProfitsPrincipal: () -> (principal) query;
+  getTreasuryPrincipal: () -> (principal) query;
   icrc1_balance_of: (account: Account) -> (nat) query;
   icrc1_decimals: () -> (nat8) query;
   icrc1_fee: () -> (nat) query;
+  icrc1_metadata: () ->
+   (vec record {
+          text;
+          variant {
+            Blob: blob;
+            Int: int;
+            Nat: nat;
+            Text: text;
+          };
+        }) query;
   icrc1_name: () -> (text) query;
   icrc1_symbol: () -> (text) query;
   icrc1_total_supply: () -> (nat) query;
   icrc1_transfer: (args: TransferArgs) -> (TransferResult);
   mint: (to: Account, amount: nat) -> (TransferResult);
+  setTreasuryPrincipal: (newTreasury: principal) -> (Result);
 }

@@ -1,0 +1,217 @@
+.uw-section {
+  margin-bottom: 32px;
+}
+.uw-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.uw-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.uw-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: rgba(255,215,0,0.15);
+  color: var(--gold);
+  border: 1px solid rgba(255,215,0,0.3);
+  border-radius: 20px;
+  padding: 2px 9px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.uw-refresh {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+.uw-refresh:hover { color: var(--gold); border-color: var(--gold); }
+
+.uw-connect {
+  text-align: center;
+  padding: 20px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Balance rows */
+.uw-balances {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+  background: var(--bg3);
+  border-radius: 10px;
+  padding: 16px;
+  border: 1px solid var(--border);
+}
+.uw-balance-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.uw-bal-label {
+  font-weight: 700;
+  font-size: 0.9rem;
+  width: 50px;
+  flex-shrink: 0;
+}
+.uw-bal-amount {
+  flex: 1;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--gold);
+}
+.btn-small {
+  padding: 5px 14px !important;
+  font-size: 0.8rem !important;
+  white-space: nowrap;
+}
+
+/* Addresses */
+.uw-addresses {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.uw-addr-heading {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+.uw-copy-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.uw-copy-label {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+.uw-copy-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.uw-copy-input {
+  flex: 1;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 8px 12px;
+  color: var(--text);
+  font-family: monospace;
+  font-size: 0.78rem;
+  min-width: 0;
+  cursor: text;
+  word-break: break-all;
+}
+.uw-copy-input:focus { outline: none; border-color: var(--gold); }
+.uw-copy-btn {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 7px 12px;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: color 0.2s, border-color 0.2s;
+  flex-shrink: 0;
+}
+.uw-copy-btn:hover { color: var(--gold); border-color: var(--gold); }
+.uw-copy-hint {
+  font-size: 0.73rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* Notice */
+.uw-notice {
+  display: flex;
+  gap: 10px;
+  background: rgba(255,215,0,0.05);
+  border: 1px solid rgba(255,215,0,0.15);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.uw-notice span:first-child { flex-shrink: 0; }
+
+/* Send panel */
+.uw-send {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+}
+.uw-send-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.uw-send-select {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 8px 12px;
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.uw-send-select:focus { outline: none; border-color: var(--gold); }
+.uw-send-input {
+  width: 100%;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 9px 12px;
+  color: var(--text);
+  font-size: 0.88rem;
+  min-width: 0;
+}
+.uw-send-input:focus { outline: none; border-color: var(--gold); }
+.uw-send-status {
+  font-size: 0.82rem;
+  border-radius: 6px;
+  padding: 8px 12px;
+  border: 1px solid;
+}
+.uw-send-error {
+  color: #ff6b6b;
+  background: rgba(255,107,107,0.08);
+  border-color: rgba(255,107,107,0.3);
+}
+.uw-send-ok {
+  color: #6bffb8;
+  background: rgba(107,255,184,0.08);
+  border-color: rgba(107,255,184,0.3);
+}
+
+@media (max-width: 600px) {
+  .uw-balance-row { flex-wrap: wrap; }
+  .uw-bal-amount { width: 100%; }
+}

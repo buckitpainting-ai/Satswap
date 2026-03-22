@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1a1a2e"/>
+      <stop offset="100%" stop-color="#0d0d1a"/>
+    </radialGradient>
+    <style>
+      .float { animation: float 3s ease-in-out infinite; transform-origin: 100px 100px; }
+      .blink { animation: blink 4s step-end infinite; }
+      .pulse { animation: pulse 2s ease-in-out infinite; transform-origin: 100px 100px; }
+      .spin  { animation: spin 6s linear infinite; transform-origin: 100px 100px; }
+      .laser { animation: laser 1.5s ease-in-out infinite alternate; }
+      .shake { animation: shake 0.5s ease-in-out infinite alternate; }
+      @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+      @keyframes blink { 0%,95%,100% { opacity:1; } 96%,99% { opacity:0; } }
+      @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+      @keyframes spin  { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes laser { 0% { opacity:0.6; filter:blur(1px); } 100% { opacity:1; filter:blur(0); } }
+      @keyframes shake { 0% { transform: rotate(-1deg); } 100% { transform: rotate(1deg); } }
+    </style>
+  </defs>
+  <!-- background -->
+  <rect width="200" height="200" rx="20" fill="url(#bg)"/>
+  
+  <g class="float">
+    <!-- gown -->
+    <path d="M40 200 Q55 140 100 130 Q145 140 160 200Z" fill="#880e4f"/>
+    <!-- gown sparkles -->
+    <text x="65" y="165" font-size="12" fill="#f48fb1" opacity="0.6">✦</text>
+    <text x="130" y="155" font-size="10" fill="#f48fb1" opacity="0.5">✦</text>
+    <text x="100" y="178" font-size="8" fill="#f48fb1" opacity="0.4">✦</text>
+    <!-- crown -->
+    <path d="M68 66 L72 46 L82 58 L100 44 L118 58 L128 46 L132 66Z" fill="#f9a825"/>
+    <rect x="68" y="62" width="64" height="12" rx="2" fill="#f9a825"/>
+    <!-- crown jewels -->
+    <circle cx="82" cy="58" r="5" fill="#e53935" class="pulse"/>
+    <circle cx="100" cy="48" r="5" fill="#f7931a" class="pulse"/>
+    <circle cx="118" cy="58" r="5" fill="#1e88e5" class="pulse"/>
+    <!-- neck -->
+    <rect x="88" y="113" width="24" height="20" rx="4" fill="#fce4ec"/>
+    <!-- face -->
+    <ellipse cx="100" cy="93" rx="38" ry="40" fill="#fce4ec"/>
+    <!-- flowing hair -->
+    <path d="M62 85 Q60 130 68 145 Q64 120 66 90Z" fill="#f06292"/>
+    <path d="M138 85 Q140 130 132 145 Q136 120 134 90Z" fill="#f06292"/>
+    <ellipse cx="100" cy="68" rx="38" ry="20" fill="#f06292"/>
+    <!-- sparkly eyes -->
+    <ellipse cx="85" cy="92" rx="9" ry="8" fill="white" class="blink"/>
+    <ellipse cx="115" cy="92" rx="9" ry="8" fill="white" class="blink"/>
+    <circle cx="85" cy="93" r="5" fill="#880e4f"/>
+    <circle cx="115" cy="93" r="5" fill="#880e4f"/>
+    <circle cx="83" cy="90" r="2" fill="white"/>
+    <circle cx="113" cy="90" r="2" fill="white"/>
+    <!-- smile -->
+    <path d="M87 114 Q100 126 113 114" stroke="#e91e8c" stroke-width="2.5" fill="none"/>
+    <!-- ETH + BTC mini coins -->
+    <circle cx="155" cy="40" r="12" fill="#627eea" class="pulse"/>
+    <text x="155" y="45" text-anchor="middle" font-size="10" fill="white">◆</text>
+    <circle cx="175" cy="55" r="12" fill="#f7931a" class="pulse"/>
+    <text x="175" y="60" text-anchor="middle" font-size="10" fill="white">₿</text>
+    <text x="100" y="192" text-anchor="middle" font-size="11" fill="#f48fb1" font-family="sans-serif" font-weight="bold">CRYPTO PRINCESS</text>
+  </g>
+
+</svg>

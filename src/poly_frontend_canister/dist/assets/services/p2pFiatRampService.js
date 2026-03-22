@@ -161,7 +161,7 @@ class P2PFiatRampService {
       if (typeof window.ic !== 'undefined' && window.ic.agent) {
         this.icAgent = window.ic.agent;
       } else {
-        const { HttpAgent } = await import('@dfinity/agent');
+        const { HttpAgent } = ({ HttpAgent: window.ic.HttpAgent, Actor: window.ic.Actor });
         this.icAgent = new HttpAgent({ host: 'https://ic0.app' });
       }
       
@@ -413,6 +413,10 @@ class P2PFiatRampService {
         projectedMonthlyEarnings: (lpPosition.depositedNEXUS * currentAPY) / 12 / 100,
         poolShare: (lpPosition.depositedNEXUS / this.liquidityPool.totalNEXUS) * 100
       },
+      poolStats: this.liquidityPool
+    };
+  }
+
   /**
    * REVOLUTIONARY FIAT RAMP FUNCTIONS
    */
@@ -967,8 +971,13 @@ class P2PFiatRampService {
     };
     return messages[score] || messages[0];
   }
-}
-    }
+
+  /**
+   * Calculate Polyglot platform fees
+   */
+  calculatePolyglotFees(fiatAmount) {
+    const fiatAmountNum = parseFloat(fiatAmount);
+    let polyglotFee = fiatAmountNum * this.totalFeePercentage;
     
     // Apply maximum fee cap
     if (polyglotFee > this.maxFeeUSD) {
@@ -1170,13 +1179,6 @@ class P2PFiatRampService {
     const pendingOrders = JSON.parse(localStorage.getItem('revolutionaryOrders') || '[]');
     pendingOrders.push(order);
     localStorage.setItem('revolutionaryOrders', JSON.stringify(pendingOrders));
-  }
-    
-    return {
-      feeAmount: polyglotFee,
-      feePercentage: (polyglotFee / fiatAmountNum) * 100,
-      totalWithFee: fiatAmountNum + polyglotFee
-    };
   }
 
   /**

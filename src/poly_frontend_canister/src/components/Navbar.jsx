@@ -15,7 +15,10 @@ import {
   AccountBalance as TokenIcon,
   BarChart as AnalyticsIcon,
   Settings as SettingsIcon,
-  Security as SecurityIcon
+  Security as SecurityIcon,
+  Storefront as MarketplaceIcon,
+  AccountBox as MyNFTsIcon,
+  AutoAwesome as CCIcon,
 } from '@mui/icons-material';
 
 /**
@@ -28,10 +31,10 @@ const Navbar = () => {
   const navItems = [
     { name: 'Dashboard', path: '/', icon: <DashboardIcon /> },
     { name: 'Liquidity', path: '/liquidity', icon: <TokenIcon /> },
-    { name: 'Analytics', path: '/analytics', icon: <AnalyticsIcon /> },
     { name: 'Anomalies', path: '/anomalies', icon: <SecurityIcon /> },
-    { name: 'Security', path: '/security', icon: <SecurityIcon /> },
-    { name: 'Settings', path: '/settings', icon: <SettingsIcon /> }
+    { name: 'CC Overview', path: '/cc', icon: <CCIcon /> },
+    { name: 'Marketplace', path: '/cc/marketplace', icon: <MarketplaceIcon /> },
+    { name: 'My NFTs', path: '/cc/my-nfts', icon: <MyNFTsIcon /> },
   ];
 
   return (

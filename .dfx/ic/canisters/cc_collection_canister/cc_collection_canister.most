@@ -1,0 +1,86 @@
+// Version: 1.0.0
+type Account__934880779 = {owner : Principal; subaccount : ?Blob};
+type Icrc1TransferError__499901232 =
+  {
+    #BadBurn : {min_burn_amount : Nat};
+    #BadFee : {expected_fee : Nat};
+    #CreatedInFuture : {ledger_time : Nat64};
+    #Duplicate : {duplicate_of : Nat};
+    #GenericError : {error_code : Nat; message : Text};
+    #InsufficientAllowance : {allowance : Nat};
+    #InsufficientFunds : {balance : Nat};
+    #TemporarilyUnavailable;
+    #TooOld
+  };
+type Icrc1TransferResult__839801779 =
+  {#Err : Icrc1TransferError__499901232; #Ok : Nat};
+type MetadataValue__112162043 =
+  {
+    #Array : [MetadataValue__112162043];
+    #Blob : Blob;
+    #Bool : Bool;
+    #Int : Int;
+    #Map : [(Text, MetadataValue__112162043)];
+    #Nat : Nat;
+    #Text : Text
+  };
+type NFTMetadata__530603 =
+  {
+    attributes : [(Text, MetadataValue__112162043)];
+    creator : Principal;
+    description : Text;
+    dynamicUrl : ?Text;
+    image : Text;
+    mintedAt : Int;
+    name : Text;
+    royaltyBps : Nat;
+    tokenId : Nat
+  };
+actor {
+  stable MAX_ROYALTY_BPS : Nat;
+  stable MINT_PRICE_1 : Nat;
+  stable MINT_PRICE_2_4 : Nat;
+  stable MINT_PRICE_5P : Nat;
+  stable OWNER : Principal;
+  stable TREASURY : {owner : Principal; subaccount : ?Blob};
+  stable var approvalEntries : [(Text, (Account__934880779, ?Nat64))];
+  stable var collectionConf :
+    {
+      description : Text;
+      logo : Text;
+      maxSupply : ?Nat;
+      mintPrice : Nat;
+      name : Text;
+      royaltyBps : Nat;
+      symbol : Text;
+      transferable : Bool
+    };
+  stable icpLedger :
+    actor {
+      icrc1_transfer :
+        shared {
+                 amount : Nat;
+                 created_at_time : ?Nat64;
+                 fee : ?Nat;
+                 from_subaccount : ?Blob;
+                 memo : ?Blob;
+                 to : Account__934880779
+               } ->
+          async Icrc1TransferResult__839801779;
+      icrc2_transfer_from :
+        shared {
+                 amount : Nat;
+                 created_at_time : ?Nat64;
+                 fee : ?Nat;
+                 from : Account__934880779;
+                 memo : ?Blob;
+                 spender_subaccount : ?Blob;
+                 to : Account__934880779
+               } ->
+          async Icrc1TransferResult__839801779
+    };
+  stable var marketplaceCanister : Text;
+  stable var nextTokenId : Nat;
+  stable var ownerEntries : [(Nat, Principal)];
+  stable var tokenEntries : [(Nat, NFTMetadata__530603)]
+};

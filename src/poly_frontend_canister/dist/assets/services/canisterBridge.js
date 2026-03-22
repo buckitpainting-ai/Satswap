@@ -70,24 +70,13 @@ class CanisterBridge {
   }
 
   async loadICLibraries() {
-    // This would load the IC agent libraries
-    // In production, these should be bundled or loaded from CDN
-    this.logger.warn('IC libraries not found, using mock implementation');
-    
-    // Mock implementation for development
-    window.ic = {
-      HttpAgent: class MockAgent {
-        constructor(options) {
-          this.host = options.host;
-        }
-        async fetchRootKey() {}
-      },
-      Actor: {
-        createActor: (idl, options) => {
-          return this.createMockActor(options.canisterId);
-        }
-      }
-    };
+    // IC agent libraries should already be loaded from CDN or wallet extension.
+    // Do NOT overwrite window.ic — wallet extensions (Plug, etc.) set it up.
+    if (window.ic && (window.ic.plug || window.ic.agent || window.ic.HttpAgent)) {
+      this.logger.info('IC libraries already available');
+      return;
+    }
+    this.logger.warn('IC libraries not found. Connect a wallet (Plug/Internet Identity) to enable canister calls.');
   }
 
   createMockActor(canisterId) {

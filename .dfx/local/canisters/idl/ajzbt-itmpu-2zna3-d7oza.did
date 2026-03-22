@@ -1,0 +1,209 @@
+type WebsiteSettings = 
+ record {
+   customCode: text;
+   favicon: text;
+   seoDescription: text;
+   seoTitle: text;
+ };
+type WebsiteContent = 
+ record {
+   assets: vec Asset;
+   css: text;
+   html: text;
+   js: text;
+ };
+type Website = 
+ record {
+   content: WebsiteContent;
+   createdAt: int;
+   domain: text;
+   id: text;
+   isPublished: bool;
+   owner: principal;
+   performance: PerformanceStats;
+   settings: WebsiteSettings;
+   subscription: SubscriptionInfo;
+   template: text;
+   updatedAt: int;
+   vpsConfig: ICVPSConfig;
+ };
+type VPSPlan = 
+ variant {
+   Enterprise;
+   Professional;
+   Starter;
+ };
+type VPSFeature = 
+ variant {
+   APIHosting;
+   BackupStorage;
+   CustomDomain;
+   DatabaseStorage;
+   GlobalCDN;
+   PrioritySupport;
+   RealTimeAnalytics;
+   SSLCertificate;
+   StaticHosting;
+   WhiteLabel;
+ };
+type UserPreferences = 
+ record {
+   aiConfidenceThreshold: float64;
+   enableAI: bool;
+   fallbackBehavior: text;
+   preferredLanguage: text;
+   voiceInputEnabled: bool;
+ };
+type Template = 
+ record {
+   category: text;
+   css: text;
+   html: text;
+   id: text;
+   isPremium: bool;
+   js: text;
+   name: text;
+   thumbnail: text;
+   web3Features: vec text;
+ };
+type SubscriptionInfo = 
+ record {
+   autoRenew: bool;
+   expiresAt: int;
+   lastPaymentTx: opt text;
+   nextBillingDate: int;
+   plan: text;
+   status: text;
+ };
+type SmartDomainResult = 
+ record {
+   confidence: float64;
+   domain: text;
+   processingTimeMs: nat;
+   source: text;
+   suggestions: vec text;
+   tld: text;
+ };
+type Result_6 = 
+ variant {
+   err: text;
+   ok: record {
+         domainResult: SmartDomainResult;
+         websiteId: text;
+       };
+ };
+type Result_5 = 
+ variant {
+   err: text;
+   ok: SubscriptionInfo;
+ };
+type Result_4 = 
+ variant {
+   err: text;
+   ok: UserPreferences;
+ };
+type Result_3 = 
+ variant {
+   err: text;
+   ok: Website;
+ };
+type Result_2 = 
+ variant {
+   err: text;
+   ok: record {
+         price: nat;
+         transactionId: text;
+         vpsId: text;
+       };
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok: bool;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok: text;
+ };
+type PerformanceStats = 
+ record {
+   averageResponseTimeMs: nat;
+   bandwidth24hMB: nat;
+   cyclesConsumed: nat;
+   lastAccessed: int;
+   peakConcurrentUsers: nat;
+   requests24h: nat;
+   uptimePercentage: float64;
+ };
+type ICVPSConfig = 
+ record {
+   apiHostingEnabled: bool;
+   bandwidthGB: nat;
+   cacheEnabled: bool;
+   cdnEnabled: bool;
+   compressionEnabled: bool;
+   corsEnabled: bool;
+   customDomainEnabled: bool;
+   cyclesPerSecond: nat;
+   databaseEnabled: bool;
+   features: vec VPSFeature;
+   httpsOnly: bool;
+   memoryMB: nat;
+   plan: VPSPlan;
+   rateLimitRPS: opt nat;
+   storageMB: nat;
+ };
+type DomainProcessingRequest = 
+ record {
+   context: text;
+   input: text;
+   language: opt text;
+   useAI: bool;
+   voiceData: opt text;
+ };
+type Asset = 
+ record {
+   contentType: text;
+   data: blob;
+   filename: text;
+   id: text;
+   size: nat;
+ };
+service : {
+  checkAIAvailability: () -> (bool);
+  createWebsite: (domain: text, templateId: text) -> (Result);
+  createWebsiteWithSmartDomain: (templateId: text, domainRequest:
+   DomainProcessingRequest) -> (Result_6);
+  getSubscriptionStatus: () -> (Result_5);
+  getTemplates: () -> (vec Template);
+  getUserPreferences: () -> (Result_4);
+  getUserWebsites: () -> (vec Website);
+  getWebsite: (websiteId: text) -> (Result_3);
+  http_request: (request:
+   record {
+     body: vec nat8;
+     headers: vec record {
+                    text;
+                    text;
+                  };
+     method: text;
+     url: text;
+   }) ->
+   (record {
+      body: vec nat8;
+      headers: vec record {
+                     text;
+                     text;
+                   };
+      status_code: nat16;
+      streaming_strategy: opt record {callback: func () -> ();};
+    });
+  publishWebsite: (websiteId: text) -> (Result);
+  purchaseICVPS: (domain: text, plan: text, paymentToken: text) -> (Result_2);
+  purchaseSubscription: (plan: text, paymentToken: text) -> (Result);
+  setUserPreferences: (preferences: UserPreferences) -> (Result_1);
+  updateWebsite: (websiteId: text, content: WebsiteContent) -> (Result_1);
+  uploadAsset: (websiteId: text, filename: text, contentType: text, data:
+   blob) -> (Result);
+}

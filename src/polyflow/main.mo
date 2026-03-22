@@ -101,22 +101,44 @@ persistent actor PolyFlow {
   // STATE VARIABLES  
   // =======================================================================
   
-  private transient let profitsPrincipal: Principal = Principal.fromText("b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae");
+  // ============== ECOSYSTEM ACCESS CONTROL ==============
+  private transient let OWNER : Principal = Principal.fromText(
+      "u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae"
+  );
+
+  // Treasury principal — where all fees are routed
+  private var treasuryPrincipal : Principal = Principal.fromText(
+      "u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae"
+  );
+
+  // Legacy alias
+  private transient let profitsPrincipal : Principal = Principal.fromText(
+      "u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae"
+  );
+
+  /// OWNER-only: update treasury principal
+  public shared(msg) func setTreasuryPrincipal(newTreasury : Principal) : async Result.Result<(), Text> {
+      if (msg.caller != OWNER) return #err("Unauthorized: Owner only");
+      treasuryPrincipal := newTreasury;
+      #ok()
+  };
+
+  public query func getTreasuryPrincipal() : async Principal { treasuryPrincipal };
   
   // Staking positions storage
-  private stable var stakingPositionsEntries: [(Principal, [StakingPosition])] = [];
+  private var stakingPositionsEntries: [(Principal, [StakingPosition])] = [];
   private transient var stakingPositions = Map.HashMap<Principal, [StakingPosition]>(10, Principal.equal, Principal.hash);
   
   // Platform statistics
-  private stable var totalValueLocked: Nat = 0;              // Total POLY locked
-  private stable var totalUsersServed: Nat = 0;              // Unique users count
-  private stable var totalRewardsDistributed: Nat = 0;       // Total rewards paid
-  private stable var platformLaunchTime: Int = Time.now();   // Platform start time
+  private var totalValueLocked: Nat = 0;              // Total POLY locked
+  private var totalUsersServed: Nat = 0;              // Unique users count
+  private var totalRewardsDistributed: Nat = 0;       // Total rewards paid
+  private var platformLaunchTime: Int = Time.now();   // Platform start time
   
   // Revenue sharing configuration - STAKER FOCUSED PLATFORM!
-  private transient let STAKER_SHARE: Nat = 95;                        // 95% to stakers - MAXIMUM STAKER REWARDS!
-  private transient let BULLS_BEARS_SHARE: Nat = 1;                    // 1% minimal to Bulls & Bears holders  
-  private transient let PLATFORM_SHARE: Nat = 4;                       // 4% platform development
+  private let STAKER_SHARE: Nat = 95;                        // 95% to stakers - MAXIMUM STAKER REWARDS!
+  private let BULLS_BEARS_SHARE: Nat = 1;                    // 1% minimal to Bulls & Bears holders  
+  private let PLATFORM_SHARE: Nat = 4;                       // 4% platform development
   
   // Risk management parameters
   private transient let MAX_POSITION_SIZE: Nat = 10_000_000_000_000;   // Max 100,000 POLY per position
@@ -206,15 +228,19 @@ persistent actor PolyFlow {
           // Step 4: Update platform statistics
           totalValueLocked += polyAmount;
           
-          // Step 5: Distribute revenue share to Bulls & Bears holders
+          // Step 5: Distribute revenue shares
           let revenueShare = (polyAmount * BULLS_BEARS_SHARE) / 100;
           ignore await jackpotNest.distributeRevenue(revenueShare);
+          
+          // Step 6: Collect platform fee for development
+          let platformFee = (polyAmount * PLATFORM_SHARE) / 100;
+          totalRewardsDistributed += platformFee; // Track platform earnings
           
           return #ok(polyAmount);
         };
       };
       
-    } catch (error) {
+    } catch (_error) {
       return #err("Staking transaction failed");
     };
   };
@@ -245,7 +271,9 @@ persistent actor PolyFlow {
             case (#Aggressive) { 130 };    // 130% of base rate
           };
           
-          let adjustedRewards = (aiRewards * tierMultiplier) / 100;
+          let baseRewards = (aiRewards * tierMultiplier) / 100;
+          // Apply STAKER_SHARE allocation (95% of rewards go to stakers)
+          let adjustedRewards = (baseRewards * STAKER_SHARE) / 100;
           rewardsByToken := Array.append(rewardsByToken, [(position.originalToken, adjustedRewards)]);
         };
         
@@ -321,7 +349,7 @@ persistent actor PolyFlow {
             };
           };
           
-        } catch (error) {
+        } catch (_error) {
           return #err("Unstaking transaction failed");
         };
       };
@@ -373,7 +401,7 @@ persistent actor PolyFlow {
   
   // Emergency pause (owner only)
   public shared(msg) func emergencyPause(): async Result.Result<(), Text> {
-    if (msg.caller != profitsPrincipal) {
+    if (msg.caller != OWNER) {
       return #err("Unauthorized: Owner access required");
     };
     
@@ -383,7 +411,7 @@ persistent actor PolyFlow {
   
   // Get total platform revenue
   public shared(msg) func getPlatformRevenue(): async Result.Result<Nat, Text> {
-    if (msg.caller != profitsPrincipal) {
+    if (msg.caller != OWNER) {
       return #err("Unauthorized: Owner access required");
     };
     

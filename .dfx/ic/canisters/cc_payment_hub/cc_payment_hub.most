@@ -1,0 +1,46 @@
+// Version: 1.0.0
+type AuditEntry__243095197 =
+  {
+    action : Text;
+    amount : Nat;
+    currency : Text;
+    escrowId : EscrowId__657214401;
+    participant : Principal;
+    timestamp : Int
+  };
+type EscrowId__657214401 = Nat;
+type EscrowStatus__277015460 = {#Disputed; #Pending; #Refunded; #Released};
+type Escrow__442766222 =
+  {
+    amount : Nat;
+    buyer : Principal;
+    createdAt : Int;
+    creator : Principal;
+    currency : Text;
+    id : EscrowId__657214401;
+    listingId : Nat;
+    refundedAt : ?Int;
+    releasedAt : ?Int;
+    royaltyBps : Nat;
+    seller : Principal;
+    status : EscrowStatus__277015460
+  };
+actor {
+  stable BPS_BASE : Nat;
+  stable BURN_BPS : Nat;
+  stable CKBTC_LEDGER : Text;
+  stable CKETH_LEDGER : Text;
+  stable CKSOL_LEDGER : Text;
+  stable CKUSDC_LEDGER : Text;
+  stable CREATOR_BPS : Nat;
+  stable ICP_LEDGER : Text;
+  stable MAX_ROYALTY_BPS : Nat;
+  stable OWNER : Principal;
+  stable TREASURY_BPS : Nat;
+  stable TREASURY_PRINCIPAL : Text;
+  stable var auditLog : [AuditEntry__243095197];
+  stable var escrowEntries : [(EscrowId__657214401, Escrow__442766222)];
+  stable var marketplaceCanister : Text;
+  stable var nextEscrowId : Nat;
+  stable var totalEscrowVolume : Nat
+};

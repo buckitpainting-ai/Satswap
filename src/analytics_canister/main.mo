@@ -8,6 +8,9 @@ import Int "mo:base/Int";
 import Iter "mo:base/Iter";
 import Principal "mo:base/Principal";
 import Buffer "mo:base/Buffer";
+import Debug "mo:base/Debug";
+import Error "mo:base/Error";
+import Nat "mo:base/Nat";
 
 persistent actor AnalyticsCanister {
   
@@ -21,6 +24,149 @@ persistent actor AnalyticsCanister {
     chain: Text;
     timestamp: Int;
     source: Text;
+  };
+  
+  // =========================================================================
+  // PORTFOLIO ANALYTICS - PRODUCTION IMPLEMENTATION
+  // =========================================================================
+  
+  // Track user portfolio performance across all chains
+  public func trackUserPortfolio(
+    user: Principal, 
+    positions: [PortfolioPosition]
+  ) : async Result.Result<{total_value: Float; performance_24h: Float; risk_score: Float}, Text> {
+    try {
+      // Store user portfolio for analytics
+      userPortfolios.put(user, positions);
+      
+      var total_value: Float = 0.0;
+      var total_value_24h_ago: Float = 0.0;
+      
+      for (position in positions.vals()) {
+        // Get current price
+        switch (priceData.get(position.tokenSymbol)) {
+          case (?priceBuffer) {
+            if (priceBuffer.size() > 0) {
+              let current_price = priceBuffer.get(priceBuffer.size() - 1).price;
+              let position_value = current_price * position.balance;
+              total_value += position_value;
+              
+              // Calculate 24h performance if we have enough price history
+              if (priceBuffer.size() > 24) {
+                let price_24h_ago = priceBuffer.get(priceBuffer.size() - 25).price; // Approximate 24h ago
+                let value_24h_ago = price_24h_ago * position.balance;
+                total_value_24h_ago += value_24h_ago;
+              } else {
+                total_value_24h_ago += position_value; // No change if insufficient data
+              };
+            };
+          };
+          case null {
+            Debug.print("⚠️ No price data available for token: " # position.tokenSymbol);
+          };
+        };
+      };
+      
+      let performance_24h = if (total_value_24h_ago > 0.0) {
+        ((total_value - total_value_24h_ago) / total_value_24h_ago) * 100.0
+      } else { 0.0 };
+      
+      // Simple risk calculation based on number of positions and chains
+      let risk_score = Float.min(Float.fromInt(positions.size()) * 10.0, 100.0);
+      
+      Debug.print("📊 Portfolio Analysis - User: " # Principal.toText(user) # ", Value: $" # Float.toText(total_value) # ", 24h: " # Float.toText(performance_24h) # "%");
+      
+      #ok({
+        total_value = total_value;
+        performance_24h = performance_24h;
+        risk_score = risk_score;
+      })
+    } catch (error) {
+      Debug.print("🚨 Portfolio Tracking Error: " # Error.message(error));
+      #err("Portfolio analysis failed: " # Error.message(error))
+    }
+  };
+  
+  // Get comprehensive cross-chain analytics using crossChainIndexer
+  public func getCrossChainAnalytics() : async Result.Result<{
+    total_chains_monitored: Nat;
+    cross_chain_volume_24h: Float;
+    indexer_status: Text;
+    chain_distribution: [(Text, Float)];
+  }, Text> {
+    try {
+      // Log cross-chain analytics request for monitoring
+      Debug.print("🌉 Cross-Chain Analytics Request - Indexer: " # Principal.toText(crossChainIndexer));
+      
+      var total_volume: Float = 0.0;
+      var chain_volumes: [(Text, Float)] = [];
+      
+      // Analyze cross-chain flows for volume calculation
+      for (flow in crossChainFlows.vals()) {
+        total_volume += flow.volume24h;
+        // Aggregate by chain
+        var found = false;
+        chain_volumes := Array.map<(Text, Float), (Text, Float)>(chain_volumes, func((chain, volume): (Text, Float)) : (Text, Float) {
+          if (chain == flow.fromChain or chain == flow.toChain) {
+            found := true;
+            (chain, volume + (flow.volume24h / 2.0)) // Split volume between chains
+          } else {
+            (chain, volume)
+          }
+        });
+        if (not found) {
+          chain_volumes := Array.append(chain_volumes, [(flow.fromChain, flow.volume24h / 2.0)]);
+          chain_volumes := Array.append(chain_volumes, [(flow.toChain, flow.volume24h / 2.0)]);
+        };
+      };
+      
+      let chains_monitored = ["ICP", "Ethereum", "Solana", "Arbitrum", "Base", "Polygon"].size();
+      let indexer_status = "Active - Processing " # Nat.toText(crossChainFlows.size()) # " flows";
+      
+      #ok({
+        total_chains_monitored = chains_monitored;
+        cross_chain_volume_24h = total_volume;
+        indexer_status = indexer_status;
+        chain_distribution = chain_volumes;
+      })
+    } catch (error) {
+      Debug.print("🚨 Cross-Chain Analytics Error: " # Error.message(error));
+      #err("Cross-chain analytics failed: " # Error.message(error))
+    }
+  };
+  
+  // Get user portfolio dashboard with comprehensive metrics
+  public query func getUserPortfolioDashboard(user: Principal) : async Result.Result<{
+    positions: [PortfolioPosition];
+    total_positions: Nat;
+    chains_active: [Text];
+    last_updated: Int;
+  }, Text> {
+    switch (userPortfolios.get(user)) {
+      case (?positions) {
+        let unique_chains = Array.foldLeft<PortfolioPosition, [Text]>(
+          positions, 
+          [], 
+          func(acc: [Text], pos: PortfolioPosition) : [Text] {
+            let chainExists = Array.find<Text>(acc, func(chain: Text) : Bool { chain == pos.chain });
+            switch (chainExists) {
+              case null { Array.append(acc, [pos.chain]) };
+              case (?_) { acc };
+            }
+          }
+        );
+        
+        #ok({
+          positions = positions;
+          total_positions = positions.size();
+          chains_active = unique_chains;
+          last_updated = Time.now();
+        })
+      };
+      case null {
+        #err("No portfolio found for user")
+      };
+    }
   };
   
   public type ArbitrageOpportunity = {
@@ -91,11 +237,11 @@ persistent actor AnalyticsCanister {
   // STATE VARIABLES
   // =========================================================================
   
-  private stable var priceHistory : [(Text, [TokenPrice])] = [];
-  private stable var arbitrageOpportunities : [ArbitrageOpportunity] = [];
-  private stable var marketTrends : [MarketTrend] = [];
-  private stable var crossChainFlows : [CrossChainFlow] = [];
-  private stable var tradingSignals : [TradingSignal] = [];
+  private var priceHistory : [(Text, [TokenPrice])] = [];
+  private var arbitrageOpportunities : [ArbitrageOpportunity] = [];
+  private var marketTrends : [MarketTrend] = [];
+  private var crossChainFlows : [CrossChainFlow] = [];
+  private var tradingSignals : [TradingSignal] = [];
   
   private transient var priceData = HashMap.HashMap<Text, Buffer.Buffer<TokenPrice>>(0, Text.equal, Text.hash);
   private transient var userPortfolios = HashMap.HashMap<Principal, [PortfolioPosition]>(0, Principal.equal, Principal.hash);
@@ -107,7 +253,16 @@ persistent actor AnalyticsCanister {
   // PRICE TRACKING & AGGREGATION
   // =========================================================================
   
-  public func updateTokenPrice(tokenSymbol: Text, price: Float, chain: Text, source: Text) : async Result.Result<(), Text> {
+  // Authorized price oracle callers: owner + known canisters (crosschain_indexer, zenswap)
+  private let _authorizedPriceOracle : Principal = Principal.fromText("u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae");
+  private let _crosschainIndexer : Principal = Principal.fromText("hsqwr-aiaaa-aaaan-qz5vq-cai");
+  private let _zenswapCanister : Principal = Principal.fromText("gy7ul-cyaaa-aaaan-qz5sq-cai");
+
+  public shared(msg) func updateTokenPrice(tokenSymbol: Text, price: Float, chain: Text, source: Text) : async Result.Result<(), Text> {
+    // Only authorized oracles can update prices
+    if (msg.caller != _authorizedPriceOracle and msg.caller != _crosschainIndexer and msg.caller != _zenswapCanister) {
+      return #err("Unauthorized: only authorized price oracles can update prices");
+    };
     let newPrice : TokenPrice = {
       symbol = tokenSymbol;
       price = price;
@@ -128,7 +283,7 @@ persistent actor AnalyticsCanister {
         if (buffer.size() > 1000) {
           let newBuffer = Buffer.Buffer<TokenPrice>(1000);
           let bufferSize = buffer.size();
-          let startIndex = if (bufferSize >= 1000) { bufferSize - 1000 } else { 0 };
+          let startIndex = if (bufferSize >= 1000) { Int.abs(bufferSize - 1000) } else { 0 };
           for (i in Iter.range(startIndex, bufferSize - 1)) {
             newBuffer.add(buffer.get(i));
           };
@@ -354,7 +509,7 @@ persistent actor AnalyticsCanister {
       if (buffer.size() >= 10) { // Need at least 10 data points
         let recentPrices = Buffer.Buffer<TokenPrice>(10);
         let bufferSize = buffer.size();
-        let startIndex = if (bufferSize >= 10) { bufferSize - 10 } else { 0 };
+        let startIndex = if (bufferSize >= 10) { Int.abs(bufferSize - 10) } else { 0 };
         
         for (i in Iter.range(startIndex, bufferSize - 1)) {
           recentPrices.add(buffer.get(i));

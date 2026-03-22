@@ -1,0 +1,113 @@
+type AtomicalInfo = record {
+  owner : text;
+  atom_type : text;
+  atomical_id : text;
+  mint_height : nat32;
+  container : opt text;
+  realm : opt text;
+};
+type BitcoinStandard = variant {
+  Stamp;
+  Rune;
+  Ordinal;
+  Brc20;
+  Brc20V2;
+  Alkane;
+  Atomical;
+};
+type Brc20Balance = record {
+  ticker : text;
+  available : nat;
+  address : text;
+  overall : nat;
+};
+type IndexError = variant {
+  TokenNotFound;
+  OwnerMismatch;
+  Unauthorized;
+  ParseError : text;
+  RateLimited;
+  BitcoinRpcError : text;
+  InternalError : text;
+};
+type OrbitalMeta = record {
+  token_id : nat64;
+  owner : text;
+  call_count : nat64;
+  contract_id : text;
+  state_hash : text;
+  wasm_hash : text;
+};
+type OwnershipProof = record {
+  token_id : text;
+  utxo_txid : text;
+  utxo_vout : nat32;
+  proof_hash : text;
+  owner_address : text;
+  standard : BitcoinStandard;
+  confirmed_at : nat64;
+};
+type RuneBalance = record {
+  decimals : nat8;
+  address : text;
+  amount : nat;
+  rune_id : text;
+};
+type StampInfo = record {
+  owner : text;
+  content_hash : text;
+  content_type : text;
+  stamp_id : text;
+  supply : nat64;
+};
+service : (text, text, text) -> {
+  get_admin : () -> (text) query;
+  get_alkanes_orbital : (text, nat64, text) -> (
+      variant { Ok : OrbitalMeta; Err : IndexError },
+    );
+  get_atomical : (text, text) -> (
+      variant { Ok : AtomicalInfo; Err : IndexError },
+    );
+  get_brc20_balance : (text, text) -> (
+      variant { Ok : Brc20Balance; Err : IndexError },
+    ) query;
+  get_cache_size : () -> (nat64) query;
+  get_cache_ttl : () -> (nat64) query;
+  get_marketplace : () -> (text) query;
+  get_network : () -> (text) query;
+  get_ordinals_proof : (text, text) -> (
+      variant { Ok : OwnershipProof; Err : IndexError },
+    );
+  get_rune_balance : (text, text) -> (
+      variant { Ok : RuneBalance; Err : IndexError },
+    ) query;
+  get_schnorr_public_key : (vec blob) -> (
+      variant { Ok : blob; Err : IndexError },
+    );
+  get_stamp : (text, text) -> (variant { Ok : StampInfo; Err : IndexError });
+  purge_cache : () -> (variant { Ok : nat64; Err : IndexError });
+  set_cache_ttl : (nat64) -> (variant { Ok; Err : IndexError });
+  set_marketplace : (text) -> (variant { Ok; Err : IndexError });
+  set_network : (text) -> (variant { Ok; Err : IndexError });
+  sign_bitcoin_transaction : (blob, vec blob) -> (
+      variant { Ok : blob; Err : IndexError },
+    );
+  update_brc20_balance : (text, text, text, text) -> (
+      variant { Ok; Err : IndexError },
+    );
+  update_rune_balance : (text, text, text) -> (
+      variant { Ok; Err : IndexError },
+    );
+  verify_alkane_ownership : (text, text) -> (
+      variant { Ok : bool; Err : IndexError },
+    );
+  verify_brc20_ownership : (text, text, nat) -> (
+      variant { Ok : bool; Err : IndexError },
+    );
+  verify_ordinals_ownership : (text, text) -> (
+      variant { Ok : OwnershipProof; Err : IndexError },
+    );
+  verify_rune_ownership : (text, text, nat) -> (
+      variant { Ok : bool; Err : IndexError },
+    );
+}

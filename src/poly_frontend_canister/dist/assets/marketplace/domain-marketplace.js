@@ -35,19 +35,16 @@ class DomainMarketplace {
       // Initialize ZenSwap for NEXUS-optimized payments
       if (window.zenSwap) {
         this.zenSwapIntegration = window.zenSwap;
-        console.log('✅ ZenSwap NEXUS integration active - 85% gas savings enabled!');
       }
 
       // Initialize Voice AI system (18 agents)
       if (window.voiceAI) {
         this.voiceAI = window.voiceAI;
-        console.log('✅ Voice AI system active - 18 agents ready!');
       }
 
       // Initialize Analytics dashboard
       if (window.domainAnalytics) {
         this.analytics = window.domainAnalytics;
-        console.log('✅ Advanced analytics active - full tracking enabled!');
       }
     } catch (error) {
       console.warn('⚠️ Some revolutionary features not yet available:', error);
@@ -837,14 +834,12 @@ class DomainMarketplace {
 
   // 🛒 ADD TO CART
   addToCart(domainId) {
-    console.log('Adding to cart:', domainId);
     // Implementation for cart functionality
     alert(`Added ${domainId} to cart! 🛒`);
   }
 
   // 🎯 EXPLORE CATEGORY
   exploreCategory(categoryName) {
-    console.log('Exploring category:', categoryName);
     const searchInput = document.getElementById('domainSearchInput');
     const tldFilter = document.getElementById('tldFilter');
     
@@ -866,7 +861,6 @@ class DomainMarketplace {
   // 📝 HANDLE SEARCH INPUT
   handleSearchInput(value) {
     // Real-time search suggestions could go here
-    console.log('Search input:', value);
   }
 
   // 🌍 UNIVERSAL DOMAIN CONFIGURATION LOADER
@@ -955,8 +949,6 @@ class DomainMarketplace {
         ...this.domainConfig.emergingTLDs || []
       ];
 
-      console.log('🌍 ✅ Universal domain config loaded:', this.domainConfig.supportedTLDs.length, 'TLD types supported');
-      console.log('🎤 ✅ Voice commands enabled for', this.domainConfig.voiceCommands.supportedLanguages.length, 'languages');
     } catch (error) {
       console.error('❌ Failed to load universal domain config:', error);
       // Minimal fallback
@@ -979,7 +971,6 @@ class DomainMarketplace {
       if (window.actors && window.actors.polyart) {
         const allDomainNFTs = await window.actors.polyart.getAllDomainNFTs();
         ownedDomains = new Set(allDomainNFTs.map(([tokenId, nft]) => nft.domain));
-        console.log('📊 Loaded', ownedDomains.size, 'owned domains from backend');
       }
     } catch (error) {
       console.warn('Failed to load owned domains from backend:', error);
@@ -1029,7 +1020,6 @@ class DomainMarketplace {
       });
     });
 
-    console.log('🌐 Generated', domains.length, 'available domain listings from', this.domainConfig.supportedTLDs.length, 'TLDs');
     return domains;
   }
 
@@ -1290,7 +1280,6 @@ class DomainMarketplace {
   // 💰 ZenSwap Payment Processing Integration
   async processZenSwapPayment(domain) {
     try {
-      console.log(`🔄 Processing payment via ZenSwap for ${domain.domain}: $${domain.price}`);
       
       // Use existing IC agent from global app.js
       if (!window.actors || !window.actors.polyart) {
@@ -1361,7 +1350,6 @@ class DomainMarketplace {
         throw new Error(swapResult.err || swapResult.error || 'ZenSwap payment failed');
       }
       
-      console.log('💰 Real payment processed via ZenSwap:', paymentResult);
       return paymentResult;
       
     } catch (error) {
@@ -1438,7 +1426,6 @@ class DomainMarketplace {
         imageUrl: domain.image
       };
       
-      console.log('🔄 Minting domain NFT:', mintRequest);
       
       // 🚀 LIVE CANISTER CALL - Real PolyArt integration
       if (!window.actors || !window.actors.polyart) {

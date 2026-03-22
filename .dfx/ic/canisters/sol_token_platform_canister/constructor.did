@@ -1,0 +1,407 @@
+type TransformArgs = 
+ record {
+   context: blob;
+   response: HttpResponse;
+ };
+type Trade = 
+ record {
+   buyer: principal;
+   icpPaid: nat;
+   id: nat;
+   listingId: nat;
+   platformFee: nat;
+   timestamp: int;
+   tokenAmount: nat;
+ };
+type TokenRecord = 
+ record {
+   createdAt: int;
+   creatorPrincipal: principal;
+   icpCanisterId: opt principal;
+   id: nat;
+   meta: TokenMeta;
+   paymentAmountRaw: nat;
+   paymentToken: PaymentToken;
+   solMintAddress: text;
+   tier: Tier;
+   zenswapListed: bool;
+ };
+type TokenMeta = 
+ record {
+   decimals: nat8;
+   description: text;
+   discordLink: text;
+   logoUrl: text;
+   name: text;
+   symbol: text;
+   telegramLink: text;
+   totalSupply: nat;
+   twitterHandle: text;
+   websiteUrl: text;
+ };
+type Tier = 
+ variant {
+   Premium;
+   Standard;
+   Starter;
+ };
+type TicketStatus = 
+ variant {
+   InProgress;
+   Open;
+   Resolved;
+ };
+type SupportTicket = 
+ record {
+   adminNotes: text;
+   caller: principal;
+   createdAt: int;
+   id: nat;
+   message: text;
+   status: TicketStatus;
+   subject: text;
+   tokenId: opt nat;
+ };
+type Result_4 = 
+ variant {
+   err: text;
+   ok: principal;
+ };
+type Result_3 = 
+ variant {
+   err: text;
+   ok: text;
+ };
+type Result_2 = 
+ variant {
+   err: text;
+   ok: nat64;
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok: nat;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok;
+ };
+type PaymentToken = 
+ variant {
+   ICP;
+   NEXUS_AI;
+   NEXUS_STABLE;
+   POLY;
+   SYNAPSES;
+   ckBTC;
+   ckETH;
+   ckSOL;
+   ckUSDC;
+ };
+type Listing = 
+ record {
+   active: bool;
+   id: nat;
+   listedAt: int;
+   pricePerUnitE8s: nat;
+   seller: principal;
+   tokenId: nat;
+   tokenLedger: principal;
+   tokensDeposited: nat;
+   tokensRemaining: nat;
+   totalIcpRaised: nat;
+   tradeCount: nat;
+ };
+type ListResult = 
+ variant {
+   err: text;
+   ok: Listing;
+ };
+type HttpResponse = 
+ record {
+   body: blob;
+   headers: vec HttpHeader;
+   status: nat;
+ };
+type HttpHeader = 
+ record {
+   name: text;
+   value: text;
+ };
+type FeeQuote = 
+ record {
+   amount: nat;
+   paymentToken: PaymentToken;
+   usdCents: nat;
+   validForSecs: nat;
+ };
+type DelistResult = 
+ variant {
+   err: text;
+   ok: nat;
+ };
+type CreatorSettings = 
+ record {
+   buyFeeBps: nat;
+   feeRecipient: principal;
+   locked: bool;
+   sellFeeBps: nat;
+   transferFeeBps: nat;
+ };
+type CreateResult = 
+ variant {
+   err: text;
+   ok: TokenRecord;
+ };
+type BuyResult = 
+ variant {
+   err: text;
+   ok: Trade;
+ };
+service : {
+  /// Request Zenswap listing for an existing token (paid add-on).
+  addZenswapListing: (tokenId: nat, paymentToken: PaymentToken) -> (Result);
+  /// Owner-only: create a token on behalf of any principal, fee-free.
+  /// Useful for platform genesis tokens, giveaways, and testing.
+  /// All Solana mint + ICP ledger logic runs identically to createToken.
+  adminCreateToken: (recipient: principal, meta: TokenMeta, tier: Tier,
+   mintAuthority: opt text) -> (CreateResult);
+  /// Set on-chain Metaplex token metadata (name, symbol, URI) for an SPL mint
+  /// so wallets like Phantom display GROK ICP instead of "Unknown Token".
+  /// 
+  /// Pre-compute the metadata PDA off-chain:
+  ///   seeds = ["metadata", META_PROGRAM, mint]
+  ///   program = META_PROGRAM = metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s
+  /// 
+  /// Example for GROKICP:
+  ///   mintAddrB58    = "6AyXRBdZkiByfDpnD48kLyUyonKmLRXLjNvbYtG9Ffpm"
+  ///   metadataPDAB58 = "A2AYFFf1AKDSQAwwLm49f9Qt8pCcTKtReQpNrjyjrj2U"
+  ///   name           = "GROK ICP"
+  ///   symbol         = "GROK"
+  ///   uri            = ""  (or a JSON metadata URL for logo/description)
+  adminCreateTokenMetadata: (mintAddrB58: text, metadataPDAB58: text, name:
+   text, symbol: text, uri: text) -> (Result_3);
+  /// Owner-only: deposit cycles into an existing (empty) canister, then
+  /// install the SPL template WASM and initialise it as the ICRC-1 ledger
+  /// for the given token.  Use this to salvage a half-created canister after
+  /// adminRetryLedger fails at install_code due to insufficient cycles.
+  adminFinalizeLedger: (tokenId: nat, existingCanisterId: principal) ->
+   (Result_4);
+  /// Register an already-existing token (Solana mint + optional ICP ledger) without
+  /// creating anything new. Used to restore records lost after a replace-upgrade.
+  adminImportToken: (recipient: principal, meta: TokenMeta, tier: Tier,
+   solMintAddress: text, icpCanisterId: opt principal, paymentToken:
+   PaymentToken, paymentAmountRaw: nat) -> (CreateResult);
+  /// Call init() on an existing ledger canister owned by the platform.
+  /// Used to initialize a ledger whose init call previously failed.
+  adminInitLedger: (canisterId: principal, name: text, symbol: text,
+   decimalsArg: nat8, mintAddressArg: text, logoUrlArg: text) -> (Result);
+  /// Owner-only: list all support tickets.
+  adminListTickets: () -> (vec SupportTicket) query;
+  /// Admin: create a marketplace listing for a user without charging the listing fee.
+  /// Use this to recover from a failed listing where the fee was already collected but
+  /// the token pull failed (e.g. after a bug fix). The user's ICRC-2 token approval
+  /// must still be valid. Tokens are pulled from `seller`; listing is credited to them.
+  adminListToken: (tokenId: nat, seller: principal, tokensToDeposit: 
+   nat, pricePerUnitE8s: nat) -> (ListResult);
+  /// Mint tokens on an existing ledger canister owned by the platform.
+  /// Used to set initial supply after adminInitLedger.
+  adminMintTokens: (canisterId: principal, to: principal, amount: nat) ->
+   (Result);
+  /// Owner-only diagnostic: try to create+install+init an ICP ledger for a
+  /// specific token ID that currently has icpCanisterId = null.
+  /// Returns a descriptive error string so you can diagnose failures.
+  adminRetryLedger: (tokenId: nat) -> (Result_4);
+  /// Admin: peg a listing price to a fixed USD target — auto-updates with ICP oracle.
+  /// nanodollarsPerDisplayToken: target price in nanodollars (10^-9 USD) per display token.
+  ///   $0.000001  = 1_000 nanodollars
+  ///   $0.00001   = 10_000 nanodollars
+  ///   $0.0001    = 100_000 nanodollars
+  ///   $0.001     = 1_000_000 nanodollars
+  /// Pass 0 to remove the peg (price becomes static again).
+  /// Takes effect immediately using cached XDR rate, then auto-updates every ~5 min.
+  adminSetListingUsdPeg: (listingId: nat, nanodollarsPerDisplayToken: 
+   nat) -> (Result);
+  /// Mint SPL tokens on Solana directly to an Associated Token Account.
+  /// Creates the ATA if it doesn't exist (idempotent), then calls mintTo.
+  /// amount = raw SPL units (display × 10^decimals).
+  adminSolMintTo: (mintAddrB58: text, walletB58: text, ataB58: text, amount:
+   nat64) -> (Result_3);
+  /// Debug variant — returns the raw Solana RPC JSON response so we can
+  /// see the actual error if the transaction is rejected.
+  adminSolMintToVerbose: (mintAddrB58: text, walletB58: text, ataB58: 
+   text, amount: nat64) -> (Result_3);
+  /// Admin: update the price of an existing active listing without requiring a delist/re-list.
+  /// newPricePerUnitE8s = ICP e8s charged to buyer per 1 display token.
+  /// 
+  /// Price guide (approximate, adjust as ICP/USD fluctuates):
+  ///   $0.000001 / token  →  pricePerUnitE8s =  10   (at $10 / ICP)
+  ///   $0.00001  / token  →  pricePerUnitE8s = 100
+  ///   $0.0001   / token  →  pricePerUnitE8s = 1_000
+  ///   $0.001    / token  →  pricePerUnitE8s = 10_000
+  /// 
+  /// For GROKICP $GROK at $0.000001 launch price: pass newPricePerUnitE8s = 10
+  adminUpdateListingPrice: (listingId: nat, newPricePerUnitE8s: nat) ->
+   (Result);
+  /// Owner-only: update a support ticket's status and add admin notes.
+  adminUpdateTicket: (ticketId: nat, status: TicketStatus, adminNotes:
+   text) -> (Result);
+  /// Update the metadata of an existing token in the registry.
+  adminUpdateTokenMeta: (tokenId: nat, meta: TokenMeta) -> (Result);
+  /// Emergency: withdraw platform token balance to owner.
+  adminWithdraw: (ledgerPrincipalArg: principal, to: principal, amount:
+   nat) -> (Result_1);
+  blockHashTransform: (raw: TransformArgs) -> (HttpResponse) query;
+  /// Bridge ICP-side tokens to Solana: burns tokens from the caller's ICP
+  /// ledger account and mints the equivalent SPL amount to their Solana wallet.
+  /// 
+  /// Prerequisites:
+  ///   - Call icrc2_approve on the token's ICRC-1 ledger for `amount` (platform as spender)
+  ///   - Provide the Solana wallet address and its pre-computed ATA for the mint
+  /// 
+  /// The ICP tokens are held in the platform account as backing reserve.
+  /// To bridge back (Solana → ICP), deposit SPL to the platform's Solana
+  /// treasury and the crosschain indexer will mint ICP tokens to your account.
+  bridgeToSolana: (tokenId: nat, amount: nat, phantomWallet: text,
+   ataAddress: text) -> (Result_3);
+  /// Buy tokens from an active listing.
+  /// 
+  /// Prerequisite: caller has approved the platform to spend ICP via ICRC-2:
+  ///   icrc2_approve({ spender = platform, amount = tokenAmount * pricePerUnitE8s + icpFee })
+  /// 
+  /// Fee split: 1% to platform treasury, 99% (minus ledger fee) to seller.
+  buyTokens: (listingId: nat, tokenAmount: nat) -> (BuyResult);
+  /// Create token record, pull ICRC-2 payment, mint the SPL token on Solana,
+  /// and deploy the ICP ICRC-1 ledger canister.
+  /// 
+  /// Prerequisites:
+  ///   - Caller has called `approve(sol_token_platform_canister, feeAmount)` on the
+  ///     selected token's ledger (ICRC-2 approve).
+  ///   - For Standard/Premium: splTemplateWasm must have been uploaded by admin.
+  /// 
+  /// The Solana SPL mint is created on-chain automatically by the platform
+  /// using ICP threshold Ed25519 signatures — no need for the user to create
+  /// the SPL token themselves.
+  /// 
+  /// mintAuthority (optional): the user's Solana wallet address (base58).
+  ///   If provided, that wallet will be set as the SPL mint authority so the
+  ///   user can call MintTo directly from their Solana wallet.  If omitted,
+  ///   the platform treasury key is the mint authority.
+  createToken: (meta: TokenMeta, tier: Tier, paymentToken: PaymentToken,
+   mintAuthority: opt text, metadataPdaB58: opt text) -> (CreateResult);
+  /// Cancel a listing and return unsold tokens to the seller.
+  /// Callable by the seller or the platform owner.
+  delistToken: (listingId: nat) -> (DelistResult);
+  /// Paginated active listings, newest first.
+  getActiveListings: (offset: nat, limit: nat) -> (vec Listing) query;
+  getAllTokens: (offset: nat, limit: nat) -> (vec TokenRecord) query;
+  /// All tokens a buyer has purchased.
+  getBuyHistory: (buyer: principal, offset: nat, limit: nat) ->
+   (vec Trade) query;
+  /// Get cycle balance of any deployed ICRC-1 canister
+  getCanisterCycles: (canisterId: principal) -> (Result_1);
+  /// Get creator settings for a token (null if none set — defaults apply).
+  getCreatorSettings: (tokenId: nat) -> (opt CreatorSettings) query;
+  /// Single listing lookup.
+  getListing: (id: nat) -> (opt Listing) query;
+  /// Preview the listing fee (ICP e8s) before approving.
+  getListingFeeQuote: (tokensToDeposit: nat, pricePerUnitE8s: nat,
+   tokenDecimals: nat8) -> (nat) query;
+  /// Query the USD peg for a listing (null = not pegged, price is static).
+  getListingUsdPeg: (listingId: nat) -> (opt nat) query;
+  /// All listings for a specific token (includes delisted / sold-out history).
+  getListingsByToken: (tokenId: nat) -> (vec Listing) query;
+  /// Aggregate platform stats including marketplace volume.
+  getMarketplaceStats: () ->
+   (record {
+      activeListings: nat;
+      totalIcpVolume: nat;
+      totalListings: nat;
+      totalTrades: nat;
+    }) query;
+  /// Get your own support tickets.
+  getMyTickets: () -> (vec SupportTicket) query;
+  /// Return the platform's treasury Solana address (base58).
+  /// Fund this address with SOL so the platform can pay rent for new mint
+  /// accounts (~0.00145 SOL per token creation).
+  getPlatformSolanaAddress: () -> (Result_3);
+  getStats: () ->
+   (record {
+      cyclesBalance: nat;
+      premiumCount: nat;
+      splTemplateSet: bool;
+      standardCount: nat;
+      starterCount: nat;
+      totalListings: nat;
+      totalTokens: nat;
+    }) query;
+  getToken: (id: nat) -> (opt TokenRecord) query;
+  /// Trade history for a listing.
+  getTradeHistory: (listingId: nat, offset: nat, limit: nat) ->
+   (vec Trade) query;
+  /// Top listings sorted by total ICP raised (trending).
+  getTrendingListings: (limit: nat) -> (vec Listing) query;
+  getUserTokens: ("principal": principal) -> (vec TokenRecord) query;
+  httpTransform: (raw: TransformArgs) -> (HttpResponse) query;
+  /// List existing ICP-side tokens for sale on the platform marketplace.
+  /// 
+  /// Prerequisites (caller must do both ICRC-2 approves BEFORE calling this):
+  ///  1. On the ICP ledger:
+  ///       icrc2_approve({ spender = platform, amount = listingFee + icpLedgerFee })
+  ///  2. On the TOKEN's ICRC-1 ledger:
+  ///       icrc2_approve({ spender = platform, amount = tokensToDeposit + tokenLedgerFee })
+  /// 
+  /// Use `getListingFeeQuote` to preview the listing fee before approving.
+  /// 
+  /// Only Standard / Premium tokens (those with an icpCanisterId) can be listed.
+  listTokenForSale: (tokenId: nat, tokensToDeposit: nat, pricePerUnitE8s:
+   nat) -> (ListResult);
+  passthruTransform: (raw: TransformArgs) -> (HttpResponse) query;
+  /// Preview the Solana mint address that WILL be created for a given
+  /// user principal and token sequence index (= their current token count).
+  /// The frontend can call this before the user submits payment so they
+  /// can see the mint address ahead of time.
+  previewMintAddress: (userPrincipal: principal, tokenIdx: nat) -> (Result_3);
+  /// Get all quotes for a tier (all payment tokens at once, for the wizard UI).
+  quoteAllTokens: (tier: Tier) -> (vec FeeQuote) query;
+  /// Get the exact fee amount for a given tier and payment token.
+  quoteFee: (tier: Tier, token: PaymentToken) -> (FeeQuote) query;
+  /// Refresh the cached Solana blockhash.
+  /// Called by the 20-second recurring timer AND can be called manually.
+  /// Returns the base58-encoded blockhash on success.
+  /// Uses the blockHashTransform so all replicas produce identical output,
+  /// but this ONLY works reliably when the finalized blockhash is stable
+  /// (i.e. called outside of the ~400ms window where it flips).
+  refreshSolanaBlockhash: () -> (Result_3);
+  /// Refresh ICP/XDR cache from CMC (call periodically to keep fee quotes accurate).
+  /// Also auto-recalculates pricePerUnitE8s for all USD-pegged listings.
+  refreshXdrRate: () -> (Result_2);
+  sendTxTransform: (raw: TransformArgs) -> (HttpResponse) query;
+  /// Owner-only: directly set the cached Solana blockhash fetched externally.
+  /// Use this instead of refreshSolanaBlockhash() to avoid HTTP-outcall
+  /// consensus issues (different replicas see different slots).
+  /// Fetch with:
+  ///   curl -s -X POST https://api.mainnet-beta.solana.com \
+  ///     -H "Content-Type: application/json" \
+  ///     -d '{"jsonrpc":"2.0","id":1,"method":"getLatestBlockhash","params":[{"commitment":"finalized"}]}'
+  setManualBlockhash: (blockhash: text) -> (Result);
+  /// Update price table: list of (tokenKey, unitsPerDollar) pairs.
+  /// tokenKey values: "ICP","ckUSDC","ckSOL","ckBTC","ckETH","NEXUS_AI","NEXUS_STABLE","POLY","SYNAPSES"
+  setPrices: (prices: vec record {
+                            text;
+                            nat;
+                          }) -> (Result);
+  /// Upload the SPL token ledger template WASM (required before Standard/Premium creation).
+  setSplTemplateWasm: (wasm: blob) -> (Result);
+  /// Submit a support ticket. Anonymous callers are rejected.
+  submitSupportTicket: (subject: text, message: text, tokenId: opt nat) ->
+   (Result_1);
+  /// Top up an ICP canister's cycle balance using ICP.
+  /// User must have approved this canister via ICRC-2 on the ICP ledger first.
+  /// Amount is in ICP e8s. 5% fee to treasury; 95% converted to cycles via CMC.
+  topUpCanister: (targetCanister: principal, icpE8s: nat) -> (Result_1);
+  /// Token creator: update per-token marketplace fee settings.
+  /// Locked settings can only be unlocked by the platform owner.
+  updateTokenSettings: (tokenId: nat, settings: CreatorSettings) -> (Result);
+}

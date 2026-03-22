@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1a1a2e"/>
+      <stop offset="100%" stop-color="#0d0d1a"/>
+    </radialGradient>
+    <style>
+      .float { animation: float 3s ease-in-out infinite; transform-origin: 100px 100px; }
+      .blink { animation: blink 4s step-end infinite; }
+      .pulse { animation: pulse 2s ease-in-out infinite; transform-origin: 100px 100px; }
+      .spin  { animation: spin 6s linear infinite; transform-origin: 100px 100px; }
+      .laser { animation: laser 1.5s ease-in-out infinite alternate; }
+      .shake { animation: shake 0.5s ease-in-out infinite alternate; }
+      @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+      @keyframes blink { 0%,95%,100% { opacity:1; } 96%,99% { opacity:0; } }
+      @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+      @keyframes spin  { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes laser { 0% { opacity:0.6; filter:blur(1px); } 100% { opacity:1; filter:blur(0); } }
+      @keyframes shake { 0% { transform: rotate(-1deg); } 100% { transform: rotate(1deg); } }
+    </style>
+  </defs>
+  <!-- background -->
+  <rect width="200" height="200" rx="20" fill="url(#bg)"/>
+  
+  <g class="float">
+    <!-- dark tshirt -->
+    <rect x="58" y="128" width="84" height="65" rx="8" fill="#1c1c1c"/>
+    <!-- Tesla T on shirt -->
+    <text x="100" y="162" text-anchor="middle" font-size="22" fill="#e31937" font-weight="bold" class="pulse">𝕏</text>
+    <!-- neck -->
+    <rect x="88" y="113" width="24" height="18" rx="4" fill="#f0d5b4"/>
+    <!-- head -->
+    <ellipse cx="100" cy="91" rx="36" ry="38" fill="#f0d5b4"/>
+    <!-- short dark hair -->
+    <ellipse cx="100" cy="60" rx="33" ry="16" fill="#1a1a1a"/>
+    <!-- smirk -->
+    <path d="M86 113 Q100 122 114 113 Q108 120 100 118 Q92 120 86 113Z" fill="#c08040"/>
+    <!-- eyes (mischievous) -->
+    <ellipse cx="85" cy="89" rx="8" ry="7" fill="white" class="blink"/>
+    <ellipse cx="115" cy="89" rx="8" ry="7" fill="white" class="blink"/>
+    <circle cx="86" cy="90" r="4.5" fill="#2a1a0a"/>
+    <circle cx="116" cy="90" r="4.5" fill="#2a1a0a"/>
+    <!-- rocket ship floating nearby -->
+    <g class="pulse" transform="translate(148,25)">
+      <ellipse cx="12" cy="18" rx="8" ry="16" fill="#888"/>
+      <polygon points="4,26 12,2 20,26" fill="#aaa"/>
+      <rect x="6" y="30" width="12" height="6" rx="2" fill="#f7931a"/>
+      <ellipse cx="12" cy="18" rx="4" ry="5" fill="#4fc3f7"/>
+    </g>
+    <!-- Doge coin -->
+    <circle cx="40" cy="40" r="18" fill="#c6a827" class="spin"/>
+    <text x="40" y="46" text-anchor="middle" font-size="14" font-weight="bold" fill="white">Ð</text>
+    <text x="100" y="192" text-anchor="middle" font-size="11" fill="#aaa" font-family="sans-serif" font-weight="bold">ELON</text>
+  </g>
+
+</svg>

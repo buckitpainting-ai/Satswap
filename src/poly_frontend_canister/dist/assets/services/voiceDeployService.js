@@ -12,7 +12,6 @@
     
     async processVoiceDeploymentCommand(transcript, language = 'en-US') {
       try {
-        console.log('🎙️ Processing voice command:', transcript);
         
         // Ensure AI canister is connected
         if (!global.actors || !global.actors.ai_canister) {
@@ -32,7 +31,6 @@
           global.state.principal : 
           `crosschain-${global.state.principal}`;
         
-        console.log(`🎙️ Voice deployment for user: ${userId} (${isICWallet ? 'IC Wallet' : 'Cross-Chain Wallet'})`);
         
         // Convert transcript to audio data format expected by canister
         const audioData = btoa(transcript); // Base64 encode
@@ -46,7 +44,6 @@
         );
         
         if (deploymentPlan.ok) {
-          console.log('✅ AI Voice processing successful:', deploymentPlan.ok);
           return {
             success: true,
             plan: deploymentPlan.ok,
@@ -67,12 +64,128 @@
     },
     
     // ========================================================================
+    // 🌐 WEBSITE BUILDER INTEGRATION
+    // ========================================================================
+    
+    async createWebsiteFromVoice(transcript, templateId = 'modern', language = 'en-US') {
+      try {
+        
+        // Ensure both AI and website builder canisters are connected
+        if (!global.actors?.ai_canister) {
+          throw new Error('AI canister not connected. Please connect wallet first.');
+        }
+        
+        if (!global.actors?.website_builder_canister) {
+          // Try to initialize website builder connection
+          await this.initializeWebsiteBuilderConnection();
+        }
+        
+        // Process domain from voice using AI canister
+        const domainProcessingRequest = {
+          input: transcript,
+          useAI: true,
+          language: language
+        };
+        
+        // Call website builder's hybrid function
+        const result = await global.actors.website_builder_canister.createWebsiteWithSmartDomain(
+          templateId,
+          domainProcessingRequest
+        );
+        
+        if (result.ok) {
+          return {
+            success: true,
+            websiteId: result.ok.websiteId,
+            domainResult: result.ok.domainResult,
+            message: `Website created successfully with domain: ${result.ok.domainResult.domain}.${result.ok.domainResult.tld}`
+          };
+        } else {
+          throw new Error(result.err);
+        }
+        
+      } catch (error) {
+        console.error('❌ Website creation from voice failed:', error);
+        return {
+          success: false,
+          error: error.message,
+          transcript: transcript
+        };
+      }
+    },
+    
+    async initializeWebsiteBuilderConnection() {
+      try {
+        if (typeof Actor === 'undefined') {
+          throw new Error('IC Agent not available');
+        }
+        
+        const agent = new HttpAgent({ 
+          host: window.POLY_CONFIG?.isDevelopment() ? 'http://localhost:4943' : 'https://ic0.app'
+        });
+        
+        if (window.POLY_CONFIG?.isDevelopment()) {
+          await agent.fetchRootKey();
+        }
+        
+        // Create website builder actor (assuming idlFactory is available globally)
+        if (typeof websiteBuilderIdlFactory !== 'undefined') {
+          global.actors.website_builder_canister = Actor.createActor(websiteBuilderIdlFactory, {
+            agent,
+            canisterId: window.POLY_CONFIG?.CANISTER_IDS?.WEBSITE_BUILDER || 'quypj-maaaa-aaaan-qz6ia-cai'
+          });
+          
+        }
+        
+      } catch (error) {
+        console.error('❌ Failed to initialize website builder connection:', error);
+        throw error;
+      }
+    },
+    
+    // Combined voice processing with immediate website creation
+    async processAndDeployWebsite(transcript, templateId = 'modern', language = 'en-US') {
+      try {
+        
+        // First process the voice command through AI canister
+        const voiceResult = await this.processVoiceDeploymentCommand(transcript, language);
+        
+        if (!voiceResult.success) {
+          throw new Error(`Voice processing failed: ${voiceResult.error}`);
+        }
+        
+        // Then create website using hybrid functionality
+        const websiteResult = await this.createWebsiteFromVoice(transcript, templateId, language);
+        
+        if (!websiteResult.success) {
+          throw new Error(`Website creation failed: ${websiteResult.error}`);
+        }
+        
+        return {
+          success: true,
+          voicePlan: voiceResult.plan,
+          websiteId: websiteResult.websiteId,
+          domainResult: websiteResult.domainResult,
+          message: `Website deployed successfully: ${websiteResult.message}`,
+          transcript: transcript
+        };
+        
+      } catch (error) {
+        console.error('❌ Combined voice deployment failed:', error);
+        return {
+          success: false,
+          error: error.message,
+          transcript: transcript
+        };
+      }
+    },
+    
+    // ========================================================================
     // 🚀 DEPLOYMENT EXECUTION
     // ========================================================================
     
     async executeVoiceDeployment(planId, paymentMethod, userPrincipal) {
       try {
-        console.log('🚀 Executing voice deployment:', { planId, paymentMethod });
         
         if (!global.actors?.ai_canister) {
           throw new Error('AI canister not connected');
@@ -118,7 +231,6 @@
     
     async processVoicePayment(service, paymentMethod, usdAmount) {
       try {
-        console.log('💰 Processing voice deploy payment:', { service, paymentMethod, usdAmount });
         
         // Ensure wallet is connected
         if (!global.actors || !global.state?.principal) {
@@ -244,7 +356,6 @@
     },
     
     async activateVoiceService(service, transactionId) {
-      console.log('✅ Activating voice service:', service, 'with transaction:', transactionId);
       
       // Store activation in localStorage
       const activation = {
@@ -366,6 +477,5 @@
   // ============================================================================
 
   global.VoiceDeployService = VoiceDeployService;
-  console.log('✅ Voice Deploy Service loaded');
 
 })(window);

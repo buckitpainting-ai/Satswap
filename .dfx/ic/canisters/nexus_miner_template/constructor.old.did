@@ -1,0 +1,77 @@
+type WalletTransaction = 
+ record {
+   amount: nat;
+   counterparty: principal;
+   direction: variant {
+                Deposit;
+                Withdrawal;
+              };
+   memo: opt text;
+   timestamp: int;
+   tokenLedger: principal;
+   txId: opt nat;
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok: nat;
+ };
+type MinerStatus = 
+ variant {
+   Active;
+   LowCycles;
+   Paused;
+   Suspended;
+ };
+type MinerStats = 
+ record {
+   canisterId: principal;
+   createdAt: int;
+   cycleBalance: nat;
+   icpBalance: nat;
+   lastActivityAt: int;
+   nexusBalance: nat;
+   owner: principal;
+   status: MinerStatus;
+   totalChallenges: nat;
+   totalRewards: nat;
+   totalSolved: nat;
+ };
+type ChallengeRecord = 
+ record {
+   challengeId: text;
+   difficulty: nat;
+   nonce: opt nat;
+   receivedAt: int;
+   reward: nat;
+   solutionHash: opt text;
+   solved: bool;
+   solvedAt: opt int;
+ };
+service : {
+  acceptCycles: () -> (nat);
+  getCanisterId: () -> (principal);
+  getChallengeHistory: (limit: nat) -> (vec ChallengeRecord) query;
+  getCycleBalance: () -> (nat) query;
+  getICPBalance: () -> (nat);
+  getNexusBalance: () -> (nat);
+  getOwner: () -> (principal) query;
+  getStats: () -> (MinerStats);
+  getStatus: () -> (MinerStatus) query;
+  getWalletHistory: (limit: nat) -> (vec WalletTransaction) query;
+  init: (_owner: principal, _controller: principal) -> (Result_1);
+  isHealthy: () -> (bool) query;
+  pause: () -> (Result_1);
+  receiveChallenge: (challengeId: text, difficulty: nat) -> (Result_1);
+  recordSolution: (challengeId: text, solutionHash: text, nonce: nat, reward:
+   nat) -> (Result_1);
+  resume: () -> (Result_1);
+  transferOwnership: (newOwner: principal) -> (Result_1);
+  withdrawICP: (to: principal, amount: nat) -> (Result);
+  withdrawNexus: (to: principal, amount: nat) -> (Result);
+}

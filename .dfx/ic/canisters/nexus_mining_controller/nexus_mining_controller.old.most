@@ -1,0 +1,162 @@
+// Version: 1.0.0
+type Account__734839968 = {owner : Principal; subaccount : ?Blob};
+type BlockReward__210165230 =
+  {
+    blockHeight : Nat;
+    difficulty : Nat;
+    minerCanister : Principal;
+    minerPrincipal : Principal;
+    reward : Nat;
+    timestamp : Int
+  };
+type CanisterId__438932235 = {canister_id : Principal};
+type CreateCanisterArgs__549812499 =
+  {settings : ?CreateCanisterSettings__390245926};
+type CreateCanisterSettings__390245926 =
+  {
+    compute_allocation : ?Nat;
+    controllers : ?[Principal];
+    freezing_threshold : ?Nat;
+    memory_allocation : ?Nat
+  };
+type InstallCodeArgs__318272993 =
+  {
+    arg : Blob;
+    canister_id : Principal;
+    mode : InstallCodeMode__306506565;
+    wasm_module : Blob
+  };
+type InstallCodeMode__306506565 = {#install; #reinstall; #upgrade};
+type MinerRegistration__653072215 =
+  {
+    blocksFound : Nat;
+    currentStake : Nat;
+    minerCanisterId : Principal;
+    miningTier : MiningTier__1034240656;
+    ownerPrincipal : Principal;
+    registeredAt : Int;
+    status : MinerStatus__341646369;
+    totalRewards : Nat
+  };
+type MinerStatus__341646369 = {#Active; #Inactive; #Suspended};
+type MiningChallenge__518402999 =
+  {
+    blockHeight : Nat;
+    challengeId : Text;
+    difficulty : Nat;
+    expiresAt : Nat64;
+    issuedAt : Nat64;
+    previousHash : Text;
+    seed : Blob
+  };
+type MiningTier__1034240656 = {#High; #Low; #Medium};
+type NexusAccount__177643762 = {owner : Principal; subaccount : ?Blob};
+type NotifyError__393616667 =
+  {
+    #InvalidTransaction : Text;
+    #Other : {error_code : Nat64; error_message : Text};
+    #Processing;
+    #Refunded : {block_index : ?Nat64; reason : Text};
+    #TransactionTooOld : Nat64
+  };
+type NotifyTopUpResult__292576646 =
+  {#Err : NotifyError__393616667; #Ok : Nat};
+type PendingPayment__539798889 =
+  {
+    amount : Nat;
+    buyer : Principal;
+    status : {#Failed : Text; #Pending; #Verified};
+    timestamp : Int
+  };
+type Result__615207661<Ok, Err> = {#err : Err; #ok : Ok};
+type SupportTicket__292233474 =
+  {
+    adminResponse : ?Text;
+    body : Text;
+    id : Text;
+    owner : Principal;
+    respondedAt : ?Int;
+    status : TicketStatus__765660393;
+    subject : Text;
+    submittedAt : Int
+  };
+type TicketStatus__765660393 = {#Open; #Resolved};
+type TransferArgs__733673898 =
+  {
+    amount : Nat;
+    created_at_time : ?Nat64;
+    fee : ?Nat;
+    from_subaccount : ?Blob;
+    memo : ?Blob;
+    to : Account__734839968
+  };
+type TransferError__1063219967 =
+  {
+    #BadBurn : {min_burn_amount : Nat};
+    #BadFee : {expected_fee : Nat};
+    #CreatedInFuture : {ledger_time : Nat64};
+    #Duplicate : {duplicate_of : Nat};
+    #GenericError : {error_code : Nat; message : Text};
+    #InsufficientFunds : {balance : Nat};
+    #TemporarilyUnavailable;
+    #TooOld
+  };
+type TransferResult__283206498 =
+  {#Err : TransferError__1063219967; #Ok : Nat};
+type UpdateSettingsArgs__517780174 =
+  {canister_id : Principal; settings : CreateCanisterSettings__390245926};
+actor {
+  stable var blockEntries : [(Nat, BlockReward__210165230)];
+  stable var blockHeight : Nat;
+  stable var blockTimeAccumulator : Float;
+  stable var cachedXdrRate : Nat64;
+  stable var challengeEntries : [(Text, MiningChallenge__518402999)];
+  stable var cmc :
+    actor {
+      notify_top_up :
+        shared {block_index : Nat64; canister_id : Principal} ->
+          async NotifyTopUpResult__292576646
+    };
+  stable var currentDifficulty : Nat;
+  stable ic :
+    actor {
+      create_canister :
+        shared CreateCanisterArgs__549812499 -> async CanisterId__438932235;
+      deposit_cycles : shared CanisterId__438932235 -> async ();
+      install_code : shared InstallCodeArgs__318272993 -> async ()
+    };
+  stable icManagement :
+    actor {
+      update_settings : shared UpdateSettingsArgs__517780174 -> async ()
+    };
+  stable icpLedger :
+    actor {
+      icrc1_balance_of : shared Account__734839968 -> async Nat;
+      icrc1_transfer :
+        shared TransferArgs__733673898 -> async TransferResult__283206498
+    };
+  stable var lastBlockTimestamp : Int;
+  stable var lastTicketEntries : [(Principal, Int)];
+  stable var minerEntries : [(Principal, MinerRegistration__653072215)];
+  stable var minerWasmModule : Blob;
+  stable nexusLedger :
+    actor {
+      icrc1_balance_of : shared NexusAccount__177643762 -> async Nat;
+      mint :
+        shared (NexusAccount__177643762, Nat, ?Blob) ->
+          async Result__615207661<Nat, Text>
+    };
+  stable var ownerMinerEntries : [(Principal, [Principal])];
+  stable var pendingPaymentEntries : [(Text, PendingPayment__539798889)];
+  stable var previousBlockHash : Text;
+  stable var processedBlockEntries : [(Nat, Bool)];
+  stable var ticketCounter : Nat;
+  stable var ticketEntries : [(Text, SupportTicket__292233474)];
+  stable var totalMinersRegistered : Nat;
+  stable var totalNexusMinted : Nat;
+  stable treasuryActor :
+    actor {
+      registerDeposit :
+        shared (Principal, Nat, Text) -> async Result__615207661<(), Text>
+    }
+};

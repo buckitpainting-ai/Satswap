@@ -1,611 +1,589 @@
+// NEXUS Chain-Key Manager — Real Cross-Chain Integration
+// Uses IC Management Canister APIs for threshold ECDSA (Bitcoin/EVM)
+// and threshold Schnorr (Bitcoin Taproot / Solana Ed25519)
+// NO bridges — the canister IS the multi-chain wallet via chain-key cryptography
+
 import Principal "mo:base/Principal";
+import Blob "mo:base/Blob";
+import Text "mo:base/Text";
+import Nat "mo:base/Nat";
+import Nat8 "mo:base/Nat8";
+import Nat64 "mo:base/Nat64";
+import Int "mo:base/Int";
+import Float "mo:base/Float";
 import Time "mo:base/Time";
 import Result "mo:base/Result";
-import HashMap "mo:base/HashMap";
 import Array "mo:base/Array";
-import Iter "mo:base/Iter";
 import Buffer "mo:base/Buffer";
-import Float "mo:base/Float";
+import HashMap "mo:base/HashMap";
+import Iter "mo:base/Iter";
+import Option "mo:base/Option";
+import Cycles "mo:base/ExperimentalCycles";
+import Error "mo:base/Error";
 
-/**
- * NEXUS Chain-Key Manager
- * Revolutionary cross-chain asset management through IC Chain-Key technology
- * Enables bridgeless, wrapless cross-chain transactions
- */
-actor NexusChainKeyManager {
+persistent actor NexusChainKeyManager {
 
-    // ============== TYPE DEFINITIONS ==============
-    
-    public type ChainKeyAsset = {
-        #ckBTC;
-        #ckETH;
-        #ckSOL;
-        #ckUSDC;
-        #ckUSDT;
-        #ckDOGE;
-        #ckLTC;
-        #ckADA;
-        #ckDOT;
-        #ckBNB;
+  // =====================================================================
+  //  MANAGEMENT CANISTER INTERFACE (IC System API)
+  // =====================================================================
+
+  // HTTP outcall types
+  public type HttpMethod  = { #get; #post; #head };
+  public type HttpHeader  = { name : Text; value : Text };
+  public type TransformFn = shared query TransformArgs -> async HttpResponse;
+  public type TransformArgs   = { response : HttpResponse; context : Blob };
+  public type TransformContext = { function : TransformFn; context : Blob };
+
+  public type HttpRequestArgs = {
+    url : Text;
+    max_response_bytes : ?Nat64;
+    headers : [HttpHeader];
+    body : ?[Nat8];
+    method : HttpMethod;
+    transform : ?TransformContext;
+  };
+  public type HttpResponse = {
+    status : Nat;
+    headers : [HttpHeader];
+    body : [Nat8];
+  };
+
+  // Chain-key ECDSA types (Bitcoin legacy / EVM chains)
+  public type EcdsaCurve = { #secp256k1 };
+  public type EcdsaKeyId = { curve : EcdsaCurve; name : Text };
+
+  public type EcdsaPublicKeyArgs = {
+    canister_id : ?Principal;
+    derivation_path : [Blob];
+    key_id : EcdsaKeyId;
+  };
+  public type EcdsaPublicKeyResult = { public_key : Blob; chain_code : Blob };
+
+  public type SignWithEcdsaArgs = {
+    message_hash : Blob;       // must be exactly 32 bytes (SHA-256)
+    derivation_path : [Blob];
+    key_id : EcdsaKeyId;
+  };
+  public type SignWithEcdsaResult = { signature : Blob };
+
+  // Chain-key Schnorr types (Bitcoin Taproot / Solana Ed25519)
+  public type SchnorrAlgorithm = { #bip340secp256k1; #ed25519 };
+  public type SchnorrKeyId = { algorithm : SchnorrAlgorithm; name : Text };
+
+  public type SchnorrPublicKeyArgs = {
+    canister_id : ?Principal;
+    derivation_path : [Blob];
+    key_id : SchnorrKeyId;
+  };
+  public type SchnorrPublicKeyResult = { public_key : Blob; chain_code : Blob };
+
+  public type SignWithSchnorrArgs = {
+    message : Blob;
+    derivation_path : [Blob];
+    key_id : SchnorrKeyId;
+    aux : ?Blob;
+  };
+  public type SignWithSchnorrResult = { signature : Blob };
+
+  // Bitcoin Integration API types
+  public type BitcoinNetwork = { #mainnet; #testnet; #regtest };
+  public type Utxo = { outpoint : { txid : Blob; vout : Nat32 }; value : Nat64; height : Nat32 };
+  public type GetUtxosResponse = { utxos : [Utxo]; tip_block_hash : Blob; tip_height : Nat32; next_page : ?Blob };
+
+  // The IC Management Canister — aaaaa-aa
+  transient let ic : actor {
+    // ECDSA (secp256k1) — Bitcoin P2PKH/P2WPKH, Ethereum, BSC, Polygon, etc.
+    ecdsa_public_key   : EcdsaPublicKeyArgs   -> async EcdsaPublicKeyResult;
+    sign_with_ecdsa    : SignWithEcdsaArgs     -> async SignWithEcdsaResult;
+
+    // Schnorr — Bitcoin Taproot (bip340secp256k1) and Solana (ed25519)
+    schnorr_public_key : SchnorrPublicKeyArgs  -> async SchnorrPublicKeyResult;
+    sign_with_schnorr  : SignWithSchnorrArgs   -> async SignWithSchnorrResult;
+
+    // Native Bitcoin integration
+    bitcoin_get_balance               : { address : Text; network : BitcoinNetwork; min_confirmations : ?Nat32 } -> async Nat64;
+    bitcoin_get_utxos                 : { address : Text; network : BitcoinNetwork; filter : ?{ #min_confirmations : Nat32; #page : Blob } } -> async GetUtxosResponse;
+    bitcoin_send_transaction          : { transaction : Blob; network : BitcoinNetwork } -> async ();
+    bitcoin_get_current_fee_percentiles : { network : BitcoinNetwork } -> async [Nat64];
+
+    // HTTPS outcalls (for EVM JSON-RPC, Solana RPC, price feeds)
+    http_request : HttpRequestArgs -> async HttpResponse;
+  } = actor("aaaaa-aa");
+
+  // =====================================================================
+  //  CONFIGURATION
+  // =====================================================================
+
+  // Key names — use "dfx_test_key" for local, "test_key_1" for IC testnet, "key_1" for IC mainnet
+  stable var ecdsaKeyName : Text = "key_1";
+  stable var schnorrKeyName : Text = "key_1";
+  stable var btcNetwork : BitcoinNetwork = #mainnet;
+
+  // EVM RPC endpoints (use public or your own)
+  stable var ethRpcUrl : Text = "https://ethereum-rpc.publicnode.com";
+  stable var bscRpcUrl : Text = "https://bsc-rpc.publicnode.com";
+  stable var polygonRpcUrl : Text = "https://polygon-bor-rpc.publicnode.com";
+  stable var baseRpcUrl : Text = "https://base-rpc.publicnode.com";
+  stable var arbitrumRpcUrl : Text = "https://arbitrum-one-rpc.publicnode.com";
+
+  // Solana RPC
+  stable var solanaRpcUrl : Text = "https://api.mainnet-beta.solana.com";
+
+  // Authorization
+  transient let OWNER : Principal = Principal.fromText("u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae");
+  // crosschain_indexer_canister is authorized to request Solana/EVM signatures for bridge operations
+  transient let CROSSCHAIN_INDEXER : Principal = Principal.fromText("hsqwr-aiaaa-aaaan-qz5vq-cai");
+
+  // Cycles costs (conservative estimates)
+  transient let ECDSA_SIGN_CYCLES   : Nat = 26_000_000_000;  // ~26B for ECDSA sign
+  transient let ECDSA_PUBKEY_CYCLES  : Nat = 10_000_000_000;  // ~10B for public key
+  transient let SCHNORR_SIGN_CYCLES  : Nat = 26_000_000_000;  // ~26B for Schnorr sign
+  transient let SCHNORR_PUBKEY_CYCLES: Nat = 10_000_000_000;  // ~10B for public key
+  transient let BTC_BALANCE_CYCLES   : Nat = 100_000_000;     // ~100M for balance
+  transient let BTC_UTXO_CYCLES      : Nat = 10_000_000_000;  // ~10B for UTXOs
+  transient let BTC_SEND_CYCLES      : Nat = 5_000_000_000;   // ~5B for send
+  transient let BTC_FEE_CYCLES       : Nat = 100_000_000;     // ~100M for fee percentiles
+  transient let HTTP_CYCLES          : Nat = 231_000_000_000;  // ~231B for HTTP outcall
+
+  // =====================================================================
+  //  CHAIN DERIVATION PATHS
+  // =====================================================================
+
+  // Each chain gets a unique derivation path so different keys are generated
+  func chainPath(chain : Text) : [Blob] {
+    [Text.encodeUtf8("nexus"), Text.encodeUtf8(chain)]
+  };
+
+  // =====================================================================
+  //  1. BITCOIN — ECDSA (Legacy/SegWit) + Schnorr (Taproot)
+  // =====================================================================
+
+  /// Get this canister's Bitcoin ECDSA public key (for P2PKH / P2WPKH addresses)
+  public func getBitcoinEcdsaPublicKey() : async Result.Result<Blob, Text> {
+    try {
+      Cycles.add(ECDSA_PUBKEY_CYCLES);
+      let res = await ic.ecdsa_public_key({
+        canister_id = null; // this canister
+        derivation_path = chainPath("bitcoin");
+        key_id = { curve = #secp256k1; name = ecdsaKeyName };
+      });
+      #ok(res.public_key)
+    } catch (e) {
+      #err("ECDSA public key failed: " # Error.message(e))
+    }
+  };
+
+  /// Get this canister's Bitcoin Schnorr public key (for P2TR Taproot addresses)
+  public func getBitcoinSchnorrPublicKey() : async Result.Result<Blob, Text> {
+    try {
+      Cycles.add(SCHNORR_PUBKEY_CYCLES);
+      let res = await ic.schnorr_public_key({
+        canister_id = null;
+        derivation_path = chainPath("bitcoin_taproot");
+        key_id = { algorithm = #bip340secp256k1; name = schnorrKeyName };
+      });
+      #ok(res.public_key) // 32-byte x-only pubkey for Taproot
+    } catch (e) {
+      #err("Schnorr public key failed: " # Error.message(e))
+    }
+  };
+
+  /// Sign a 32-byte hash with Bitcoin ECDSA (for legacy/SegWit transactions)
+  public shared(msg) func signBitcoinEcdsa(messageHash : Blob) : async Result.Result<Blob, Text> {
+    if (msg.caller != OWNER and msg.caller != Principal.fromActor(NexusChainKeyManager) and msg.caller != CROSSCHAIN_INDEXER)
+      return #err("Unauthorized");
+    if (messageHash.size() != 32) return #err("Message hash must be exactly 32 bytes");
+    try {
+      Cycles.add(ECDSA_SIGN_CYCLES);
+      let res = await ic.sign_with_ecdsa({
+        message_hash = messageHash;
+        derivation_path = chainPath("bitcoin");
+        key_id = { curve = #secp256k1; name = ecdsaKeyName };
+      });
+      #ok(res.signature) // DER-encoded ECDSA signature
+    } catch (e) {
+      #err("ECDSA signing failed: " # Error.message(e))
+    }
+  };
+
+  /// Sign a message with Bitcoin Schnorr/BIP-340 (for Taproot transactions)
+  public shared(msg) func signBitcoinSchnorr(message : Blob) : async Result.Result<Blob, Text> {
+    if (msg.caller != OWNER and msg.caller != Principal.fromActor(NexusChainKeyManager) and msg.caller != CROSSCHAIN_INDEXER)
+      return #err("Unauthorized");
+    try {
+      Cycles.add(SCHNORR_SIGN_CYCLES);
+      let res = await ic.sign_with_schnorr({
+        message = message;
+        derivation_path = chainPath("bitcoin_taproot");
+        key_id = { algorithm = #bip340secp256k1; name = schnorrKeyName };
+        aux = null;
+      });
+      #ok(res.signature) // 64-byte Schnorr signature
+    } catch (e) {
+      #err("Schnorr signing failed: " # Error.message(e))
+    }
+  };
+
+  /// Get Bitcoin balance via IC's native Bitcoin integration
+  public func getBitcoinBalance(address : Text) : async Result.Result<Nat64, Text> {
+    try {
+      Cycles.add(BTC_BALANCE_CYCLES);
+      let satoshis = await ic.bitcoin_get_balance({
+        address = address;
+        network = btcNetwork;
+        min_confirmations = ?1;
+      });
+      #ok(satoshis)
+    } catch (e) {
+      #err("Bitcoin balance query failed: " # Error.message(e))
+    }
+  };
+
+  /// Get Bitcoin UTXOs for transaction construction
+  public func getBitcoinUtxos(address : Text) : async Result.Result<GetUtxosResponse, Text> {
+    try {
+      Cycles.add(BTC_UTXO_CYCLES);
+      let res = await ic.bitcoin_get_utxos({
+        address = address;
+        network = btcNetwork;
+        filter = ?#min_confirmations(1);
+      });
+      #ok(res)
+    } catch (e) {
+      #err("Bitcoin UTXO query failed: " # Error.message(e))
+    }
+  };
+
+  /// Broadcast a signed Bitcoin transaction
+  public shared(msg) func sendBitcoinTransaction(signedTx : Blob) : async Result.Result<(), Text> {
+    if (msg.caller != OWNER and msg.caller != Principal.fromActor(NexusChainKeyManager))
+      return #err("Unauthorized");
+    try {
+      Cycles.add(BTC_SEND_CYCLES);
+      await ic.bitcoin_send_transaction({
+        transaction = signedTx;
+        network = btcNetwork;
+      });
+      #ok()
+    } catch (e) {
+      #err("Bitcoin send failed: " # Error.message(e))
+    }
+  };
+
+  /// Get current Bitcoin fee percentiles (for fee estimation)
+  public func getBitcoinFeePercentiles() : async Result.Result<[Nat64], Text> {
+    try {
+      Cycles.add(BTC_FEE_CYCLES);
+      let fees = await ic.bitcoin_get_current_fee_percentiles({ network = btcNetwork });
+      #ok(fees)
+    } catch (e) {
+      #err("Bitcoin fee query failed: " # Error.message(e))
+    }
+  };
+
+  // =====================================================================
+  //  2. ETHEREUM & EVM CHAINS — ECDSA + HTTP Outcalls
+  // =====================================================================
+
+  /// Get this canister's EVM public key (same key works for ETH, BSC, Polygon, etc.)
+  public func getEvmPublicKey() : async Result.Result<Blob, Text> {
+    try {
+      Cycles.add(ECDSA_PUBKEY_CYCLES);
+      let res = await ic.ecdsa_public_key({
+        canister_id = null;
+        derivation_path = chainPath("ethereum");
+        key_id = { curve = #secp256k1; name = ecdsaKeyName };
+      });
+      #ok(res.public_key) // SEC1 compressed public key (33 bytes)
+    } catch (e) {
+      #err("EVM public key failed: " # Error.message(e))
+    }
+  };
+
+  /// Sign a 32-byte EVM transaction hash (keccak256 of RLP-encoded tx)
+  public shared(msg) func signEvmTransaction(txHash : Blob) : async Result.Result<Blob, Text> {
+    if (msg.caller != OWNER and msg.caller != Principal.fromActor(NexusChainKeyManager))
+      return #err("Unauthorized");
+    if (txHash.size() != 32) return #err("Transaction hash must be exactly 32 bytes");
+    try {
+      Cycles.add(ECDSA_SIGN_CYCLES);
+      let res = await ic.sign_with_ecdsa({
+        message_hash = txHash;
+        derivation_path = chainPath("ethereum");
+        key_id = { curve = #secp256k1; name = ecdsaKeyName };
+      });
+      #ok(res.signature)
+    } catch (e) {
+      #err("EVM signing failed: " # Error.message(e))
+    }
+  };
+
+  /// Query ETH balance via JSON-RPC eth_getBalance
+  public func getEvmBalance(chain : Text, address : Text) : async Result.Result<Text, Text> {
+    let rpcUrl = getEvmRpcUrl(chain);
+    let jsonBody = "{\"jsonrpc\":\"2.0\",\"method\":\"eth_getBalance\",\"params\":[\"" # address # "\",\"latest\"],\"id\":1}";
+    await jsonRpcCall(rpcUrl, jsonBody)
+  };
+
+  /// Call any EVM JSON-RPC method
+  public func evmJsonRpc(chain : Text, method : Text, params : Text) : async Result.Result<Text, Text> {
+    let rpcUrl = getEvmRpcUrl(chain);
+    let jsonBody = "{\"jsonrpc\":\"2.0\",\"method\":\"" # method # "\",\"params\":[" # params # "],\"id\":1}";
+    await jsonRpcCall(rpcUrl, jsonBody)
+  };
+
+  /// Send raw signed EVM transaction via eth_sendRawTransaction
+  public shared(msg) func sendEvmTransaction(chain : Text, signedTxHex : Text) : async Result.Result<Text, Text> {
+    if (msg.caller != OWNER and msg.caller != Principal.fromActor(NexusChainKeyManager))
+      return #err("Unauthorized");
+    let rpcUrl = getEvmRpcUrl(chain);
+    let jsonBody = "{\"jsonrpc\":\"2.0\",\"method\":\"eth_sendRawTransaction\",\"params\":[\"0x" # signedTxHex # "\"],\"id\":1}";
+    await jsonRpcCall(rpcUrl, jsonBody)
+  };
+
+  /// Get EVM chain gas price
+  public func getEvmGasPrice(chain : Text) : async Result.Result<Text, Text> {
+    let rpcUrl = getEvmRpcUrl(chain);
+    let jsonBody = "{\"jsonrpc\":\"2.0\",\"method\":\"eth_gasPrice\",\"params\":[],\"id\":1}";
+    await jsonRpcCall(rpcUrl, jsonBody)
+  };
+
+  /// Get EVM transaction count (nonce)
+  public func getEvmNonce(chain : Text, address : Text) : async Result.Result<Text, Text> {
+    let rpcUrl = getEvmRpcUrl(chain);
+    let jsonBody = "{\"jsonrpc\":\"2.0\",\"method\":\"eth_getTransactionCount\",\"params\":[\"" # address # "\",\"latest\"],\"id\":1}";
+    await jsonRpcCall(rpcUrl, jsonBody)
+  };
+
+  // =====================================================================
+  //  3. SOLANA — Ed25519 via Schnorr + HTTP Outcalls
+  // =====================================================================
+
+  /// Get this canister's Solana public key (Ed25519 — the pubkey IS the address)
+  public func getSolanaPublicKey() : async Result.Result<Blob, Text> {
+    try {
+      Cycles.add(SCHNORR_PUBKEY_CYCLES);
+      let res = await ic.schnorr_public_key({
+        canister_id = null;
+        derivation_path = chainPath("solana");
+        key_id = { algorithm = #ed25519; name = schnorrKeyName };
+      });
+      #ok(res.public_key) // 32-byte Ed25519 public key = Solana address
+    } catch (e) {
+      #err("Solana public key failed: " # Error.message(e))
+    }
+  };
+
+  /// Sign a Solana transaction message with Ed25519
+  public shared(msg) func signSolanaTransaction(message : Blob) : async Result.Result<Blob, Text> {
+    if (msg.caller != OWNER and msg.caller != Principal.fromActor(NexusChainKeyManager) and msg.caller != CROSSCHAIN_INDEXER)
+      return #err("Unauthorized");
+    try {
+      Cycles.add(SCHNORR_SIGN_CYCLES);
+      let res = await ic.sign_with_schnorr({
+        message = message;
+        derivation_path = chainPath("solana");
+        key_id = { algorithm = #ed25519; name = schnorrKeyName };
+        aux = null;
+      });
+      #ok(res.signature) // 64-byte Ed25519 signature
+    } catch (e) {
+      #err("Solana signing failed: " # Error.message(e))
+    }
+  };
+
+  /// Get Solana account balance via RPC
+  public func getSolanaBalance(pubkeyBase58 : Text) : async Result.Result<Text, Text> {
+    let jsonBody = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"getBalance\",\"params\":[\"" # pubkeyBase58 # "\"]}";
+    await jsonRpcCall(solanaRpcUrl, jsonBody)
+  };
+
+  /// Get Solana account info (for SPL token balances, etc.)
+  public func getSolanaAccountInfo(pubkeyBase58 : Text) : async Result.Result<Text, Text> {
+    let jsonBody = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"getAccountInfo\",\"params\":[\"" # pubkeyBase58 # "\",{\"encoding\":\"base64\"}]}";
+    await jsonRpcCall(solanaRpcUrl, jsonBody)
+  };
+
+  /// Get recent Solana blockhash (needed for transaction construction)
+  public func getSolanaRecentBlockhash() : async Result.Result<Text, Text> {
+    let jsonBody = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"getLatestBlockhash\",\"params\":[]}";
+    await jsonRpcCall(solanaRpcUrl, jsonBody)
+  };
+
+  /// Send signed Solana transaction
+  public shared(msg) func sendSolanaTransaction(signedTxBase64 : Text) : async Result.Result<Text, Text> {
+    if (msg.caller != OWNER and msg.caller != Principal.fromActor(NexusChainKeyManager))
+      return #err("Unauthorized");
+    let jsonBody = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"sendTransaction\",\"params\":[\"" # signedTxBase64 # "\",{\"encoding\":\"base64\"}]}";
+    await jsonRpcCall(solanaRpcUrl, jsonBody)
+  };
+
+  /// Get Solana SPL token accounts by owner
+  public func getSolanaTokenAccounts(ownerBase58 : Text, mintBase58 : Text) : async Result.Result<Text, Text> {
+    let jsonBody = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"getTokenAccountsByOwner\",\"params\":[\"" # ownerBase58 # "\",{\"mint\":\"" # mintBase58 # "\"},{\"encoding\":\"jsonParsed\"}]}";
+    await jsonRpcCall(solanaRpcUrl, jsonBody)
+  };
+
+  // =====================================================================
+  //  4. MULTI-CHAIN ADDRESS DERIVATION
+  // =====================================================================
+
+  public type ChainAddresses = {
+    bitcoinEcdsa : ?Blob;    // compressed secp256k1 pubkey (derive P2WPKH address off-chain)
+    bitcoinTaproot : ?Blob;  // x-only pubkey (derive P2TR address off-chain)
+    ethereum : ?Blob;        // compressed secp256k1 pubkey (derive 0x address off-chain via keccak256)
+    solana : ?Blob;          // Ed25519 pubkey = Solana address (base58 encode off-chain)
+  };
+
+  /// Get all public keys for this canister across supported chains
+  public func getAllPublicKeys() : async ChainAddresses {
+    var btcEcdsa : ?Blob = null;
+    var btcSchnorr : ?Blob = null;
+    var eth : ?Blob = null;
+    var sol : ?Blob = null;
+
+    // Fetch all four keys (sequential to manage cycles)
+    switch (await getBitcoinEcdsaPublicKey()) { case (#ok(k)) btcEcdsa := ?k; case _ {} };
+    switch (await getBitcoinSchnorrPublicKey()) { case (#ok(k)) btcSchnorr := ?k; case _ {} };
+    switch (await getEvmPublicKey()) { case (#ok(k)) eth := ?k; case _ {} };
+    switch (await getSolanaPublicKey()) { case (#ok(k)) sol := ?k; case _ {} };
+
+    { bitcoinEcdsa = btcEcdsa; bitcoinTaproot = btcSchnorr; ethereum = eth; solana = sol }
+  };
+
+  // =====================================================================
+  //  5. SUPPORTED CHAINS REGISTRY
+  // =====================================================================
+
+  public type SupportedChain = {
+    name : Text;
+    chainType : Text;       // "bitcoin" | "evm" | "solana"
+    signatureScheme : Text;  // "ecdsa_secp256k1" | "schnorr_bip340" | "ed25519"
+    rpcUrl : Text;
+    chainId : ?Nat;          // EVM chain ID
+    nativeSymbol : Text;
+    explorerUrl : Text;
+  };
+
+  public query func getSupportedChains() : async [SupportedChain] {[
+    { name = "Bitcoin";    chainType = "bitcoin"; signatureScheme = "schnorr_bip340";   rpcUrl = "";             chainId = null; nativeSymbol = "BTC";   explorerUrl = "https://mempool.space" },
+    { name = "Bitcoin (Legacy)"; chainType = "bitcoin"; signatureScheme = "ecdsa_secp256k1"; rpcUrl = "";       chainId = null; nativeSymbol = "BTC";   explorerUrl = "https://mempool.space" },
+    { name = "Ethereum";   chainType = "evm";     signatureScheme = "ecdsa_secp256k1";  rpcUrl = ethRpcUrl;      chainId = ?1;   nativeSymbol = "ETH";   explorerUrl = "https://etherscan.io" },
+    { name = "BSC";        chainType = "evm";     signatureScheme = "ecdsa_secp256k1";  rpcUrl = bscRpcUrl;      chainId = ?56;  nativeSymbol = "BNB";   explorerUrl = "https://bscscan.com" },
+    { name = "Polygon";    chainType = "evm";     signatureScheme = "ecdsa_secp256k1";  rpcUrl = polygonRpcUrl;  chainId = ?137; nativeSymbol = "MATIC"; explorerUrl = "https://polygonscan.com" },
+    { name = "Base";       chainType = "evm";     signatureScheme = "ecdsa_secp256k1";  rpcUrl = baseRpcUrl;     chainId = ?8453; nativeSymbol = "ETH";  explorerUrl = "https://basescan.org" },
+    { name = "Arbitrum";   chainType = "evm";     signatureScheme = "ecdsa_secp256k1";  rpcUrl = arbitrumRpcUrl; chainId = ?42161; nativeSymbol = "ETH"; explorerUrl = "https://arbiscan.io" },
+    { name = "Solana";     chainType = "solana";  signatureScheme = "ed25519";          rpcUrl = solanaRpcUrl;   chainId = null; nativeSymbol = "SOL";   explorerUrl = "https://solscan.io" },
+  ]};
+
+  // =====================================================================
+  //  6. ADMIN / CONFIG
+  // =====================================================================
+
+  /// Switch between mainnet and testnet keys
+  public shared(msg) func setKeyConfig(ecdsa : Text, schnorr : Text, network : BitcoinNetwork) : async Result.Result<(), Text> {
+    if (msg.caller != OWNER) return #err("Unauthorized");
+    ecdsaKeyName := ecdsa;
+    schnorrKeyName := schnorr;
+    btcNetwork := network;
+    #ok()
+  };
+
+  /// Update an EVM RPC endpoint
+  public shared(msg) func setEvmRpc(chain : Text, url : Text) : async Result.Result<(), Text> {
+    if (msg.caller != OWNER) return #err("Unauthorized");
+    switch (chain) {
+      case ("ethereum")  { ethRpcUrl := url };
+      case ("bsc")       { bscRpcUrl := url };
+      case ("polygon")   { polygonRpcUrl := url };
+      case ("base")      { baseRpcUrl := url };
+      case ("arbitrum")  { arbitrumRpcUrl := url };
+      case _ { return #err("Unknown chain: " # chain) };
     };
-    
-    public type CrossChainRoute = {
-        fromAsset: ChainKeyAsset;
-        toAsset: ChainKeyAsset;
-        intermediateAssets: [ChainKeyAsset];
-        estimatedGas: Nat;
-        estimatedTime: Nat; // seconds
-        slippageTolerance: Float;
-        aiConfidence: Float;
+    #ok()
+  };
+
+  /// Update Solana RPC endpoint
+  public shared(msg) func setSolanaRpc(url : Text) : async Result.Result<(), Text> {
+    if (msg.caller != OWNER) return #err("Unauthorized");
+    solanaRpcUrl := url;
+    #ok()
+  };
+
+  /// Get system status
+  public query func getStatus() : async {
+    ecdsaKeyName : Text;
+    schnorrKeyName : Text;
+    btcNetwork : BitcoinNetwork;
+    ethRpc : Text;
+    solanaRpc : Text;
+    supportedChainCount : Nat;
+  } {
+    {
+      ecdsaKeyName;
+      schnorrKeyName;
+      btcNetwork;
+      ethRpc = ethRpcUrl;
+      solanaRpc = solanaRpcUrl;
+      supportedChainCount = 8;
+    }
+  };
+
+  // =====================================================================
+  //  INTERNAL HELPERS
+  // =====================================================================
+
+  /// Resolve EVM chain name to RPC URL
+  private func getEvmRpcUrl(chain : Text) : Text {
+    switch (chain) {
+      case ("ethereum")  ethRpcUrl;
+      case ("eth")       ethRpcUrl;
+      case ("bsc")       bscRpcUrl;
+      case ("polygon")   polygonRpcUrl;
+      case ("base")      baseRpcUrl;
+      case ("arbitrum")  arbitrumRpcUrl;
+      case _             ethRpcUrl; // default to Ethereum
+    }
+  };
+
+  /// Generic JSON-RPC call via HTTPS outcall
+  private func jsonRpcCall(url : Text, body : Text) : async Result.Result<Text, Text> {
+    let bodyBytes = Blob.toArray(Text.encodeUtf8(body));
+    let request : HttpRequestArgs = {
+      url = url;
+      max_response_bytes = ?10240; // 10 KB max response
+      headers = [
+        { name = "Content-Type"; value = "application/json" },
+        { name = "Accept"; value = "application/json" },
+      ];
+      body = ?bodyBytes;
+      method = #post;
+      transform = ?{
+        function = transformResponse;
+        context = Blob.fromArray([]);
+      };
     };
-    
-    public type SwapResult = {
-        transactionId: Text;
-        fromAmount: Nat;
-        toAmount: Nat;
-        actualSlippage: Float;
-        gasUsed: Nat;
-        executionTime: Nat;
-        success: Bool;
-    };
-    
-    public type LiquidityPool = {
-        asset: ChainKeyAsset;
-        totalLiquidity: Nat;
-        availableLiquidity: Nat;
-        utilizationRate: Float;
-        apr: Float;
-        volume24h: Nat;
-    };
-    
-    // ============== STATE VARIABLES ==============
-    
-    private stable var totalTransactions: Nat = 0;
-    private stable var totalVolumeProcessed: Nat = 0;
-    private stable var aiOptimizationEnabled: Bool = true;
-    private stable var emergencyPaused: Bool = false;
-    
-    // Asset management
-    private var assetBalances = HashMap.HashMap<ChainKeyAsset, Nat>(10, func(a, b) = a == b, func(a) = 0);
-    private var liquidityPools = HashMap.HashMap<ChainKeyAsset, LiquidityPool>(10, func(a, b) = a == b, func(a) = 0);
-    
-    // Transaction history
-    private var swapHistory = HashMap.HashMap<Text, SwapResult>(1000, Text.equal, Text.hash);
-    private var routeCache = HashMap.HashMap<Text, CrossChainRoute>(100, Text.equal, Text.hash);
-    
-    // ============== CORE CHAIN-KEY FUNCTIONS ==============
-    
-    /**
-     * Execute universal cross-chain swap using Chain-Key technology
-     */
-    public func executeUniversalSwap(
-        fromAsset: ChainKeyAsset,
-        toAsset: ChainKeyAsset,
-        amount: Nat,
-        minAmountOut: Nat,
-        recipient: Principal
-    ) : async Result.Result<SwapResult, Text> {
-        
-        if (emergencyPaused) {
-            return #err("System temporarily paused for maintenance");
+
+    try {
+      Cycles.add(HTTP_CYCLES);
+      let response = await ic.http_request(request);
+      if (response.status == 200) {
+        let responseText = switch (Text.decodeUtf8(Blob.fromArray(response.body))) {
+          case (?t) t;
+          case null "(binary response)";
         };
-        
-        if (amount == 0) {
-            return #err("Amount must be greater than zero");
-        };
-        
-        // Get optimal route using AI
-        let routeResult = await calculateOptimalRoute(fromAsset, toAsset, amount);
-        switch (routeResult) {
-            case (#err(error)) { return #err(error) };
-            case (#ok(route)) {
-                
-                // Execute the swap
-                let swapResult = await executeSwapRoute(route, amount, minAmountOut, recipient);
-                
-                // Update statistics
-                totalTransactions += 1;
-                totalVolumeProcessed += amount;
-                
-                // Cache the route for future use
-                let routeKey = generateRouteKey(fromAsset, toAsset, amount);
-                routeCache.put(routeKey, route);
-                
-                swapResult
-            };
-        }
-    };
-    
-    /**
-     * Calculate optimal routing path with AI optimization
-     */
-    public func calculateOptimalRoute(
-        fromAsset: ChainKeyAsset,
-        toAsset: ChainKeyAsset,
-        amount: Nat
-    ) : async Result.Result<CrossChainRoute, Text> {
-        
-        // Direct swap if possible
-        if (await canDirectSwap(fromAsset, toAsset, amount)) {
-            let directRoute: CrossChainRoute = {
-                fromAsset = fromAsset;
-                toAsset = toAsset;
-                intermediateAssets = [];
-                estimatedGas = await estimateDirectSwapGas(fromAsset, toAsset, amount);
-                estimatedTime = 30; // 30 seconds average
-                slippageTolerance = 0.005; // 0.5%
-                aiConfidence = 0.95;
-            };
-            return #ok(directRoute);
-        };
-        
-        // Multi-hop routing through optimal intermediate assets
-        let intermediateRoute = await findOptimalMultiHopRoute(fromAsset, toAsset, amount);
-        switch (intermediateRoute) {
-            case (null) { #err("No viable routing path found") };
-            case (?route) { #ok(route) };
-        }
-    };
-    
-    /**
-     * Get real-time asset prices and liquidity
-     */
-    public query func getAssetInformation(asset: ChainKeyAsset) : async {
-        price: Float;
-        liquidity: Nat;
-        volume24h: Nat;
-        apr: Float;
-    } {
-        switch (liquidityPools.get(asset)) {
-            case (null) {
-                {
-                    price = 0.0;
-                    liquidity = 0;
-                    volume24h = 0;
-                    apr = 0.0;
-                }
-            };
-            case (?pool) {
-                {
-                    price = await getCurrentPrice(asset);
-                    liquidity = pool.totalLiquidity;
-                    volume24h = pool.volume24h;
-                    apr = pool.apr;
-                }
-            };
-        }
-    };
-    
-    // ============== AI OPTIMIZATION FUNCTIONS ==============
-    
-    /**
-     * AI-powered optimal timing for swaps
-     */
-    public func getOptimalSwapTiming(
-        fromAsset: ChainKeyAsset,
-        toAsset: ChainKeyAsset,
-        amount: Nat
-    ) : async Result.Result<{
-        recommendedTime: Int;
-        confidence: Float;
-        expectedSlippage: Float;
-        reasoning: Text;
-    }, Text> {
-        
-        if (not aiOptimizationEnabled) {
-            return #err("AI optimization currently disabled");
-        };
-        
-        // Analyze market conditions
-        let marketAnalysis = await analyzeMarketConditions(fromAsset, toAsset);
-        
-        // Predict optimal timing
-        let prediction = await predictOptimalTiming(marketAnalysis, amount);
-        
-        #ok({
-            recommendedTime = prediction.timestamp;
-            confidence = prediction.confidence;
-            expectedSlippage = prediction.slippage;
-            reasoning = prediction.explanation;
-        })
-    };
-    
-    /**
-     * AI-powered slippage prediction
-     */
-    public func predictSlippage(
-        fromAsset: ChainKeyAsset,
-        toAsset: ChainKeyAsset,
-        amount: Nat
-    ) : async Float {
-        
-        // Base slippage calculation
-        let baseSlippage = calculateBaseSlippage(amount);
-        
-        // AI adjustment based on market conditions
-        let marketVolatility = await getMarketVolatility(fromAsset, toAsset);
-        let liquidityDepth = await getLiquidityDepth(fromAsset, toAsset);
-        
-        // AI model prediction
-        let aiAdjustment = await calculateAISlippageAdjustment(
-            marketVolatility,
-            liquidityDepth,
-            amount
-        );
-        
-        baseSlippage * (1.0 + aiAdjustment)
-    };
-    
-    // ============== LIQUIDITY MANAGEMENT ==============
-    
-    /**
-     * Add liquidity to cross-chain pools
-     */
-    public func addLiquidity(
-        asset: ChainKeyAsset,
-        amount: Nat,
-        provider: Principal
-    ) : async Result.Result<{
-        liquidityTokens: Nat;
-        poolShare: Float;
-    }, Text> {
-        
-        // Validate liquidity addition
-        if (amount == 0) {
-            return #err("Liquidity amount must be greater than zero");
-        };
-        
-        // Update pool information
-        switch (liquidityPools.get(asset)) {
-            case (null) {
-                // Create new liquidity pool
-                let newPool: LiquidityPool = {
-                    asset = asset;
-                    totalLiquidity = amount;
-                    availableLiquidity = amount;
-                    utilizationRate = 0.0;
-                    apr = await calculateInitialAPR(asset);
-                    volume24h = 0;
-                };
-                liquidityPools.put(asset, newPool);
-                
-                #ok({
-                    liquidityTokens = amount;
-                    poolShare = 1.0;
-                })
-            };
-            case (?existingPool) {
-                // Add to existing pool
-                let updatedPool: LiquidityPool = {
-                    asset = existingPool.asset;
-                    totalLiquidity = existingPool.totalLiquidity + amount;
-                    availableLiquidity = existingPool.availableLiquidity + amount;
-                    utilizationRate = calculateUtilizationRate(
-                        existingPool.totalLiquidity + amount,
-                        existingPool.availableLiquidity + amount
-                    );
-                    apr = existingPool.apr;
-                    volume24h = existingPool.volume24h;
-                };
-                liquidityPools.put(asset, updatedPool);
-                
-                let poolShare = Float.fromInt(amount) / Float.fromInt(updatedPool.totalLiquidity);
-                
-                #ok({
-                    liquidityTokens = amount;
-                    poolShare = poolShare;
-                })
-            };
-        }
-    };
-    
-    /**
-     * Remove liquidity from pools
-     */
-    public func removeLiquidity(
-        asset: ChainKeyAsset,
-        liquidityTokens: Nat,
-        provider: Principal
-    ) : async Result.Result<{
-        assetAmount: Nat;
-        rewards: Nat;
-    }, Text> {
-        
-        switch (liquidityPools.get(asset)) {
-            case (null) { #err("Liquidity pool does not exist") };
-            case (?pool) {
-                if (liquidityTokens > pool.availableLiquidity) {
-                    return #err("Insufficient liquidity available");
-                };
-                
-                // Calculate proportional withdrawal
-                let withdrawalAmount = liquidityTokens;
-                let rewards = await calculateLiquidityRewards(provider, asset, liquidityTokens);
-                
-                // Update pool
-                let updatedPool: LiquidityPool = {
-                    asset = pool.asset;
-                    totalLiquidity = pool.totalLiquidity - liquidityTokens;
-                    availableLiquidity = pool.availableLiquidity - liquidityTokens;
-                    utilizationRate = calculateUtilizationRate(
-                        pool.totalLiquidity - liquidityTokens,
-                        pool.availableLiquidity - liquidityTokens
-                    );
-                    apr = pool.apr;
-                    volume24h = pool.volume24h;
-                };
-                liquidityPools.put(asset, updatedPool);
-                
-                #ok({
-                    assetAmount = withdrawalAmount;
-                    rewards = rewards;
-                })
-            };
-        }
-    };
-    
-    // ============== HELPER FUNCTIONS ==============
-    
-    /**
-     * Execute swap through calculated route
-     */
-    private func executeSwapRoute(
-        route: CrossChainRoute,
-        amount: Nat,
-        minAmountOut: Nat,
-        recipient: Principal
-    ) : async Result.Result<SwapResult, Text> {
-        
-        let startTime = Time.now();
-        let transactionId = await generateTransactionId(route, amount, startTime);
-        
-        // Execute the actual swap logic
-        let swapExecution = await performChainKeySwap(route, amount, recipient);
-        
-        let endTime = Time.now();
-        let executionTime = Int.abs(endTime - startTime) / 1_000_000; // Convert to seconds
-        
-        let result: SwapResult = {
-            transactionId = transactionId;
-            fromAmount = amount;
-            toAmount = swapExecution.outputAmount;
-            actualSlippage = swapExecution.slippage;
-            gasUsed = swapExecution.gasUsed;
-            executionTime = executionTime;
-            success = swapExecution.success;
-        };
-        
-        // Store swap result
-        swapHistory.put(transactionId, result);
-        
-        if (result.success) {
-            #ok(result)
-        } else {
-            #err("Swap execution failed")
-        }
-    };
-    
-    /**
-     * Check if direct swap is possible
-     */
-    private func canDirectSwap(
-        fromAsset: ChainKeyAsset,
-        toAsset: ChainKeyAsset,
-        amount: Nat
-    ) : async Bool {
-        // Check liquidity availability
-        switch (liquidityPools.get(fromAsset), liquidityPools.get(toAsset)) {
-            case (?fromPool, ?toPool) {
-                fromPool.availableLiquidity >= amount and 
-                toPool.availableLiquidity >= (amount / 2) // Conservative estimate
-            };
-            case _ { false };
-        }
-    };
-    
-    /**
-     * Find optimal multi-hop routing
-     */
-    private func findOptimalMultiHopRoute(
-        fromAsset: ChainKeyAsset,
-        toAsset: ChainKeyAsset,
-        amount: Nat
-    ) : async ?CrossChainRoute {
-        
-        // Try routing through major stable assets first
-        let stableAssets: [ChainKeyAsset] = [#ckUSDC, #ckUSDT];
-        
-        for (intermediate in stableAssets.vals()) {
-            if (await canDirectSwap(fromAsset, intermediate, amount) and 
-                await canDirectSwap(intermediate, toAsset, amount / 2)) {
-                
-                let route: CrossChainRoute = {
-                    fromAsset = fromAsset;
-                    toAsset = toAsset;
-                    intermediateAssets = [intermediate];
-                    estimatedGas = await estimateMultiHopGas(fromAsset, intermediate, toAsset, amount);
-                    estimatedTime = 45; // 45 seconds for two hops
-                    slippageTolerance = 0.01; // 1% for multi-hop
-                    aiConfidence = 0.92;
-                };
-                
-                return ?route;
-            };
-        };
-        
-        null
-    };
-    
-    // ============== UTILITY FUNCTIONS ==============
-    
-    /**
-     * Generate unique transaction ID
-     */
-    private func generateTransactionId(route: CrossChainRoute, amount: Nat, timestamp: Int) : async Text {
-        let fromAssetText = assetToText(route.fromAsset);
-        let toAssetText = assetToText(route.toAsset);
-        fromAssetText # "-" # toAssetText # "-" # Nat.toText(amount) # "-" # Int.toText(timestamp)
-    };
-    
-    /**
-     * Convert asset enum to text
-     */
-    private func assetToText(asset: ChainKeyAsset) : Text {
-        switch (asset) {
-            case (#ckBTC) { "ckBTC" };
-            case (#ckETH) { "ckETH" };
-            case (#ckSOL) { "ckSOL" };
-            case (#ckUSDC) { "ckUSDC" };
-            case (#ckUSDT) { "ckUSDT" };
-            case (#ckDOGE) { "ckDOGE" };
-            case (#ckLTC) { "ckLTC" };
-            case (#ckADA) { "ckADA" };
-            case (#ckDOT) { "ckDOT" };
-            case (#ckBNB) { "ckBNB" };
-        }
-    };
-    
-    /**
-     * Generate route cache key
-     */
-    private func generateRouteKey(fromAsset: ChainKeyAsset, toAsset: ChainKeyAsset, amount: Nat) : Text {
-        assetToText(fromAsset) # "-" # assetToText(toAsset) # "-" # Nat.toText(amount / 1000) # "K"
-    };
-    
-    // ============== QUERY FUNCTIONS ==============
-    
-    /**
-     * Get system statistics
-     */
-    public query func getSystemStats() : async {
-        totalTransactions: Nat;
-        totalVolumeProcessed: Nat;
-        activePools: Nat;
-        totalLiquidity: Nat;
-        aiOptimizationEnabled: Bool;
-    } {
-        let activePools = liquidityPools.size();
-        var totalLiquidity = 0;
-        
-        for ((_, pool) in liquidityPools.entries()) {
-            totalLiquidity += pool.totalLiquidity;
-        };
-        
-        {
-            totalTransactions = totalTransactions;
-            totalVolumeProcessed = totalVolumeProcessed;
-            activePools = activePools;
-            totalLiquidity = totalLiquidity;
-            aiOptimizationEnabled = aiOptimizationEnabled;
-        }
-    };
-    
-    /**
-     * Get swap history for a transaction
-     */
-    public query func getSwapHistory(transactionId: Text) : async ?SwapResult {
-        swapHistory.get(transactionId)
-    };
-    
-    /**
-     * Get all supported assets
-     */
-    public query func getSupportedAssets() : async [ChainKeyAsset] {
-        [#ckBTC, #ckETH, #ckSOL, #ckUSDC, #ckUSDT, #ckDOGE, #ckLTC, #ckADA, #ckDOT, #ckBNB]
-    };
-    
-    // ============== ADMIN FUNCTIONS ==============
-    
-    /**
-     * Toggle AI optimization
-     */
-    public func toggleAIOptimization() : async Bool {
-        aiOptimizationEnabled := not aiOptimizationEnabled;
-        aiOptimizationEnabled
-    };
-    
-    /**
-     * Emergency pause system
-     */
-    public func emergencyPause() : async Bool {
-        emergencyPaused := true;
-        emergencyPaused
-    };
-    
-    /**
-     * Resume system operations
-     */
-    public func resumeOperations() : async Bool {
-        emergencyPaused := false;
-        not emergencyPaused
-    };
-    
-    // ============== PLACEHOLDER IMPLEMENTATIONS ==============
-    // These would be implemented with actual Chain-Key integration
-    
-    private func performChainKeySwap(route: CrossChainRoute, amount: Nat, recipient: Principal) : async {
-        outputAmount: Nat;
-        slippage: Float;
-        gasUsed: Nat;
-        success: Bool;
-    } {
-        // Placeholder for actual Chain-Key swap implementation
-        {
-            outputAmount = amount * 98 / 100; // Simulated 2% fee
-            slippage = 0.005; // 0.5% slippage
-            gasUsed = 21000; // Simulated gas usage
-            success = true;
-        }
-    };
-    
-    private func getCurrentPrice(asset: ChainKeyAsset) : async Float {
-        // Placeholder price oracle integration
-        switch (asset) {
-            case (#ckBTC) { 67500.0 };
-            case (#ckETH) { 2400.0 };
-            case (#ckSOL) { 145.0 };
-            case (#ckUSDC) { 1.0 };
-            case (#ckUSDT) { 1.0 };
-            case _ { 100.0 };
-        }
-    };
-    
-    private func calculateBaseSlippage(amount: Nat) : Float {
-        // Simple slippage calculation based on amount
-        let baseRate = 0.001; // 0.1%
-        let amountImpact = Float.fromInt(amount) / 1_000_000.0;
-        baseRate + (amountImpact * 0.0001)
-    };
-    
-    private func calculateUtilizationRate(total: Nat, available: Nat) : Float {
-        if (total == 0) { 0.0 }
-        else { Float.fromInt(total - available) / Float.fromInt(total) }
-    };
-    
-    // Additional placeholder functions for AI integration
-    private func analyzeMarketConditions(fromAsset: ChainKeyAsset, toAsset: ChainKeyAsset) : async MarketConditions = async {
-        volatility = 0.15;
-        volume = 1000000;
-        trend = #bullish;
-    };
-    
-    private func predictOptimalTiming(conditions: MarketConditions, amount: Nat) : async TimingPrediction = async {
-        timestamp = Time.now() + 300_000_000_000; // 5 minutes from now
-        confidence = 0.94;
-        slippage = 0.005;
-        explanation = "Low volatility period detected, optimal for large swaps";
-    };
-    
-    type MarketConditions = {
-        volatility: Float;
-        volume: Nat;
-        trend: { #bullish; #bearish; #sideways };
-    };
-    
-    type TimingPrediction = {
-        timestamp: Int;
-        confidence: Float;
-        slippage: Float;
-        explanation: Text;
-    };
-}
+        #ok(responseText)
+      } else {
+        #err("HTTP " # Nat.toText(response.status))
+      }
+    } catch (e) {
+      #err("HTTP outcall failed: " # Error.message(e))
+    }
+  };
+
+  /// Transform function for HTTP outcalls (required for consensus)
+  public query func transformResponse(args : TransformArgs) : async HttpResponse {
+    // Strip headers for deterministic consensus across replicas
+    { status = args.response.status; headers = []; body = args.response.body }
+  };
+};

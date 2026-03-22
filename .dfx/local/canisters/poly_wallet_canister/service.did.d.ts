@@ -45,6 +45,10 @@ export interface _SERVICE {
   'acceptRequest' : ActorMethod<[string], Result>,
   'acceptRequestWithSwap' : ActorMethod<[string, Principal], Result>,
   'confirmPaymentReceived' : ActorMethod<[string], Result>,
+  'discoverUserTokens' : ActorMethod<
+    [Principal],
+    Array<[string, string, bigint]>
+  >,
   'getBalance' : ActorMethod<[Principal, string], bigint>,
   'getOpenRequests' : ActorMethod<[], Array<PaymentRequest>>,
   'getPlatformStats' : ActorMethod<
@@ -60,6 +64,10 @@ export interface _SERVICE {
   'getPrice' : ActorMethod<[Principal], bigint>,
   'getSupportedTokens' : ActorMethod<[], Array<Principal>>,
   'getSwapQuote' : ActorMethod<[Principal, Principal, bigint], SwapQuote>,
+  'getUniversalPortfolio' : ActorMethod<
+    [Principal],
+    Array<[string, bigint, bigint]>
+  >,
   'getUserRequests' : ActorMethod<[Principal], Array<PaymentRequest>>,
   'postBuyRequest' : ActorMethod<
     [

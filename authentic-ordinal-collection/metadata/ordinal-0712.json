@@ -1,0 +1,84 @@
+{
+  "name": "CanisterBull Gen2 #158",
+  "description": "A second-generation bull holding a POLY canister. Part of the authentic 994-piece CanisterCreatures Gen2 Bitcoin Ordinal collection on Polyglot.fi",
+  "image": "ordinal-0712.png",
+  "generation": 2,
+  "attributes": [
+    {
+      "trait_type": "Generation",
+      "value": "Gen2"
+    },
+    {
+      "trait_type": "Creature",
+      "value": "Bull"
+    },
+    {
+      "trait_type": "Color",
+      "value": "Onyx"
+    },
+    {
+      "trait_type": "Outfit",
+      "value": "Casual"
+    },
+    {
+      "trait_type": "Stance",
+      "value": "Sprinting"
+    },
+    {
+      "trait_type": "Canister Token",
+      "value": "POLY"
+    },
+    {
+      "trait_type": "Background",
+      "value": "VolcanicForge"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Common"
+    },
+    {
+      "trait_type": "Aura",
+      "value": "Silver"
+    },
+    {
+      "trait_type": "Eyes",
+      "value": "Based"
+    },
+    {
+      "trait_type": "Accessory",
+      "value": "HODL Sign"
+    },
+    {
+      "trait_type": "Market Mood",
+      "value": "NGMI"
+    },
+    {
+      "trait_type": "Chain Affinity",
+      "value": "Cosmos"
+    },
+    {
+      "trait_type": "Special Ability",
+      "value": "Yield Farming"
+    },
+    {
+      "trait_type": "Chaos Level",
+      "value": "Extreme"
+    },
+    {
+      "trait_type": "Power Level",
+      "value": 14
+    },
+    {
+      "trait_type": "Psychedelic Level",
+      "value": 10
+    }
+  ],
+  "ordinal_number": 712,
+  "gen2_sequence": 158,
+  "collection": "CanisterCreatures Gen2",
+  "artist": "Polyglot.fi Original",
+  "royalty_percentage": 5.0,
+  "blockchain": "Bitcoin Ordinals",
+  "minted": false,
+  "inscription_ready": true
+}

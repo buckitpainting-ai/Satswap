@@ -1,0 +1,153 @@
+type Utxo = 
+ record {
+   height: nat32;
+   outpoint: record {
+               txid: blob;
+               vout: nat32;
+             };
+   value: nat64;
+ };
+type TransformArgs = 
+ record {
+   context: blob;
+   response: HttpResponse;
+ };
+type SupportedChain = 
+ record {
+   chainId: opt nat;
+   chainType: text;
+   explorerUrl: text;
+   name: text;
+   nativeSymbol: text;
+   rpcUrl: text;
+   signatureScheme: text;
+ };
+type Result_5 = 
+ variant {
+   err: text;
+   ok: nat64;
+ };
+type Result_4 = 
+ variant {
+   err: text;
+   ok: vec nat64;
+ };
+type Result_3 = 
+ variant {
+   err: text;
+   ok: GetUtxosResponse;
+ };
+type Result_2 = 
+ variant {
+   err: text;
+   ok: text;
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok: blob;
+ };
+type HttpResponse = 
+ record {
+   body: vec nat8;
+   headers: vec HttpHeader;
+   status: nat;
+ };
+type HttpHeader = 
+ record {
+   name: text;
+   value: text;
+ };
+type GetUtxosResponse = 
+ record {
+   next_page: opt blob;
+   tip_block_hash: blob;
+   tip_height: nat32;
+   utxos: vec Utxo;
+ };
+type ChainAddresses = 
+ record {
+   bitcoinEcdsa: opt blob;
+   bitcoinTaproot: opt blob;
+   ethereum: opt blob;
+   solana: opt blob;
+ };
+type BitcoinNetwork = 
+ variant {
+   mainnet;
+   regtest;
+   testnet;
+ };
+service : {
+  /// Call any EVM JSON-RPC method
+  evmJsonRpc: (chain: text, method: text, params: text) -> (Result_2);
+  /// Get all public keys for this canister across supported chains
+  getAllPublicKeys: () -> (ChainAddresses);
+  /// Get Bitcoin balance via IC's native Bitcoin integration
+  getBitcoinBalance: (address: text) -> (Result_5);
+  /// Get this canister's Bitcoin ECDSA public key (for P2PKH / P2WPKH addresses)
+  getBitcoinEcdsaPublicKey: () -> (Result);
+  /// Get current Bitcoin fee percentiles (for fee estimation)
+  getBitcoinFeePercentiles: () -> (Result_4);
+  /// Get this canister's Bitcoin Schnorr public key (for P2TR Taproot addresses)
+  getBitcoinSchnorrPublicKey: () -> (Result);
+  /// Get Bitcoin UTXOs for transaction construction
+  getBitcoinUtxos: (address: text) -> (Result_3);
+  /// Query ETH balance via JSON-RPC eth_getBalance
+  getEvmBalance: (chain: text, address: text) -> (Result_2);
+  /// Get EVM chain gas price
+  getEvmGasPrice: (chain: text) -> (Result_2);
+  /// Get EVM transaction count (nonce)
+  getEvmNonce: (chain: text, address: text) -> (Result_2);
+  /// Get this canister's EVM public key (same key works for ETH, BSC, Polygon, etc.)
+  getEvmPublicKey: () -> (Result);
+  /// Get Solana account info (for SPL token balances, etc.)
+  getSolanaAccountInfo: (pubkeyBase58: text) -> (Result_2);
+  /// Get Solana account balance via RPC
+  getSolanaBalance: (pubkeyBase58: text) -> (Result_2);
+  /// Get this canister's Solana public key (Ed25519 — the pubkey IS the address)
+  getSolanaPublicKey: () -> (Result);
+  /// Get recent Solana blockhash (needed for transaction construction)
+  getSolanaRecentBlockhash: () -> (Result_2);
+  /// Get Solana SPL token accounts by owner
+  getSolanaTokenAccounts: (ownerBase58: text, mintBase58: text) -> (Result_2);
+  /// Get system status
+  getStatus: () ->
+   (record {
+      btcNetwork: BitcoinNetwork;
+      ecdsaKeyName: text;
+      ethRpc: text;
+      schnorrKeyName: text;
+      solanaRpc: text;
+      supportedChainCount: nat;
+    }) query;
+  getSupportedChains: () -> (vec SupportedChain) query;
+  /// Broadcast a signed Bitcoin transaction
+  sendBitcoinTransaction: (signedTx: blob) -> (Result_1);
+  /// Send raw signed EVM transaction via eth_sendRawTransaction
+  sendEvmTransaction: (chain: text, signedTxHex: text) -> (Result_2);
+  /// Send signed Solana transaction
+  sendSolanaTransaction: (signedTxBase64: text) -> (Result_2);
+  /// Update an EVM RPC endpoint
+  setEvmRpc: (chain: text, url: text) -> (Result_1);
+  /// Switch between mainnet and testnet keys
+  setKeyConfig: (ecdsa: text, schnorr: text, network: BitcoinNetwork) ->
+   (Result_1);
+  /// Update Solana RPC endpoint
+  setSolanaRpc: (url: text) -> (Result_1);
+  /// Sign a 32-byte hash with Bitcoin ECDSA (for legacy/SegWit transactions)
+  signBitcoinEcdsa: (messageHash: blob) -> (Result);
+  /// Sign a message with Bitcoin Schnorr/BIP-340 (for Taproot transactions)
+  signBitcoinSchnorr: (message: blob) -> (Result);
+  /// Sign a 32-byte EVM transaction hash (keccak256 of RLP-encoded tx)
+  signEvmTransaction: (txHash: blob) -> (Result);
+  /// Sign a Solana transaction message with Ed25519
+  signSolanaTransaction: (message: blob) -> (Result);
+  /// Transform function for HTTP outcalls (required for consensus)
+  transformResponse: (args: TransformArgs) -> (HttpResponse) query;
+}

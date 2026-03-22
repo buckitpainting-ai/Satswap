@@ -12,16 +12,13 @@ const urlsToCache = [
 
 // Install Service Worker
 self.addEventListener('install', (event) => {
-  console.log('🚀 ZenStake Service Worker installing...');
   
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) => {
-        console.log('📦 Caching ZenStake app resources');
         return cache.addAll(urlsToCache);
       })
       .then(() => {
-        console.log('✅ ZenStake PWA installed successfully!');
         return self.skipWaiting();
       })
   );
@@ -29,20 +26,17 @@ self.addEventListener('install', (event) => {
 
 // Activate Service Worker
 self.addEventListener('activate', (event) => {
-  console.log('🔄 ZenStake Service Worker activating...');
   
   event.waitUntil(
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames.map((cacheName) => {
           if (cacheName !== CACHE_NAME) {
-            console.log('🗑️ Deleting old cache:', cacheName);
             return caches.delete(cacheName);
           }
         })
       );
     }).then(() => {
-      console.log('✅ ZenStake Service Worker activated!');
       return self.clients.claim();
     })
   );
@@ -97,7 +91,6 @@ self.addEventListener('fetch', (event) => {
 // Background Sync for Offline Staking Requests
 self.addEventListener('sync', (event) => {
   if (event.tag === 'background-stake') {
-    console.log('📡 Processing offline staking requests...');
     event.waitUntil(processOfflineStakeRequests());
   }
 });
@@ -105,7 +98,6 @@ self.addEventListener('sync', (event) => {
 async function processOfflineStakeRequests() {
   // In production, this would process queued staking requests
   // when the app comes back online
-  console.log('🔄 Processing queued staking operations...');
   
   // Get offline requests from IndexedDB (implementation would go here)
   // Process each request when back online
@@ -147,7 +139,6 @@ self.addEventListener('push', (event) => {
 
 // Notification Click Handler
 self.addEventListener('notificationclick', (event) => {
-  console.log('📱 ZenStake notification clicked:', event.action);
   
   event.notification.close();
 
@@ -185,18 +176,14 @@ self.addEventListener('message', (event) => {
         break;
         
       default:
-        console.log('Unknown message type:', event.data.type);
     }
   }
 });
 
 async function queueStakeRequest(stakeData) {
   // In production, store in IndexedDB for background sync
-  console.log('📝 Queuing stake request for background sync:', stakeData);
   
   // Register for background sync
   return self.registration.sync.register('background-stake');
 }
 
-console.log('🌟 ZenStake Service Worker loaded successfully!');
-console.log('📱 PWA ready for universal Bitcoin L2 staking!');

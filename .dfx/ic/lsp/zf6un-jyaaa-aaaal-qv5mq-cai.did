@@ -1,0 +1,231 @@
+type VoiceMap = 
+ vec record {
+       text;
+       text;
+     };
+type TransformRawResponse = 
+ record {
+   body: vec nat8;
+   context: blob;
+   headers: vec HttpHeader;
+   status: nat;
+ };
+type SupportedToken = 
+ variant {
+   ICP;
+   ckBTC;
+   ckETH;
+   ckSOL;
+   ckUSDC;
+ };
+type Result_3 = 
+ variant {
+   err: text;
+   ok: vec JobSummary;
+ };
+type Result_2 = 
+ variant {
+   err: text;
+   ok: nat;
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok: text;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok;
+ };
+type PricingTier = 
+ variant {
+   Basic;
+   Premium;
+   Standard;
+ };
+type PostingMode = 
+ variant {
+   ServiceAccount;
+   UserAccount: text;
+ };
+type JobSummary = 
+ record {
+   characterId: text;
+   createdAt: int;
+   id: text;
+   languageCode: text;
+   messageText: text;
+   status: JobStatus;
+   tweetUrl: opt text;
+   updatedAt: int;
+ };
+type JobStatus = 
+ variant {
+   Failed;
+   GeneratingAudio;
+   Moderating;
+   ModerationFailed;
+   Posted;
+   PostingToTwitter;
+   Queued;
+   Refunded;
+   SubmittedToDID;
+   VideoReady;
+ };
+type Job = 
+ record {
+   audioUrl: opt text;
+   characterId: text;
+   createdAt: int;
+   didTaskId: opt text;
+   failureReason: opt text;
+   feeAmountBase: nat;
+   id: text;
+   languageCode: text;
+   mediaId: opt text;
+   messageText: text;
+   paymentToken: SupportedToken;
+   postedAt: opt int;
+   postingMode: PostingMode;
+   status: JobStatus;
+   tweetId: opt text;
+   tweetUrl: opt text;
+   updatedAt: int;
+   userAvatarUrl: opt text;
+   userPrincipal: text;
+   userTwitterToken: opt text;
+   videoUrl: opt text;
+ };
+type HttpResponsePayload = 
+ record {
+   body: vec nat8;
+   headers: vec HttpHeader;
+   status: nat;
+ };
+type HttpHeader = 
+ record {
+   name: text;
+   value: text;
+ };
+type CharacterType = 
+ variant {
+   Animal;
+   Cartoon;
+   Fantasy;
+   HistoricalStyle;
+   UserUploaded;
+ };
+type Character = 
+ record {
+   avatarImageUrl: text;
+   characterType: CharacterType;
+   createdAt: int;
+   defaultVoiceId: text;
+   description: text;
+   id: text;
+   isActive: bool;
+   isUserUploaded: bool;
+   name: text;
+   ownerPrincipal: opt text;
+   previewVideoUrl: text;
+   pricingTier: PricingTier;
+   thumbnailUrl: text;
+   voiceMap: VoiceMap;
+ };
+service : {
+  adminGetAllJobs: () -> (Result_3) query;
+  adminGrantCredits: (user: text, amount: nat) -> (Result);
+  adminPollJob: (jobId: text) -> (Result_1);
+  adminProcessJob: (jobId: text) -> (Result_1);
+  adminRefundJob: (jobId: text) -> (Result);
+  adminReloadCharacters: () -> (Result_2);
+  buyCredits: (packId: text, token: SupportedToken) -> (Result_2);
+  buyCreditsFromWallet: (packId: text, token: SupportedToken) -> (Result_2);
+  createJob: (characterId: text, messageText: text, languageCode: text,
+   postingMode: PostingMode, paymentToken: SupportedToken, userAvatarUrl:
+   opt text) -> (Result_1);
+  disconnectTwitter: () -> ();
+  getCharacter: (id: text) -> (opt Character) query;
+  getCharacters: () -> (vec Character) query;
+  getCreditPacks: () -> (vec record {
+                               text;
+                               nat;
+                               nat;
+                             }) query;
+  getFeeEstimate: (characterId: text, paymentToken: SupportedToken,
+   userAccountPosting: bool) ->
+   (opt record {
+          feeAmount: nat;
+          tokenSymbol: text;
+          usdEquivalent: text;
+        }) query;
+  getInfo: () ->
+   (record {
+      serviceHandle: text;
+      totalChars: nat;
+      totalJobs: nat;
+      version: text;
+    }) query;
+  getJob: (jobId: text) -> (opt JobSummary) query;
+  getJobFull: (jobId: text) -> (opt Job) query;
+  getMyCredits: () -> (nat) query;
+  getMyDepositAccount: () ->
+   (record {
+      owner: text;
+      subaccount: vec nat8;
+    }) query;
+  getMyJobs: () -> (vec JobSummary) query;
+  getPackTokenCost: (packId: text, token: SupportedToken) -> (Result_2) query;
+  getSupportedLanguages: () -> (vec record {
+                                      text;
+                                      text;
+                                    }) query;
+  getTwitterAuthUrl: () -> (text) query;
+  hasTwitterConnected: () -> (bool) query;
+  http_request: (request:
+   record {
+     body: blob;
+     headers: vec record {
+                    text;
+                    text;
+                  };
+     method: text;
+     url: text;
+   }) ->
+   (record {
+      body: blob;
+      headers: vec record {
+                     text;
+                     text;
+                   };
+      status_code: nat16;
+      streaming_strategy: opt null;
+      upgrade: opt bool;
+    }) query;
+  pollJobVideo: (jobId: text) -> (Result_1);
+  processJob: (jobId: text) -> (Result_1);
+  registerUserCharacter: (name: text, description: text, avatarImageUrl:
+   text, thumbnailUrl: text) -> (Result_1);
+  setAdmin: (newAdmin: text) -> (Result);
+  setApiKeys: (_didKey: text, _didBase: text, _elevenKey: text,
+   _openAiModKey: text, _twServiceToken: text, _twServiceUser: text,
+   _twClientId: text, _twCallback: text) -> (Result);
+  setBlockedTerms: (terms: vec text) -> (Result);
+  setCharacterActive: (charId: text, active: bool) -> (Result);
+  setCreditPacks: (packs: vec record {
+                                text;
+                                nat;
+                                nat;
+                              }) -> (Result);
+  storeUserAvatarBlob: (imageBytes: vec nat8, contentType: text) ->
+   (Result_1);
+  storeUserTwitterToken: (accessToken: text) -> (Result);
+  transform_response: (raw: TransformRawResponse) ->
+   (HttpResponsePayload) query;
+  updateRates: (newRates: vec record {
+                                text;
+                                nat;
+                              }) -> (Result);
+  upsertCharacter: (char: Character) -> (Result);
+}

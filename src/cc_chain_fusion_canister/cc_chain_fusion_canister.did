@@ -1,0 +1,236 @@
+// cc_chain_fusion_canister — Candid interface
+// ETH (threshold ECDSA secp256k1) + SOL (threshold Schnorr Ed25519) + BTC inscription bridge
+
+type FusionError = variant {
+  Unauthorized;
+  InvalidInput : text;
+  RpcError     : text;
+  CryptoError  : text;
+  InternalError: text;
+};
+
+type BoolResult  = variant { Ok : bool;          Err : FusionError };
+type TextResult  = variant { Ok : text;          Err : FusionError };
+type NullResult  = variant { Ok;                 Err : FusionError };
+type BytesResult = variant { Ok : vec nat8;      Err : FusionError };
+
+// Returned by all inscription flows (Ordinal, Rune, BRC-20, Alkane)
+type InscribeResult = record {
+  inscription_id : text;  // <reveal_txid>i0
+  commit_txid    : text;
+  reveal_txid    : text;
+};
+type InscribeResultVariant = variant { Ok : InscribeResult; Err : FusionError };
+
+// Per-user inscription attempt record
+type InscriptionRecord = record {
+  id            : nat64;
+  funding_addr  : text;    // P2TR address to fund
+  amount_sats   : nat64;
+  content_type  : text;
+  label         : text;    // e.g. "Ordinal", "Rune: MYTOKEN"
+  status        : text;    // "waiting" | "funded" | "inscribed" | "cancelled"
+  sweep_txid    : text;    // txid of Pay-from-Wallet funding tx
+  reveal_txid   : text;    // txid of inscription reveal
+  created_at    : nat64;   // Unix nanoseconds
+  updated_at    : nat64;
+};
+type InscriptionRecordsResult = variant { Ok : vec InscriptionRecord; Err : FusionError };
+
+type Erc721Token = record {
+  token_id  : text;
+  token_uri : text;
+  contract  : text;
+};
+type Erc721TokensResult = variant { Ok : vec Erc721Token; Err : FusionError };
+
+type TokenMeta = record {
+  name     : text;
+  symbol   : text;
+  decimals : nat8;
+  logo_url : opt text;
+};
+type TokenMetaResult = variant { Ok : TokenMeta; Err : FusionError };
+
+service : (admin: text, marketplace: text) -> {
+  // ── Address derivation ──────────────────────────────────────────────
+  get_eth_address            : ()                         -> (TextResult);
+  get_sol_address            : ()                         -> (TextResult);
+  get_eth_deposit_address    : (listing_id: nat64)        -> (TextResult);
+  get_sol_deposit_address    : (listing_id: nat64)        -> (TextResult);
+
+  // ── ERC-721 / ERC-1155 ownership ───────────────────────────────────
+  verify_erc721_owner        : (contract_addr: text, token_id_hex: text, expected_owner: text) -> (BoolResult);
+  verify_erc721_deposited    : (listing_id: nat64, contract_addr: text, token_id_hex: text)    -> (BoolResult);
+  verify_erc1155_balance     : (contract_addr: text, token_id_hex: text, owner_addr: text, min_amount: nat64) -> (BoolResult);
+
+  // ── Solana SPL ownership ────────────────────────────────────────────
+  verify_sol_nft_owner       : (owner_sol_addr: text, mint_addr: text) -> (BoolResult);
+  verify_sol_nft_deposited   : (listing_id: nat64, mint_addr: text)    -> (BoolResult);
+
+  // ── Signing (called by marketplace on NFT release) ─────────────────
+  sign_eth_transaction       : (listing_id: nat64, message_hash: vec nat8) -> (BytesResult);
+  sign_sol_transaction       : (listing_id: nat64, message: vec nat8)      -> (BytesResult);
+
+  // ── Per-user wallet derivation (ICP principal → ETH/SOL/BTC address) ─
+  get_user_eth_address       : (text)                                      -> (TextResult);
+  get_user_sol_address       : (text)                                      -> (TextResult);
+  get_user_btc_address       : (text)                                      -> (TextResult);
+  get_user_erc721_tokens     : (text)                                      -> (Erc721TokensResult);
+  // Send native ETH from the caller's ICP-derived Ethereum wallet.
+  // amount_wei: decimal string, gas_price_gwei: e.g. 20 for standard.
+  send_eth_native            : (to_addr: text, amount_wei: text, gas_price_gwei: nat64) -> (TextResult);
+  // Send native SOL from the caller's ICP-derived Solana wallet.
+  // lamports: 1 SOL = 1_000_000_000 lamports.
+  send_sol_native            : (to_addr: text, lamports: nat64)                         -> (TextResult);
+
+  // ── Bitcoin Ordinals non-custodial transfer ────────────────────────
+  get_user_ordinals          : (text)                                      -> (variant { Ok: record { tokens: vec record { inscription_id: text; number: nat64; content_type: text; content_url: text }; address: text }; Err: FusionError });
+  transfer_ordinal_for_seller: (seller_principal: text, buyer_btc_addr: text, inscription_id: text, fee_priority: text) -> (TextResult);
+  claim_btc_utxos            : (recipient_btc_addr: text, fee_priority: text) -> (TextResult);
+  // Return the seller-path P2WPKH address used as escrow for ordinal listings.
+  get_seller_btc_address     : ()                                              -> (TextResult);
+  // Sweep all UTXOs from the caller's seller-path (ordinal escrow) to any recipient address.
+  claim_seller_btc           : (recipient_btc_addr: text, fee_priority: text)  -> (TextResult);
+  // Return the ICP-derived ETH address used as escrow when the caller lists an ERC-721.
+  get_seller_eth_address     : ()                                              -> (TextResult);
+  // Transfer an ERC-721 from the caller's ETH escrow to any recipient address after cancellation.
+  claim_seller_eth_nft       : (contract_addr: text, token_id: text, recipient_eth_addr: text) -> (TextResult);
+  // Return the ICP-derived SOL address used as escrow when the caller lists a Solana NFT.
+  get_seller_sol_address     : ()                                              -> (TextResult);
+  // Transfer a Solana NFT from the caller's SOL escrow to any recipient address after cancellation.
+  claim_seller_sol_nft       : (mint_addr: text, recipient_sol_addr: text)     -> (TextResult);
+  // Send exact BTC amount to any address (P2WPKH or P2TR), skipping token/inscription UTXOs.
+  // content_type and label are stored in the inscription record for the pending-inscriptions dashboard.
+  fund_inscription_address   : (to_address: text, amount_sats: nat64, fee_priority: text, content_type: text, label: text) -> (TextResult);
+  // Non-custodial Rune / BRC-20 / Alkane / Atomical / Stamp transfer: sweeps all UTXOs from
+  // the seller's ICP-derived BTC address to the buyer. Marketplace-only.
+  transfer_token_utxos_for_seller : (seller_principal: text, buyer_btc_addr: text, fee_priority: text) -> (TextResult);
+
+  // ── Bitcoin Inscription Engine (Phases 1-4) ────────────────────────
+  // Query the P2TR (bc1p...) address to fund before inscribing.
+  get_inscription_address    : (content_type: text, content: vec nat8)    -> (TextResult);
+  // Derive the exact P2TR address for a rune etch (builds real runestone internally).
+  get_etch_rune_address      : (rune_name: text, symbol: text, divisibility: nat8, premine: nat64, cap: nat64, amount_per_mint: nat64, image_content_type: text, image_content: vec nat8) -> (TextResult);
+  get_deploy_brc20_address   : (ticker: text, max_supply: nat64, limit_per_mint: nat64) -> (TextResult);
+  get_mint_brc20_address     : (ticker: text, amount: nat64) -> (TextResult);
+  get_transfer_brc20_address : (ticker: text, amount: nat64) -> (TextResult);
+  // Estimate total satoshi cost before committing.
+  estimate_inscription_cost  : (content_len: nat64, script_len: nat64, fee_rate_sat_vb: nat64) -> (nat64) query;
+
+  // Ordinal inscription: commit + reveal → inscription_id = reveal_txid + "i0"
+  inscribe_ordinal           : (
+    content_type:   text,
+    content:        vec nat8,
+    dest_btc_addr:  text,
+    fee_rate:       nat64   // sat/vbyte; 0 = auto-detect
+  ) -> (InscribeResultVariant);
+
+  // Recover from a funded inscription address: re-derives the same P2TR address from
+  // (content_type, content), finds any UTXOs there, and forwards the inscription result
+  // to the caller's own ICP-derived BTC (P2WPKH) wallet.  Anonymous callers are rejected.
+  // fee_rate = 0 → auto-detect.
+  sweep_inscription_address : (
+    content_type: text,
+    content:      vec nat8,
+    fee_rate:     nat64
+  ) -> (InscribeResultVariant);
+
+  // Pending inscriptions dashboard
+  get_my_inscriptions : () -> (InscriptionRecordsResult) query;
+  cancel_inscription  : (funding_addr: text) -> (NullResult);
+
+  // BRC-20 token operations
+  deploy_brc20               : (ticker: text, max_supply: nat64, limit_per_mint: nat64, dest_btc_addr: text, fee_rate: nat64) -> (InscribeResultVariant);
+  mint_brc20                 : (ticker: text, amount: nat64, dest_btc_addr: text, fee_rate: nat64)                            -> (InscribeResultVariant);
+  transfer_brc20_inscribe    : (ticker: text, amount: nat64, dest_btc_addr: text, fee_rate: nat64)                            -> (InscribeResultVariant);
+
+  // Rune etching (creates new Rune, optionally with an on-chain image)
+  etch_rune : (
+    rune_name:           text,
+    symbol:              text,    // first char used; "" = none
+    divisibility:        nat8,
+    premine:             nat64,   // units to premint
+    cap:                 nat64,   // max open mints (0 = no open minting)
+    amount_per_mint:     nat64,
+    image_content_type:  text,    // "" = auto-generate minimal text inscription
+    image_content:       vec nat8,
+    dest_btc_addr:       text,
+    fee_rate:            nat64
+  ) -> (InscribeResultVariant);
+
+  // Mint an open Rune (rune_block + rune_tx_index identify the etching)
+  mint_rune : (rune_block: nat64, rune_tx_index: nat32, dest_btc_addr: text, fee_rate: nat64) -> (TextResult);
+
+  // Alkane deployment (WASM/calldata inscription)
+  deploy_alkane : (name: text, symbol: text, script: vec nat8, dest_btc_addr: text, fee_rate: nat64) -> (InscribeResultVariant);
+  // Call an already-deployed Alkane contract.
+  execute_alkane : (contract_inscription_id: text, method: text, args: vec nat8, dest_btc_addr: text, fee_rate: nat64) -> (InscribeResultVariant);
+
+  // ── In-house cross-chain minting ───────────────────────────────────
+  deploy_erc721_collection   : (text, text)                                -> (TextResult);
+  admin_set_erc721_collection: (text)                                      -> (TextResult);
+  mint_erc721                : (text, text)                                -> (TextResult);
+  mint_erc721_for_user         : (text, text)                              -> (TextResult);
+  transfer_erc721_for_seller   : (text, text, text, text)                   -> (TextResult);
+  mint_sol_nft               : (text, text)                                -> (TextResult);
+  get_erc721_collection      : ()                                          -> (text) query;
+  // ── ERC-721 NFT enumeration ───────────────────────────────────────────
+  // get_eth_nfts_for_user: JSON array of token IDs owned by the principal on an ERC-721 contract.
+  //   principal_text, contract_addr ("0x…")
+  get_eth_nfts_for_user      : (text, text)                                -> (TextResult);
+  // ── Solana NFT direct transfer ────────────────────────────────────────
+  // transfer_sol_nft_direct: transfer SPL NFT from seller's derived SOL address to buyer.
+  //   seller_principal_text, buyer_sol_addr (base58), mint_addr (base58)
+  transfer_sol_nft_direct    : (text, text, text)                          -> (TextResult);
+  // ── ERC-20 Fair Launch graduation ────────────────────────────────────
+  // deploy_erc20: deploy a new PolyglotToken ERC-20 on Ethereum mainnet.
+  //   name, symbol, decimals, total_supply (raw units), recipient ("0x…" address)
+  //   Returns "tx=<hash> | addr=<contract_address>" on success.
+  deploy_erc20               : (text, text, nat8, nat, text)             -> (TextResult);
+  // mint_erc20: mint additional tokens on a deployed PolyglotToken.
+  //   contract_addr, to_addr ("0x…"), amount (raw units)
+  mint_erc20                 : (text, text, nat)                         -> (TextResult);
+  // ── Admin ───────────────────────────────────────────────────────────
+  set_marketplace            : (marketplace: text) -> (NullResult);
+  get_admin                  : ()                  -> (text)   query;
+  get_marketplace_principal  : ()                  -> (text)   query;
+
+  // ── Inscription platform fee (admin-settable) ─────────────────────
+  // Returns (single_icp_e8s, pack3_icp_e8s, pack10_icp_e8s, single_sats, pack3_sats, pack10_sats).
+  // single_icp_e8s = 0 means ICP fees are disabled.
+  get_platform_fee : () -> (nat64, nat64, nat64, nat64, nat64, nat64) query;
+  // Admin-only; ICP amounts in e8s (1 ICP = 100_000_000), BTC amounts in satoshis.
+  set_platform_fee : (nat64, nat64, nat64, nat64, nat64, nat64) -> (NullResult);
+  // Admin-only; update the ICP principal that receives inscription fees.
+  set_treasury     : (text) -> (NullResult);
+
+  // ── Cross-chain swap execution ────────────────────────────────────────────
+  // Execute an arbitrary EVM contract call (e.g. 1inch swap router) on behalf
+  // of the calling principal.  The canister derives the user's Ethereum key,
+  // builds a legacy RLP transaction, threshold-ECDSA signs it and broadcasts.
+  //   contract_addr  – "0x…" target contract
+  //   calldata_hex   – hex-encoded calldata (no 0x prefix)
+  //   value_wei      – ETH value to attach (as decimal string, "0" for token swaps)
+  //   gas_limit      – gas limit (e.g. 300000)
+  //   gas_price_gwei – gas price in gwei (e.g. 30)
+  execute_evm_contract_call : (contract_addr: text, calldata_hex: text, value_wei: text, gas_limit: nat64, gas_price_gwei: nat64) -> (TextResult);
+
+  // Execute a pre-built Jupiter swap transaction on Solana on behalf of the
+  // calling principal.  The canister derives the user's Solana key, injects the
+  // threshold Schnorr/Ed25519 signature into the versioned transaction and
+  // broadcasts it via the Solana RPC.
+  //   swap_tx_base64 – base-64 encoded VersionedTransaction from Jupiter /swap
+  execute_jupiter_swap : (swap_tx_base64: text) -> (TextResult);
+
+  // ── Token metadata (on-chain fetchers) ───────────────────────────────────
+  // Fetch ERC-20 name / symbol / decimals for any Ethereum contract address.
+  get_erc20_metadata : (contract : text) -> (TokenMetaResult);
+  // Fetch SPL token name / symbol / decimals / image via Solana DAS API.
+  get_spl_metadata   : (mint : text)     -> (TokenMetaResult);
+  // Fetch Rune name / symbol / divisibility from the Hiro Ordinals API.
+  get_rune_metadata  : (rune_id : text)  -> (TokenMetaResult);
+
+  // ── Transform (HTTPS outcall consensus) ────────────────────────────
+  transform_chain_fusion     : (record { response: record { status: nat; body: vec nat8; headers: vec record { name: text; value: text } }; context: vec nat8 }) -> (record { status: nat; body: vec nat8; headers: vec record { name: text; value: text } }) query;
+};

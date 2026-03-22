@@ -170,7 +170,11 @@ persistent actor WisemanGovernEnhanced {
     
     // ===== DOMAIN OPERATIONS =====
     
-    public func registerDomain(domainInfo: DomainInfo): async Result.Result<(), Text> {
+    public shared(msg) func registerDomain(domainInfo: DomainInfo): async Result.Result<(), Text> {
+        // Only the claimed owner can register a domain for themselves
+        if (msg.caller != domainInfo.owner) {
+            return #err("Unauthorized: caller must match domain owner");
+        };
         // Check if domain already exists
         switch (domains.get(domainInfo.domain)) {
             case (?_existing) { 
@@ -194,10 +198,15 @@ persistent actor WisemanGovernEnhanced {
         };
     };
     
-    public func transferDomain(domain: Text, newOwner: Principal, transferType: TransferType): async Result.Result<(), Text> {
+    public shared(msg) func transferDomain(domain: Text, newOwner: Principal, transferType: TransferType): async Result.Result<(), Text> {
         switch (domains.get(domain)) {
             case (?domainInfo) {
                 let currentOwner = domainInfo.owner;
+                
+                // Only the current owner can transfer
+                if (msg.caller != currentOwner) {
+                    return #err("Unauthorized: only domain owner can transfer");
+                };
                 
                 // Create transfer record
                 let transferRecord: TransferRecord = {
@@ -238,17 +247,22 @@ persistent actor WisemanGovernEnhanced {
     
     // ===== BATCH OPERATIONS =====
     
-    public func batchRegisterDomains(domainList: [DomainInfo]): async BatchResult<Text> {
+    public shared(msg) func batchRegisterDomains(domainList: [DomainInfo]): async BatchResult<Text> {
         let successfulBuffer = Buffer.Buffer<Text>(domainList.size());
         let failedBuffer = Buffer.Buffer<(Text, Text)>(0);
         
         for (domainInfo in domainList.vals()) {
-            switch (await registerDomain(domainInfo)) {
-                case (#ok()) {
-                    successfulBuffer.add(domainInfo.domain);
-                };
-                case (#err(error)) {
-                    failedBuffer.add((domainInfo.domain, error));
+            // Ensure caller owns all domains in batch
+            if (msg.caller != domainInfo.owner) {
+                failedBuffer.add((domainInfo.domain, "Unauthorized: caller must match domain owner"));
+            } else {
+                switch (await registerDomain(domainInfo)) {
+                    case (#ok()) {
+                        successfulBuffer.add(domainInfo.domain);
+                    };
+                    case (#err(error)) {
+                        failedBuffer.add((domainInfo.domain, error));
+                    };
                 };
             };
         };
@@ -495,10 +509,12 @@ persistent actor WisemanGovernEnhanced {
             i := i + 1;
         };
         
-        if (dotIndex > 0 and dotIndex < chars.size() - 1 and chars.size() > 0) {
+        if (dotIndex > 0 and dotIndex < Int.abs(chars.size() - 1) and chars.size() > 0) {
             let sld = Text.fromArray(Array.subArray(chars, 0, Int.abs(dotIndex)));
             let startIndex = Int.abs(dotIndex + 1);
-            let remainingSize = Int.abs(Int.max(0, chars.size() - startIndex));
+            let remainingSize = if (chars.size() >= startIndex) { 
+                Int.abs(chars.size() - startIndex)
+            } else { 0 };
             let tld = Text.fromArray(Array.subArray(chars, startIndex, remainingSize));
             ?{sld = sld; tld = tld}
         } else {

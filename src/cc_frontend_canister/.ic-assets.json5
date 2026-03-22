@@ -1,0 +1,12 @@
+[
+  {
+    "match": "**/*",
+    "headers": {
+      "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.icp0.io https://*.raw.icp0.io https://*.ic0.app https://*.raw.ic0.app https://cloudflare-ipfs.com https://*.cloudflare-ipfs.com https://ipfs.io https://*.ipfs.dweb.link https://nftstorage.link https://*.nftstorage.link https://ordinals.com https://ord.io https://stampchain.io https://*.atomicals.xyz https://mainnet.alkanes.xyz https://open-api.unisat.io; connect-src 'self' https://icp-api.io https://ic0.app https://*.icp0.io https://*.ic0.app https://identity.ic0.app https://identity.internetcomputer.org https://*.internetcomputer.org https://eth.llamarpc.com https://ethereum.publicnode.com https://cloudflare-eth.com https://cloudflare-ipfs.com https://*.cloudflare-ipfs.com https://ipfs.io https://*.ipfs.dweb.link https://nftstorage.link https://*.nftstorage.link https://mempool.space https://open-api.unisat.io https://mainnet.alkanes.xyz https://ep.atomicals.xyz https://stampchain.io https://ordinals.com; frame-src https://identity.ic0.app https://identity.internetcomputer.org https://*.internetcomputer.org;",
+      "X-Frame-Options": "DENY",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "same-origin"
+    },
+    "disable_security_policy_warning": true
+  }
+]

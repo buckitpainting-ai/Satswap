@@ -12,7 +12,6 @@ class TokenDistributionManager {
         try {
             // Initialize connection to token distribution canister
             this.distributorCanister = await this.getDistributorCanister();
-            console.log('✅ Token Distribution Manager initialized');
         } catch (error) {
             console.error('❌ Failed to initialize Token Distribution Manager:', error);
         }
@@ -91,7 +90,6 @@ class TokenDistributionManager {
     // Create the distribution plan
     async createDistributionPlan() {
         try {
-            console.log('📋 Creating POLY token distribution plan...');
             
             const strategy = this.getDistributionStrategy();
             const result = await this.distributorCanister.createLaunchDistributionPlan();
@@ -119,7 +117,6 @@ class TokenDistributionManager {
                 throw new Error("No distribution plan found. Create plan first.");
             }
 
-            console.log('🚀 Executing multi-exchange distribution...');
             
             // Step 1: Mint 100,000 POLY tokens
             const mintResult = await this.mintTokensForDistribution();
@@ -153,7 +150,6 @@ class TokenDistributionManager {
     // Mint 100,000 POLY tokens for distribution
     async mintTokensForDistribution() {
         try {
-            console.log('🔨 Minting 100,000 POLY tokens for Year 1 distribution...');
             
             // This would call the actual POLY token canister mint function
             // For now returning mock success

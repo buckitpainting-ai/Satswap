@@ -90,7 +90,6 @@ class ProductionLogger {
         'WARN': '⚠️',
         'ERROR': '❌'
       };
-      console.log(`${emoji[level]} [${level}] ${message}`, data);
     }
 
     // Queue for structured logging

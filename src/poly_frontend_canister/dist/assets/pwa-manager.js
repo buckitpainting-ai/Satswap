@@ -24,7 +24,6 @@ async function registerServiceWorker() {
       scope: '/'
     });
     
-    console.log('✅ Service Worker registered:', registration);
     
     // Handle updates
     registration.addEventListener('updatefound', () => {
@@ -48,7 +47,6 @@ let deferredPrompt = null;
 function handlePWAInstallation() {
   // Listen for install prompt
   window.addEventListener('beforeinstallprompt', (e) => {
-    console.log('💾 PWA install prompt available');
     
     // Prevent default mini-infobar
     e.preventDefault();
@@ -62,7 +60,6 @@ function handlePWAInstallation() {
   
   // Handle successful installation
   window.addEventListener('appinstalled', (e) => {
-    console.log('✅ PWA installed successfully');
     hideInstallPrompt();
     deferredPrompt = null;
     
@@ -258,7 +255,6 @@ function createInstallBanner() {
 
 async function installPWA() {
   if (!deferredPrompt) {
-    console.log('No install prompt available');
     return;
   }
   
@@ -269,7 +265,6 @@ async function installPWA() {
     // Wait for the user's response
     const { outcome } = await deferredPrompt.userChoice;
     
-    console.log(`PWA install outcome: ${outcome}`);
     
     if (outcome === 'accepted') {
       trackEvent('pwa_install_accepted', {
@@ -318,7 +313,6 @@ function setupPWAFeatures() {
   
   if (isStandalone) {
     document.body.classList.add('pwa-mode');
-    console.log('✅ Running as installed PWA');
     
     // Setup PWA-specific features
     setupPWANavigation();
@@ -444,11 +438,9 @@ function setupAppLifecycle() {
   // Handle app becoming visible/hidden
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
-      console.log('📱 App became visible');
       // Refresh data if needed
       triggerDataRefresh();
     } else {
-      console.log('📱 App hidden');
       // Save state if needed
       saveAppState();
     }
@@ -456,12 +448,10 @@ function setupAppLifecycle() {
   
   // Handle app focus/blur
   window.addEventListener('focus', () => {
-    console.log('📱 App focused');
     triggerDataRefresh();
   });
   
   window.addEventListener('blur', () => {
-    console.log('📱 App blurred');
   });
 }
 
@@ -588,7 +578,6 @@ function getPlatform() {
 
 function trackEvent(eventName, properties = {}) {
   // Analytics tracking (implement based on your analytics provider)
-  console.log(`📊 Event: ${eventName}`, properties);
   
   // Example: Send to analytics service
   if (window.gtag) {
@@ -609,4 +598,3 @@ window.PWAManager = {
   getPlatform
 };
 
-console.log('🚀 PWA Manager initialized');

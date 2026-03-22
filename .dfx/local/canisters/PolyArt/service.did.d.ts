@@ -54,6 +54,11 @@ export interface CanisterCreature {
   'ordinal_id' : string,
   'stake_unlock_time' : [] | [bigint],
 }
+export type CertificateStatus = { 'Expiring' : null } |
+  { 'Valid' : null } |
+  { 'PendingRenewal' : null } |
+  { 'Revoked' : null } |
+  { 'Expired' : null };
 export interface ChainOptimization {
   'slippageTolerance' : number,
   'rebalanceFrequency' : bigint,
@@ -238,21 +243,31 @@ export type Result_10 = { 'ok' : Principal } |
   { 'err' : string };
 export type Result_11 = { 'ok' : NFT } |
   { 'err' : string };
-export type Result_12 = { 'ok' : Array<[string, string]> } |
+export type Result_12 = { 'ok' : string } |
   { 'err' : string };
-export type Result_13 = {
+export type Result_13 = { 'ok' : Array<[string, string]> } |
+  { 'err' : string };
+export type Result_14 = { 'ok' : CertificateStatus } |
+  { 'err' : string };
+export type Result_15 = {
+    'ok' : { 'certificate' : string, 'privateKey' : string }
+  } |
+  { 'err' : string };
+export type Result_16 = { 'ok' : SSLCertificate } |
+  { 'err' : string };
+export type Result_17 = {
     'ok' : { 'skipped' : bigint, 'errors' : bigint, 'registered' : bigint }
   } |
   { 'err' : string };
-export type Result_14 = { 'ok' : { 'successCount' : bigint } } |
+export type Result_18 = { 'ok' : { 'successCount' : bigint } } |
   { 'err' : string };
-export type Result_2 = {
+export type Result_2 = { 'ok' : bigint } |
+  { 'err' : string };
+export type Result_3 = {
     'ok' : { 'records' : Array<[string, string]>, 'owner' : Principal }
   } |
   { 'err' : string };
-export type Result_3 = { 'ok' : DNSResponse } |
-  { 'err' : string };
-export type Result_4 = { 'ok' : bigint } |
+export type Result_4 = { 'ok' : DNSResponse } |
   { 'err' : string };
 export type Result_5 = { 'ok' : { 'recovered' : bigint, 'skipped' : bigint } } |
   { 'err' : string };
@@ -278,6 +293,19 @@ export interface RiskManagementAI {
   'historicalPerformance' : Array<number>,
   'riskScore' : number,
   'autoMitigation' : boolean,
+}
+export interface SSLCertificate {
+  'id' : bigint,
+  'status' : CertificateStatus,
+  'auto_renew' : boolean,
+  'certificate' : string,
+  'domain' : string,
+  'issued_timestamp' : bigint,
+  'certificate_chain' : Array<string>,
+  'last_renewal_check' : bigint,
+  'expiry_timestamp' : bigint,
+  'private_key' : string,
+  'issuer' : string,
 }
 export interface SentimentData {
   'whaleActivityScore' : number,
@@ -385,20 +413,21 @@ export interface _SERVICE {
   'adminMintNexusAI' : ActorMethod<[Principal, bigint, string], Result>,
   'adminMintNexusStable' : ActorMethod<[Principal, bigint, string], Result>,
   'adminMintSynapses' : ActorMethod<[Principal, bigint, string], Result>,
+  'applyCertificateToHTTPS' : ActorMethod<[string], Result>,
   'batchDomainCheck' : ActorMethod<
     [Array<string>],
     Array<[string, [] | [Principal]]>
   >,
   'batchSetDNSRecords' : ActorMethod<
     [Array<[string, string, string]>],
-    Result_14
+    Result_18
   >,
-  'batchUpdateDomainImages' : ActorMethod<[Array<[bigint, string]>], Result_4>,
+  'batchUpdateDomainImages' : ActorMethod<[Array<[bigint, string]>], Result_2>,
   'batchVerifyOwnership' : ActorMethod<
     [Array<string>, Principal],
     Array<[string, boolean]>
   >,
-  'bulkRegisterDomainsGlobally' : ActorMethod<[], Result_13>,
+  'bulkRegisterDomainsGlobally' : ActorMethod<[], Result_17>,
   'burnNexusAITokens' : ActorMethod<[bigint, string], Result>,
   'calculateRevenueShare' : ActorMethod<[bigint], bigint>,
   'createNexusStablecoin' : ActorMethod<
@@ -412,10 +441,12 @@ export interface _SERVICE {
       Array<UniversalChain>,
       [] | [UniversalDomainBinding],
     ],
-    Result_4
+    Result_2
   >,
   'distributeListingRevenue' : ActorMethod<[string, bigint, string], Result>,
   'distributeRevenue' : ActorMethod<[bigint, string], Result>,
+  'enableHTTPSForDomain' : ActorMethod<[string], Result_12>,
+  'generateSelfSignedCertificate' : ActorMethod<[string], Result_2>,
   'getAllCanisterCreatures' : ActorMethod<
     [],
     Array<[bigint, CanisterCreature]>
@@ -437,7 +468,11 @@ export interface _SERVICE {
     [],
     Array<{ 'tld' : string, 'domain' : string, 'owner' : Principal }>
   >,
-  'getDNSRecords' : ActorMethod<[string], Result_12>,
+  'getAvailableMethods' : ActorMethod<[], Array<string>>,
+  'getCertificate' : ActorMethod<[string], Result_16>,
+  'getCertificateForDNSBridge' : ActorMethod<[string], Result_15>,
+  'getCertificateStatus' : ActorMethod<[string], Result_14>,
+  'getDNSRecords' : ActorMethod<[string], Result_13>,
   'getDomainCount' : ActorMethod<[Principal], bigint>,
   'getDomainCountText' : ActorMethod<[], string>,
   'getDomainInfo' : ActorMethod<[string], [] | [WisemanDomainInfo]>,
@@ -579,6 +614,7 @@ export interface _SERVICE {
       'status_code' : number,
     }
   >,
+  'icannBreakerDNSQuery' : ActorMethod<[string, string], Result_12>,
   'icrc1_balance_of' : ActorMethod<[TokenIdentifier, Account], bigint>,
   'icrc1_decimals' : ActorMethod<[TokenIdentifier], number>,
   'icrc1_fee' : ActorMethod<[TokenIdentifier], bigint>,
@@ -595,17 +631,21 @@ export interface _SERVICE {
   'icrc7_owner_of' : ActorMethod<[bigint], Result_10>,
   'isDomainAvailable' : ActorMethod<[string, string], boolean>,
   'isFullDomainAvailable' : ActorMethod<[string], boolean>,
+  'listCertificates' : ActorMethod<[Principal], Array<SSLCertificate>>,
+  'migrateNexusAIToLedger' : ActorMethod<[], Result_2>,
+  'migrateNexusStableToLedger' : ActorMethod<[], Result_2>,
+  'migrateSynapsesToLedger' : ActorMethod<[], Result_2>,
   'mint' : ActorMethod<
     [Principal, Principal, string, string, bigint],
-    Result_4
+    Result_2
   >,
   'mintBitcoinOrdinal' : ActorMethod<
     [Principal, Principal, string, string, string, bigint],
-    Result_4
+    Result_2
   >,
   'mintCanisterCreature' : ActorMethod<
     [Principal, CreatureType, RarityTier, string, string, string],
-    Result_4
+    Result_2
   >,
   'mintDomain' : ActorMethod<
     [Principal, string, string, bigint, boolean, string, string],
@@ -651,21 +691,23 @@ export interface _SERVICE {
       UniversalChain,
       [] | [UniversalDomainBinding],
     ],
-    Result_4
+    Result_2
   >,
   'mintNexusStable' : ActorMethod<
     [bigint, bigint, Array<[UniversalAsset, bigint]>, UniversalChain],
-    Result_4
+    Result_2
   >,
   'purchaseDomain' : ActorMethod<[string, string, string, boolean], Result_6>,
   'recordEcosystemRevenue' : ActorMethod<[bigint], Result>,
   'recoverDomainsFromOldStorage' : ActorMethod<[], Result_5>,
   'registerSingleDomain' : ActorMethod<
     [string, string, bigint, boolean, string, string],
-    Result_4
+    Result_2
   >,
-  'resolveDNSQuery' : ActorMethod<[string, string], Result_3>,
-  'resolveDomain' : ActorMethod<[string], Result_2>,
+  'renewCertificate' : ActorMethod<[string, string, string], Result>,
+  'requestCertificateRenewal' : ActorMethod<[string], Result>,
+  'resolveDNSQuery' : ActorMethod<[string, string], Result_4>,
+  'resolveDomain' : ActorMethod<[string], Result_3>,
   'resolveTraditionalDNS' : ActorMethod<
     [string],
     [] | [
@@ -707,7 +749,10 @@ export interface _SERVICE {
   >,
   'setDNSRecord' : ActorMethod<[string, string, string], Result>,
   'setEcosystemDomainRouting' : ActorMethod<[string, string], Result>,
+  'setLedgersActive' : ActorMethod<[boolean], Result>,
+  'setupHTTPSforDomain' : ActorMethod<[string], string>,
   'stakeCanisterCreature' : ActorMethod<[bigint, bigint], Result>,
+  'storeCertificate' : ActorMethod<[string, string, string], Result_2>,
   'syncNexusStableBalances' : ActorMethod<[], undefined>,
   'syncWithBackupCanister' : ActorMethod<[], Result_1>,
   'transferCanisterCreature' : ActorMethod<[bigint, Principal], Result>,

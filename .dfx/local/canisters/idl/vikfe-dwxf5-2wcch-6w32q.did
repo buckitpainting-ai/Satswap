@@ -1,0 +1,165 @@
+type Value = 
+ variant {
+   Blob: blob;
+   Int: int;
+   Nat: nat;
+   Text: text;
+ };
+type UtxoOutpoint = 
+ record {
+   txid: vec nat8;
+   vout: nat32;
+ };
+type Utxo = 
+ record {
+   address: LitecoinAddress;
+   confirmations: nat32;
+   height: nat32;
+   outpoint: UtxoOutpoint;
+   value: Satoshi;
+ };
+type TransferResult = 
+ variant {
+   err: TransferError;
+   ok: nat;
+ };
+type TransferError = 
+ variant {
+   BadBurn: record {min_burn_amount: nat;};
+   BadFee: record {expected_fee: nat;};
+   CreatedInFuture: record {ledger_time: nat64;};
+   Duplicate: record {duplicate_of: nat;};
+   GenericError: record {
+                   error_code: nat;
+                   message: text;
+                 };
+   InsufficientFunds: record {balance: nat;};
+   TemporarilyUnavailable;
+   TooOld;
+ };
+type TransferArgs = 
+ record {
+   amount: nat;
+   created_at_time: opt nat64;
+   fee: opt nat;
+   from_subaccount: opt vec nat8;
+   memo: opt vec nat8;
+   to: Account;
+ };
+type Satoshi = nat64;
+type RetrievalStatus = 
+ variant {
+   Completed: record {txid: LitecoinTxId;};
+   Failed: record {reason: text;};
+   Pending;
+   Processing;
+ };
+type Result_3 = 
+ variant {
+   err: text;
+   ok: LightningInvoice;
+ };
+type Result_2 = 
+ variant {
+   err: text;
+   ok: nat;
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok: text;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok;
+ };
+type PendingRetrievalRequest = 
+ record {
+   amount: nat;
+   created_at: nat64;
+   destination: LitecoinAddress;
+   fee: nat;
+   id: nat;
+   ltc_amount: Satoshi;
+   requester: principal;
+   status: RetrievalStatus;
+   utxos_reserved: vec Utxo;
+ };
+type MintStatus = 
+ variant {
+   Confirmed;
+   Failed: record {reason: text;};
+   Minted: record {block_index: nat;};
+   Pending: record {min_confirmations: nat32;};
+ };
+type MintRequest = 
+ record {
+   ckltc_amount: nat;
+   confirmations: nat32;
+   created_at: nat64;
+   destination_account: Account;
+   id: nat;
+   ltc_amount: Satoshi;
+   ltc_txid: LitecoinTxId;
+   requester: principal;
+   status: MintStatus;
+ };
+type LitecoinTxId = text;
+type LitecoinNetwork = 
+ variant {
+   Mainnet;
+   Regtest;
+   Testnet;
+ };
+type LitecoinAddress = text;
+type LightningInvoice = 
+ record {
+   amount_msat: nat64;
+   description: opt text;
+   expiry: nat64;
+   payment_hash: vec nat8;
+   payment_request: text;
+ };
+type Account = 
+ record {
+   owner: principal;
+   subaccount: opt vec nat8;
+ };
+service : {
+  burn_ckltc: (amount: nat, ltc_address: LitecoinAddress) -> (Result_2);
+  create_lightning_invoice: (amount_ckltc: nat, description: opt text) ->
+   (Result_3);
+  get_canister_ltc_address: () -> (opt LitecoinAddress) query;
+  get_ltc_address: () -> (LitecoinAddress);
+  get_mint_request: (id: nat) -> (opt MintRequest) query;
+  get_network_info: () ->
+   (record {
+      min_confirmations: nat32;
+      min_retrieval_amount: nat;
+      network: LitecoinNetwork;
+      retrieval_fee: nat;
+      total_supply: nat;
+      transfer_fee: nat;
+      utxo_count: nat;
+    }) query;
+  get_retrieval_request: (id: nat) -> (opt PendingRetrievalRequest) query;
+  get_utxos: () -> (vec Utxo) query;
+  icrc1_balance_of: (account: Account) -> (nat) query;
+  icrc1_decimals: () -> (nat8) query;
+  icrc1_fee: () -> (nat) query;
+  icrc1_metadata: () -> (vec record {
+                               text;
+                               Value;
+                             }) query;
+  icrc1_name: () -> (text) query;
+  icrc1_symbol: () -> (text) query;
+  icrc1_total_supply: () -> (nat) query;
+  icrc1_transfer: (args: TransferArgs) -> (TransferResult);
+  mint_ckltc: (ltc_txid: LitecoinTxId, _vout: nat32, amount: Satoshi) ->
+   (Result_2);
+  pay_lightning_invoice: (_payment_request: text) -> (Result_1);
+  refresh_utxos: () -> (nat);
+  set_fees: (transfer_fee: nat, retrieval_fee: nat) -> (Result);
+  set_min_confirmations: (confirmations: nat32) -> (Result);
+}

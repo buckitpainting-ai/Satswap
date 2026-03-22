@@ -1,0 +1,27 @@
+// Version: 1.0.0
+type Account__183069729 = {owner : Principal; subaccount : ?Blob};
+actor {
+  stable DECIMALS : Nat8;
+  stable FEE : Nat;
+  stable NET_PROFIT_RATE : Nat;
+  stable POLY_REWARD_RATE : Nat;
+  stable TIER_1_MULTIPLIER : Nat;
+  stable TIER_2_MULTIPLIER : Nat;
+  stable TOKEN_NAME : Text;
+  stable TOKEN_SYMBOL : Text;
+  stable TOTAL_SUPPLY : Nat;
+  stable USDC_TIER_1_THRESHOLD : Nat;
+  stable USDC_TIER_2_THRESHOLD : Nat;
+  stable _BASIS_POINTS : Nat;
+  stable _TOTAL_FEE_RATE : Nat;
+  stable var _circulatingSupply : Nat;
+  stable _crosschainIndexerPrincipal : Principal;
+  stable _platformProfitsPrincipal : Principal;
+  stable var balances_entries : [(Account__183069729, Nat)];
+  stable var networkOutagesSurvived : Nat;
+  stable var next_tx_id : Nat;
+  stable var stablecoinWhales : Nat;
+  stable var totalFeesCollected : Nat;
+  stable var totalPolyRewardsDistributed : Nat;
+  stable var userTotalMintedEntries : [(Principal, Nat)]
+};

@@ -346,7 +346,6 @@
         logo: tokenSpec.logo
       });
       
-      console.log(`Successfully registered ${tokenSpec.symbol} with ZenSwap`);
       
       // Create initial liquidity pool if specified
       if (tokenSpec.initialLiquidity) {
@@ -375,7 +374,6 @@
         initialLiquidity: tokenSpec.initialLiquidity || 1000
       });
       
-      console.log(`Created initial liquidity pool for ${tokenSpec.symbol}`);
       
     } catch (error) {
       console.warn('Failed to create liquidity pool:', error);

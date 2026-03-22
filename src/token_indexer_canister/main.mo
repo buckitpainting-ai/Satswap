@@ -26,7 +26,7 @@ persistent actor TokenIndexer {
     private transient var lastFullScan: Int = 0;
     private transient var scanInProgress: Bool = false;
     
-    private stable var discoveredTokensEntries: [(Principal, TokenInfo)] = [];
+    private var discoveredTokensEntries: [(Principal, TokenInfo)] = [];
     
     system func preupgrade() {
         discoveredTokensEntries := Iter.toArray(discoveredTokens.entries());
@@ -132,12 +132,12 @@ persistent actor TokenIndexer {
     
     public func bootstrapKnownTokens() : async Nat {
         let knownTokens = [
-            ("vpyes-67777-77774-qaaeq-cai", "POLY", "Polyglot Token"),
-            ("vizcg-th777-77774-qaaea-cai", "FunnAI", "FunnAI Token"),
-            ("umunu-kh777-77774-qaaca-cai", "ckBTC", "Chain-Key Bitcoin"),
-            ("ulvla-h7777-77774-qaacq-cai", "ckETH", "Chain-Key Ethereum"),
-            ("ufxgi-4p777-77774-qaadq-cai", "ckUSDC", "Chain-Key USD Coin"),
-            ("ucwa4-rx777-77774-qaada-cai", "ckSOL", "Chain-Key Solana")
+            ("xn3rq-diaaa-aaaao-a4owa-cai", "POLY", "Polyglot Token"),
+            ("hhxh4-baaaa-aaaan-qz5wa-cai", "DNSRES", "DNS Resolver"),
+            ("gw5zd-ziaaa-aaaan-qz5tq-cai", "ckBTC", "Chain-Key Bitcoin"),
+            ("h3t5n-waaaa-aaaan-qz5ua-cai", "ckETH", "Chain-Key Ethereum"),
+            ("hvrqf-nqaaa-aaaan-qz5va-cai", "ckUSDC", "Chain-Key USD Coin"),
+            ("h4s3z-3yaaa-aaaan-qz5uq-cai", "ckSOL", "Chain-Key Solana")
         ];
         
         var tokensAdded = 0;
@@ -191,12 +191,12 @@ persistent actor TokenIndexer {
         
         // Start with local tokens first (these we know are valid)
         let localTokens = [
-            "vpyes-67777-77774-qaaeq-cai", // POLY (local)
-            "vizcg-th777-77774-qaaea-cai", // FunnAI (local)
-            "umunu-kh777-77774-qaaca-cai", // ckBTC (local)
-            "ulvla-h7777-77774-qaacq-cai", // ckETH (local)
-            "ufxgi-4p777-77774-qaadq-cai", // ckUSDC (local)
-            "ucwa4-rx777-77774-qaada-cai"  // ckSOL (local)
+            "xn3rq-diaaa-aaaao-a4owa-cai", // POLY
+            "hhxh4-baaaa-aaaan-qz5wa-cai", // DNS Resolver
+            "gw5zd-ziaaa-aaaan-qz5tq-cai", // ckBTC
+            "h3t5n-waaaa-aaaan-qz5ua-cai", // ckETH
+            "hvrqf-nqaaa-aaaan-qz5va-cai", // ckUSDC
+            "h4s3z-3yaaa-aaaan-qz5uq-cai"  // ckSOL
         ];
         
         var newTokensFound = 0;
@@ -286,7 +286,7 @@ persistent actor TokenIndexer {
     public func testTokenDiscovery() : async Text {
         // Test with just one of our known tokens to see if discovery works
         try {
-            let testPrincipal = Principal.fromText("vpyes-67777-77774-qaaeq-cai"); // POLY
+            let testPrincipal = Principal.fromText("xn3rq-diaaa-aaaao-a4owa-cai"); // POLY
             let result = await discoverToken(testPrincipal);
             switch (result) {
                 case (#ok(tokenInfo)) {

@@ -1,8 +1,7 @@
 // 🏰 DOMAIN MANAGER - Frontend JavaScript
 // Connects to PolyArt canister for self-service domain management
 
-import { Actor, HttpAgent } from '@dfinity/agent';
-import { Principal } from '@dfinity/principal';
+// Uses globals from dfinity-shim.js (no ES module imports — loaded as regular script)
 
 // PolyArt Canister Interface
 const polyArtInterface = ({ IDL }) => {
@@ -49,6 +48,9 @@ class DomainManager {
 
   async init() {
     try {
+      // Wait for dfinity-shim to finish loading
+      if (window.__dfinityReady) await window.__dfinityReady;
+
       await this.setupAgent();
       await this.connectWallet();
       await this.loadUserDomains();
@@ -60,6 +62,12 @@ class DomainManager {
   }
 
   async setupAgent() {
+    const HttpAgent = window.ic && window.ic.HttpAgent;
+    const Actor = window.ic && window.ic.Actor;
+    if (!HttpAgent || !Actor) {
+      throw new Error('@dfinity/agent not loaded');
+    }
+
     // Create agent for IC connection
     this.agent = new HttpAgent({
       host: 'https://ic0.app'
@@ -92,7 +100,8 @@ class DomainManager {
     } else {
       // Fallback: use anonymous identity for read-only
       console.warn('No wallet detected. Using anonymous identity for read-only access.');
-      this.principal = Principal.anonymous();
+      const Principal = window.ic && window.ic.Principal;
+      this.principal = Principal ? Principal.anonymous() : null;
     }
   }
 
@@ -102,7 +111,6 @@ class DomainManager {
     }
 
     try {
-      console.log('Loading domains for principal:', this.principal.toString());
       const result = await this.actor.getUserDomainConfigs(this.principal);
       
       this.domains = result.map(([domain, config]) => ({
@@ -113,7 +121,6 @@ class DomainManager {
         isSaving: false
       }));
 
-      console.log('Loaded domains:', this.domains);
       this.updateStats();
       
     } catch (error) {
@@ -247,7 +254,6 @@ class DomainManager {
     this.renderDomains();
 
     try {
-      console.log(`Setting routing for ${domainName} to ${targetUrl}`);
       const result = await this.actor.setDomainRouting(domainName, targetUrl);
       
       if ('ok' in result) {
@@ -307,5 +313,3 @@ const domainManager = new DomainManager();
 
 // Make it globally available for button clicks
 window.domainManager = domainManager;
-
-export default domainManager;

@@ -19,6 +19,18 @@
   --silver-epic: #C0C0C0;
   --stellar-white: #FFFFFF;
 
+  /* Canister Creations brand tokens */
+  --btc-orange: #F7931A;
+  --btc-orange-glow: rgba(247, 147, 26, 0.35);
+  --sol-green: #14F195;
+  --sol-pink: #FF6EC7;
+  --eth-purple: #8B5CF6;
+  --rune-gold: #F59E0B;
+  --cc-bear-zone: rgba(247, 147, 26, 0.08);
+  --cc-bull-zone: rgba(0, 167, 212, 0.08);
+  --cc-shadow-btc: 0 0 32px rgba(247, 147, 26, 0.25);
+  --cc-shadow-icp: 0 0 32px rgba(0, 167, 212, 0.25);
+
   /* Spacing Scale */
   --spacing-xs: 0.25rem;
   --spacing-sm: 0.5rem;

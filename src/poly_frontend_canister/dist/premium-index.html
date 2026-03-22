@@ -15,11 +15,10 @@
     
     <!-- Configuration -->
     <script src="assets/config.js"></script>
+    <script src="./js/canister-idl.js"></script>
     
     <!-- ICP Agent -->
-    <script src="https://unpkg.com/@dfinity/agent@0.15.1/lib/index.js"></script>
-    <script src="https://unpkg.com/@dfinity/principal@0.15.1/lib/index.js"></script>
-    <script src="https://unpkg.com/@dfinity/candid@0.15.1/lib/index.js"></script>
+  <script src="./js/dfinity-shim.js"></script>
     
     <!-- Meta Tags -->
     <meta name="description" content="The most advanced multi-chain DeFi ecosystem featuring CanisterCreatures Bitcoin Ordinals, cross-chain trading, NFT marketplace, and premium gaming.">
@@ -30,12 +29,14 @@
     <!-- CSP Policy -->
     <meta http-equiv="Content-Security-Policy" content="
         default-src 'self' https:; 
-        script-src 'self' 'unsafe-inline' 'unsafe-eval' https://unpkg.com https://fonts.googleapis.com; 
+        script-src 'self' 'unsafe-inline' 'unsafe-eval' https://unpkg.com https://esm.sh https://fonts.googleapis.com; 
         style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; 
         font-src 'self' https://fonts.gstatic.com; 
-        img-src 'self' data: https:; 
+        img-src 'self' data: https: blob:; 
         connect-src 'self' https: wss:;
+        frame-src 'self' https://identity.ic0.app https://*.ic0.app;
     ">
+  <link rel="stylesheet" href="./assets/css/production-badges.css">
 </head>
 <body>
     <!-- Loading Screen -->

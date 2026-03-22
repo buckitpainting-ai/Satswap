@@ -1,0 +1,84 @@
+type StreamingToken = 
+ record {
+   assetId: AssetId;
+   nextChunkIndex: nat;
+ };
+type StreamingStrategy = variant {
+                           Callback:
+                            record {
+                              callback:
+                               func (StreamingToken) ->
+                                (StreamingCallbackResponse) query;
+                              token: StreamingToken;
+                            };};
+type StreamingCallbackResponse = 
+ record {
+   body: blob;
+   token: opt StreamingToken;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok;
+ };
+type HttpResponse = 
+ record {
+   body: blob;
+   headers: vec record {
+                  text;
+                  text;
+                };
+   status_code: nat16;
+   streaming_strategy: opt StreamingStrategy;
+ };
+type HttpRequest = 
+ record {
+   body: blob;
+   headers: vec record {
+                  text;
+                  text;
+                };
+   method: text;
+   url: text;
+ };
+type AssetMetadata = 
+ record {
+   assetId: AssetId;
+   chunkCount: nat;
+   contentType: text;
+   finalized: bool;
+   sha256: blob;
+   totalBytes: nat;
+   uploadedAt: int;
+   uploadedBy: principal;
+ };
+type AssetId = text;
+/// cc_asset_canister — Chunked NFT Asset Storage & HTTP Streaming
+/// Stores and serves NFT media files from ICP. Supports chunked upload,
+/// SHA-256 integrity verification, HTTP streaming with certified responses,
+/// and automatic cycles top-up monitoring.
+/// Max: 500 MB per collection, 2 MB chunks, allowlisted content types only.
+/// Owner: u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae
+service : {
+  acceptCycles: () -> ();
+  addUploader: (p: principal) -> (Result);
+  cyclesBalance: () -> (nat) query;
+  /// Finalize and mark asset as ready to serve.
+  finalizeUpload: (assetId: AssetId) -> (Result);
+  getAssetMetadata: (assetId: AssetId) -> (opt AssetMetadata) query;
+  http_request: (req: HttpRequest) -> (HttpResponse) query;
+  http_streaming_callback: (token: StreamingToken) ->
+   (StreamingCallbackResponse) query;
+  /// Initialize a new asset upload session.
+  initUpload: (assetId: AssetId, contentType: text, totalBytes: nat,
+   chunkCount: nat, sha256: blob) -> (Result);
+  removeAsset: (assetId: AssetId) -> (Result);
+  storageStats: () ->
+   (record {
+      assetCount: nat;
+      chunkCount: nat;
+      cyclesBalance: nat;
+    }) query;
+  /// Upload a single chunk (max 2 MB) for an asset.
+  uploadChunk: (assetId: AssetId, index: nat, data: blob) -> (Result);
+}

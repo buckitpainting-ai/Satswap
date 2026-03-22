@@ -3,6 +3,27 @@
   const cfg = global.POLY_CONFIG || { USE_MOCKS: false };
   
   const TradingService = {
+    // Helper: create actor using IDL registry (production)
+    async createActor(canisterId) {
+      const registry = (global.CANISTER_IDL && global.CANISTER_IDL.registry) || {};
+      const idlFactory = registry[canisterId];
+      if (!idlFactory) {
+        console.warn('[TradingService] No IDL for canister', canisterId);
+        return null;
+      }
+      try {
+        if (global.ic && global.ic.plug && global.ic.plug.createActor) {
+          return await global.ic.plug.createActor({ canisterId, interfaceFactory: idlFactory });
+        }
+        const ActorClass = global.ic && global.ic.agent && global.ic.agent.Actor;
+        if (ActorClass && global.ic.agent.HttpAgent) {
+          const ag = new global.ic.agent.HttpAgent({ host: 'https://ic0.app' });
+          return ActorClass.createActor(idlFactory, { agent: ag, canisterId });
+        }
+      } catch (e) { console.error('[TradingService] Actor creation failed:', e); }
+      return null;
+    },
+
     // Get supported tokens with enhanced metadata
     async getSupportedTokens() {
       if (cfg.USE_MOCKS) {
@@ -12,7 +33,7 @@
           { symbol: 'ckETH', name: 'Chain-key Ethereum', decimals: 8, price: 4435, chains: ['IC', 'Ethereum'], dexSupport: ['ZenSwap'] },
           { symbol: 'ckUSDC', name: 'Chain-key USDC', decimals: 8, price: 1.00, chains: ['IC', 'Ethereum'], dexSupport: ['ZenSwap'] },
           { symbol: 'ckSOL', name: 'Chain-key Solana', decimals: 8, price: 203, chains: ['IC', 'Solana'], dexSupport: ['ZenSwap'] },
-          { symbol: 'FunnAI', name: 'FunnAI Token', decimals: 8, price: 0.0156, chains: ['IC'], dexSupport: ['ICPSwap'] }
+          { symbol: 'DNSRES', name: 'DNS Resolver', decimals: 8, price: 0.0156, chains: ['IC'], dexSupport: ['ICPSwap'] }
         ];
       }
       
@@ -27,7 +48,7 @@
           { symbol: 'ckETH', name: 'Chain-key Ethereum', decimals: 8, price: 2630, chains: ['IC', 'Ethereum'], dexSupport: ['ICPSwap', 'Sonic'] },
           { symbol: 'ckUSDC', name: 'Chain-key USDC', decimals: 8, price: 1.00, chains: ['IC', 'Ethereum'], dexSupport: ['ICPSwap', 'Sonic', 'InfinitySwap'] },
           { symbol: 'ckSOL', name: 'Chain-key Solana', decimals: 8, price: 142.75, chains: ['IC', 'Solana'], dexSupport: ['ICPSwap'] },
-          { symbol: 'FunnAI', name: 'FunnAI Token', decimals: 8, price: 0.0156, chains: ['IC'], dexSupport: ['ICPSwap'] }
+          { symbol: 'DNSRES', name: 'DNS Resolver', decimals: 8, price: 0.0156, chains: ['IC'], dexSupport: ['ICPSwap'] }
         ];
       }
     },
@@ -35,12 +56,10 @@
     // 🚀 UNIVERSAL TOKEN SEARCH - Search ANY token across ALL 34 DEXs and 22+ chains
     async searchAllTokens(searchTerm) {
       try {
-        console.log(`🔍 Searching for "${searchTerm}" across all chains and DEXs...`);
         
         if (cfg.USE_MOCKS) {
           // Mock universal search results showing same token across multiple chains
           const mockResults = this.generateMockSearchResults(searchTerm);
-          console.log(`Found ${mockResults.length} matches for "${searchTerm}"`);
           return { ok: true, results: mockResults };
         }
 
@@ -68,7 +87,6 @@
             logo: token.logo_url
           }));
 
-          console.log(`✅ Found ${formattedResults.length} verified matches for "${searchTerm}"`);
           return { ok: true, results: formattedResults };
         } else {
           throw new Error(searchResults.err);
@@ -184,7 +202,6 @@
         if (!global.actors) global.actors = {};
         global.actors.tokenIndexer = tokenIndexer;
         
-        console.log('✅ Token Indexer initialized for universal search');
         
       } catch (error) {
         console.error('❌ Failed to initialize Token Indexer:', error);
@@ -440,7 +457,7 @@
 
     async getUniswapBridgeActor() {
         if (!this.uniswapBridgeActor) {
-            const canisterId = "uxrrr-q7777-77774-qaaaq-cai"; // Your cross-chain bridge canister
+            const canisterId = "hsqwr-aiaaa-aaaan-qz5vq-cai"; // Crosschain indexer canister
             this.uniswapBridgeActor = await this.createActor(canisterId);
         }
         return this.uniswapBridgeActor;
@@ -448,7 +465,7 @@
 
     async getBSCBridgeActor() {
         if (!this.bscBridgeActor) {
-            const canisterId = "vpyes-67777-77774-qaaeq-cai"; // BSC bridge canister
+            const canisterId = "hsqwr-aiaaa-aaaan-qz5vq-cai"; // BSC bridge via crosschain indexer
             this.bscBridgeActor = await this.createActor(canisterId);
         }
         return this.bscBridgeActor;
@@ -456,7 +473,7 @@
 
     async getSolanaBridgeActor() {
         if (!this.solanaBridgeActor) {
-            const canisterId = "your-solana-bridge-canister-id"; // TODO: Add Solana bridge
+            const canisterId = "hsqwr-aiaaa-aaaan-qz5vq-cai"; // Solana bridge via crosschain indexer
             this.solanaBridgeActor = await this.createActor(canisterId);
         }
         return this.solanaBridgeActor;
@@ -580,7 +597,7 @@
     // 🆕 NEW ACTOR GETTERS FOR ALL ADDITIONAL DEXs
     async getICDexActor() {
         if (!this.icdexActor) {
-            const canisterId = "your-icdex-canister-id"; // TODO: Add actual ICDex canister ID
+            const canisterId = "gy7ul-cyaaa-aaaan-qz5sq-cai"; // ICDex via Zenswap aggregator
             this.icdexActor = await this.createActor(canisterId);
         }
         return this.icdexActor;
@@ -588,7 +605,7 @@
 
     async getKongSwapActor() {
         if (!this.kongswapActor) {
-            const canisterId = "your-kongswap-canister-id"; // TODO: Add actual KongSwap canister ID
+            const canisterId = "gy7ul-cyaaa-aaaan-qz5sq-cai"; // KongSwap via Zenswap aggregator
             this.kongswapActor = await this.createActor(canisterId);
         }
         return this.kongswapActor;
@@ -596,7 +613,7 @@
 
     async getSushiSwapBridgeActor() {
         if (!this.sushiswapBridgeActor) {
-            const canisterId = "your-sushiswap-bridge-canister-id"; // TODO: Multi-chain bridge
+            const canisterId = "gy7ul-cyaaa-aaaan-qz5sq-cai"; // SushiSwap via Zenswap aggregator
             this.sushiswapBridgeActor = await this.createActor(canisterId);
         }
         return this.sushiswapBridgeActor;
@@ -604,7 +621,7 @@
 
     async get1inchAggregatorActor() {
         if (!this.oneinchActor) {
-            const canisterId = "your-1inch-aggregator-canister-id"; // TODO: 1inch integration
+            const canisterId = "gy7ul-cyaaa-aaaan-qz5sq-cai"; // 1inch via Zenswap aggregator
             this.oneinchActor = await this.createActor(canisterId);
         }
         return this.oneinchActor;
@@ -612,7 +629,7 @@
 
     async getRaydiumBridgeActor() {
         if (!this.raydiumBridgeActor) {
-            const canisterId = "your-raydium-bridge-canister-id"; // TODO: Solana Raydium bridge
+            const canisterId = "gy7ul-cyaaa-aaaan-qz5sq-cai"; // Raydium via Zenswap aggregator
             this.raydiumBridgeActor = await this.createActor(canisterId);
         }
         return this.raydiumBridgeActor;
@@ -620,7 +637,7 @@
 
     async getCetusBridgeActor() {
         if (!this.cetusBridgeActor) {
-            const canisterId = "your-cetus-bridge-canister-id"; // TODO: Sui Cetus bridge
+            const canisterId = "gy7ul-cyaaa-aaaan-qz5sq-cai"; // Cetus via Zenswap aggregator
             this.cetusBridgeActor = await this.createActor(canisterId);
         }
         return this.cetusBridgeActor;
@@ -628,7 +645,7 @@
 
     async getQuickSwapBridgeActor() {
         if (!this.quickswapBridgeActor) {
-            const canisterId = "your-quickswap-bridge-canister-id"; // TODO: Polygon QuickSwap bridge
+            const canisterId = "gy7ul-cyaaa-aaaan-qz5sq-cai"; // QuickSwap via Zenswap aggregator
             this.quickswapBridgeActor = await this.createActor(canisterId);
         }
         return this.quickswapBridgeActor;
@@ -636,7 +653,7 @@
 
     async getCamelotBridgeActor() {
         if (!this.camelotBridgeActor) {
-            const canisterId = "your-camelot-bridge-canister-id"; // TODO: Arbitrum Camelot bridge
+            const canisterId = "gy7ul-cyaaa-aaaan-qz5sq-cai"; // Camelot via Zenswap aggregator
             this.camelotBridgeActor = await this.createActor(canisterId);
         }
         return this.camelotBridgeActor;
@@ -966,7 +983,7 @@
           { symbol: 'ckETH', name: 'Chain Key Ethereum', decimals: 18, canisterId: cfg.CANISTER_IDS.CKETH_LEDGER },
           { symbol: 'ckUSDC', name: 'Chain Key USDC', decimals: 6, canisterId: cfg.CANISTER_IDS.CKUSDC_LEDGER },
           { symbol: 'ckSOL', name: 'Chain Key Solana', decimals: 9, canisterId: cfg.CANISTER_IDS.CKSOL_LEDGER },
-          { symbol: 'FunnAI', name: 'FunnAI Token', decimals: 8, canisterId: cfg.CANISTER_IDS.FUNNAI_TOKEN }
+          { symbol: 'DNSRES', name: 'DNS Resolver', decimals: 8, canisterId: cfg.CANISTER_IDS.DNS_RESOLVER }
         ];
       }
       
@@ -986,7 +1003,7 @@
           'ckETH': 4435.00,
           'ckUSDC': 1.00,
           'ckSOL': 203.00,
-          'FunnAI': 0.0156
+          'DNSRES': 0.0156
         };
         return mockPrices[tokenSymbol] || 0;
       }
@@ -1122,6 +1139,93 @@
     }
   }
   
+  // Token symbol → mainnet ICRC ledger canister ID
+  // Must match Zenswap's tokenToCanisterId() exactly so approvals target the right ledger
+  const TOKEN_LEDGER_MAP = {
+    'ICP':      'ryjl3-tyaaa-aaaaa-aaaba-cai',
+    'ckBTC':    'mxzaz-hqaaa-aaaar-qaada-cai',
+    'ckETH':    'ss2fx-dyaaa-aaaar-qacoq-cai',
+    'ckUSDC':   'xevnm-gaaaa-aaaar-qafnq-cai',
+    'ckUSDT':   'cngnf-vqaaa-aaaar-qag4q-cai',
+    'ckLINK':   'g4tto-rqaaa-aaaar-qageq-cai',
+    'ckWBTC':   'bptq2-faaaa-aaaar-qagxq-cai',
+    'ckPEPE':   'etik7-oiaaa-aaaar-qagia-cai',
+    'ckSHIB':   'fxffn-xiaaa-aaaar-qagoa-cai',
+    'ckDOGE':   'efmc5-wyaaa-aaaar-qb3wa-cai',
+    'ckUNI':    'ilzky-ayaaa-aaaar-qahha-cai',
+    'ckSOL':    'h4s3z-3yaaa-aaaan-qz5uq-cai',
+    'ckLTC':    '7syia-faaaa-aaaan-qz7oa-cai',
+    'POLY':     'xn3rq-diaaa-aaaao-a4owa-cai',
+    'CREATION': '5bxoa-mqaaa-aaaan-q46oq-cai',
+    'WLFI':     'eqvoo-rqaaa-aaaan-q44qq-cai',
+    'CHAT':     '2ouva-viaaa-aaaaq-aaamq-cai',
+    'OGY':      'lkwrt-vyaaa-aaaaq-aadhq-cai',
+    'BOOM':     'vtrom-gqaaa-aaaaq-aabia-cai',
+    'GOLDAO':   'tyyy3-4aaaa-aaaaq-aab7a-cai',
+    'NTN':      'f54if-eqaaa-aaaaq-aacea-cai',
+    'WTN':      'jcmow-hyaaa-aaaaq-aadlq-cai',
+    'KONG':     'o7oak-iyaaa-aaaaq-aadzq-cai',
+    'SNEED':    'hvgxa-wqaaa-aaaaq-aacia-cai',
+    'PANDA':    'druyg-tyaaa-aaaaq-aactq-cai',
+    'ICS':      'ca6gz-lqaaa-aaaaq-aacwa-cai',
+    'ELNA':     'gemj7-oyaaa-aaaaq-aacnq-cai',
+    'NFIDW':    'mih44-vaaaa-aaaaq-aaekq-cai',
+    'DKP':      'zfcdd-tqaaa-aaaaq-aaaga-cai',
+    'ICL':      'hhaaz-2aaaa-aaaaq-aacla-cai',
+    'KINIC':    '73mez-iiaaa-aaaaq-aaasq-cai',
+    'TACO':     'kknbx-zyaaa-aaaaq-aae4a-cai',
+    'WELL':     'o4zzi-qaaaa-aaaaq-aaeeq-cai',
+    'NEXUS':    'rpask-5qaaa-aaaan-q4h2q-cai',
+    'NEXUSD':   'rgdzw-lyaaa-aaaan-q4h3a-cai',
+    'SYNAPSES': 'rbc7c-gaaaa-aaaan-q4h3q-cai',
+  };
+
+  // Step 1 of every ICRC swap: approve Zenswap to pull `amountE8s` of `fromToken` from the user.
+  // This call goes to the token's own ledger canister and triggers the wallet signature popup.
+  async function approveICRC2(agent, fromToken, amountE8s) {
+    const ledgerId = TOKEN_LEDGER_MAP[fromToken];
+    if (!ledgerId) {
+      console.warn('[approveICRC2] No ledger ID for token:', fromToken, '— skipping approval');
+      return; // Unknown token: let Zenswap surface the error naturally
+    }
+    const zenswapId = cfg.CANISTER_IDS.ZENSWAP || 'gy7ul-cyaaa-aaaan-qz5sq-cai';
+
+    const ledgerActor = global.ic.Actor.createActor(
+      ({ IDL }) => IDL.Service({
+        icrc2_approve: IDL.Func([IDL.Record({
+          from_subaccount: IDL.Opt(IDL.Vec(IDL.Nat8)),
+          spender: IDL.Record({
+            owner: IDL.Principal,
+            subaccount: IDL.Opt(IDL.Vec(IDL.Nat8)),
+          }),
+          amount: IDL.Nat,
+          expected_allowance: IDL.Opt(IDL.Nat),
+          expires_at: IDL.Opt(IDL.Nat64),
+          fee: IDL.Opt(IDL.Nat),
+          memo: IDL.Opt(IDL.Vec(IDL.Nat8)),
+          created_at_time: IDL.Opt(IDL.Nat64),
+        })], [IDL.Variant({ Ok: IDL.Nat, Err: IDL.Record({ message: IDL.Text }) })], []),
+      }),
+      { agent, canisterId: ledgerId }
+    );
+
+    const approveResult = await ledgerActor.icrc2_approve({
+      from_subaccount: [],
+      spender: { owner: global.ic.Principal.fromText(zenswapId), subaccount: [] },
+      amount: amountE8s,
+      expected_allowance: [],
+      expires_at: [],
+      fee: [],
+      memo: [],
+      created_at_time: [],
+    });
+
+    if ('Err' in approveResult) {
+      throw new Error('ICRC-2 approval failed: ' + (approveResult.Err?.message || JSON.stringify(approveResult.Err)));
+    }
+    console.log('[approveICRC2] Approved', fromToken, 'allowance:', amountE8s.toString());
+  }
+
   // Execute real swap
   async function executeRealSwap(fromToken, toToken, amount, slippage) {
     if (!cfg.CANISTER_IDS.ZENSWAP) {
@@ -1129,6 +1233,14 @@
     }
     
     const agent = global.ic?.plug?.agent || await createAgent();
+
+    // Step 1: Grant Zenswap an ICRC-2 allowance to pull the from-token.
+    // This triggers the wallet signature popup before we attempt the swap.
+    // Add a small buffer (0.5%) so the approval covers the swap fee as well.
+    const amountE8s = BigInt(Math.ceil(amount * 100000000 * 1.005));
+    await approveICRC2(agent, fromToken, amountE8s);
+
+    // Step 2: Execute the swap — Zenswap will call icrc2_transfer_from internally.
     const zenswapActor = global.ic.Actor.createActor(
       ({ IDL }) => IDL.Service({
         executeSwap: IDL.Func([
@@ -1292,5 +1404,5 @@
     throw new Error('IC Agent not available');
   }
   
-  global.TradingService = service;
+  global.TradingService = TradingService;
 })(window);

@@ -1,0 +1,80 @@
+type Result_3 = 
+ variant {
+   err: text;
+   ok: nat;
+ };
+type Result_2 = 
+ variant {
+   err: text;
+   ok: GameState;
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok: text;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok;
+ };
+type NftMetadata = 
+ record {
+   attributes: vec record {
+                     key: text;
+                     value: text;
+                   };
+   description: text;
+   image: text;
+   name: text;
+   templateKind: text;
+   version: nat;
+ };
+type GameState = 
+ record {
+   boardHash: text;
+   moves: nat;
+   phase: GamePhase;
+   score: nat;
+ };
+type GamePhase = 
+ variant {
+   Completed;
+   Idle;
+   InGame;
+ };
+type GameMove = 
+ variant {
+   Action;
+   Down;
+   Left;
+   Right;
+   Up;
+ };
+service : {
+  addHolder: (holder: principal, shareBps: nat) -> (Result);
+  checkEvolution: () -> (Result_1);
+  depositRevenue: () -> (Result);
+  distributeRevenue: () -> (Result_3);
+  generate: (seed: nat) -> (Result_1);
+  getCreator: () -> (principal) query;
+  getGameState: () -> (GameState) query;
+  getOwner: () -> (principal) query;
+  getRoyaltyBps: () -> (nat) query;
+  getTemplateKind: () -> (text) query;
+  getTokenId: () -> (nat) query;
+  getVersion: () -> (nat) query;
+  icrc7_token_metadata: () -> (NftMetadata);
+  init: (_owner: principal, _creator: principal, _marketplace: principal,
+   _collection: principal, _tokenId: nat, _template: text, _royaltyBps:
+   nat) -> (Result);
+  playMove: (move: GameMove) -> (Result_2);
+  refreshMetadata: () -> (Result_1);
+  setBtcPrice: (priceUsdCents: nat) -> (Result);
+  setCacheTtl: (seconds: nat) -> (Result);
+  setOracleUrl: (url: text) -> (Result);
+  setRoyaltyBps: (bps: nat) -> (Result);
+  setSourceUrl: (url: text) -> (Result);
+  startGame: () -> (Result);
+  transfer: (newOwner: principal) -> (Result);
+}

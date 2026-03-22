@@ -1,0 +1,182 @@
+type VoiceMap = 
+ vec record {
+       text;
+       text;
+     };
+type TransformRawResponse = 
+ record {
+   body: vec nat8;
+   context: blob;
+   headers: vec HttpHeader;
+   status: nat;
+ };
+type SupportedToken = 
+ variant {
+   ICP;
+   ckBTC;
+   ckETH;
+   ckSOL;
+   ckUSDC;
+ };
+type Result_2 = 
+ variant {
+   err: text;
+   ok: vec JobSummary;
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok: text;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok;
+ };
+type PricingTier = 
+ variant {
+   Basic;
+   Premium;
+   Standard;
+ };
+type PostingMode = 
+ variant {
+   ServiceAccount;
+   UserAccount: text;
+ };
+type JobSummary = 
+ record {
+   characterId: text;
+   createdAt: int;
+   id: text;
+   languageCode: text;
+   messageText: text;
+   status: JobStatus;
+   tweetUrl: opt text;
+   updatedAt: int;
+ };
+type JobStatus = 
+ variant {
+   Failed;
+   GeneratingAudio;
+   Moderating;
+   ModerationFailed;
+   Posted;
+   PostingToTwitter;
+   Queued;
+   Refunded;
+   SubmittedToDID;
+   VideoReady;
+ };
+type Job = 
+ record {
+   audioUrl: opt text;
+   characterId: text;
+   createdAt: int;
+   didTaskId: opt text;
+   failureReason: opt text;
+   feeAmountBase: nat;
+   id: text;
+   languageCode: text;
+   mediaId: opt text;
+   messageText: text;
+   paymentToken: SupportedToken;
+   postedAt: opt int;
+   postingMode: PostingMode;
+   status: JobStatus;
+   tweetId: opt text;
+   tweetUrl: opt text;
+   updatedAt: int;
+   userAvatarUrl: opt text;
+   userPrincipal: text;
+   userTwitterToken: opt text;
+   videoUrl: opt text;
+ };
+type HttpResponsePayload = 
+ record {
+   body: vec nat8;
+   headers: vec HttpHeader;
+   status: nat;
+ };
+type HttpHeader = 
+ record {
+   name: text;
+   value: text;
+ };
+type CharacterType = 
+ variant {
+   Animal;
+   Cartoon;
+   Fantasy;
+   HistoricalStyle;
+   UserUploaded;
+ };
+type Character = 
+ record {
+   avatarImageUrl: text;
+   characterType: CharacterType;
+   createdAt: int;
+   defaultVoiceId: text;
+   description: text;
+   id: text;
+   isActive: bool;
+   isUserUploaded: bool;
+   name: text;
+   ownerPrincipal: opt text;
+   previewVideoUrl: text;
+   pricingTier: PricingTier;
+   thumbnailUrl: text;
+   voiceMap: VoiceMap;
+ };
+service : {
+  adminGetAllJobs: (caller: principal) -> (Result_2) query;
+  adminPollJob: (caller: principal, jobId: text) -> (Result_1);
+  adminProcessJob: (caller: principal, jobId: text) -> (Result_1);
+  adminRefundJob: (caller: principal, jobId: text) -> (Result);
+  createJob: (caller: principal, characterId: text, messageText: text,
+   languageCode: text, postingMode: PostingMode, paymentToken:
+   SupportedToken, userAvatarUrl: opt text) -> (Result_1);
+  disconnectTwitter: (caller: principal) -> ();
+  getCharacter: (id: text) -> (opt Character) query;
+  getCharacters: () -> (vec Character) query;
+  getFeeEstimate: (characterId: text, paymentToken: SupportedToken,
+   userAccountPosting: bool) ->
+   (opt record {
+          feeAmount: nat;
+          tokenSymbol: text;
+          usdEquivalent: text;
+        }) query;
+  getInfo: () ->
+   (record {
+      serviceHandle: text;
+      totalChars: nat;
+      totalJobs: nat;
+      version: text;
+    }) query;
+  getJob: (jobId: text) -> (opt JobSummary) query;
+  getJobFull: (jobId: text, caller: principal) -> (opt Job) query;
+  getMyJobs: (caller: principal) -> (vec JobSummary) query;
+  getSupportedLanguages: () -> (vec record {
+                                      text;
+                                      text;
+                                    }) query;
+  getTwitterAuthUrl: (caller: principal) -> (text) query;
+  hasTwitterConnected: (caller: principal) -> (bool) query;
+  pollJobVideo: (jobId: text) -> (Result_1);
+  processJob: (jobId: text) -> (Result_1);
+  setAdmin: (caller: principal, newAdmin: text) -> (Result);
+  setApiKeys: (caller: principal, _didKey: text, _didBase: text, _elevenKey:
+   text, _openAiModKey: text, _twServiceToken: text, _twServiceUser: 
+   text, _twClientId: text, _twCallback: text) -> (Result);
+  setBlockedTerms: (caller: principal, terms: vec text) -> (Result);
+  setCharacterActive: (caller: principal, charId: text, active: bool) ->
+   (Result);
+  storeUserTwitterToken: (caller: principal, accessToken: text) -> (Result);
+  transform_response: (raw: TransformRawResponse) ->
+   (HttpResponsePayload) query;
+  updateRates: (caller: principal, newRates: vec record {
+                                                   text;
+                                                   nat;
+                                                 }) -> (Result);
+  upsertCharacter: (caller: principal, char: Character) -> (Result);
+}

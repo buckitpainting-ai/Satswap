@@ -59,4 +59,3 @@ window.ZENSWAP_CONFIG = {
     ]
 };
 
-console.log('ZenSwap configuration loaded');

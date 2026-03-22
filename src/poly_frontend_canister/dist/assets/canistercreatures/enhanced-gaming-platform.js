@@ -20,9 +20,6 @@ class EnhancedGamingPlatform {
     }
     
     initializeEnhancedGaming() {
-        console.log('🚀 Enhanced Gaming Platform Loaded');
-        console.log('🎮 Available Games:', Object.keys(this.games).length);
-        console.log('💰 Supported Tokens:', this.supportedTokens.length);
     }
 }
 

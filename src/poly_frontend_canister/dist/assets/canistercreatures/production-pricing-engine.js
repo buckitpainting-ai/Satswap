@@ -100,9 +100,6 @@ class ProductionCanisterCreaturesPricing {
     }
     
     initializeProductionPricing() {
-        console.log('🎯 PRODUCTION CanisterCreatures Pricing Engine Loaded - PHASE 1 LAUNCH');
-        console.log('📈 Real Collection Analysis: 500 NFTs analyzed');
-        console.log('💎 Phase 1 Price Range: 0.003 - 2.0 ckBTC ($326 - $217,374)');
         
         // Calculate collection value statistics
         this.calculateCollectionMetrics();
@@ -247,13 +244,10 @@ class ProductionCanisterCreaturesPricing {
     
     // 📊 CALCULATE COLLECTION METRICS
     calculateCollectionMetrics() {
-        console.log('\n📈 PRODUCTION COLLECTION METRICS:');
-        console.log('═══════════════════════════════════');
         
         // Rarity distribution
         Object.entries(this.realTraitData.Rarity).forEach(([tier, data]) => {
             const percentage = (data.rarity * 100).toFixed(1);
-            console.log(`${tier}: ${data.count} NFTs (${percentage}%)`);
         });
         
         // Value estimation
@@ -261,13 +255,8 @@ class ProductionCanisterCreaturesPricing {
         const estimatedCeiling = this.legendaryPrice;
         const estimatedAverage = 0.15; // Conservative estimate
         
-        console.log('\n💰 ESTIMATED VALUE RANGES:');
-        console.log(`Floor: ${estimatedFloor} ckBTC ($${(estimatedFloor * 108687).toLocaleString()})`);
-        console.log(`Average: ${estimatedAverage} ckBTC ($${(estimatedAverage * 108687).toLocaleString()})`);
-        console.log(`Ceiling: ${estimatedCeiling} ckBTC ($${(estimatedCeiling * 108687).toLocaleString()})`);
         
         const totalValue = estimatedAverage * this.collectionSize;
-        console.log(`Total Collection Value: ${totalValue} ckBTC ($${(totalValue * 108687).toLocaleString()})`);
     }
     
     // 🎯 BATCH PRICING FOR COLLECTION
@@ -336,7 +325,6 @@ class ProductionCanisterCreaturesPricing {
 // 🚀 INITIALIZE PRODUCTION PRICING ENGINE
 if (typeof window !== 'undefined') {
     window.ProductionCanisterCreaturesPricing = new ProductionCanisterCreaturesPricing();
-    console.log('🎯 Production CanisterCreatures Pricing Engine Ready for Deployment');
 }
 
 // Export for Node.js

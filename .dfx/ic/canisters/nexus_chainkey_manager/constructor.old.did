@@ -1,0 +1,125 @@
+type Utxo = 
+ record {
+   height: nat32;
+   outpoint: record {
+               txid: blob;
+               vout: nat32;
+             };
+   value: nat64;
+ };
+type TransformArgs = 
+ record {
+   context: blob;
+   response: HttpResponse;
+ };
+type SupportedChain = 
+ record {
+   chainId: opt nat;
+   chainType: text;
+   explorerUrl: text;
+   name: text;
+   nativeSymbol: text;
+   rpcUrl: text;
+   signatureScheme: text;
+ };
+type Result_5 = 
+ variant {
+   err: text;
+   ok: nat64;
+ };
+type Result_4 = 
+ variant {
+   err: text;
+   ok: vec nat64;
+ };
+type Result_3 = 
+ variant {
+   err: text;
+   ok: GetUtxosResponse;
+ };
+type Result_2 = 
+ variant {
+   err: text;
+   ok: text;
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok: blob;
+ };
+type HttpResponse = 
+ record {
+   body: vec nat8;
+   headers: vec HttpHeader;
+   status: nat;
+ };
+type HttpHeader = 
+ record {
+   name: text;
+   value: text;
+ };
+type GetUtxosResponse = 
+ record {
+   next_page: opt blob;
+   tip_block_hash: blob;
+   tip_height: nat32;
+   utxos: vec Utxo;
+ };
+type ChainAddresses = 
+ record {
+   bitcoinEcdsa: opt blob;
+   bitcoinTaproot: opt blob;
+   ethereum: opt blob;
+   solana: opt blob;
+ };
+type BitcoinNetwork = 
+ variant {
+   mainnet;
+   regtest;
+   testnet;
+ };
+service : {
+  evmJsonRpc: (chain: text, method: text, params: text) -> (Result_2);
+  getAllPublicKeys: () -> (ChainAddresses);
+  getBitcoinBalance: (address: text) -> (Result_5);
+  getBitcoinEcdsaPublicKey: () -> (Result);
+  getBitcoinFeePercentiles: () -> (Result_4);
+  getBitcoinSchnorrPublicKey: () -> (Result);
+  getBitcoinUtxos: (address: text) -> (Result_3);
+  getEvmBalance: (chain: text, address: text) -> (Result_2);
+  getEvmGasPrice: (chain: text) -> (Result_2);
+  getEvmNonce: (chain: text, address: text) -> (Result_2);
+  getEvmPublicKey: () -> (Result);
+  getSolanaAccountInfo: (pubkeyBase58: text) -> (Result_2);
+  getSolanaBalance: (pubkeyBase58: text) -> (Result_2);
+  getSolanaPublicKey: () -> (Result);
+  getSolanaRecentBlockhash: () -> (Result_2);
+  getSolanaTokenAccounts: (ownerBase58: text, mintBase58: text) -> (Result_2);
+  getStatus: () ->
+   (record {
+      btcNetwork: BitcoinNetwork;
+      ecdsaKeyName: text;
+      ethRpc: text;
+      schnorrKeyName: text;
+      solanaRpc: text;
+      supportedChainCount: nat;
+    }) query;
+  getSupportedChains: () -> (vec SupportedChain) query;
+  sendBitcoinTransaction: (signedTx: blob) -> (Result_1);
+  sendEvmTransaction: (chain: text, signedTxHex: text) -> (Result_2);
+  sendSolanaTransaction: (signedTxBase64: text) -> (Result_2);
+  setEvmRpc: (chain: text, url: text) -> (Result_1);
+  setKeyConfig: (ecdsa: text, schnorr: text, network: BitcoinNetwork) ->
+   (Result_1);
+  setSolanaRpc: (url: text) -> (Result_1);
+  signBitcoinEcdsa: (messageHash: blob) -> (Result);
+  signBitcoinSchnorr: (message: blob) -> (Result);
+  signEvmTransaction: (txHash: blob) -> (Result);
+  signSolanaTransaction: (message: blob) -> (Result);
+  transformResponse: (args: TransformArgs) -> (HttpResponse) query;
+}

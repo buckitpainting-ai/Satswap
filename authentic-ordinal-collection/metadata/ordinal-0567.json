@@ -1,0 +1,84 @@
+{
+  "name": "CanisterBear Gen2 #013",
+  "description": "A second-generation bear holding a BNB canister. Part of the authentic 994-piece CanisterCreatures Gen2 Bitcoin Ordinal collection on Polyglot.fi",
+  "image": "ordinal-0567.png",
+  "generation": 2,
+  "attributes": [
+    {
+      "trait_type": "Generation",
+      "value": "Gen2"
+    },
+    {
+      "trait_type": "Creature",
+      "value": "Bear"
+    },
+    {
+      "trait_type": "Color",
+      "value": "Vanilla"
+    },
+    {
+      "trait_type": "Outfit",
+      "value": "Steampunk"
+    },
+    {
+      "trait_type": "Stance",
+      "value": "Flexing"
+    },
+    {
+      "trait_type": "Canister Token",
+      "value": "BNB"
+    },
+    {
+      "trait_type": "Background",
+      "value": "BullMarket"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Common"
+    },
+    {
+      "trait_type": "Aura",
+      "value": "Rainbow"
+    },
+    {
+      "trait_type": "Eyes",
+      "value": "Based"
+    },
+    {
+      "trait_type": "Accessory",
+      "value": "Rocket"
+    },
+    {
+      "trait_type": "Market Mood",
+      "value": "HODL"
+    },
+    {
+      "trait_type": "Chain Affinity",
+      "value": "BNB"
+    },
+    {
+      "trait_type": "Special Ability",
+      "value": "Staking"
+    },
+    {
+      "trait_type": "Chaos Level",
+      "value": "Extreme"
+    },
+    {
+      "trait_type": "Power Level",
+      "value": 20
+    },
+    {
+      "trait_type": "Psychedelic Level",
+      "value": 10
+    }
+  ],
+  "ordinal_number": 567,
+  "gen2_sequence": 13,
+  "collection": "CanisterCreatures Gen2",
+  "artist": "Polyglot.fi Original",
+  "royalty_percentage": 5.0,
+  "blockchain": "Bitcoin Ordinals",
+  "minted": false,
+  "inscription_ready": true
+}

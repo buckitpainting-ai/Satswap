@@ -9,6 +9,13 @@ export interface Asset {
   'size' : bigint,
   'filename' : string,
 }
+export interface DomainProcessingRequest {
+  'voiceData' : [] | [string],
+  'context' : string,
+  'language' : [] | [string],
+  'useAI' : boolean,
+  'input' : string,
+}
 export interface ICVPSConfig {
   'features' : Array<VPSFeature>,
   'customDomainEnabled' : boolean,
@@ -45,8 +52,22 @@ export type Result_2 = {
   { 'err' : string };
 export type Result_3 = { 'ok' : Website } |
   { 'err' : string };
-export type Result_4 = { 'ok' : SubscriptionInfo } |
+export type Result_4 = { 'ok' : UserPreferences } |
   { 'err' : string };
+export type Result_5 = { 'ok' : SubscriptionInfo } |
+  { 'err' : string };
+export type Result_6 = {
+    'ok' : { 'websiteId' : string, 'domainResult' : SmartDomainResult }
+  } |
+  { 'err' : string };
+export interface SmartDomainResult {
+  'tld' : string,
+  'suggestions' : Array<string>,
+  'domain' : string,
+  'source' : string,
+  'processingTimeMs' : bigint,
+  'confidence' : number,
+}
 export interface SubscriptionInfo {
   'status' : string,
   'nextBillingDate' : bigint,
@@ -65,6 +86,13 @@ export interface Template {
   'name' : string,
   'category' : string,
   'web3Features' : Array<string>,
+}
+export interface UserPreferences {
+  'preferredLanguage' : string,
+  'aiConfidenceThreshold' : number,
+  'voiceInputEnabled' : boolean,
+  'fallbackBehavior' : string,
+  'enableAI' : boolean,
 }
 export type VPSFeature = { 'SSLCertificate' : null } |
   { 'PrioritySupport' : null } |
@@ -106,9 +134,15 @@ export interface WebsiteSettings {
   'seoDescription' : string,
 }
 export interface _SERVICE {
+  'checkAIAvailability' : ActorMethod<[], boolean>,
   'createWebsite' : ActorMethod<[string, string], Result>,
-  'getSubscriptionStatus' : ActorMethod<[], Result_4>,
+  'createWebsiteWithSmartDomain' : ActorMethod<
+    [string, DomainProcessingRequest],
+    Result_6
+  >,
+  'getSubscriptionStatus' : ActorMethod<[], Result_5>,
   'getTemplates' : ActorMethod<[], Array<Template>>,
+  'getUserPreferences' : ActorMethod<[], Result_4>,
   'getUserWebsites' : ActorMethod<[], Array<Website>>,
   'getWebsite' : ActorMethod<[string], Result_3>,
   'http_request' : ActorMethod<
@@ -130,6 +164,7 @@ export interface _SERVICE {
   'publishWebsite' : ActorMethod<[string], Result>,
   'purchaseICVPS' : ActorMethod<[string, string, string], Result_2>,
   'purchaseSubscription' : ActorMethod<[string, string], Result>,
+  'setUserPreferences' : ActorMethod<[UserPreferences], Result_1>,
   'updateWebsite' : ActorMethod<[string, WebsiteContent], Result_1>,
   'uploadAsset' : ActorMethod<
     [string, string, string, Uint8Array | number[]],

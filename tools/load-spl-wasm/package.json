@@ -1,0 +1,15 @@
+{
+  "name": "load-spl-wasm",
+  "version": "1.0.0",
+  "description": "Admin tool: upload spl_token_ledger_template.wasm to sol_token_platform_canister",
+  "type": "module",
+  "scripts": {
+    "upload": "node index.js"
+  },
+  "dependencies": {
+    "@dfinity/agent": "^0.19.2",
+    "@dfinity/identity": "^0.19.2",
+    "@dfinity/principal": "^0.19.2",
+    "@dfinity/candid": "^0.19.2"
+  }
+}

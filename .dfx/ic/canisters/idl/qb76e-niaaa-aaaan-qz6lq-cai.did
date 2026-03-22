@@ -69,28 +69,26 @@ type RiskLevel =
 type Result_9 = 
  variant {
    err: text;
-   ok: PBTCTransaction;
- };
-type Result_8 = 
- variant {
-   err: text;
-   ok: OrdinalData;
- };
-type Result_7 = 
- variant {
-   err: text;
    ok: record {
          aiSavings: float64;
          mevPrevented: bool;
          txId: nat;
        };
  };
-type Result_6 = 
+type Result_8 = 
  variant {
    err: text;
    ok: PostQuantumKeyPair;
  };
-type Result_5 = 
+type Result_7 = 
+ variant {
+   err: text;
+   ok: record {
+         recommendations: vec text;
+         risk_profile: text;
+       };
+ };
+type Result_6 = 
  variant {
    err: text;
    ok: record {
@@ -98,10 +96,20 @@ type Result_5 =
          metadata: NexusOrdinalMetadata;
        };
  };
-type Result_4 = 
+type Result_5 = 
  variant {
    err: text;
    ok: CarbonCredit;
+ };
+type Result_4 = 
+ variant {
+   err: text;
+   ok:
+    record {
+      estimated_fees: float64;
+      optimal_chain: text;
+      optimal_timing: int;
+    };
  };
 type Result_3 = 
  variant {
@@ -115,6 +123,26 @@ type Result_2 =
          apy: float64;
          rewards: text;
        };
+ };
+type Result_12 = 
+ variant {
+   err: text;
+   ok:
+    record {
+      confidence: float64;
+      estimated_value: float64;
+      market_trend: text;
+    };
+ };
+type Result_11 = 
+ variant {
+   err: text;
+   ok: PBTCTransaction;
+ };
+type Result_10 = 
+ variant {
+   err: text;
+   ok: OrdinalData;
  };
 type Result_1 = 
  variant {
@@ -353,21 +381,23 @@ type AIAnalysis =
  };
 service : {
   analyzeBitcoinAddress: (address: PBTCAddress) -> (ArchaeologyReport);
-  calculateCarbonNeutralBitcoin: (bitcoin_amount: nat) -> (float64);
+  analyzeNFTMarketValue: (nft_collection: text, attributes: vec text) ->
+   (Result_12);
+  calculateCarbonNeutralBitcoin: (bitcoin_amount: nat) -> (float64) query;
   calculateVintagePremium: (address: PBTCAddress) -> (float64);
   createAIOptimizedTransaction: (inputs: vec PBTCInput, outputs:
-   vec PBTCOutput, optimization_level: AIOptimizationLevel) -> (Result_9);
+   vec PBTCOutput, optimization_level: AIOptimizationLevel) -> (Result_11);
   createCrossRealityOrdinal: (content: blob, vr_coordinates:
    record {
      x: float64;
      y: float64;
      z: float64;
-   }, utility_functions: vec text) -> (Result_8);
+   }, utility_functions: vec text) -> (Result_10);
   createTimeLockedContract: (bitcoin_amount: nat, trigger: ContractTrigger,
    beneficiary: principal) -> (Result);
   executeAIOptimizedBitcoinTransfer: (to_address: principal, amount: 
-   nat, optimization_level: AIOptimizationLevel) -> (Result_7);
-  generateQuantumResistantKeys: (user: principal) -> (Result_6);
+   nat, optimization_level: AIOptimizationLevel) -> (Result_9);
+  generateQuantumResistantKeys: (user: principal) -> (Result_8);
   getCarbonOffset: () -> (float64) query;
   getCollectionStats: () ->
    (record {
@@ -380,25 +410,29 @@ service : {
       unique_owners: nat;
     }) query;
   getCurrentBlockHeight: () -> (BitcoinBlockHeight) query;
-  getMEVProtectionStatus: () -> (bool);
+  getMEVProtectionStatus: () -> (bool) query;
   getNeuralConsensusState: () -> (NeuralConsensusState) query;
   getNexusOrdinal: (id: nat) -> (opt NexusOrdinal) query;
   getOwnedNexusOrdinals: (owner: principal) -> (vec NexusOrdinal) query;
+  getPersonalizedBitcoinRecommendations: (user: principal,
+   investment_history: vec text) -> (Result_7);
   getSmartContract: (contract_id: text) -> (opt SmartContractExecution) query;
   getTotalTransactions: () -> (nat) query;
   getTransaction: (tx_id: text) -> (opt PBTCTransaction) query;
   mintNexusOrdinal: (to: principal, blockchain_variant: BlockchainVariant,
-   character_type: CharacterType) -> (Result_5);
+   character_type: CharacterType) -> (Result_6);
   offsetBitcoinMining: (mining_energy_kwh: float64, renewable_source:
-   text) -> (Result_4);
+   text) -> (Result_5);
+  optimizeCrossChainBitcoinTransfer: (target_chain: text, amount: nat) ->
+   (Result_4);
   predictBitcoinPrice: (timeframe_hours: nat) ->
    (record {
       confidence: float64;
       predicted_price: float64;
-    });
+    }) query;
   signWithQuantumResistance: (transaction_hash: text, user: principal) ->
    (Result_3);
-  stakeNexusOrdinal: (ordinal_id: nat) -> (Result_2);
+  stakeNexusOrdinal: (ordinal_id: nat) -> (Result_2) query;
   streamMicropayment: (recipient: principal, satoshis_per_second: nat,
    duration_seconds: nat) -> (Result);
   swapWithZenSwap: (amount: nat, from_token: text, to_token: text) ->

@@ -1,5 +1,17 @@
 // Version: 1.0.0
-type ChainType__873410680 = {#Ethereum; #ICP; #Solana};
+type ChainType__873410680 =
+  {
+    #Arbitrum;
+    #Avalanche;
+    #BNB;
+    #Base;
+    #Bitcoin;
+    #Dogecoin;
+    #Ethereum;
+    #ICP;
+    #Polygon;
+    #Solana
+  };
 type CrossChainTokenInfo__911933186 =
   {
     bridgeSupported : Bool;
@@ -22,6 +34,46 @@ type CrossChainTokenInfo__911933186 =
     volume24h : ?Nat
   };
 actor {
+  stable ADMIN_PRINCIPAL : Principal;
+  stable CANISTER_CREATION_CYCLES : Nat;
+  stable SPL_TOKEN_REGISTRATION_FEE : Nat;
+  stable var authorizedPlatforms : [Principal];
+  stable cksolLedger :
+    actor {
+      mint :
+        shared ({owner : Principal; subaccount : ?Blob}, Nat) ->
+          async {#err : {error_code : Nat; message : Text}; #ok : Nat}
+    };
   stable var crossChainTokensEntries :
-    [(Text, CrossChainTokenInfo__911933186)]
+    [(Text, CrossChainTokenInfo__911933186)];
+  stable var depositMonitorTimerId : Nat;
+  stable var lastProcessedSolSignature : ?Text;
+  stable managementCanister :
+    actor {
+      create_canister :
+        shared {
+                 settings :
+                   ?{
+                      compute_allocation : ?Nat;
+                      controllers : ?[Principal];
+                      freezing_threshold : ?Nat;
+                      memory_allocation : ?Nat
+                    }
+               } ->
+          async {canister_id : Principal};
+      install_code :
+        shared {
+                 arg : Blob;
+                 canister_id : Principal;
+                 mode : {#install; #reinstall; #upgrade};
+                 wasm_module : Blob
+               } ->
+          async ()
+    };
+  stable nexusChainKey :
+    actor {getSolanaPublicKey : shared () -> async {#err : Text; #ok : Blob}};
+  stable var processedSolSignatures : [Text];
+  stable var runeStoreEntries : [(Text, CrossChainTokenInfo__911933186)];
+  stable var splTemplateWasm : Blob;
+  stable var splTokenRegistry : [(Text, Principal)]
 };

@@ -9,7 +9,6 @@
 
     // Load CanisterCreatures Data - REAL COLLECTION OF 500
     async function loadCanisterCreatures() {
-      console.log('🐂🐻 STARTING: Loading Real CanisterCreatures Collection (500 NFTs)...');
       
       try {
         const allCreatures = [];
@@ -63,7 +62,6 @@
         revolutionaryState.loadingBulls = false;
         revolutionaryState.loadingBears = false;
         
-        console.log(`🚀 SUCCESS: Loaded ${bulls.length} Bulls and ${bears.length} Bears from real collection!`);
         
         // Update UI
         renderCreatureGallery('bulls-gallery', bulls);
@@ -119,7 +117,6 @@
 
     // Load Nexus Ordinals Data - REAL 10 AI PIECES
     async function loadNexusOrdinals() {
-      console.log('🦜🧙 STARTING: Loading Real Nexus Ordinals Collection (10 AI pieces)...');
       
       try {
         const nexusOrdinals = [];
@@ -138,7 +135,6 @@
           'confucius-avalanche'
         ];
 
-        console.log('📊 Loading 10 real Nexus Ordinals...');
         
         // Load each Nexus Ordinal from real metadata and images
         for (let i = 0; i < nexusMetadataFiles.length; i++) {
@@ -178,10 +174,8 @@
           }
         }
 
-        console.log(`🚀 SUCCESS: Loaded ${nexusOrdinals.length} real Nexus Ordinals!`);
 
         // Render the Nexus Ordinals gallery
-        console.log('🎨 Rendering Nexus Ordinals gallery...');
         renderNexusOrdinalsGallery('nexusOrdinalsGrid', nexusOrdinals);
         
       } catch (error) {
@@ -193,11 +187,9 @@
     // Load individual Nexus Ordinal data
     async function loadNexusOrdinal(filename, id) {
       try {
-        console.log(`🔍 Loading Nexus Ordinal ${filename}...`);
         
         // Load metadata
         const metadataPath = `./nexus-ordinals-collection/metadata/${filename}.json`;
-        console.log(`📂 Fetching metadata: ${metadataPath}`);
         
         const metadataResponse = await fetch(metadataPath);
         if (!metadataResponse.ok) {
@@ -206,7 +198,6 @@
         }
         
         const metadata = await metadataResponse.json();
-        console.log(`✅ Loaded metadata for ${metadata.name}`);
         
         // Build Nexus Ordinal object
         const ordinal = {
@@ -228,7 +219,6 @@
           listed: true
         };
         
-        console.log(`🎯 Created Nexus Ordinal: ${ordinal.name} (${ordinal.rarity})`);
         return ordinal;
       } catch (error) {
         console.error(`❌ Failed to load Nexus Ordinal ${filename}:`, error);
@@ -239,11 +229,9 @@
     // Load individual creature data
     async function loadCreature(id, type) {
       try {
-        console.log(`🔍 Loading creature ${id} (${type})...`);
         
         // Load metadata
         const metadataPath = `./authentic-ordinal-collection/metadata/ordinal-${String(id).padStart(3, '0')}.json`;
-        console.log(`📂 Fetching metadata: ${metadataPath}`);
         
         const metadataResponse = await fetch(metadataPath);
         if (!metadataResponse.ok) {
@@ -252,11 +240,9 @@
         }
         
         const metadata = await metadataResponse.json();
-        console.log(`✅ Loaded metadata for ${metadata.name}`);
         
         // Build creature object
         const imagePath = `./authentic-ordinal-collection/generated-variations/ordinal-${String(id).padStart(3, '0')}.png`;
-        console.log(`🖼️ Image path: ${imagePath}`);
         
         const creature = {
           id: id,
@@ -274,7 +260,6 @@
           utility: getRarityPerks(calculateRarity(metadata.attributes))
         };
         
-        console.log(`🎯 Created creature: ${creature.name} (${creature.rarity})`);
         return creature;
       } catch (error) {
         console.error(`❌ Failed to load creature ${id}:`, error);
@@ -438,7 +423,6 @@
 
     // Render creature gallery
     function renderCreatureGallery(containerId, creatures) {
-      console.log(`🎨 Rendering gallery ${containerId} with ${creatures.length} creatures`);
       const container = document.getElementById(containerId);
       
       if (!container) {
@@ -455,10 +439,8 @@
         return;
       }
 
-      console.log(`✅ Container found: ${containerId}, rendering ${creatures.length} creatures`);
 
       container.innerHTML = creatures.map(creature => {
-        console.log(`🎯 Rendering creature: ${creature.name} with image ${creature.image}`);
         return `
         <div class="nft-card" onclick="viewCreature(${creature.id})" style="background: ${getRarityGradient(creature.rarity)};">
           <div style="position: relative;">
@@ -500,12 +482,10 @@
         </div>
       `}).join('');
       
-      console.log(`✅ Gallery ${containerId} rendered successfully`);
     }
 
     // Render Nexus Ordinals gallery
     function renderNexusOrdinalsGallery(containerId, ordinals) {
-      console.log(`🎨 Rendering Nexus Ordinals gallery ${containerId} with ${ordinals.length} ordinals`);
       const container = document.getElementById(containerId);
       
       if (!container) {
@@ -522,11 +502,9 @@
         return;
       }
 
-      console.log(`✅ Container found: ${containerId}, rendering ${ordinals.length} ordinals`);
 
       // Clear hardcoded content and render dynamic content
       container.innerHTML = ordinals.map(ordinal => {
-        console.log(`🎯 Rendering Nexus Ordinal: ${ordinal.name} with image ${ordinal.image}`);
         return `
         <div class="nft-card ${ordinal.rarity.toLowerCase()}" onclick="viewNexusOrdinal(${ordinal.id})" 
              style="background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 16px; padding: 1.5rem; transition: all 0.3s ease; position: relative; overflow: hidden; min-width: 300px; flex-shrink: 0;" 
@@ -558,12 +536,10 @@
         </div>
       `}).join('');
       
-      console.log(`✅ Nexus Ordinals gallery ${containerId} rendered successfully`);
     }
 
     // View Nexus Ordinal details
     function viewNexusOrdinal(id) {
-      console.log(`🔍 Viewing Nexus Ordinal #${id}`);
       
       // For now, just show an alert - in future this could open a detailed modal
       alert(`🦜🧙 Nexus Ordinal #${id}\n\nFull details coming soon!\nClick "Mint Now" to mint this revolutionary NFT.`);
@@ -571,7 +547,6 @@
 
     // View creature details
     function viewCreature(id) {
-      console.log(`🔍 Viewing creature #${id}`);
       
       // Find the creature
       const allCreatures = [...revolutionaryState.bulls, ...revolutionaryState.bears];
@@ -614,7 +589,6 @@ Would you like to ${creature.minted ? 'view on Bitcoin blockchain' : 'mint this 
 
     // Enhanced mint creature function with multi-token support
     async function mintCreature(id) {
-      console.log(`🚀 Opening multi-token payment for CanisterCreature #${id}`);
       
       // Find the creature
       const allCreatures = [...revolutionaryState.bulls, ...revolutionaryState.bears];
@@ -780,7 +754,6 @@ Would you like to ${creature.minted ? 'view on Bitcoin blockchain' : 'mint this 
 
     async function processBitcoinPayment(creature, ckBTCAmount) {
       // This would integrate with actual Bitcoin Ordinals minting
-      console.log(`Processing Bitcoin payment of ${ckBTCAmount} ckBTC for ${creature.name}`);
       
       // Mock the ordinal creation process
       const success = await mockBitcoinOrdinalMinting(creature, ckBTCAmount);
@@ -812,9 +785,6 @@ Would you like to ${creature.minted ? 'view on Bitcoin blockchain' : 'mint this 
       // Simulate API call delay
       await new Promise(resolve => setTimeout(resolve, 2000));
       
-      console.log(`🎨 Creating Bitcoin Ordinal for ${creature.name}`);
-      console.log(`💰 Payment: ${amount} ckBTC`);
-      console.log(`🔗 Ordinal ID: ord_${creature.id}_${Date.now()}`);
       
       return true; // Mock success
     }
@@ -840,7 +810,6 @@ Would you like to ${creature.minted ? 'view on Bitcoin blockchain' : 'mint this 
 
     // Load trading category
     async function loadCategory(category) {
-      console.log(`🚀 Loading category: ${category}`);
       revolutionaryState.currentCategory = category;
       
       if (!revolutionaryState.tradingEngine) {
@@ -1037,30 +1006,25 @@ Would you like to ${creature.minted ? 'view on Bitcoin blockchain' : 'mint this 
 
     // Advanced NFT interactions
     function viewAdvancedNFT(id) {
-      console.log(`🔍 Viewing advanced NFT: ${id}`);
       // TODO: Open advanced NFT modal with full details, price history, etc.
       alert(`Advanced NFT viewer for ${id} would open here!\n\n• Full trait breakdown\n• Price history chart\n• Owner history\n• Cross-chain swap options`);
     }
 
     function buyAdvancedNFT(id) {
-      console.log(`💰 Buying advanced NFT: ${id}`);
       // TODO: Implement advanced purchase flow
       alert(`Advanced purchase flow for ${id}:\n\n• Multi-wallet support\n• Cross-chain payments\n• Escrow protection\n• Instant settlement`);
     }
 
     function filterCategory(type, value) {
-      console.log(`🔍 Filtering ${type}: ${value}`);
       // TODO: Implement advanced filtering
     }
 
     function loadMoreItems() {
-      console.log('📈 Loading more items...');
       // TODO: Implement pagination
     }
 
     // Connect wallet
     function connectWallet() {
-      console.log('Connecting wallet...');
       // TODO: Implement multi-wallet connection (Plug, Stoic, NFID, etc.)
       alert('Multi-wallet connection (Plug, Stoic, NFID, MetaMask) will open here!');
     }
@@ -1464,13 +1428,12 @@ Would you like to ${creature.minted ? 'view on Bitcoin blockchain' : 'mint this 
     }
 
     async function buyUniversalNFT(nftId) {
-      console.log(`💰 Buying universal NFT: ${nftId}`);
       alert(`Universal NFT purchase:\n\n🤖 AI-powered cross-chain transaction\n⚡ Automatic token conversion\n🛡️ Secure multi-sig escrow\n📊 Real-time price optimization\n\nNFT ID: ${nftId}`);
     }
 
     // Add loading animation CSS
-    const style = document.createElement('style');
-    style.textContent = `
+    const loadingStyle = document.createElement('style');
+    loadingStyle.textContent = `
       @keyframes pulse {
         0%, 100% { opacity: 1; }
         50% { opacity: 0.5; }
@@ -1481,12 +1444,10 @@ Would you like to ${creature.minted ? 'view on Bitcoin blockchain' : 'mint this 
         100% { transform: translateX(100%); }
       }
     `;
-    document.head.appendChild(style);
+    document.head.appendChild(loadingStyle);
 
     // Initialize the revolutionary marketplace - AUTOMATIC LOADING
     document.addEventListener('DOMContentLoaded', function() {
-      console.log('🚀 AUTOMATIC: Loading CanisterCreatures Bulls and Bears...');
-      console.log('🦜 AUTOMATIC: Loading Nexus Ordinals Collection...');
       
       // Start loading immediately 
       loadCanisterCreatures();

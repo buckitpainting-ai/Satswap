@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1a1a2e"/>
+      <stop offset="100%" stop-color="#0d0d1a"/>
+    </radialGradient>
+    <style>
+      .float { animation: float 3s ease-in-out infinite; transform-origin: 100px 100px; }
+      .blink { animation: blink 4s step-end infinite; }
+      .pulse { animation: pulse 2s ease-in-out infinite; transform-origin: 100px 100px; }
+      .spin  { animation: spin 6s linear infinite; transform-origin: 100px 100px; }
+      .laser { animation: laser 1.5s ease-in-out infinite alternate; }
+      .shake { animation: shake 0.5s ease-in-out infinite alternate; }
+      @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+      @keyframes blink { 0%,95%,100% { opacity:1; } 96%,99% { opacity:0; } }
+      @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+      @keyframes spin  { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes laser { 0% { opacity:0.6; filter:blur(1px); } 100% { opacity:1; filter:blur(0); } }
+      @keyframes shake { 0% { transform: rotate(-1deg); } 100% { transform: rotate(1deg); } }
+    </style>
+  </defs>
+  <!-- background -->
+  <rect width="200" height="200" rx="20" fill="url(#bg)"/>
+  
+  <g class="float">
+    <!-- robe -->
+    <path d="M50 200 Q55 140 100 128 Q145 140 150 200Z" fill="#1b1b2f"/>
+    <!-- hood shadow -->
+    <ellipse cx="100" cy="90" rx="45" ry="50" fill="#111128"/>
+    <ellipse cx="100" cy="78" rx="38" ry="35" fill="#0d0d1a"/>
+    <!-- question mark face -->
+    <text x="100" y="90" text-anchor="middle" font-size="36" fill="#f7931a" class="pulse" font-family="monospace" font-weight="bold">?</text>
+    <!-- glowing eyes in dark -->
+    <ellipse cx="86" cy="72" rx="5" ry="3" fill="#f7931a" class="laser"/>
+    <ellipse cx="114" cy="72" rx="5" ry="3" fill="#f7931a" class="laser"/>
+    <!-- floating Bitcoin symbols -->
+    <text x="40" y="50" font-size="14" fill="#f7931a" opacity="0.6" class="pulse">₿</text>
+    <text x="150" y="60" font-size="14" fill="#f7931a" opacity="0.5" class="pulse">₿</text>
+    <text x="95" y="30" font-size="12" fill="#f7931a" opacity="0.4" class="pulse">₿</text>
+    <text x="100" y="192" text-anchor="middle" font-size="11" fill="#f7931a" font-family="sans-serif" font-weight="bold">SATOSHI</text>
+  </g>
+
+</svg>

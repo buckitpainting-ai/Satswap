@@ -52,6 +52,9 @@ type TradingSignal__697238670 =
     tokenSymbol : Text
   };
 actor {
+  stable _authorizedPriceOracle : Principal;
+  stable _crosschainIndexer : Principal;
+  stable _zenswapCanister : Principal;
   stable var arbitrageOpportunities : [ArbitrageOpportunity__287822757];
   stable var crossChainFlows : [CrossChainFlow__530253592];
   stable var marketTrends : [MarketTrend__744109892];

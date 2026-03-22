@@ -20,9 +20,16 @@ export type BridgeStatus = { 'Failed' : string } |
   { 'Processing' : null } |
   { 'Completed' : null } |
   { 'Pending' : null };
-export type ChainType = { 'ICP' : null } |
+export type ChainType = { 'BNB' : null } |
+  { 'ICP' : null } |
+  { 'Base' : null } |
   { 'Ethereum' : null } |
-  { 'Solana' : null };
+  { 'Solana' : null } |
+  { 'Bitcoin' : null } |
+  { 'Dogecoin' : null } |
+  { 'Polygon' : null } |
+  { 'Arbitrum' : null } |
+  { 'Avalanche' : null };
 export interface CrossChainTokenInfo {
   'fee' : bigint,
   'decimals' : number,
@@ -43,17 +50,25 @@ export interface CrossChainTokenInfo {
   'symbol' : string,
   'liquidityPools' : Array<string>,
 }
-export type Result = { 'ok' : BridgeOperation } |
+export type RegisterSplResult = { 'ok' : Principal } |
   { 'err' : string };
-export type Result_1 = { 'ok' : CrossChainTokenInfo } |
+export type Result = { 'ok' : null } |
+  { 'err' : string };
+export type Result_1 = { 'ok' : BridgeOperation } |
+  { 'err' : string };
+export type Result_2 = { 'ok' : CrossChainTokenInfo } |
   { 'err' : string };
 export interface _SERVICE {
-  'addCustomToken' : ActorMethod<[ChainType, string], Result_1>,
+  'addCustomToken' : ActorMethod<[ChainType, string], Result_2>,
+  'addPlatformCanister' : ActorMethod<[Principal], Result>,
   'bootstrapCrossChainTokens' : ActorMethod<[], bigint>,
-  'discoverTokenWithMetadata' : ActorMethod<[ChainType, string], Result_1>,
+  'discoverTokenWithMetadata' : ActorMethod<[ChainType, string], Result_2>,
   'getAllCrossChainTokens' : ActorMethod<[], Array<CrossChainTokenInfo>>,
-  'getBridgeStatus' : ActorMethod<[string], Result>,
+  'getBridgeStatus' : ActorMethod<[string], Result_1>,
   'getBridgeableTokens' : ActorMethod<[], Array<CrossChainTokenInfo>>,
+  'getRuneByTxid' : ActorMethod<[string], [] | [CrossChainTokenInfo]>,
+  'getRunesByName' : ActorMethod<[], Array<CrossChainTokenInfo>>,
+  'getSplTokenRegistry' : ActorMethod<[], Array<[string, Principal]>>,
   'getStats' : ActorMethod<
     [],
     {
@@ -86,11 +101,20 @@ export interface _SERVICE {
       'version' : string,
     }
   >,
+  'indexRuneEtching' : ActorMethod<
+    [string, string, string, bigint, bigint],
+    undefined
+  >,
   'initiateCrossChainSwap' : ActorMethod<
     [ChainType, string, ChainType, string, string, string, bigint],
-    Result
+    Result_1
+  >,
+  'registerSplToken' : ActorMethod<
+    [string, string, string, number, string],
+    RegisterSplResult
   >,
   'searchCrossChainTokens' : ActorMethod<[string], Array<CrossChainTokenInfo>>,
+  'setSplTemplateWasm' : ActorMethod<[Uint8Array | number[]], Result>,
   'startEthereumScan' : ActorMethod<[], string>,
   'startSolanaScan' : ActorMethod<[], string>,
 }

@@ -53,7 +53,6 @@
     // 🌉 BRIDGE TOKEN TO IC
     async bridgeToIC(fromChain, tokenAddress, amount, icPrincipal) {
       try {
-        console.log(`🌉 Bridging ${amount} tokens from ${fromChain} to IC...`);
         
         // Mock bridge implementation - in production would use real bridge protocol
         const bridgeResult = {
@@ -76,7 +75,6 @@
     // 🔄 EXECUTE CROSS-CHAIN SWAP
     async executeCrossChainSwap(fromWallet, fromChain, fromToken, toChain, toToken, amount) {
       try {
-        console.log(`🔄 Cross-chain swap: ${amount} ${fromToken} (${fromChain}) -> ${toToken} (${toChain})`);
         
         // Step 1: Bridge tokens to IC if needed
         let icAmount = amount;
@@ -188,6 +186,5 @@
   // Make service globally available
   global.CrossChainBridge = CrossChainBridge;
   
-  console.log('🌉 Cross-Chain Bridge Service initialized with support for:', Object.keys(CrossChainBridge.SUPPORTED_CHAINS));
 
 })(window);

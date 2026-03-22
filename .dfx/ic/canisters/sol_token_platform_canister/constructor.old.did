@@ -1,0 +1,256 @@
+type TransformArgs = 
+ record {
+   context: blob;
+   response: HttpResponse;
+ };
+type Trade = 
+ record {
+   buyer: principal;
+   icpPaid: nat;
+   id: nat;
+   listingId: nat;
+   platformFee: nat;
+   timestamp: int;
+   tokenAmount: nat;
+ };
+type TokenRecord = 
+ record {
+   createdAt: int;
+   creatorPrincipal: principal;
+   icpCanisterId: opt principal;
+   id: nat;
+   meta: TokenMeta;
+   paymentAmountRaw: nat;
+   paymentToken: PaymentToken;
+   solMintAddress: text;
+   tier: Tier;
+   zenswapListed: bool;
+ };
+type TokenMeta = 
+ record {
+   decimals: nat8;
+   description: text;
+   discordLink: text;
+   logoUrl: text;
+   name: text;
+   symbol: text;
+   telegramLink: text;
+   totalSupply: nat;
+   twitterHandle: text;
+   websiteUrl: text;
+ };
+type Tier = 
+ variant {
+   Premium;
+   Standard;
+   Starter;
+ };
+type TicketStatus = 
+ variant {
+   InProgress;
+   Open;
+   Resolved;
+ };
+type SupportTicket = 
+ record {
+   adminNotes: text;
+   caller: principal;
+   createdAt: int;
+   id: nat;
+   message: text;
+   status: TicketStatus;
+   subject: text;
+   tokenId: opt nat;
+ };
+type Result_4 = 
+ variant {
+   err: text;
+   ok: principal;
+ };
+type Result_3 = 
+ variant {
+   err: text;
+   ok: text;
+ };
+type Result_2 = 
+ variant {
+   err: text;
+   ok: nat64;
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok: nat;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok;
+ };
+type PaymentToken = 
+ variant {
+   ICP;
+   NEXUS_AI;
+   NEXUS_STABLE;
+   POLY;
+   SYNAPSES;
+   ckBTC;
+   ckETH;
+   ckSOL;
+   ckUSDC;
+ };
+type Listing = 
+ record {
+   active: bool;
+   id: nat;
+   listedAt: int;
+   pricePerUnitE8s: nat;
+   seller: principal;
+   tokenId: nat;
+   tokenLedger: principal;
+   tokensDeposited: nat;
+   tokensRemaining: nat;
+   totalIcpRaised: nat;
+   tradeCount: nat;
+ };
+type ListResult = 
+ variant {
+   err: text;
+   ok: Listing;
+ };
+type HttpResponse = 
+ record {
+   body: blob;
+   headers: vec HttpHeader;
+   status: nat;
+ };
+type HttpHeader = 
+ record {
+   name: text;
+   value: text;
+ };
+type FeeQuote = 
+ record {
+   amount: nat;
+   paymentToken: PaymentToken;
+   usdCents: nat;
+   validForSecs: nat;
+ };
+type DelistResult = 
+ variant {
+   err: text;
+   ok: nat;
+ };
+type CreatorSettings = 
+ record {
+   buyFeeBps: nat;
+   feeRecipient: principal;
+   locked: bool;
+   sellFeeBps: nat;
+   transferFeeBps: nat;
+ };
+type CreateResult = 
+ variant {
+   err: text;
+   ok: TokenRecord;
+ };
+type BuyResult = 
+ variant {
+   err: text;
+   ok: Trade;
+ };
+service : {
+  addZenswapListing: (tokenId: nat, paymentToken: PaymentToken) -> (Result);
+  adminCreateToken: (recipient: principal, meta: TokenMeta, tier: Tier,
+   mintAuthority: opt text) -> (CreateResult);
+  adminCreateTokenMetadata: (mintAddrB58: text, metadataPDAB58: text, name:
+   text, symbol: text, uri: text) -> (Result_3);
+  adminFinalizeLedger: (tokenId: nat, existingCanisterId: principal) ->
+   (Result_4);
+  adminImportToken: (recipient: principal, meta: TokenMeta, tier: Tier,
+   solMintAddress: text, icpCanisterId: opt principal, paymentToken:
+   PaymentToken, paymentAmountRaw: nat) -> (CreateResult);
+  adminInitLedger: (canisterId: principal, name: text, symbol: text,
+   decimalsArg: nat8, mintAddressArg: text, logoUrlArg: text) -> (Result);
+  adminListTickets: () -> (vec SupportTicket) query;
+  adminListToken: (tokenId: nat, seller: principal, tokensToDeposit: 
+   nat, pricePerUnitE8s: nat) -> (ListResult);
+  adminMintTokens: (canisterId: principal, to: principal, amount: nat) ->
+   (Result);
+  adminRetryLedger: (tokenId: nat) -> (Result_4);
+  adminSetListingUsdPeg: (listingId: nat, nanodollarsPerDisplayToken: 
+   nat) -> (Result);
+  adminSolMintTo: (mintAddrB58: text, walletB58: text, ataB58: text, amount:
+   nat64) -> (Result_3);
+  adminSolMintToVerbose: (mintAddrB58: text, walletB58: text, ataB58: 
+   text, amount: nat64) -> (Result_3);
+  adminUpdateListingPrice: (listingId: nat, newPricePerUnitE8s: nat) ->
+   (Result);
+  adminUpdateTicket: (ticketId: nat, status: TicketStatus, adminNotes:
+   text) -> (Result);
+  adminUpdateTokenMeta: (tokenId: nat, meta: TokenMeta) -> (Result);
+  adminWithdraw: (ledgerPrincipalArg: principal, to: principal, amount:
+   nat) -> (Result_1);
+  blockHashTransform: (raw: TransformArgs) -> (HttpResponse) query;
+  bridgeToSolana: (tokenId: nat, amount: nat, phantomWallet: text,
+   ataAddress: text) -> (Result_3);
+  buyTokens: (listingId: nat, tokenAmount: nat) -> (BuyResult);
+  createToken: (meta: TokenMeta, tier: Tier, paymentToken: PaymentToken,
+   mintAuthority: opt text, metadataPdaB58: opt text) -> (CreateResult);
+  delistToken: (listingId: nat) -> (DelistResult);
+  getActiveListings: (offset: nat, limit: nat) -> (vec Listing) query;
+  getAllTokens: (offset: nat, limit: nat) -> (vec TokenRecord) query;
+  getBuyHistory: (buyer: principal, offset: nat, limit: nat) ->
+   (vec Trade) query;
+  getCanisterCycles: (canisterId: principal) -> (Result_1);
+  getCreatorSettings: (tokenId: nat) -> (opt CreatorSettings) query;
+  getListing: (id: nat) -> (opt Listing) query;
+  getListingFeeQuote: (tokensToDeposit: nat, pricePerUnitE8s: nat,
+   tokenDecimals: nat8) -> (nat) query;
+  getListingUsdPeg: (listingId: nat) -> (opt nat) query;
+  getListingsByToken: (tokenId: nat) -> (vec Listing) query;
+  getMarketplaceStats: () ->
+   (record {
+      activeListings: nat;
+      totalIcpVolume: nat;
+      totalListings: nat;
+      totalTrades: nat;
+    }) query;
+  getMyTickets: () -> (vec SupportTicket) query;
+  getPlatformSolanaAddress: () -> (Result_3);
+  getStats: () ->
+   (record {
+      cyclesBalance: nat;
+      premiumCount: nat;
+      splTemplateSet: bool;
+      standardCount: nat;
+      starterCount: nat;
+      totalListings: nat;
+      totalTokens: nat;
+    }) query;
+  getToken: (id: nat) -> (opt TokenRecord) query;
+  getTradeHistory: (listingId: nat, offset: nat, limit: nat) ->
+   (vec Trade) query;
+  getTrendingListings: (limit: nat) -> (vec Listing) query;
+  getUserTokens: ("principal": principal) -> (vec TokenRecord) query;
+  httpTransform: (raw: TransformArgs) -> (HttpResponse) query;
+  listTokenForSale: (tokenId: nat, tokensToDeposit: nat, pricePerUnitE8s:
+   nat) -> (ListResult);
+  passthruTransform: (raw: TransformArgs) -> (HttpResponse) query;
+  previewMintAddress: (userPrincipal: principal, tokenIdx: nat) -> (Result_3);
+  quoteAllTokens: (tier: Tier) -> (vec FeeQuote) query;
+  quoteFee: (tier: Tier, token: PaymentToken) -> (FeeQuote) query;
+  refreshSolanaBlockhash: () -> (Result_3);
+  refreshXdrRate: () -> (Result_2);
+  sendTxTransform: (raw: TransformArgs) -> (HttpResponse) query;
+  setManualBlockhash: (blockhash: text) -> (Result);
+  setPrices: (prices: vec record {
+                            text;
+                            nat;
+                          }) -> (Result);
+  setSplTemplateWasm: (wasm: blob) -> (Result);
+  submitSupportTicket: (subject: text, message: text, tokenId: opt nat) ->
+   (Result_1);
+  topUpCanister: (targetCanister: principal, icpE8s: nat) -> (Result_1);
+  updateTokenSettings: (tokenId: nat, settings: CreatorSettings) -> (Result);
+}

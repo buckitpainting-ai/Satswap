@@ -1,11 +1,11 @@
 export const idlFactory = ({ IDL }) => {
   const Result = IDL.Variant({ 'ok' : IDL.Null, 'err' : IDL.Text });
-  const Result_14 = IDL.Variant({
+  const Result_18 = IDL.Variant({
     'ok' : IDL.Record({ 'successCount' : IDL.Nat }),
     'err' : IDL.Text,
   });
-  const Result_4 = IDL.Variant({ 'ok' : IDL.Nat, 'err' : IDL.Text });
-  const Result_13 = IDL.Variant({
+  const Result_2 = IDL.Variant({ 'ok' : IDL.Nat, 'err' : IDL.Text });
+  const Result_17 = IDL.Variant({
     'ok' : IDL.Record({
       'skipped' : IDL.Nat,
       'errors' : IDL.Nat,
@@ -62,6 +62,7 @@ export const idlFactory = ({ IDL }) => {
     'chainAffinity' : IDL.Opt(UniversalChain),
     'bindingType' : IDL.Text,
   });
+  const Result_12 = IDL.Variant({ 'ok' : IDL.Text, 'err' : IDL.Text });
   const CreatureType = IDL.Variant({ 'Bear' : IDL.Null, 'Bull' : IDL.Null });
   const RarityTier = IDL.Variant({
     'Epic' : IDL.Null,
@@ -321,7 +322,33 @@ export const idlFactory = ({ IDL }) => {
     'liquidityPools' : IDL.Vec(IDL.Tuple(IDL.Text, IDL.Nat)),
     'sentimentAnalysis' : SentimentData,
   });
-  const Result_12 = IDL.Variant({
+  const CertificateStatus = IDL.Variant({
+    'Expiring' : IDL.Null,
+    'Valid' : IDL.Null,
+    'PendingRenewal' : IDL.Null,
+    'Revoked' : IDL.Null,
+    'Expired' : IDL.Null,
+  });
+  const SSLCertificate = IDL.Record({
+    'id' : IDL.Nat,
+    'status' : CertificateStatus,
+    'auto_renew' : IDL.Bool,
+    'certificate' : IDL.Text,
+    'domain' : IDL.Text,
+    'issued_timestamp' : IDL.Int,
+    'certificate_chain' : IDL.Vec(IDL.Text),
+    'last_renewal_check' : IDL.Int,
+    'expiry_timestamp' : IDL.Int,
+    'private_key' : IDL.Text,
+    'issuer' : IDL.Text,
+  });
+  const Result_16 = IDL.Variant({ 'ok' : SSLCertificate, 'err' : IDL.Text });
+  const Result_15 = IDL.Variant({
+    'ok' : IDL.Record({ 'certificate' : IDL.Text, 'privateKey' : IDL.Text }),
+    'err' : IDL.Text,
+  });
+  const Result_14 = IDL.Variant({ 'ok' : CertificateStatus, 'err' : IDL.Text });
+  const Result_13 = IDL.Variant({
     'ok' : IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)),
     'err' : IDL.Text,
   });
@@ -399,8 +426,8 @@ export const idlFactory = ({ IDL }) => {
     'value' : IDL.Text,
     'authority' : IDL.Bool,
   });
-  const Result_3 = IDL.Variant({ 'ok' : DNSResponse, 'err' : IDL.Text });
-  const Result_2 = IDL.Variant({
+  const Result_4 = IDL.Variant({ 'ok' : DNSResponse, 'err' : IDL.Text });
+  const Result_3 = IDL.Variant({
     'ok' : IDL.Record({
       'records' : IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)),
       'owner' : IDL.Principal,
@@ -427,6 +454,7 @@ export const idlFactory = ({ IDL }) => {
         [Result],
         [],
       ),
+    'applyCertificateToHTTPS' : IDL.Func([IDL.Text], [Result], []),
     'batchDomainCheck' : IDL.Func(
         [IDL.Vec(IDL.Text)],
         [IDL.Vec(IDL.Tuple(IDL.Text, IDL.Opt(IDL.Principal)))],
@@ -434,12 +462,12 @@ export const idlFactory = ({ IDL }) => {
       ),
     'batchSetDNSRecords' : IDL.Func(
         [IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text, IDL.Text))],
-        [Result_14],
+        [Result_18],
         [],
       ),
     'batchUpdateDomainImages' : IDL.Func(
         [IDL.Vec(IDL.Tuple(IDL.Nat, IDL.Text))],
-        [Result_4],
+        [Result_2],
         [],
       ),
     'batchVerifyOwnership' : IDL.Func(
@@ -447,7 +475,7 @@ export const idlFactory = ({ IDL }) => {
         [IDL.Vec(IDL.Tuple(IDL.Text, IDL.Bool))],
         ['query'],
       ),
-    'bulkRegisterDomainsGlobally' : IDL.Func([], [Result_13], []),
+    'bulkRegisterDomainsGlobally' : IDL.Func([], [Result_17], []),
     'burnNexusAITokens' : IDL.Func([IDL.Nat, IDL.Text], [Result], []),
     'calculateRevenueShare' : IDL.Func([IDL.Nat], [IDL.Nat], ['query']),
     'createNexusStablecoin' : IDL.Func(
@@ -461,7 +489,7 @@ export const idlFactory = ({ IDL }) => {
           IDL.Vec(UniversalChain),
           IDL.Opt(UniversalDomainBinding),
         ],
-        [Result_4],
+        [Result_2],
         [],
       ),
     'distributeListingRevenue' : IDL.Func(
@@ -470,6 +498,8 @@ export const idlFactory = ({ IDL }) => {
         [],
       ),
     'distributeRevenue' : IDL.Func([IDL.Nat, IDL.Text], [Result], []),
+    'enableHTTPSForDomain' : IDL.Func([IDL.Text], [Result_12], []),
+    'generateSelfSignedCertificate' : IDL.Func([IDL.Text], [Result_2], []),
     'getAllCanisterCreatures' : IDL.Func(
         [],
         [IDL.Vec(IDL.Tuple(IDL.Nat, CanisterCreature))],
@@ -516,7 +546,11 @@ export const idlFactory = ({ IDL }) => {
         ],
         ['query'],
       ),
-    'getDNSRecords' : IDL.Func([IDL.Text], [Result_12], ['query']),
+    'getAvailableMethods' : IDL.Func([], [IDL.Vec(IDL.Text)], ['query']),
+    'getCertificate' : IDL.Func([IDL.Text], [Result_16], ['query']),
+    'getCertificateForDNSBridge' : IDL.Func([IDL.Text], [Result_15], ['query']),
+    'getCertificateStatus' : IDL.Func([IDL.Text], [Result_14], ['query']),
+    'getDNSRecords' : IDL.Func([IDL.Text], [Result_13], ['query']),
     'getDomainCount' : IDL.Func([IDL.Principal], [IDL.Nat], ['query']),
     'getDomainCountText' : IDL.Func([], [IDL.Text], ['query']),
     'getDomainInfo' : IDL.Func(
@@ -752,6 +786,11 @@ export const idlFactory = ({ IDL }) => {
         ],
         ['query'],
       ),
+    'icannBreakerDNSQuery' : IDL.Func(
+        [IDL.Text, IDL.Text],
+        [Result_12],
+        ['query'],
+      ),
     'icrc1_balance_of' : IDL.Func(
         [TokenIdentifier, Account],
         [IDL.Nat],
@@ -777,19 +816,27 @@ export const idlFactory = ({ IDL }) => {
     'icrc7_owner_of' : IDL.Func([IDL.Nat], [Result_10], ['query']),
     'isDomainAvailable' : IDL.Func([IDL.Text, IDL.Text], [IDL.Bool], ['query']),
     'isFullDomainAvailable' : IDL.Func([IDL.Text], [IDL.Bool], ['query']),
+    'listCertificates' : IDL.Func(
+        [IDL.Principal],
+        [IDL.Vec(SSLCertificate)],
+        ['query'],
+      ),
+    'migrateNexusAIToLedger' : IDL.Func([], [Result_2], []),
+    'migrateNexusStableToLedger' : IDL.Func([], [Result_2], []),
+    'migrateSynapsesToLedger' : IDL.Func([], [Result_2], []),
     'mint' : IDL.Func(
         [IDL.Principal, IDL.Principal, IDL.Text, IDL.Text, IDL.Nat],
-        [Result_4],
+        [Result_2],
         [],
       ),
     'mintBitcoinOrdinal' : IDL.Func(
         [IDL.Principal, IDL.Principal, IDL.Text, IDL.Text, IDL.Text, IDL.Nat],
-        [Result_4],
+        [Result_2],
         [],
       ),
     'mintCanisterCreature' : IDL.Func(
         [IDL.Principal, CreatureType, RarityTier, IDL.Text, IDL.Text, IDL.Text],
-        [Result_4],
+        [Result_2],
         [],
       ),
     'mintDomain' : IDL.Func(
@@ -851,7 +898,7 @@ export const idlFactory = ({ IDL }) => {
           UniversalChain,
           IDL.Opt(UniversalDomainBinding),
         ],
-        [Result_4],
+        [Result_2],
         [],
       ),
     'mintNexusStable' : IDL.Func(
@@ -861,7 +908,7 @@ export const idlFactory = ({ IDL }) => {
           IDL.Vec(IDL.Tuple(UniversalAsset, IDL.Nat)),
           UniversalChain,
         ],
-        [Result_4],
+        [Result_2],
         [],
       ),
     'purchaseDomain' : IDL.Func(
@@ -873,11 +920,13 @@ export const idlFactory = ({ IDL }) => {
     'recoverDomainsFromOldStorage' : IDL.Func([], [Result_5], []),
     'registerSingleDomain' : IDL.Func(
         [IDL.Text, IDL.Text, IDL.Nat, IDL.Bool, IDL.Text, IDL.Text],
-        [Result_4],
+        [Result_2],
         [],
       ),
-    'resolveDNSQuery' : IDL.Func([IDL.Text, IDL.Text], [Result_3], ['query']),
-    'resolveDomain' : IDL.Func([IDL.Text], [Result_2], ['query']),
+    'renewCertificate' : IDL.Func([IDL.Text, IDL.Text, IDL.Text], [Result], []),
+    'requestCertificateRenewal' : IDL.Func([IDL.Text], [Result], []),
+    'resolveDNSQuery' : IDL.Func([IDL.Text, IDL.Text], [Result_4], ['query']),
+    'resolveDomain' : IDL.Func([IDL.Text], [Result_3], ['query']),
     'resolveTraditionalDNS' : IDL.Func(
         [IDL.Text],
         [
@@ -945,7 +994,14 @@ export const idlFactory = ({ IDL }) => {
       ),
     'setDNSRecord' : IDL.Func([IDL.Text, IDL.Text, IDL.Text], [Result], []),
     'setEcosystemDomainRouting' : IDL.Func([IDL.Text, IDL.Text], [Result], []),
+    'setLedgersActive' : IDL.Func([IDL.Bool], [Result], []),
+    'setupHTTPSforDomain' : IDL.Func([IDL.Text], [IDL.Text], []),
     'stakeCanisterCreature' : IDL.Func([IDL.Nat, IDL.Nat], [Result], []),
+    'storeCertificate' : IDL.Func(
+        [IDL.Text, IDL.Text, IDL.Text],
+        [Result_2],
+        [],
+      ),
     'syncNexusStableBalances' : IDL.Func([], [], []),
     'syncWithBackupCanister' : IDL.Func([], [Result_1], []),
     'transferCanisterCreature' : IDL.Func(

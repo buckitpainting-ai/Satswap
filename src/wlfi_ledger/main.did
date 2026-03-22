@@ -1,0 +1,120 @@
+type Account = record { owner : principal; subaccount : opt blob };
+type Value = variant { Nat : nat; Int : int; Text : text; Blob : blob };
+
+type TransferArgs = record {
+  from_subaccount : opt blob;
+  to : Account;
+  amount : nat;
+  fee : opt nat;
+  memo : opt blob;
+  created_at_time : opt nat64;
+};
+type TransferError = variant {
+  BadFee : record { expected_fee : nat };
+  BadBurn : record { min_burn_amount : nat };
+  InsufficientFunds : record { balance : nat };
+  TooOld;
+  CreatedInFuture : record { ledger_time : nat64 };
+  Duplicate : record { duplicate_of : nat };
+  TemporarilyUnavailable;
+  GenericError : record { error_code : nat; message : text };
+};
+type TransferResult = variant { Ok : nat; Err : TransferError };
+
+type ApproveArgs = record {
+  from_subaccount : opt blob;
+  spender : Account;
+  amount : nat;
+  expected_allowance : opt nat;
+  expires_at : opt nat64;
+  fee : opt nat;
+  memo : opt blob;
+  created_at_time : opt nat64;
+};
+type ApproveError = variant {
+  BadFee : record { expected_fee : nat };
+  InsufficientFunds : record { balance : nat };
+  AllowanceChanged : record { current_allowance : nat };
+  Expired : record { ledger_time : nat64 };
+  TooOld;
+  CreatedInFuture : record { ledger_time : nat64 };
+  Duplicate : record { duplicate_of : nat };
+  TemporarilyUnavailable;
+  GenericError : record { error_code : nat; message : text };
+};
+type ApproveResult = variant { Ok : nat; Err : ApproveError };
+
+type Allowance = record { allowance : nat; expires_at : opt nat64 };
+
+type TransferFromArgs = record {
+  spender_subaccount : opt blob;
+  from : Account;
+  to : Account;
+  amount : nat;
+  fee : opt nat;
+  memo : opt blob;
+  created_at_time : opt nat64;
+};
+type TransferFromError = variant {
+  BadFee : record { expected_fee : nat };
+  BadBurn : record { min_burn_amount : nat };
+  InsufficientFunds : record { balance : nat };
+  InsufficientAllowance : record { allowance : nat };
+  TooOld;
+  CreatedInFuture : record { ledger_time : nat64 };
+  Duplicate : record { duplicate_of : nat };
+  TemporarilyUnavailable;
+  GenericError : record { error_code : nat; message : text };
+};
+type TransferFromResult = variant { Ok : nat; Err : TransferFromError };
+
+type Transaction = record {
+  kind : text;
+  timestamp : nat64;
+  from : opt Account;
+  to : opt Account;
+  spender : opt Account;
+  amount : nat;
+  fee : opt nat;
+  memo : opt blob;
+};
+
+service : {
+  // ICRC-1 queries
+  icrc1_name            : () -> (text) query;
+  icrc1_symbol          : () -> (text) query;
+  icrc1_decimals        : () -> (nat8) query;
+  icrc1_fee             : () -> (nat) query;
+  icrc1_total_supply    : () -> (nat) query;
+  icrc1_minting_account : () -> (opt Account) query;
+  icrc1_balance_of      : (Account) -> (nat) query;
+  icrc1_metadata        : () -> (vec record { text; Value }) query;
+  icrc1_supported_standards : () -> (vec record { name : text; url : text }) query;
+
+  // ICRC-1 update
+  icrc1_transfer : (TransferArgs) -> (TransferResult);
+
+  // ICRC-2
+  icrc2_approve       : (ApproveArgs) -> (ApproveResult);
+  icrc2_allowance     : (record { account : Account; spender : Account }) -> (Allowance) query;
+  icrc2_transfer_from : (TransferFromArgs) -> (TransferFromResult);
+
+  // Mint / Burn
+  mint : (Account, nat, opt blob) -> (variant { ok : nat; err : text });
+  burn : (record { from_subaccount : opt blob; amount : nat; memo : opt blob }) -> (variant { ok : nat; err : text });
+
+  // Owner management
+  setMarketingWallet : (principal) -> (variant { ok; err : text });
+  setTaxPaused       : (bool)      -> (variant { ok; err : text });
+  addWhitelist       : (principal) -> (variant { ok; err : text });
+  removeWhitelist    : (principal) -> (variant { ok; err : text });
+  updateWebsite      : (text)      -> (variant { ok; err : text });
+  updateLogo         : (text)      -> (variant { ok; err : text });
+
+  // Queries
+  getMarketingWallet : () -> (principal) query;
+  isTaxPaused        : () -> (bool) query;
+  getWhitelist       : () -> (vec principal) query;
+  get_transactions   : (record { start : nat; length : nat }) -> (record { transactions : vec Transaction; total : nat }) query;
+  get_transaction    : (nat) -> (opt Transaction) query;
+}

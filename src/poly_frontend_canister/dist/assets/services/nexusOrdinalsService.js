@@ -6,7 +6,6 @@
   const service = {
     async getNexusOrdinalsCollection() {
       try {
-        console.log('🚀 Loading Nexus Ordinals Collection...');
         
         const ordinals = [
           // AI Parrots (5)
@@ -85,7 +84,6 @@
           }
         }
         
-        console.log(`✅ Loaded ${collection.length} Nexus Ordinals`);
         return collection;
         
       } catch (error) {
@@ -110,7 +108,6 @@
     
     async mintNexusOrdinal(ordinalId) {
       try {
-        console.log(`🚀 Minting Nexus Ordinal: ${ordinalId}`);
         
         // In real implementation, this would:
         // 1. Process payment (0.016 ckBTC)

@@ -14,11 +14,44 @@
   "analytics_canister": {
     "ic": "gr47x-uqaaa-aaaan-qz5ta-cai"
   },
+  "cc_asset_canister": {
+    "ic": "5iuf4-2yaaa-aaaan-q46pa-cai"
+  },
+  "cc_bitcoin_indexer": {
+    "ic": "5pvdi-xaaaa-aaaan-q46pq-cai"
+  },
+  "cc_chain_fusion_canister": {
+    "ic": "ohphf-rqaaa-aaaan-q5avq-cai"
+  },
+  "cc_collection_canister": {
+    "ic": "ytozn-4iaaa-aaaan-q46qa-cai"
+  },
+  "cc_creation_token": {
+    "ic": "5bxoa-mqaaa-aaaan-q46oq-cai"
+  },
+  "cc_executable_nft_template": {
+    "ic": "yilfi-gqaaa-aaaan-q46sq-cai"
+  },
+  "cc_frontend_canister": {
+    "ic": "xvo6e-viaaa-aaaan-q47wa-cai"
+  },
+  "cc_marketplace_canister": {
+    "ic": "y5muf-hyaaa-aaaan-q46ra-cai"
+  },
+  "cc_payment_hub": {
+    "ic": "yup7z-rqaaa-aaaan-q46qq-cai"
+  },
   "ckbtc_ledger": {
     "ic": "gw5zd-ziaaa-aaaan-qz5tq-cai"
   },
+  "ckdoge_ledger": {
+    "ic": "7a67z-jqaaa-aaaan-qz7na-cai"
+  },
   "cketh_ledger": {
     "ic": "h3t5n-waaaa-aaaan-qz5ua-cai"
+  },
+  "ckltc_ledger": {
+    "ic": "7syia-faaaa-aaaan-qz7oa-cai"
   },
   "cksol_ledger": {
     "ic": "h4s3z-3yaaa-aaaan-qz5uq-cai"
@@ -29,11 +62,35 @@
   "crosschain_indexer_canister": {
     "ic": "hsqwr-aiaaa-aaaan-qz5vq-cai"
   },
-  "funnai_token_canister": {
+  "dns_resolver_canister": {
     "ic": "hhxh4-baaaa-aaaan-qz5wa-cai"
+  },
+  "dognx_mining_ledger": {
+    "ic": "7h7zn-eiaaa-aaaan-qz7nq-cai"
+  },
+  "ecosystem_treasury": {
+    "ic": "mauj5-iiaaa-aaaan-q4rja-cai"
   },
   "jackpot_nest": {
     "ic": "hawbi-myaaa-aaaan-qz5wq-cai"
+  },
+  "ltcnx_mining_ledger": {
+    "ic": "7vzou-iyaaa-aaaan-qz7oq-cai"
+  },
+  "nexus_ai_ledger": {
+    "ic": "rpask-5qaaa-aaaan-q4h2q-cai"
+  },
+  "nexus_chainkey_manager": {
+    "ic": "qmm3m-jiaaa-aaaan-q4h4a-cai"
+  },
+  "nexus_miner_template": {
+    "ic": "tg3fv-yyaaa-aaaan-q4tca-cai"
+  },
+  "nexus_mining_controller": {
+    "ic": "gjaco-ryaaa-aaaar-qb4hq-cai"
+  },
+  "nexus_stable_ledger": {
+    "ic": "rgdzw-lyaaa-aaaan-q4h3a-cai"
   },
   "poly_frontend_canister": {
     "ic": "houma-xiaaa-aaaan-qz5xq-cai"
@@ -50,8 +107,23 @@
   "polyglot_bitcoin_canister": {
     "ic": "qb76e-niaaa-aaaan-qz6lq-cai"
   },
+  "sol_token_platform": {
+    "ic": "xrybs-aiaaa-aaaan-q4ylq-cai"
+  },
+  "sol_token_platform_canister": {
+    "ic": "xe7q7-baaaa-aaaan-q4yia-cai"
+  },
+  "spl_token_ledger_template": {
+    "ic": "vzc6x-siaaa-aaaan-q4yhq-cai"
+  },
+  "synapses_ledger": {
+    "ic": "rbc7c-gaaaa-aaaan-q4h3q-cai"
+  },
   "token_indexer_canister": {
     "ic": "fuie4-jyaaa-aaaan-qz5yq-cai"
+  },
+  "upbit_ledger": {
+    "ic": "zltmd-tiaaa-aaaan-q5euq-cai"
   },
   "website_builder_canister": {
     "ic": "quypj-maaaa-aaaan-qz6ia-cai"
@@ -59,7 +131,19 @@
   "wisemangovern_canister": {
     "ic": "rqva3-vaaaa-aaaan-qz6oa-cai"
   },
+  "wlfi_frontend": {
+    "ic": "ezwfs-hyaaa-aaaan-q44ra-cai"
+  },
+  "wlfi_ledger": {
+    "ic": "eqvoo-rqaaa-aaaan-q44qq-cai"
+  },
   "zenslots": {
     "ic": "f5lpa-7qaaa-aaaan-qz5za-cai"
+  },
+  "polyglot_ai_tweeting_canister": {
+    "ic": "zf6un-jyaaa-aaaal-qv5mq-cai"
+  },
+  "polyglot_ai_tweeting_frontend": {
+    "ic": "fqxzh-3aaaa-aaaas-qfqsq-cai"
   }
 }

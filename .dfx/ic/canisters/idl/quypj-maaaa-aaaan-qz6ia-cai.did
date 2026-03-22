@@ -46,6 +46,14 @@ type VPSFeature =
    StaticHosting;
    WhiteLabel;
  };
+type UserPreferences = 
+ record {
+   aiConfidenceThreshold: float64;
+   enableAI: bool;
+   fallbackBehavior: text;
+   preferredLanguage: text;
+   voiceInputEnabled: bool;
+ };
 type Template = 
  record {
    category: text;
@@ -67,10 +75,32 @@ type SubscriptionInfo =
    plan: text;
    status: text;
  };
-type Result_4 = 
+type SmartDomainResult = 
+ record {
+   confidence: float64;
+   domain: text;
+   processingTimeMs: nat;
+   source: text;
+   suggestions: vec text;
+   tld: text;
+ };
+type Result_6 = 
+ variant {
+   err: text;
+   ok: record {
+         domainResult: SmartDomainResult;
+         websiteId: text;
+       };
+ };
+type Result_5 = 
  variant {
    err: text;
    ok: SubscriptionInfo;
+ };
+type Result_4 = 
+ variant {
+   err: text;
+   ok: UserPreferences;
  };
 type Result_3 = 
  variant {
@@ -124,6 +154,14 @@ type ICVPSConfig =
    rateLimitRPS: opt nat;
    storageMB: nat;
  };
+type DomainProcessingRequest = 
+ record {
+   context: text;
+   input: text;
+   language: opt text;
+   useAI: bool;
+   voiceData: opt text;
+ };
 type Asset = 
  record {
    contentType: text;
@@ -133,9 +171,13 @@ type Asset =
    size: nat;
  };
 service : {
+  checkAIAvailability: () -> (bool);
   createWebsite: (domain: text, templateId: text) -> (Result);
-  getSubscriptionStatus: () -> (Result_4);
+  createWebsiteWithSmartDomain: (templateId: text, domainRequest:
+   DomainProcessingRequest) -> (Result_6);
+  getSubscriptionStatus: () -> (Result_5);
   getTemplates: () -> (vec Template);
+  getUserPreferences: () -> (Result_4);
   getUserWebsites: () -> (vec Website);
   getWebsite: (websiteId: text) -> (Result_3);
   http_request: (request:
@@ -160,6 +202,7 @@ service : {
   publishWebsite: (websiteId: text) -> (Result);
   purchaseICVPS: (domain: text, plan: text, paymentToken: text) -> (Result_2);
   purchaseSubscription: (plan: text, paymentToken: text) -> (Result);
+  setUserPreferences: (preferences: UserPreferences) -> (Result_1);
   updateWebsite: (websiteId: text, content: WebsiteContent) -> (Result_1);
   uploadAsset: (websiteId: text, filename: text, contentType: text, data:
    blob) -> (Result);

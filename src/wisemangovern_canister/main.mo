@@ -10,7 +10,7 @@ persistent actor WisemanGovern {
   // Owner-only cycles withdrawal function
   public shared(msg) func withdrawCycles(amount: Nat) : async Result.Result<Nat, Text> {
     // Check if caller is owner
-    let owner = "b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae";
+    let owner = "u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae";
     if (msg.caller != Principal.fromText(owner)) {
       return #err("Only owner can withdraw cycles");
     };

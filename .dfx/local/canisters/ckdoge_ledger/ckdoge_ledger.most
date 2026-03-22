@@ -1,0 +1,33 @@
+// Version: 1.0.0
+type Account__45909199 = {owner : Principal; subaccount : ?[Nat8]};
+type MintRequest__635372291 =
+  {
+    amount : Nat;
+    block_height : Nat;
+    doge_txid : Text;
+    to : Account__45909199;
+    vout : Nat
+  };
+type TransferArgs__511751576 =
+  {
+    amount : Nat;
+    created_at_time : ?Nat64;
+    fee : ?Nat;
+    from_subaccount : ?[Nat8];
+    memo : ?[Nat8];
+    to : Account__45909199
+  };
+actor {
+  stable _authorizedMinter : Principal;
+  stable var balances_entries : [(Text, Nat)];
+  stable var decimals : Nat8;
+  stable var fee : Nat;
+  stable var name : Text;
+  stable var pending_mints_entries : [(Text, MintRequest__635372291)];
+  stable var symbol : Text;
+  stable var total_burned : Nat;
+  stable var total_minted : Nat;
+  stable var total_supply : Nat;
+  stable var transaction_count : Nat;
+  stable var transactions_entries : [(Nat, TransferArgs__511751576)]
+};

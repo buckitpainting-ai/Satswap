@@ -15,6 +15,7 @@ import _Float "mo:base/Float";
 import Result "mo:base/Result";
 import Time "mo:base/Time";
 import Text "mo:base/Text";
+import Debug "mo:base/Debug";
 
 persistent actor ZenSlots {
   // Type definitions
@@ -64,7 +65,7 @@ persistent actor ZenSlots {
     icrc2_transfer_from: (TransferFromArgs) -> async TransferFromResult;
   };
 
-  let funnaiTokenLedger = actor("hhxh4-baaaa-aaaan-qz5wa-cai") : actor {
+  let dnsResolverLedger = actor("hhxh4-baaaa-aaaan-qz5wa-cai") : actor {
     icrc1_transfer: (TransferArgs) -> async TransferResult;
     icrc1_balance_of: (Account) -> async Nat;
     icrc2_transfer_from: (TransferFromArgs) -> async TransferFromResult;
@@ -76,9 +77,28 @@ persistent actor ZenSlots {
   //   payout: (Principal, Nat) -> async TransferResult;
   // };
 
-  // Configuration
-  private let profitsPrincipal: Principal = Principal.fromText("b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae");
-  private let ownerPrincipal: Principal = Principal.fromText("b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae");
+  // ============== ECOSYSTEM ACCESS CONTROL ==============
+  private let OWNER : Principal = Principal.fromText(
+      "u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae"
+  );
+
+  // Treasury principal — where all fees are routed
+  private var treasuryPrincipal : Principal = Principal.fromText(
+      "u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae"
+  );
+
+  // Legacy aliases
+  private let profitsPrincipal: Principal = Principal.fromText("u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae");
+  private let ownerPrincipal: Principal = Principal.fromText("u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae");
+
+  /// OWNER-only: update treasury principal
+  public shared(msg) func setTreasuryPrincipal(newTreasury : Principal) : async Result.Result<(), Text> {
+      if (msg.caller != OWNER) return #err("Unauthorized: Owner only");
+      treasuryPrincipal := newTreasury;
+      #ok()
+  };
+
+  public query func getTreasuryPrincipal() : async Principal { treasuryPrincipal };
   
   // Game configuration
   private let payoutPercentage: Nat = 85; // Represents 85% payout rate
@@ -96,8 +116,14 @@ persistent actor ZenSlots {
 
   // Handle revenue sharing with Bulls & Bears holders - REAL TRANSFERS
   private func distributeHouseWinnings(houseProfit: Nat, tokenType: Text) : async Result.Result<(), Text> {
+    // Safe arithmetic with bounds checking to prevent trap
+    if (houseProfit == 0) { return #err("No house profit to distribute"); };
+    
     let profitShare = (houseProfit * REVENUE_SHARE_RATE) / 100; // 20% to Bulls & Bears
-    let creatorFee = (houseProfit * CREATOR_FEE_RATE * (100 - REVENUE_SHARE_RATE)) / 10000; // 5% of remaining 80%
+    
+    // Safe calculation for creator fee with bounds checking
+    let remainingShare = if (REVENUE_SHARE_RATE <= 100) { Int.abs(100 - REVENUE_SHARE_RATE) } else { 0 };
+    let creatorFee = (houseProfit * CREATOR_FEE_RATE * remainingShare) / 10000; // 5% of remaining 80%
     
     try {
       // Determine which ledger to use based on token type
@@ -105,7 +131,7 @@ persistent actor ZenSlots {
         case ("CKBTC") {
           await ckbtcLedger.icrc1_transfer({
             from_subaccount = null;
-            to = { owner = profitsPrincipal; subaccount = null };
+            to = { owner = treasuryPrincipal; subaccount = null };
             amount = profitShare;
             fee = null;
             memo = ?Text.encodeUtf8("ZenSlots Bulls&Bears Gaming Revenue");
@@ -115,17 +141,17 @@ persistent actor ZenSlots {
         case ("POLY") {
           await polyTokenCanister.icrc1_transfer({
             from_subaccount = null;
-            to = { owner = profitsPrincipal; subaccount = null };
+            to = { owner = treasuryPrincipal; subaccount = null };
             amount = profitShare;
             fee = null;
             memo = ?Text.encodeUtf8("ZenSlots Bulls&Bears Gaming Revenue");
             created_at_time = null;
           })
         };
-        case ("FUNNAI") {
-          await funnaiTokenLedger.icrc1_transfer({
+        case ("DNSRES") {
+          await dnsResolverLedger.icrc1_transfer({
             from_subaccount = null;
-            to = { owner = profitsPrincipal; subaccount = null };
+            to = { owner = treasuryPrincipal; subaccount = null };
             amount = profitShare;
             fee = null;
             memo = ?Text.encodeUtf8("ZenSlots Bulls&Bears Gaming Revenue");
@@ -146,7 +172,7 @@ persistent actor ZenSlots {
         case ("CKBTC") {
           await ckbtcLedger.icrc1_transfer({
             from_subaccount = null;
-            to = { owner = profitsPrincipal; subaccount = null }; // Using profitsPrincipal as creator
+            to = { owner = treasuryPrincipal; subaccount = null };
             amount = creatorFee;
             fee = null;
             memo = ?Text.encodeUtf8("ZenSlots Creator Fee");
@@ -158,6 +184,9 @@ persistent actor ZenSlots {
       
       switch (transferResult, creatorTransferResult) {
         case (#ok(txId), #ok(_)) {
+          // Log successful transaction for analytics and audit trail
+          Debug.print("💰 Revenue Distribution Success - TxID: " # Nat.toText(txId) # ", Profit Share: " # Nat.toText(profitShare) # ", Token: " # tokenType);
+          
           // Update tracking after successful transfers
           totalProfitsDistributed += profitShare;
           totalHouseWinnings += houseProfit;
@@ -171,7 +200,7 @@ persistent actor ZenSlots {
           #err("One or more transfers failed but revenue tracked")
         };
       };
-    } catch (error) {
+    } catch (_error) {
       // If any error occurs, fall back to tracking
       profitsReserve += profitShare;
       totalProfitsDistributed += profitShare;
@@ -211,17 +240,23 @@ persistent actor ZenSlots {
 
   // Function for a player to place a bet
   public shared(msg) func placeBet(
-    tokenType: Text, // "POLY", "FUNNAI", or "CKBTC"
+    tokenType: Text, // "POLY", "DNSRES", or "CKBTC"
     amount: Nat
   ) : async Result.Result<Text, Text> {
     let caller = msg.caller;
     let feePercentage = 4; // 0.04% = 4/10000
     
+    // Calculate bet amount after fees for analytics and proper accounting
+    let feeAmount = (amount * feePercentage) / 10000;
+    let effectiveBetAmount = if (amount > feeAmount) { Int.abs(amount - feeAmount) } else { amount };
+    
+    Debug.print("🎲 Bet Placement - User: " # Principal.toText(caller) # ", Amount: " # Nat.toText(amount) # ", Fee: " # Nat.toText(feeAmount) # ", Effective: " # Nat.toText(effectiveBetAmount));
+    
     try {
       // 💰 STEP 1: COLLECT BET AMOUNT FROM USER FIRST (CRITICAL FIX!)
       let ledger = switch(tokenType) {
         case ("POLY") { polyTokenCanister };
-        case ("FUNNAI") { funnaiTokenLedger };  
+        case ("DNSRES") { dnsResolverLedger };  
         case ("CKBTC") { ckbtcLedger };
         case (_) { return #err("Unsupported token type"); };
       };
@@ -239,14 +274,14 @@ persistent actor ZenSlots {
             created_at_time = null;
           })
         };
-        case ("FUNNAI") {
-          await funnaiTokenLedger.icrc2_transfer_from({
+        case ("DNSRES") {
+          await dnsResolverLedger.icrc2_transfer_from({
             spender_subaccount = null;
             from = { owner = caller; subaccount = null };
             to = { owner = Principal.fromActor(ZenSlots); subaccount = null };
             amount = amount;
             fee = null;
-            memo = ?Text.encodeUtf8("ZenSlots bet: FUNNAI");
+            memo = ?Text.encodeUtf8("ZenSlots bet: DNSRES");
             created_at_time = null;
           })
         };
@@ -269,6 +304,8 @@ persistent actor ZenSlots {
           return #err("Bet collection failed: " # error # ". Please ensure you have sufficient balance and have approved this canister.");
         };
         case (#ok(betTxId)) {
+          // Log successful bet collection for compliance and analytics
+          Debug.print("💰 Bet Collection Success - TxID: " # Nat.toText(betTxId) # ", Token: " # tokenType # ", Amount: " # Nat.toText(amount));
           // Bet successfully collected, proceed with game
         };
       };
@@ -319,6 +356,8 @@ persistent actor ZenSlots {
         
         switch (transferResult) {
           case (#ok(txId)) {
+            // Log winning payout for analytics and compliance
+            Debug.print("🎰 Winning Payout - TxID: " # Nat.toText(txId) # ", Amount: " # Nat.toText(potentialPayout) # ", Outcome: " # Nat.toText(reel1) # "-" # Nat.toText(reel2) # "-" # Nat.toText(reel3));
             return #ok("You won " # Nat.toText(potentialPayout) # " tokens! Bet collected, winnings paid. (Outcome: " # Nat.toText(reel1) # "-" # Nat.toText(reel2) # "-" # Nat.toText(reel3) # ")");
           };
           case (#err(error)) {
@@ -330,9 +369,16 @@ persistent actor ZenSlots {
       // No win - house keeps the bet (already collected)
       // Distribute a portion of house winnings to Bulls & Bears holders  
       let distributionResult = await distributeHouseWinnings(amount, tokenType);
+      
+      // Log distribution result for transparency and debugging
+      switch (distributionResult) {
+        case (#ok()) { Debug.print("✅ House winnings distributed successfully"); };
+        case (#err(msg)) { Debug.print("⚠️ House winnings distribution issue: " # msg); };
+      };
+      
       return #ok("Better luck next time! House collected your bet. (Outcome: " # Nat.toText(reel1) # "-" # Nat.toText(reel2) # "-" # Nat.toText(reel3) # ")");
       
-    } catch (error) {
+    } catch (_error) {
       return #err("Game error occurred");
     };
   };
@@ -390,7 +436,7 @@ persistent actor ZenSlots {
   // =======================================================================
   
   // Quick buy POLY for gaming - accepts any token
-  public shared(msg) func buyPolyForGaming(
+  public shared(_msg) func buyPolyForGaming(
     paymentToken: Principal,
     paymentAmount: Nat
   ): async Result.Result<{polyReceived: Nat; message: Text}, Text> {

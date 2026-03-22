@@ -1,7 +1,6 @@
 // 🔥 UNIVERSAL WALLET FIX
 // This script ensures wallet connectivity works across ALL pages
 
-console.log('🔧 Loading Universal Wallet Fix...');
 
 // Global wallet state
 window.WALLET_STATE = {
@@ -13,14 +12,22 @@ window.WALLET_STATE = {
 
 // Ensure WalletService is available globally
 if (typeof window.WalletService === 'undefined') {
-    console.log('⚡ Creating WalletService wrapper...');
     
     window.WalletService = {
         // Internet Identity
         async connectInternetIdentity() {
             try {
-                const authClient = await import('https://unpkg.com/@dfinity/auth-client@latest/lib/esm/index.js')
-                    .then(module => module.AuthClient.create());
+                // Wait for dfinity-shim to finish loading AuthClient
+                if (window.__dfinityReady) await window.__dfinityReady;
+
+                const AuthClientClass = window.AuthClient
+                    || (window.ic && window.ic.authClient && window.ic.authClient.AuthClient);
+
+                if (!AuthClientClass) {
+                    return { success: false, error: 'Internet Identity not available (AuthClient not loaded)' };
+                }
+
+                const authClient = await AuthClientClass.create();
                 
                 return new Promise((resolve) => {
                     authClient.login({
@@ -170,11 +177,9 @@ if (typeof window.WalletService === 'undefined') {
 
 // Universal connectWallet function that works everywhere
 if (typeof window.connectWallet === 'undefined') {
-    console.log('⚡ Creating universal connectWallet function...');
     
     window.connectWallet = async function(walletType) {
         try {
-            console.log(`🔗 Connecting to ${walletType}...`);
             
             // Show connecting state
             const statusEl = document.getElementById('walletStatus') || 
@@ -198,6 +203,7 @@ if (typeof window.connectWallet === 'undefined') {
             // Call appropriate wallet service
             let result;
             switch(walletType) {
+                case 'internet-identity':
                 case 'internetIdentity':
                 case 'ii':
                     result = await WalletService.connectInternetIdentity();
@@ -261,7 +267,6 @@ if (typeof window.connectWallet === 'undefined') {
                 // Show success notification
                 showWalletNotification(`${walletType} connected successfully!`, 'success');
                 
-                console.log('✅ Wallet connected:', result);
                 
             } else {
                 throw new Error(result.error || 'Connection failed');
@@ -356,4 +361,3 @@ if (!document.querySelector('#wallet-notification-styles')) {
     document.head.appendChild(styles);
 }
 
-console.log('✅ Universal Wallet Fix loaded successfully!');

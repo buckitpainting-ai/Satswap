@@ -76,70 +76,60 @@ type RevenueStats =
 type Result_9 = 
  variant {
    err: text;
-   ok:
-    record {
-      bridgeFee: nat;
-      estimatedOutput: nat;
-      estimatedTime: text;
-      route: vec text;
-      swapFee: nat;
-    };
+   ok: vec record {
+             ChainType;
+             ChainType;
+           };
  };
 type Result_8 = 
  variant {
    err: text;
-   ok: record {
-         ckbtcToTreasury: nat;
-         expectedPoly: nat;
-       };
+   ok: SwapQuote;
  };
 type Result_7 = 
  variant {
    err: text;
    ok: vec record {
-             ChainType;
-             ChainType;
+             CrossChainTokenInfo;
+             CrossChainTokenInfo;
            };
  };
 type Result_6 = 
  variant {
    err: text;
-   ok: SwapQuote;
+   ok: IntelligentSwapResult;
  };
 type Result_5 = 
  variant {
    err: text;
-   ok: vec record {
-             CrossChainTokenInfo;
-             CrossChainTokenInfo;
-           };
+   ok: vec CrossChainTokenInfo;
  };
 type Result_4 = 
  variant {
    err: text;
-   ok: IntelligentSwapResult;
+   ok: vec TokenInfo;
  };
 type Result_3 = 
  variant {
    err: text;
-   ok: vec CrossChainTokenInfo;
+   ok;
  };
 type Result_2 = 
  variant {
    err: text;
-   ok: vec TokenInfo;
+   ok: SwapResult;
  };
-type Result_17 = 
+type Result_18 = 
  variant {
    err: text;
    ok: CrossChainTokenInfo;
  };
-type Result_16 = 
+type Result_17 = 
  variant {
    err: text;
    ok: TokenInfo;
  };
-type Result_15 = 
+type Result_16 = 
  variant {
    err: text;
    ok:
@@ -150,7 +140,7 @@ type Result_15 =
       txId: nat;
     };
  };
-type Result_14 = 
+type Result_15 = 
  variant {
    err: text;
    ok:
@@ -162,17 +152,12 @@ type Result_14 =
       txId: nat;
     };
  };
-type Result_13 = 
- variant {
-   err: text;
-   ok: SwapResult;
- };
-type Result_12 = 
+type Result_14 = 
  variant {
    err: text;
    ok: TradeResult;
  };
-type Result_11 = 
+type Result_13 = 
  variant {
    err: text;
    ok:
@@ -182,7 +167,7 @@ type Result_11 =
       savingsPercent: float64;
     };
  };
-type Result_10 = 
+type Result_12 = 
  variant {
    err: text;
    ok:
@@ -192,6 +177,26 @@ type Result_10 =
       route: vec text;
       swapFee: nat;
     };
+ };
+type Result_11 = 
+ variant {
+   err: text;
+   ok:
+    record {
+      bridgeFee: nat;
+      estimatedOutput: nat;
+      estimatedTime: text;
+      route: vec text;
+      swapFee: nat;
+    };
+ };
+type Result_10 = 
+ variant {
+   err: text;
+   ok: record {
+         ckbtcToTreasury: nat;
+         expectedPoly: nat;
+       };
  };
 type Result_1 = 
  variant {
@@ -227,6 +232,17 @@ type IntelligentSwapResult =
    route: vec text;
    routeType: NexusRouteType;
    txId: nat;
+ };
+type HttpResponsePayload = 
+ record {
+   body: vec nat8;
+   headers: vec HttpHeader;
+   status: nat;
+ };
+type HttpHeader = 
+ record {
+   name: text;
+   value: text;
  };
 type EcosystemMetrics = 
  record {
@@ -269,20 +285,33 @@ type ChainType =
    Solana;
  };
 service : {
-  addCustomCrossChainToken: (chain: ChainType, address: text) -> (Result_17);
-  addCustomTokenViaIndexer: ("principal": principal) -> (Result_16);
+  addCustomCrossChainToken: (chain: ChainType, address: text) -> (Result_18);
+  addCustomTokenViaIndexer: ("principal": principal) -> (Result_17);
+  addSupportedToken: (symbol: text, canisterId: text) -> (Result_1);
   buyPolyHere: (tokenLedger: principal, amount: nat, minPolyOut: nat) ->
-   (Result_15);
+   (Result_16);
+  completeErc20Swap: (bridgeOpId: text, toToken: text) -> (Result_2);
+  completeSpLSwap: (bridgeOpId: text, toToken: text) -> (Result_2);
+  computeOptimalHops: (fromToken: text, toToken: text) -> (vec text) query;
+  depositToken: (token: text, amount: nat) -> (Result);
   enhancedCrossChainSwap: (fromChain: ChainType, fromTokenAddress: text,
    toChain: ChainType, toTokenAddress: text, amount: nat) -> (Result_1);
   executeAIOptimizedBitcoinSwap: (amount: nat, fromToken: text, toToken:
-   text, user: principal, optimizationLevel: text) -> (Result_14);
-  executeSwap: (amount: nat, fromToken: text, toToken: text, caller:
-   principal) -> (Result_13);
+   text, user: principal, _optimizationLevel: text) -> (Result_15);
+  executeBitcoinSwap: (amount: nat, fromToken: text, toToken: text) ->
+   (Result_2);
+  executeMultiHopSwap: (amount: nat, hops: vec text, onBehalfOf:
+   opt principal) -> (Result_2);
+  executeSwap: (amount: nat, fromToken: text, toToken: text, onBehalfOf:
+   opt principal) -> (Result_2);
+  executeSwapKongFast: (amount: nat, fromToken: text, toToken: text) ->
+   (Result_2);
   executeSwapOnDEX: (fromToken: text, toToken: text, amount: nat, dex:
-   text) -> (Result_12);
-  get1inchQuote: (fromToken: text, toToken: text, amount: nat) -> (Result_6);
-  getAggregatedLiquidity: (tokenPair: text) ->
+   text) -> (Result_14);
+  get1inchQuote: (fromToken: text, toToken: text, amount: nat) -> (Result_8);
+  getAerodromeQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_8);
+  getAggregatedLiquidity: (_tokenPair: text) ->
    (record {
       bestRate: float64;
       sources: vec record {
@@ -292,38 +321,56 @@ service : {
                    };
       totalLiquidity: nat;
     }) query;
-  getAllCrossChainTokens: () -> (Result_3);
+  getAllCrossChainTokens: () -> (Result_5);
   getAllSupportedDexs: () -> (vec text) query;
-  getAvailableTokensFromIndexer: () -> (Result_2);
+  getAvailableTokensFromIndexer: () -> (Result_4);
+  getBalancerPolygonQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_8);
+  getBalancerQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_8);
+  getBaseSwapQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_8);
   getBestQuoteFromAllDEXs: (fromToken: text, toToken: text, amount: nat) ->
-   (Result_11);
+   (Result_13);
+  getBiSwapQuote: (fromToken: text, toToken: text, amount: nat) -> (Result_8);
   getBitcoinL2Status: () ->
    (record {
       active: bool;
       aiOptimization: bool;
       quantumResistant: bool;
     }) query;
-  getBridgeableTokens: () -> (Result_3);
-  getCamelotQuote: (fromToken: text, toToken: text, amount: nat) ->
-   (Result_6);
-  getCetusQuote: (fromToken: text, toToken: text, amount: nat) -> (Result_6);
+  getBridgeableTokens: () -> (Result_5);
   getCrossChainSwapEstimate: (fromChain: ChainType, fromTokenAddress: 
    text, toChain: ChainType, toTokenAddress: text, amount: nat) ->
-   (Result_10);
+   (Result_12);
   getCrossChainSwapStatus: (operationId: text) -> (Result_1);
+  getCurveFinanceQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_8);
+  getCurveQuote: (fromToken: text, toToken: text, amount: nat) -> (Result_8);
+  getDydxQuote: (fromToken: text, toToken: text, amount: nat) -> (Result_8);
   getEcosystemMetrics: () -> (EcosystemMetrics) query;
   getEnhancedCrossChainSwapEstimate: (fromChain: ChainType, fromTokenAddress:
-   text, toChain: ChainType, toTokenAddress: text, amount: nat) -> (Result_9);
+   text, toChain: ChainType, toTokenAddress: text, amount: nat) ->
+   (Result_11);
+  getExtraTokenRegistry: () -> (vec record {
+                                      text;
+                                      text;
+                                    }) query;
   getFeeBalance: () -> (nat) query;
-  getICDexQuote: (fromToken: text, toToken: text, amount: nat) -> (Result_6);
+  getGMXQuote: (fromToken: text, toToken: text, amount: nat) -> (Result_8);
+  getICDexQuote: (fromToken: text, toToken: text, amount: nat) -> (Result_8);
   getICPSwapQuote: (fromToken: text, toToken: text, amount: nat) ->
-   (Result_6);
+   (Result_8);
   getInfinitySwapQuote: (fromToken: text, toToken: text, amount: nat) ->
-   (Result_6);
+   (Result_8);
+  getJediSwapQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_8);
   getJupiterQuote: (fromToken: text, toToken: text, amount: nat) ->
-   (Result_6);
+   (Result_8);
   getKongSwapQuote: (fromToken: text, toToken: text, amount: nat) ->
-   (Result_6);
+   (Result_8);
+  getLiquidSwapQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_8);
   getLiveMetrics: () ->
    (record {
       activeUsersToday: nat;
@@ -333,27 +380,38 @@ service : {
       transactionsToday: nat;
     }) query;
   getOptimizationImpact: () -> (OptimizationImpact) query;
+  getOrcaQuote: (fromToken: text, toToken: text, amount: nat) -> (Result_8);
+  getOsmosisQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_8);
   getPancakeSwapQuote: (fromToken: text, toToken: text, amount: nat) ->
-   (Result_6);
-  getPolyQuote: (tokenLedger: principal, amount: nat) -> (Result_8);
-  getPrice: (token: principal) -> (nat) query;
-  getQuickSwapQuote: (fromToken: text, toToken: text, amount: nat) ->
-   (Result_6);
+   (Result_8);
+  getPangolinQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_8);
+  getPolyQuote: (_tokenLedger: principal, amount: nat) -> (Result_10);
+  getPrice: (token: principal) -> (nat);
   getRaydiumQuote: (fromToken: text, toToken: text, amount: nat) ->
-   (Result_6);
+   (Result_8);
+  getRefFinanceQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_8);
   getRevenueStats: (period: text) -> (RevenueStats) query;
-  getSonicQuote: (fromToken: text, toToken: text, amount: nat) -> (Result_6);
-  getSupportedCrossChainRoutes: () -> (Result_7);
+  getSonicQuote: (fromToken: text, toToken: text, amount: nat) -> (Result_8);
+  getSpookySwapQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_8);
+  getStellaSwapQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_8);
+  getSundaeSwapQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_8);
+  getSupportedCrossChainRoutes: () -> (Result_9);
   getSupportedTokens: () -> (vec principal) query;
-  getSushiSwapQuote: (fromToken: text, toToken: text, amount: nat) ->
-   (Result_6);
   getSwapEstimate: (fromToken: principal, toToken: principal, amount: 
    nat) -> (Result) query;
   getSwapEstimateWithIndexer: (fromTokenPrincipal: principal,
    toTokenPrincipal: principal, amount: nat) -> (Result);
+  getSyncSwapQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_8);
   getTokenCountFromIndexer: () -> (Result);
   getTokenPrice: (fromToken: text, toToken: text) -> (Result);
-  getTokensByChain: (chain: ChainType) -> (Result_3);
+  getTokensByChain: (chain: ChainType) -> (Result_5);
   getTotalRevenue: () ->
    (record {
       dailyRevenue: nat;
@@ -366,19 +424,61 @@ service : {
     });
   getTotalRevenueStats: () ->
    (record {
-      profitsReserve: nat;
       totalFeesCollected: nat;
       totalProfitsDistributed: nat;
     }) query;
+  getTraderJoeQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_8);
+  getTransactionCount: () -> (nat) query;
+  getTreasuryPrincipal: () -> (principal) query;
+  getTurbosFinanceQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_8);
   getUniswapV3Quote: (fromToken: text, toToken: text, amount: nat) ->
-   (Result_6);
+   (Result_8);
+  getUserBalances: () -> (record {
+                            icpBalance: nat;
+                            wlfiBalance: nat;
+                          }) query;
   getUserStats: (userId: principal) -> (opt UserStats) query;
-  getVerifiedTokensForSwap: () -> (Result_2);
-  getWrappedTokenPairs: () -> (Result_5);
+  getVVSFinanceQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_8);
+  getVerifiedTokensForSwap: () -> (Result_4);
+  getWLFIPoolStatus: () ->
+   (record {
+      icpReserve: nat;
+      lastSyncTime: int;
+      oracleEnabled: bool;
+      realIcpBalance: nat;
+      spotPriceWLFIperICP: nat;
+      tokenReserve: nat;
+    }) query;
+  getWrappedTokenPairs: () -> (Result_7);
+  initiateErc20Swap: (fromEthAddr: text, fromToken: text, toToken: text,
+   amount: nat) -> (Result_1);
+  initiateSpLSwap: (fromSolAddr: text, fromToken: text, toToken: text,
+   amount: nat) -> (Result_1);
   intelligentSwap: (fromToken: principal, toToken: principal, amount: 
-   nat) -> (Result_4);
-  searchCrossChainTokens: (searchTerm: text) -> (Result_3);
-  searchTokensViaIndexer: (searchTerm: text) -> (Result_2);
+   nat) -> (Result_6);
+  intelligentSwapBySymbol: (fromTokenSymbol: text, toTokenSymbol: text,
+   amount: nat) -> (Result_6);
+  processAIData: () -> (text);
+  purgeInvalidTokenRegistry: () -> (Result);
+  removeSupportedToken: (symbol: text) -> (Result_1);
+  searchCrossChainTokens: (searchTerm: text) -> (Result_5);
+  searchTokensViaIndexer: (searchTerm: text) -> (Result_4);
+  setOneinchApiKey: (key: text) -> (Result_1);
+  setPriceOracleEnabled: (enabled: bool) -> (Result_3);
+  setTreasuryPrincipal: (newTreasury: principal) -> (Result_3);
+  setWLFIReserves: (icpReserve: nat, tokenReserve: nat) -> (Result_3);
   swap: (fromToken: principal, toToken: principal, amount: nat) -> (Result_1);
+  swapFromInternalBalance: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_2);
   swapTokens: (fromToken: text, toToken: text, amount: nat) -> (Result);
+  transformHttpResponse: (args:
+   record {
+     context: blob;
+     response: HttpResponsePayload;
+   }) -> (HttpResponsePayload) query;
+  updateDexCanisterId: (dex: text, canisterId: text) -> (Result_1);
+  withdrawToken: (token: text, amount: nat) -> (Result);
 }

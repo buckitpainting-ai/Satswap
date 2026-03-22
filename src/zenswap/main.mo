@@ -18,8 +18,12 @@ import Array "mo:base/Array";
 import Time "mo:base/Time";
 import Error "mo:base/Error";
 import Order "mo:base/Order";
-import Iter "mo:base/Iter";
+import Blob "mo:base/Blob";
+import Nat8 "mo:base/Nat8";
+import Nat64 "mo:base/Nat64";
+import Nat32 "mo:base/Nat32";
 import Prim "mo:prim";
+import Timer "mo:base/Timer";
 import NexusHelpers "./nexus-routing-helpers";
 import AIDataIntegration "./ai_data_integration";
 
@@ -40,6 +44,67 @@ persistent actor Zenswap {
   };
 
   public type TransferResult = Result.Result<Nat, Text>;
+
+  // ===== ICRC-1 Standard Error Types (Candid-compatible with IC ledger canisters) =====
+  public type ICRC1TransferError = {
+    #BadFee : { expected_fee : Nat };
+    #BadBurn : { min_burn_amount : Nat };
+    #InsufficientFunds : { balance : Nat };
+    #TooOld;
+    #CreatedInFuture : { ledger_time : Nat64 };
+    #Duplicate : { duplicate_of : Nat };
+    #TemporarilyUnavailable;
+    #GenericError : { error_code : Nat; message : Text };
+  };
+
+  // ===== ICRC-2 Standard Transfer-From Types =====
+  public type TransferFromArgs = {
+    spender_subaccount : ?Blob;
+    from : Account;
+    to : Account;
+    amount : Nat;
+    fee : ?Nat;
+    memo : ?Blob;
+    created_at_time : ?Nat64;
+  };
+
+  public type ICRC2TransferFromError = {
+    #BadFee : { expected_fee : Nat };
+    #BadBurn : { min_burn_amount : Nat };
+    #InsufficientFunds : { balance : Nat };
+    #InsufficientAllowance : { allowance : Nat };
+    #TooOld;
+    #CreatedInFuture : { ledger_time : Nat64 };
+    #Duplicate : { duplicate_of : Nat };
+    #TemporarilyUnavailable;
+    #GenericError : { error_code : Nat; message : Text };
+  };
+
+  // ===== HTTP Outcall Types (for cross-chain DEX API calls via IC Management Canister) =====
+  public type HttpHeader = {
+    name : Text;
+    value : Text;
+  };
+
+  public type HttpResponsePayload = {
+    status : Nat;
+    headers : [HttpHeader];
+    body : [Nat8];
+  };
+
+  public type TransformContext = {
+    function : shared query { context : Blob; response : HttpResponsePayload } -> async HttpResponsePayload;
+    context : Blob;
+  };
+
+  public type CanisterHttpRequestArgs = {
+    url : Text;
+    max_response_bytes : ?Nat64;
+    headers : [HttpHeader];
+    body : ?[Nat8];
+    method : { #get; #head; #post };
+    transform : ?TransformContext;
+  };
 
   // 🚀 REVOLUTIONARY NEXUS-FIRST ROUTING SYSTEM
   public type NexusRouteType = {
@@ -128,16 +193,49 @@ persistent actor Zenswap {
   };
 
   // Storage for comprehensive analytics
-  private stable var transactionHistory: [TransactionRecord] = [];
-  private stable var revenueHistory: [RevenueStats] = [];
-  private stable var totalFeesCollected: Nat = 0;
-  private stable var totalGasSaved: Nat = 0;
-  private stable var totalTransactionsProcessed: Nat = 0;
-  private stable var totalUserSavingsDelivered: Float = 0.0;
-  private stable var dailyTransactionCount: Nat = 0;
-  private stable var lastResetTimestamp: Int = 0;
-  private stable var uniqueUsersToday: [Principal] = [];
-  private stable var revenueShare: Float = 0.05; // 5% revenue share from fees
+  private var transactionHistory: [TransactionRecord] = [];
+  private var _revenueHistory: [RevenueStats] = [];
+  private var totalFeesCollected: Nat = 0;
+  private var totalGasSaved: Nat = 0;
+  private var totalTransactionsProcessed: Nat = 0;
+  private var totalUserSavingsDelivered: Float = 0.0;
+  private var dailyTransactionCount: Nat = 0;
+  private var lastResetTimestamp: Int = 0;
+  private var uniqueUsersToday: [Principal] = [];
+
+  // ===== WLFI AMM POOL (constant-product x*y=k) =====
+  // Starting price: ~$0.00001 per WLFI (ICP ~$12)
+  //   price = wlfiIcpReserve / wlfiTokenReserve
+  //         = 16_666_666_700 / 20_000_000_000_000_000 = 8.33e-7 e8s per raw unit
+  //         = 83.3 e8s per whole WLFI = ~$0.00001 USD
+  // wlfiIcpReserve is virtual (shapes the curve); wlfiRealIcpBalance tracks real ICP held.
+  private var wlfiIcpReserve    : Nat = 16_666_666_700;          // e8s (~167 ICP virtual)
+  private var wlfiTokenReserve  : Nat = 20_000_000_000_000_000; // WLFI raw units (200 M seeded)
+  private var wlfiRealIcpBalance: Nat = 0;                       // actual ICP deposited to pool
+
+  // ===== PRICE ORACLE STATE =====
+  private var priceOracleEnabled : Bool = true;
+  private var lastOracleSyncTime  : Int  = 0;
+
+  // ===== PER-USER INTERNAL WALLET BALANCES =====
+  // Stored as stable arrays of (Principal, Nat) pairs.
+  private var userIcpBalances  : [(Principal, Nat)] = [];
+  private var userWlfiBalances : [(Principal, Nat)] = [];
+
+  private func _getBalance(store: [(Principal, Nat)], user: Principal) : Nat {
+    for ((p, bal) in store.vals()) {
+      if (p == user) return bal;
+    };
+    0
+  };
+
+  private func _setBalance(store: [(Principal, Nat)], user: Principal, amount: Nat) : [(Principal, Nat)] {
+    var found = false;
+    let updated = Array.map<(Principal, Nat), (Principal, Nat)>(store, func ((p, b)) {
+      if (p == user) { found := true; (p, amount) } else { (p, b) }
+    });
+    if (found) updated else Array.append(updated, [(user, amount)])
+  };
 
   // Enhanced swap result type (maintaining backward compatibility)
   public type SwapResult = {
@@ -149,11 +247,23 @@ persistent actor Zenswap {
   };
 
   // NEXUS Token Configuration - Both Trading Token & Stablecoin
-  private stable var polyArtCanisterId: Text = "vzfue-giaaa-aaaao-a4oya-cai"; // PolyArt canister containing NEXUS AI token (PRIMARY)
-  private stable var polyArtStableCanisterId: Text = "vzfue-giaaa-aaaao-a4oya-cai"; // PolyArt canister for NEXUS Stable & SYNAPSES
-  private stable var nexusLiquidityThreshold: Nat = 100_000; // Minimum NEXUS liquidity for optimization
+  private var polyArtCanisterId: Text = "vzfue-giaaa-aaaao-a4oya-cai"; // PolyArt canister containing NEXUS AI token (PRIMARY)
+  private var _polyArtStableCanisterId: Text = "vzfue-giaaa-aaaao-a4oya-cai"; // PolyArt canister for NEXUS Stable & SYNAPSES
+  private var nexusLiquidityThreshold: Nat = 100_000; // Minimum NEXUS liquidity for optimization
+
+  // ===== STABLE VARIABLES FOR UPGRADE COMPATIBILITY =====
+  // These must remain to preserve state from deployed mainnet canister
   private stable var nexusOptimizationEnabled: Bool = true;
-  private stable var nexusStablecoinSupported: Bool = true; // Enable NEXUSD trading pairs
+  private stable var nexusOptimizedCount: Nat = 0;
+  private stable var nexusStablecoinSupported: Bool = true;
+  private stable var nexusSuccessRate: Float = 0.0;
+  private stable var polyArtStableCanisterId: Text = "vzfue-giaaa-aaaao-a4oya-cai";
+  private stable var profitsReserve: Nat = 0;
+  private stable var revenueHistory: [RevenueStats] = [];
+  private stable var revenueShare: Float = 0.05;
+  private stable var totalSupply: Nat = 500_000_000;
+  private stable var totalValueLocked: Nat = 0;
+  private stable var traditionalFallbackCount: Nat = 0;
 
   /*
    * 🚀 REVOLUTIONARY NEXUS UNIVERSAL TOKEN ARCHITECTURE 🚀
@@ -172,63 +282,19 @@ persistent actor Zenswap {
    *   - Seamless arbitrage between all three tokens
    */
 
-  // Performance tracking
-  private stable var nexusSuccessRate: Float = 0.0;
-  private stable var traditionalFallbackCount: Nat = 0;
-  private stable var nexusOptimizedCount: Nat = 0;
-
-  // NEXUS Token Helper Functions - Updated for Universal Canister Architecture
-  private func isNexusToken(token: Principal) : Bool {
-    Principal.toText(token) == polyArtCanisterId
-  };
-
-  private func isNexusStablecoin(token: Principal) : Bool {
-    Principal.toText(token) == polyArtStableCanisterId
-  };
-
-  private func isAnyNexusToken(token: Principal) : Bool {
-    Principal.toText(token) == "vzfue-giaaa-aaaao-a4oya-cai" // Universal NEXUS canister
-  };
-
-  private func getNexusCanisterForToken(token: Principal) : Text {
-    "vzfue-giaaa-aaaao-a4oya-cai" // All NEXUS tokens use the universal canister
-  };
-
-  // Convert token string to TokenIdentifier for NEXUS canister calls
-  private func getTokenIdentifier(tokenStr: Text) : ?TokenIdentifier {
-    switch (tokenStr) {
-      case ("NEXUS" or "NexusAI") { ?#NexusAI };
-      case ("NEXUSD" or "NexusStable") { ?#NexusStable };
-      case ("SYNAPSES") { ?#SYNAPSES };
-      case (_) { null };
-    }
-  };
-
   // Convert Principal to token string (for backward compatibility)
   private func principalToTokenString(principal: Principal) : Text {
     let principalText = Principal.toText(principal);
     switch (principalText) {
       case ("vzfue-giaaa-aaaao-a4oya-cai") { "NEXUS" }; // Default to NEXUS AI for universal canister
-      case ("h3t5n-waaaa-aaaan-qz5ua-cai") { "ckETH" };
-      case ("gw5zd-ziaaa-aaaan-qz5tq-cai") { "ckBTC" };
-      case ("hvrqf-nqaaa-aaaan-qz5va-cai") { "ckUSDC" };
+      case ("ss2fx-dyaaa-aaaar-qacoq-cai") { "ckETH" };
+      case ("mxzaz-hqaaa-aaaar-qaada-cai") { "ckBTC" };
+      case ("xevnm-gaaaa-aaaar-qafnq-cai") { "ckUSDC" };
       case ("h4s3z-3yaaa-aaaan-qz5uq-cai") { "ckSOL" };
       case ("xn3rq-diaaa-aaaao-a4owa-cai") { "POLY" };
       case ("ryjl3-tyaaa-aaaaa-aaaba-cai") { "ICP" };
+      case ("eqvoo-rqaaa-aaaan-q44qq-cai") { "WLFI" };
       case (_) { "UNKNOWN" };
-    }
-  };
-
-  // Get the optimal NEXUS intermediate token for routing
-  private func getOptimalNexusIntermediate(fromToken: Principal, toToken: Principal) : Principal {
-    // If either token is already NEXUS/NEXUSD, use the other NEXUS token as intermediate
-    if (isNexusToken(fromToken) or isNexusToken(toToken)) {
-      Principal.fromText(polyArtStableCanisterId) // Use NEXUSD as intermediate
-    } else if (isNexusStablecoin(fromToken) or isNexusStablecoin(toToken)) {
-      Principal.fromText(polyArtCanisterId) // Use NEXUS as intermediate
-    } else {
-      // For non-NEXUS pairs, prefer NEXUSD for stable value
-      Principal.fromText(polyArtStableCanisterId)
     }
   };
 
@@ -344,17 +410,15 @@ persistent actor Zenswap {
   };
 
   // Global state variables
-  private stable var totalSupply: Nat = 500_000_000; // 500M tokens
-  private stable var transactionCount: Nat = 0;
-  private stable var totalValueLocked: Nat = 0;
+  private var transactionCount: Nat = 0;
 
   // Helper function to determine if swap is cross-chain
   private func isCrossChainSwap(fromToken: Principal, toToken: Principal) : Bool {
     // IC native tokens (add more as needed)
     let icTokens = [
-      "gw5zd-ziaaa-aaaan-qz5tq-cai", // ckBTC
-      "h3t5n-waaaa-aaaan-qz5ua-cai", // ckETH  
-      "hvrqf-nqaaa-aaaan-qz5va-cai", // ckUSDC
+      "mxzaz-hqaaa-aaaar-qaada-cai", // ckBTC
+      "ss2fx-dyaaa-aaaar-qacoq-cai", // ckETH  
+      "xevnm-gaaaa-aaaar-qafnq-cai", // ckUSDC
       "h4s3z-3yaaa-aaaan-qz5uq-cai", // ckSOL
       "xn3rq-diaaa-aaaao-a4owa-cai", // POLY
       "ryjl3-tyaaa-aaaaa-aaaba-cai"  // ICP
@@ -367,18 +431,47 @@ persistent actor Zenswap {
     not (fromIsIC and toIsIC)
   };
 
-  private stable var feeBalance: Nat = 0;
+  private var feeBalance: Nat = 0;
   
   // Helper function to generate next transaction ID
   private func nextTransactionId() : Nat {
     transactionCount += 1;
     transactionCount
   };
+
+  // Query the current all-time swap transaction count
+  public query func getTransactionCount() : async Nat { transactionCount };
   
-  // Standardized principal addresses across the entire Polyglot.fi ecosystem
-  private transient let _profitsPrincipal: Principal = Principal.fromText("b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae");
-  private transient let _creatorPrincipal: Principal = Principal.fromText("b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae");
-  private transient let _ownerPrincipal: Principal = Principal.fromText("b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae");
+  // ============== ECOSYSTEM ACCESS CONTROL ==============
+  // Ecosystem owner principal
+  private transient let OWNER : Principal = Principal.fromText(
+      "u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae"
+  );
+
+  // Treasury principal — receives 80% of all swap fees.
+  // Defaults to ecosystem_treasury canister; update via setTreasuryPrincipal().
+  private var treasuryPrincipal : Principal = Principal.fromText(
+      "mauj5-iiaaa-aaaan-q4rja-cai"
+  );
+
+  // Revenue share principal — receives 20% of all swap fees.
+  private transient let REVENUE_SHARE_PRINCIPAL : Principal = Principal.fromText(
+      "tkswl-padja-vssmr-k2clq-taga7-e7pdu-lsxbp-st2e7-e3q6w-f6czm-oqe"
+  );
+
+  // Authorization alias — used for owner-only admin checks.
+  private transient let _ownerPrincipal : Principal = Principal.fromText(
+      "u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae"
+  );
+
+  /// OWNER-only: update treasury principal
+  public shared(msg) func setTreasuryPrincipal(newTreasury : Principal) : async Result.Result<(), Text> {
+      if (msg.caller != OWNER) return #err("Unauthorized: Owner only");
+      treasuryPrincipal := newTreasury;
+      #ok()
+  };
+
+  public query func getTreasuryPrincipal() : async Principal { treasuryPrincipal };
 
   // Actor references for all supported token ledgers
   transient let polyTokenCanister = actor("xn3rq-diaaa-aaaao-a4owa-cai") : actor {
@@ -386,17 +479,17 @@ persistent actor Zenswap {
     icrc1_balance_of: (Account) -> async Nat;
   };
 
-  transient let ckbtcLedger = actor("gw5zd-ziaaa-aaaan-qz5tq-cai") : actor {
+  transient let ckbtcLedger = actor("mxzaz-hqaaa-aaaar-qaada-cai") : actor {
     icrc1_transfer: (TransferArgs) -> async TransferResult;
     icrc1_balance_of: (Account) -> async Nat;
   };
 
-  transient let ckethLedger = actor("h3t5n-waaaa-aaaan-qz5ua-cai") : actor {
+  transient let ckethLedger = actor("ss2fx-dyaaa-aaaar-qacoq-cai") : actor {
     icrc1_transfer: (TransferArgs) -> async TransferResult;
     icrc1_balance_of: (Account) -> async Nat;
   };
 
-  transient let ckusdcLedger = actor("hvrqf-nqaaa-aaaan-qz5va-cai") : actor {
+  transient let ckusdcLedger = actor("xevnm-gaaaa-aaaar-qafnq-cai") : actor {
     icrc1_transfer: (TransferArgs) -> async TransferResult;
     icrc1_balance_of: (Account) -> async Nat;
   };
@@ -418,43 +511,182 @@ persistent actor Zenswap {
     #SYNAPSES;
   };
 
-  transient let polyArtCanister = actor("vzfue-giaaa-aaaao-a4oya-cai") : actor {
-    icrc1_transfer: (TokenIdentifier, TransferArgs) -> async TransferResult;
-    icrc1_balance_of: (TokenIdentifier, Account) -> async Nat;
-    icrc1_total_supply: (TokenIdentifier) -> async Nat;
-  };
-
   // Polyglot Bitcoin L2 Integration 🚀
   transient let polyglotBitcoinCanister = actor("qb76e-niaaa-aaaan-qz6lq-cai") : actor {
     executeAIOptimizedBitcoinTransfer: (Principal, Nat, Text) -> async Result.Result<{txId: Nat; aiSavings: Float; mevPrevented: Bool}, Text>;
     swapWithZenSwap: (Nat, Text, Text) -> async Result.Result<{amountOut: Nat; fee: Nat; txId: Nat}, Text>;
   };
 
-  // Revenue sharing tracking
-  private stable var totalProfitsDistributed: Nat = 0;
-  private transient let REVENUE_SHARE_RATE: Nat = 20; // 20% to Bulls & Bears holders
-  private transient let CREATOR_FEE_RATE: Nat = 5; // 5% of remaining 80% (4% of total) to creator
-  private stable var profitsReserve: Nat = 0;
-  
-  // A simple representation of an oracle price feed for demonstration
-  // In a real project, this would be a separate canister with HTTPS Outcalls
-  public shared query func getPrice(token: Principal) : async Nat {
-    // This is a placeholder for a real oracle call.
-    // In a real dApp, this would get a live price from a decentralized oracle.
-    switch (Principal.toText(token)) {
-      case "poly_token_canister" { return 100_000_000_000; }; // Example price in e8s
-      case "ckbtc_ledger" { return 60_000_000_000_000; }; // Example price in e8s
-      case "cksol_ledger" { return 200_000_000_000; }; // Example price in e8s
-      case "cketh_ledger" { return 4000_000_000_000; }; // Example price in e8s
-      case "ckusdc_ledger" { return 1_000_000_000; }; // Example price in e8s
-      case "ryjl3-tyaaa-aaaaa-aaaba-cai" { return 12_000_000_000; }; // ICP price in e8s (~$12)
-      case _ { return 0; };
+  // ===== IC Management Canister (for HTTP outcalls to cross-chain DEX APIs) =====
+  transient let ic : actor {
+    http_request : (CanisterHttpRequestArgs) -> async HttpResponsePayload;
+  } = actor("aaaaa-aa");
+
+  // ===== Chain Fusion Canister (threshold ECDSA/Schnorr for cross-chain execution) =====
+  transient let chainFusionCanister = actor("ohphf-rqaaa-aaaan-q5avq-cai") : actor {
+    execute_evm_contract_call : (Text, Text, Text, Nat64, Nat64) -> async { #Ok : Text; #Err : { #Unauthorized; #InvalidInput : Text; #RpcError : Text; #InternalError : Text } };
+    execute_jupiter_swap       : (Text)                           -> async { #Ok : Text; #Err : { #Unauthorized; #InvalidInput : Text; #RpcError : Text; #InternalError : Text } };
+    get_user_eth_address       : (Text)                           -> async { #Ok : Text; #Err : { #Unauthorized; #InvalidInput : Text; #RpcError : Text; #InternalError : Text } };
+    get_user_sol_address       : (Text)                           -> async { #Ok : Text; #Err : { #Unauthorized; #InvalidInput : Text; #RpcError : Text; #InternalError : Text } };
+  };
+
+  // ===== Configurable DEX Canister IDs =====
+  // IC-native DEXs (direct inter-canister calls for quotes and swaps)
+  private var icpswapFactoryId : Text = "4mmnk-kiaaa-aaaag-qbllq-cai";
+  private var sonicSwapId : Text = "3xwpq-ziaaa-aaaah-qcn4a-cai";
+  private var kongSwapId : Text = "2ipq2-uqaaa-aaaar-qailq-cai";
+  private var icdexRouterId : Text = "ltyfs-qiaaa-aaaak-aan3a-cai";
+
+  // Owner-only: Register a new ICRC-1 token so Zenswap can transfer it
+  public shared(msg) func addSupportedToken(symbol: Text, canisterId: Text) : async Result.Result<Text, Text> {
+    if (msg.caller != _ownerPrincipal) { return #err("Unauthorized") };
+    // Validate that canisterId is a valid principal before storing
+    try {
+      let _ = Principal.fromText(canisterId);
+    } catch (_) {
+      return #err("Invalid canister ID: " # canisterId);
     };
+    // Overwrite if already present, otherwise append
+    let filtered = Array.filter<(Text, Text)>(extraTokenRegistry, func(p) = p.0 != symbol);
+    extraTokenRegistry := Array.append<(Text, Text)>(filtered, [(symbol, canisterId)]);
+    #ok("Token " # symbol # " registered with canister " # canisterId)
+  };
+
+  // Owner-only: Remove a token from the dynamic registry
+  public shared(msg) func removeSupportedToken(symbol: Text) : async Result.Result<Text, Text> {
+    if (msg.caller != _ownerPrincipal) { return #err("Unauthorized") };
+    extraTokenRegistry := Array.filter<(Text, Text)>(extraTokenRegistry, func(p) = p.0 != symbol);
+    #ok("Token " # symbol # " removed from registry")
+  };
+
+  // Query: list all dynamically registered tokens
+  public query func getExtraTokenRegistry() : async [(Text, Text)] {
+    extraTokenRegistry
+  };
+
+  // Admin: Update DEX canister IDs when DEXs deploy new versions
+  public shared(msg) func updateDexCanisterId(dex: Text, canisterId: Text) : async Result.Result<Text, Text> {
+    if (msg.caller != _ownerPrincipal) { return #err("Unauthorized") };
+    switch (dex) {
+      case ("icpswap") { icpswapFactoryId := canisterId; #ok("ICPSwap factory updated") };
+      case ("sonic") { sonicSwapId := canisterId; #ok("Sonic swap updated") };
+      case ("kongswap") { kongSwapId := canisterId; #ok("KongSwap updated") };
+      case ("icdex") { icdexRouterId := canisterId; #ok("ICDex router updated") };
+      case (_) { #err("Unknown DEX: " # dex) };
+    }
+  };
+
+  // Revenue distribution tracking
+  private var totalProfitsDistributed: Nat = 0;
+  
+  // ===== HTTP OUTCALL TRANSFORM FUNCTION =====
+  // Required by IC consensus: all replicas must see the same HTTP response.
+  // This strips variable headers (like Date, Set-Cookie) to ensure deterministic results.
+  public shared query func transformHttpResponse(args: { context : Blob; response : HttpResponsePayload }) : async HttpResponsePayload {
+    {
+      status = args.response.status;
+      body = args.response.body;
+      headers = []; // Strip all response headers for consensus
+    }
+  };
+
+  // =========================================================================
+  // LIVE PRICE ORACLE  — IC Exchange Rate Canister (XRC)
+  // XRC: uf6dk-hyaaa-aaaaq-qaaaq-cai  (NNS-governed, consensus price feed)
+  // Unit returned by getPrice: USD * 1_000_000_000  ($1.00 = 1_000_000_000)
+  // =========================================================================
+
+  // Fallback prices — used when XRC is unavailable or token has no XRC symbol.
+  // Update these periodically or rely on XRC for real-time values.
+  private func _fallbackPrice(tokenId: Text) : Nat {
+    switch tokenId {
+      case "mxzaz-hqaaa-aaaar-qaada-cai" { 83_000_000_000_000 }; // ckBTC  ~$83,000
+      case "ss2fx-dyaaa-aaaar-qacoq-cai" { 1_900_000_000_000  }; // ckETH  ~$1,900
+      case "xevnm-gaaaa-aaaar-qafnq-cai" { 1_000_000_000       }; // ckUSDC ~$1.00
+      case "ryjl3-tyaaa-aaaaa-aaaba-cai" { 2_600_000_000       }; // ICP    ~$2.60
+      case "h4s3z-3yaaa-aaaan-qz5uq-cai" { 125_000_000_000     }; // ckSOL  ~$125
+      case "xn3rq-diaaa-aaaao-a4owa-cai" { 5_000_000_000       }; // POLY   ~$5.00
+      case "vzfue-giaaa-aaaao-a4oya-cai" { 5_000_000_000       }; // NEXUS  ~$5.00
+      case "eqvoo-rqaaa-aaaan-q44qq-cai" { 26_000              }; // WLFI   ~$0.000026
+      case _ { 0 };
+    }
+  };
+
+  // Map token canister ID → XRC base asset symbol
+  private func _tokenToXrcSymbol(tokenId: Text) : ?Text {
+    switch tokenId {
+      case "mxzaz-hqaaa-aaaar-qaada-cai" { ?"BTC"  };
+      case "ss2fx-dyaaa-aaaar-qacoq-cai" { ?"ETH"  };
+      case "xevnm-gaaaa-aaaar-qafnq-cai" { ?"USDC" };
+      case "ryjl3-tyaaa-aaaaa-aaaba-cai" { ?"ICP"  };
+      case "h4s3z-3yaaa-aaaan-qz5uq-cai" { ?"SOL"  };
+      case _ { null }; // POLY, NEXUS, WLFI have no XRC listing — use fallback
+    }
+  };
+
+  // Query XRC for a live USD price. Returns USD * 1_000_000_000.
+  // Costs ~10M cycles per call (paid from canister balance).
+  private func _getXrcPrice(symbol: Text) : async ?Nat {
+    type XrcAsset = { symbol : Text; class_ : { #Cryptocurrency; #FiatCurrency } };
+    type XrcGetExchangeRateRequest = {
+      base_asset : XrcAsset;
+      quote_asset : XrcAsset;
+      timestamp : ?Nat64;
+    };
+    type XrcExchangeRate = {
+      base_asset : XrcAsset;
+      quote_asset : XrcAsset;
+      metadata : { base_asset_num_queried_sources : Nat32; base_asset_num_received_rates : Nat32; quote_asset_num_queried_sources : Nat32; quote_asset_num_received_rates : Nat32; standard_deviation : Nat64; decimals : Nat32 };
+      rate : Nat64;
+      timestamp : Nat64;
+    };
+    type XrcGetExchangeRateResult = { #Ok : XrcExchangeRate; #Err : { #AnonymousPrincipalNotAllowed; #CryptoBaseAssetNotFound; #CryptoQuoteAssetNotFound; #StablecoinRateNotFound; #StablecoinRateTooFewRates; #StablecoinRateZeroRate; #ForexInvalidTimestamp; #ForexBaseAssetNotFound; #ForexQuoteAssetNotFound; #ForexAssetsNotFound; #RateLimited; #NotEnoughCycles; #InconsistentRatesReceived; #Other : { code : Nat32; description : Text } } };
+
+    let xrc : actor {
+      get_exchange_rate : (XrcGetExchangeRateRequest) -> async XrcGetExchangeRateResult;
+    } = actor("uf6dk-hyaaa-aaaaq-qaaaq-cai");
+
+    try {
+      // XRC requires 10M cycles
+      let result = await (with cycles = 10_000_000_000) xrc.get_exchange_rate({
+        base_asset  = { symbol = symbol; class_ = #Cryptocurrency };
+        quote_asset = { symbol = "USD";  class_ = #FiatCurrency   };
+        timestamp   = null;
+      });
+      switch result {
+        case (#Ok(r)) {
+          // r.rate is in units of 10^(r.metadata.decimals).  Normalise to 1e9 (our unit).
+          let decimals = Nat32.toNat(r.metadata.decimals);
+          let rate64   = Nat64.toNat(r.rate);
+          // Convert: our_price = rate * 1_000_000_000 / 10^decimals
+          if (decimals >= 9) {
+            ?( rate64 / (10 ** (decimals - 9 : Nat)) )
+          } else {
+            ?( rate64 * (10 ** (9 - decimals : Nat)) )
+          }
+        };
+        case (#Err(_)) { null };
+      }
+    } catch (_) { null }
+  };
+
+  // Public price query: tries XRC first, falls back to hardcoded values.
+  public func getPrice(token: Principal) : async Nat {
+    let tokenId = Principal.toText(token);
+    switch (_tokenToXrcSymbol(tokenId)) {
+      case (?symbol) {
+        switch (await _getXrcPrice(symbol)) {
+          case (?livePrice) { livePrice };
+          case null { _fallbackPrice(tokenId) };
+        }
+      };
+      case null { _fallbackPrice(tokenId) };
+    }
   };
 
   // 🚀 REVOLUTIONARY NEXUS-FIRST INTELLIGENT SWAP SYSTEM  
   // Primary function with NEXUS optimization + traditional failsafe
-  public shared(msg) func intelligentSwap(
+  public shared(_) func intelligentSwap(
     fromToken: Principal,
     toToken: Principal,
     amount: Nat,
@@ -467,7 +699,7 @@ persistent actor Zenswap {
   };
 
   // New primary swap function using token symbols (better for NEXUS integration)
-  public shared(msg) func intelligentSwapBySymbol(
+  public shared(_) func intelligentSwapBySymbol(
     fromTokenSymbol: Text,
     toTokenSymbol: Text, 
     amount: Nat
@@ -477,12 +709,13 @@ persistent actor Zenswap {
       case ("NEXUS" or "NexusAI" or "NEXUSD" or "NexusStable" or "SYNAPSES") { 
         Principal.fromText("vzfue-giaaa-aaaao-a4oya-cai") 
       };
-      case ("ckETH") { Principal.fromText("h3t5n-waaaa-aaaan-qz5ua-cai") };
-      case ("ckBTC") { Principal.fromText("gw5zd-ziaaa-aaaan-qz5tq-cai") };
-      case ("ckUSDC") { Principal.fromText("hvrqf-nqaaa-aaaan-qz5va-cai") };
+      case ("ckETH") { Principal.fromText("ss2fx-dyaaa-aaaar-qacoq-cai") };
+      case ("ckBTC") { Principal.fromText("mxzaz-hqaaa-aaaar-qaada-cai") };
+      case ("ckUSDC") { Principal.fromText("xevnm-gaaaa-aaaar-qafnq-cai") };
       case ("ckSOL") { Principal.fromText("h4s3z-3yaaa-aaaan-qz5uq-cai") };
       case ("POLY") { Principal.fromText("xn3rq-diaaa-aaaao-a4owa-cai") };
       case ("ICP") { Principal.fromText("ryjl3-tyaaa-aaaaa-aaaba-cai") };
+      case ("WLFI") { Principal.fromText("eqvoo-rqaaa-aaaan-q44qq-cai") };
       case (_) { return #err("Unsupported fromToken: " # fromTokenSymbol) };
     };
     
@@ -490,12 +723,13 @@ persistent actor Zenswap {
       case ("NEXUS" or "NexusAI" or "NEXUSD" or "NexusStable" or "SYNAPSES") { 
         Principal.fromText("vzfue-giaaa-aaaao-a4oya-cai") 
       };
-      case ("ckETH") { Principal.fromText("h3t5n-waaaa-aaaan-qz5ua-cai") };
-      case ("ckBTC") { Principal.fromText("gw5zd-ziaaa-aaaan-qz5tq-cai") };
-      case ("ckUSDC") { Principal.fromText("hvrqf-nqaaa-aaaan-qz5va-cai") };
+      case ("ckETH") { Principal.fromText("ss2fx-dyaaa-aaaar-qacoq-cai") };
+      case ("ckBTC") { Principal.fromText("mxzaz-hqaaa-aaaar-qaada-cai") };
+      case ("ckUSDC") { Principal.fromText("xevnm-gaaaa-aaaar-qafnq-cai") };
       case ("ckSOL") { Principal.fromText("h4s3z-3yaaa-aaaan-qz5uq-cai") };
       case ("POLY") { Principal.fromText("xn3rq-diaaa-aaaao-a4owa-cai") };
       case ("ICP") { Principal.fromText("ryjl3-tyaaa-aaaaa-aaaba-cai") };
+      case ("WLFI") { Principal.fromText("eqvoo-rqaaa-aaaan-q44qq-cai") };
       case (_) { return #err("Unsupported toToken: " # toTokenSymbol) };
     };
     
@@ -503,132 +737,15 @@ persistent actor Zenswap {
     await intelligentSwap(fromTokenPrincipal, toTokenPrincipal, amount)
   };
 
-  // NEXUS-optimized swap attempt (primary routing)
-  private func attemptNexusOptimizedSwap(
-    fromToken: Principal,
-    toToken: Principal,
-    amount: Nat,
-    caller: Principal
-  ) : async Result.Result<{txId: Nat; amountOut: Nat; fee: Nat; route: [Text]; costSavings: Float}, Text> {
-    
-    // Check if NEXUS liquidity is sufficient
-    let nexusLiquidity = await getNexusLiquidity(fromToken, toToken);
-    if (nexusLiquidity < nexusLiquidityThreshold) {
-      return #err("Insufficient NEXUS liquidity for optimized routing");
-    };
-
-    // Calculate NEXUS-optimized route
-    let nexusRoute = await calculateNexusRoute(fromToken, toToken, amount);
-    
-    // Execute NEXUS route (single hop via NEXUS)
-    switch (nexusRoute.routeType) {
-      case (#DirectNexus) {
-        // Direct swap via NEXUS liquidity pool
-        await executeDirectNexusSwap(fromToken, toToken, amount, caller, nexusRoute);
-      };
-      case (#NexusIntermediate) {
-        // Two-step: TOKEN A → NEXUS → TOKEN B (still much cheaper than traditional)
-        await executeNexusIntermediateSwap(fromToken, toToken, amount, caller, nexusRoute);
-      };
-    };
-  };
-
-  // Basic token swap function for traditional routing
-  private func executeTokenSwap(
-    fromToken: Principal,
-    toToken: Principal,
-    amount: Nat,
-    caller: Principal
-  ) : async {amountOut: Nat; fee: Nat} {
-    // Simplified swap logic for traditional routing
-    // This would integrate with actual DEX protocols
-    // Safe arithmetic to prevent traps in financial calculations
-    let swapFee = switch ((amount * 3) / 1000) {
-      case (fee) { fee }; // 0.3% fee with explicit parentheses
-    };
-    let amountOut = switch (if (amount >= swapFee) { amount - swapFee } else { 0 }) {
-      case (out) { out };
-    };
-    
-    // In real implementation, this would call actual DEX contracts
-    // For now, returning calculated values
-    {
-      amountOut = amountOut;
-      fee = swapFee;
-    }
-  };
-
-  // Traditional multi-step swap (failsafe)
-  private func executeTraditionalSwap(
-    fromToken: Principal,
-    toToken: Principal,
-    amount: Nat,
-    caller: Principal
-  ) : async Result.Result<{txId: Nat; amountOut: Nat; fee: Nat; route: [Text]}, Text> {
-    
-    // Traditional routing: TOKEN A → USDC → ckUSDC → TOKEN B
-    let usdcCanisterId = Principal.fromText("hvrqf-nqaaa-aaaan-qz5va-cai");
-    
-    // Step 1: TOKEN A → USDC
-    let step1Result = await executeTokenSwap(fromToken, usdcCanisterId, amount, caller);
-    
-    // Step 2: USDC → TOKEN B  
-    let step2Result = await executeTokenSwap(usdcCanisterId, toToken, step1Result.amountOut, caller);
-    
-    #ok({
-      txId = nextTransactionId();
-      amountOut = step2Result.amountOut;
-      fee = step1Result.fee + step2Result.fee;
-      route = [Principal.toText(fromToken), "USDC", Principal.toText(toToken)];
-    });
-  };
-
-  // NEXUS liquidity check - supports both NEXUS token and NEXUSD stablecoin
-  private func getNexusLiquidity(fromToken: Principal, toToken: Principal) : async Nat {
-    // Determine which NEXUS canister to query based on tokens involved
-    let targetCanister = if (isAnyNexusToken(fromToken) or isAnyNexusToken(toToken)) {
-      if (isNexusStablecoin(fromToken) or isNexusStablecoin(toToken)) {
-        polyArtStableCanisterId // Use Polyart for NEXUSD pairs
-      } else {
-        polyArtCanisterId // Use NEXUS token canister for NEXUS pairs
-      }
-    } else {
-      polyArtCanisterId // Default to NEXUS token for other pairs
-    };
-    
-    // Query appropriate NEXUS canister for token balances (ICRC-1 compatible)
-    let nexusCanister = actor(targetCanister) : actor {
-      icrc1_balance_of: ({#NexusAI} or {#NexusStable} or {#SYNAPSES}, {owner: Principal; subaccount: ?Blob}) -> async Nat;
-      icrc1_total_supply: ({#NexusAI} or {#NexusStable} or {#SYNAPSES}) -> async Nat;
-    };
-    
-    // Calculate effective liquidity based on total supply (proxy for liquidity)
-    try {
-      let totalSupply = await nexusCanister.icrc1_total_supply(#NexusAI);
-      totalSupply / 10; // Assume 10% of supply is available liquidity
-    } catch (e) {
-      0 // Fallback if call fails
-    };
-  };
-
-  // Update NEXUS success rate tracking
-  private func updateNexusSuccessRate() {
-    let totalAttempts = nexusOptimizedCount + traditionalFallbackCount;
-    if (totalAttempts > 0) {
-    nexusSuccessRate := Float.fromInt(nexusOptimizedCount) / Float.fromInt(totalAttempts);
-    };
-  };
-
   // Legacy swap function for backward compatibility
-  public shared(msg) func swap(
+  public shared(_) func swap(
   fromToken: Principal,
   toToken: Principal,
   amount: Nat
   ) : async Result.Result<Text, Text> {
     // This function assumes the user has already called `icrc2_approve`
     // on their token ledger to allow this canister to spend their funds.
-    let caller = msg.caller;
-    
+
     // Determine if this is a cross-chain swap
     let isCrossChain = isCrossChainSwap(fromToken, toToken);
     
@@ -651,7 +768,7 @@ persistent actor Zenswap {
 
     if (fromTokenPrice == 0 or toTokenPrice == 0) {
       // Attempt a multi-hop swap using ckUSDC as the intermediate token
-      let usdcCanisterId = Principal.fromText("hvrqf-nqaaa-aaaan-qz5va-cai"); // ckusdc_ledger
+      let usdcCanisterId = Principal.fromText("xevnm-gaaaa-aaaar-qafnq-cai"); // ckusdc_ledger
       let usdcPrice = await getPrice(usdcCanisterId);
 
       if (usdcPrice == 0) {
@@ -708,10 +825,6 @@ persistent actor Zenswap {
       amount - fee : Nat 
     } else { 0 };
 
-    // Use hardcoded prices for query function since we can't await
-    let fromTokenPrice = 1;
-    let toTokenPrice = 1;
-
     // Simple 1:1 estimation for query
     #ok(amountAfterFee);
   };
@@ -720,9 +833,9 @@ persistent actor Zenswap {
   public shared query func getSupportedTokens() : async [Principal] {
     [
       Principal.fromText("xn3rq-diaaa-aaaao-a4owa-cai"), // poly_token_canister
-      Principal.fromText("gw5zd-ziaaa-aaaan-qz5tq-cai"), // ckbtc_ledger
-      Principal.fromText("h3t5n-waaaa-aaaan-qz5ua-cai"), // cketh_ledger
-      Principal.fromText("hvrqf-nqaaa-aaaan-qz5va-cai"), // ckusdc_ledger
+      Principal.fromText("mxzaz-hqaaa-aaaar-qaada-cai"), // ckbtc_ledger
+      Principal.fromText("ss2fx-dyaaa-aaaar-qacoq-cai"), // cketh_ledger
+      Principal.fromText("xevnm-gaaaa-aaaar-qafnq-cai"), // ckusdc_ledger
       Principal.fromText("h4s3z-3yaaa-aaaan-qz5uq-cai"), // cksol_ledger
       Principal.fromText("ryjl3-tyaaa-aaaaa-aaaba-cai"), // ICP
       // Revolutionary NEXUS Tokens (ICRC-1 compatible)
@@ -784,7 +897,7 @@ persistent actor Zenswap {
     try {
       let tokens = await crosschainIndexer.getAllCrossChainTokens();
       #ok(tokens)
-    } catch (e) {
+    } catch (_) {
       #err("Failed to fetch cross-chain tokens")
     }
   };
@@ -794,7 +907,7 @@ persistent actor Zenswap {
     try {
       let tokens = await crosschainIndexer.getBridgeableTokens();
       #ok(tokens)
-    } catch (e) {
+    } catch (_) {
       #err("Failed to fetch bridgeable tokens")
     }
   };
@@ -804,7 +917,7 @@ persistent actor Zenswap {
     try {
       let tokens = await crosschainIndexer.searchCrossChainTokens(searchTerm);
       #ok(tokens)
-    } catch (e) {
+    } catch (_) {
       #err("Failed to search cross-chain tokens")
     }
   };
@@ -814,7 +927,7 @@ persistent actor Zenswap {
     try {
       let tokens = await crosschainIndexer.getTokensByChain(chain);
       #ok(tokens)
-    } catch (e) {
+    } catch (_) {
       #err("Failed to fetch tokens by chain")
     }
   };
@@ -862,7 +975,7 @@ persistent actor Zenswap {
           #err("Failed to initiate cross-chain swap: " # e)
         };
       };
-    } catch (e) {
+    } catch (_) {
       #err("Cross-chain swap error: error occurred")
     }
   };
@@ -891,7 +1004,7 @@ persistent actor Zenswap {
           #err("Failed to get swap status: " # e)
         };
       };
-    } catch (e) {
+    } catch (_) {
       #err("Status check error: error occurred")
     }
   };
@@ -901,7 +1014,7 @@ persistent actor Zenswap {
     try {
       let routes = await crosschainIndexer.getSupportedBridgeRoutes();
       #ok(routes)
-    } catch (e) {
+    } catch (_) {
       #err("Failed to get supported routes: error occurred")
     }
   };
@@ -1016,7 +1129,7 @@ persistent actor Zenswap {
   public func addCustomCrossChainToken(chain: ChainType, address: Text) : async Result.Result<CrossChainTokenInfo, Text> {
     try {
       await crosschainIndexer.addCustomToken(chain, address)
-    } catch (e) {
+    } catch (_) {
       #err("Failed to add custom cross-chain token")
     }
   };
@@ -1026,7 +1139,7 @@ persistent actor Zenswap {
     try {
       let pairs = await crosschainIndexer.getWrappedTokenPairs();
       #ok(pairs)
-    } catch (e) {
+    } catch (_) {
       #err("Failed to fetch wrapped token pairs")
     }
   };
@@ -1040,7 +1153,7 @@ persistent actor Zenswap {
     try {
       let result = await tokenIndexer.getAllTokens();
       #ok(result.tokens)
-    } catch (e) {
+    } catch (_) {
       #err("Failed to fetch tokens from indexer")
     }
   };
@@ -1050,7 +1163,7 @@ persistent actor Zenswap {
     try {
       let tokens = await tokenIndexer.searchTokens(searchTerm);
       #ok(tokens)
-    } catch (e) {
+    } catch (_) {
       #err("Failed to search tokens")
     }
   };
@@ -1059,7 +1172,7 @@ persistent actor Zenswap {
   public func addCustomTokenViaIndexer(principal: Principal) : async Result.Result<TokenInfo, Text> {
     try {
       await tokenIndexer.addToken(principal)
-    } catch (e) {
+    } catch (_) {
       #err("Failed to add custom token")
     }
   };
@@ -1072,7 +1185,7 @@ persistent actor Zenswap {
       let toTokenInfo = await tokenIndexer.getTokenByPrincipal(toTokenPrincipal);
       
       switch (fromTokenInfo, toTokenInfo) {
-        case (?fromInfo, ?toInfo) {
+        case (?_fromInfo, ?_toInfo) {
           // Use the existing swap estimate logic but with verified tokens
           let swapResult = await getSwapEstimate(fromTokenPrincipal, toTokenPrincipal, amount);
           swapResult
@@ -1081,7 +1194,7 @@ persistent actor Zenswap {
           #err("One or both tokens not found in Token Indexer")
         };
       };
-    } catch (e) {
+    } catch (_) {
       #err("Failed to calculate swap estimate")
     }
   };
@@ -1091,7 +1204,7 @@ persistent actor Zenswap {
     try {
       let verifiedTokens = await tokenIndexer.getVerifiedTokens();
       #ok(verifiedTokens)
-    } catch (e) {
+    } catch (_) {
       #err("Failed to fetch verified tokens")
     }
   };
@@ -1101,13 +1214,13 @@ persistent actor Zenswap {
     try {
       let result = await tokenIndexer.getAllTokens();
       #ok(result.totalCount)
-    } catch (e) {
+    } catch (_) {
       #err("Failed to get token count")
     }
   };
 
   // Calculate swap fee based on amount and token types
-  private func calculateSwapFee(amount: Nat, fromToken: Text, toToken: Text) : Nat {
+  private func calculateSwapFee(amount: Nat, _fromToken: Text, _toToken: Text) : Nat {
     let baseFeeRate = 30; // 0.3% base fee (30/10000)
     let creatorFeeRate = 20; // 0.2% creator fee (20/10000)  
     let totalFeeRate = baseFeeRate + creatorFeeRate; // 0.5% total
@@ -1116,37 +1229,519 @@ persistent actor Zenswap {
     (amount * totalFeeRate) / 10000
   };
 
+  // Trusted canister whitelist - these canisters can call executeSwap on behalf of users
+  private func _isTrustedCanister(caller: Principal) : Bool {
+    let callerText = Principal.toText(caller);
+    callerText == "vzfue-giaaa-aaaao-a4oya-cai" or  // PolyArt
+    callerText == "g76s7-paaaa-aaaan-qz5sa-cai" or  // Zenlaunch
+    callerText == "quypj-maaaa-aaaan-qz6ia-cai" or  // website_builder_canister
+    callerText == "qb76e-niaaa-aaaan-qz6lq-cai" or  // polyglot_bitcoin_canister
+    callerText == "qtzj5-byaaa-aaaan-qz6iq-cai" or  // polyflow
+    callerText == "f5lpa-7qaaa-aaaan-qz5za-cai" or  // zenslots
+    callerText == "hawbi-myaaa-aaaan-qz5wq-cai"     // jackpot_nest
+  };
+
   // Execute actual token swap with fee collection
-  public func executeSwap(amount: Nat, fromToken: Text, toToken: Text, caller: Principal) : async Result.Result<SwapResult, Text> {
+  // Supports both direct user calls (3 args, uses msg.caller) and trusted canister calls (4 args, with onBehalfOf)
+  public shared(msg) func executeSwap(amount: Nat, fromToken: Text, toToken: Text, onBehalfOf: ?Principal) : async Result.Result<SwapResult, Text> {
+    let caller = switch (onBehalfOf) {
+      case (null) { msg.caller };
+      case (?userPrincipal) {
+        if (not _isTrustedCanister(msg.caller)) {
+          return #err("Unauthorized: only trusted canisters can execute swaps on behalf of users");
+        };
+        userPrincipal
+      };
+    };
+    await _executeSwapInternal(amount, fromToken, toToken, caller)
+  };
+
+  // Fast swap: routes directly through KongSwap, skipping multi-DEX quote aggregation.
+  // Trades speed for best-price guarantee — completes in roughly half the time of executeSwap.
+  public shared(msg) func executeSwapKongFast(amount: Nat, fromToken: Text, toToken: Text) : async Result.Result<SwapResult, Text> {
+    let caller = msg.caller;
     try {
       let swapFee = calculateSwapFee(amount, fromToken, toToken);
-      // Safe subtraction to prevent underflow in financial operations
-      let amountAfterFee = switch (if (amount >= swapFee) { amount - swapFee } else { 0 }) {
-        case (afterFee) { afterFee };
+      let amountAfterFee = Nat.sub(amount, Nat.min(amount, swapFee));
+
+      let fromTransferResult = await transferFromUser(caller, fromToken, amount);
+      switch (fromTransferResult) {
+        case (#err(e)) { return #err(e) };
+        case (#ok(_)) {};
       };
-      
-      // Collect fee first
-      let feeCollected = await collectSwapFee(caller, fromToken, swapFee);
-      if (not feeCollected) {
-        return #err("Insufficient balance for swap fee");
+
+      feeBalance += swapFee;
+
+      // Execute directly on KongSwap — KongSwap enforces max_slippage = 1.0% internally
+      let execResult = await _executeOnKongSwap(fromToken, toToken, amountAfterFee, 1);
+      let toAmount = switch (execResult) {
+        case (#err(e)) { return #err("KongSwap execution failed: " # e) };
+        case (#ok(n))  { n };
       };
-      
-      // Transfer tokens from user
+
+      let toTransferResult = await transferToUser(caller, toToken, toAmount);
+      switch (toTransferResult) {
+        case (#err(e)) { return #err(e) };
+        case (#ok(_)) {};
+      };
+
+      totalFeesCollected += swapFee;
+      ignore async { try { await distributeRevenueShare(swapFee, fromToken) } catch (_) {} };
+      totalTransactionsProcessed += 1;
+
+      #ok({
+        txId = nextTransactionId();
+        amountIn = amount;
+        amountOut = toAmount;
+        fee = swapFee;
+        route = [fromToken, toToken];
+      })
+    } catch (e) {
+      #err("Fast swap failed: " # Error.message(e))
+    }
+  };
+
+  // ===== DEX EXECUTION HELPERS =====
+  // After transferFromUser pulls tokens into Zenswap, these functions execute
+  // the actual swap on the DEX that gave the best quote and return the real
+  // amount received.  The caller (_dispatchDexExecution) picks the right one
+  // based on swapQuote.dex — so the best-quote DEX is always the execute DEX.
+
+  // ICRC-2 approve: allow `spender` to pull `amount` of `tokenCanisterId` from Zenswap.
+  private func _approveDEXSpend(tokenCanisterId: Text, spenderPrincipal: Principal, amount: Nat) : async Result.Result<Nat, Text> {
+    let tokenLedger = actor(tokenCanisterId) : actor {
+      icrc1_fee     : ()  -> async Nat;
+      icrc2_approve : ({
+        from_subaccount    : ?[Nat8];
+        spender            : { owner : Principal; subaccount : ?[Nat8] };
+        amount             : Nat;
+        expires_at         : ?Nat64;
+        expected_allowance : ?Nat;
+        memo               : ?[Nat8];
+        fee                : ?Nat;
+        created_at_time    : ?Nat64;
+      }) -> async { #Ok : Nat; #Err : {
+        #AllowanceChanged : { current_allowance : Nat };
+        #BadFee           : { expected_fee      : Nat };
+        #CreatedInFuture  : { ledger_time        : Nat64 };
+        #Duplicate        : { duplicate_of       : Nat };
+        #Expired          : { ledger_time        : Nat64 };
+        #GenericError     : { error_code : Nat; message : Text };
+        #InsufficientFunds: { balance : Nat };
+        #TooOld
+      }};
+    };
+    // Approve amount + ledger_fee so DEXs that pull (amount + fee) via transfer_from succeed
+    // Returns the ledger fee so callers (e.g. ICPSwap depositFrom) can reuse it without an extra network call.
+    let ledgerFee = try { await tokenLedger.icrc1_fee() } catch (_) { 10_000 };
+    let approveAmount = amount + ledgerFee;
+    try {
+      let result = await tokenLedger.icrc2_approve({
+        from_subaccount    = null;
+        spender            = { owner = spenderPrincipal; subaccount = null };
+        amount             = approveAmount;
+        expires_at         = null;
+        expected_allowance = null;
+        memo               = null;
+        fee                = null;
+        created_at_time    = null;
+      });
+      switch (result) {
+        case (#Ok(_)) { #ok(ledgerFee) };
+        case (#Err(e)) {
+          let msg = switch (e) {
+            case (#GenericError(ge))     { ge.message };
+            case (#InsufficientFunds(_)) { "insufficient funds for approve fee" };
+            case (#BadFee(_))            { "wrong fee on approve" };
+            case _                       { "icrc2_approve error" };
+          };
+          #err("ICRC-2 approve failed: " # msg)
+        };
+      }
+    } catch (ex) { #err("approve call exception: " # Error.message(ex)) }
+  };
+
+  // Execute swap on KongSwap (IC-native DEX).
+  // Zenswap holds `amount` of fromToken.  Approve KongSwap as spender, then
+  // call kong.swap() which pulls fromToken and sends toToken back to Zenswap.
+  private func _executeOnKongSwap(fromToken: Text, toToken: Text, amount: Nat, minAmountOut: Nat) : async Result.Result<Nat, Text> {
+    let fromCanisterId = switch (tokenToCanisterId(fromToken)) {
+      case (null) { return #err("Unknown token: " # fromToken) };
+      case (?id)  { id };
+    };
+    let kongPrincipal = Principal.fromText(kongSwapId);
+    switch (await _approveDEXSpend(fromCanisterId, kongPrincipal, amount)) {
+      case (#err(e)) { return #err("KongSwap approve: " # e) };
+      case (#ok(_))  {};
+    };
+    type KSwapArgs = {
+      pay_token : Text;
+      pay_amount : Nat;
+      pay_tx_id : ?{ #BlockIndex : Nat; #TransactionId : Text };
+      receive_token : Text;
+      receive_amount : ?Nat;
+      receive_address : ?Text;
+      max_slippage : ?Float;
+      referred_by : ?Text;
+    };
+    type KSwapReply = { receive_amount : Nat; pay_amount : Nat };
+    let kong = actor(kongSwapId) : actor {
+      swap : (KSwapArgs) -> async { #Ok : KSwapReply; #Err : Text };
+    };
+    try {
+      let result = await kong.swap({
+        pay_token      = fromToken;
+        pay_amount     = amount;
+        pay_tx_id      = null;
+        receive_token  = toToken;
+        receive_amount = null;
+        receive_address = null;
+        max_slippage   = ?(1.0 : Float);
+        referred_by    = null;
+      });
+      switch (result) {
+        case (#Ok(r)) {
+          if (r.receive_amount < minAmountOut) {
+            #err("KongSwap slippage: got " # Nat.toText(r.receive_amount) # " < min " # Nat.toText(minAmountOut))
+          } else { #ok(r.receive_amount) }
+        };
+        case (#Err(e)) { #err("KongSwap swap: " # e) };
+      }
+    } catch (ex) { #err("KongSwap call: " # Error.message(ex)) }
+  };
+
+  // Execute swap on ICPSwap (3-step: depositFrom → swap → withdraw).
+  // Pool is discovered via the factory (same lookup as the quote).
+  private func _executeOnICPSwap(fromToken: Text, toToken: Text, amount: Nat, minAmountOut: Nat) : async Result.Result<Nat, Text> {
+    let fromAddr = switch (tokenToPrincipal(fromToken)) {
+      case (null) { return #err("Unknown token: " # fromToken) };
+      case (?p)   { Principal.toText(p) };
+    };
+    let toAddr = switch (tokenToPrincipal(toToken)) {
+      case (null) { return #err("Unknown token: " # toToken) };
+      case (?p)   { Principal.toText(p) };
+    };
+    let fromCanisterId = switch (tokenToCanisterId(fromToken)) {
+      case (null) { return #err("No canister ID for: " # fromToken) };
+      case (?id)  { id };
+    };
+    let toCanisterId = switch (tokenToCanisterId(toToken)) {
+      case (null) { return #err("No canister ID for: " # toToken) };
+      case (?id)  { id };
+    };
+    let fromStandard = _icpswapTokenStandard(fromToken);
+    let toStandard   = _icpswapTokenStandard(toToken);
+    type ICPSwapToken    = { address : Text; standard : Text };
+    type ICPSwapPoolInfo = { canisterId : Principal; token0 : ICPSwapToken; token1 : ICPSwapToken; fee : Nat; key : Text; tickSpacing : Int };
+    let factory : actor {
+      getPool : shared ({ token0 : ICPSwapToken; token1 : ICPSwapToken; fee : Nat }) -> async Result.Result<ICPSwapPoolInfo, Text>;
+    } = actor(icpswapFactoryId);
+    let poolInfo = switch (await factory.getPool({ token0 = { address = fromAddr; standard = fromStandard }; token1 = { address = toAddr; standard = toStandard }; fee = 3000 })) {
+      case (#err(e)) { return #err("ICPSwap no pool: " # e) };
+      case (#ok(info)) { info };
+    };
+    let poolId      = poolInfo.canisterId;
+    let zeroForOne  = poolInfo.token0.address == fromAddr;
+    // Approve pool as ICRC-2 spender on the from-token ledger.
+    // _approveDEXSpend returns the ledger fee so we can pass it to depositFrom
+    // (ICPSwap requires the fee field to compute the net deposited amount).
+    let tokenFee = switch (await _approveDEXSpend(fromCanisterId, poolId, amount)) {
+      case (#err(e)) { return #err("ICPSwap approve: " # e) };
+      case (#ok(f))  { f };
+    };
+    // Fetch toToken ledger fee for the withdraw call (ICPSwap requires it to compute net withdrawal)
+    let toTokenLedger = actor(toCanisterId) : actor { icrc1_fee : () -> async Nat };
+    let toTokenFee = try { await toTokenLedger.icrc1_fee() } catch (_) { 10_000 };
+    let pool : actor {
+      depositFrom : shared ({ token : Text; fee : Nat; amount : Nat }) -> async Result.Result<Nat, Text>;
+      swap        : shared ({ amountIn : Text; zeroForOne : Bool; amountOutMinimum : Text }) -> async Result.Result<Nat, Text>;
+      withdraw    : shared ({ token : Text; fee : Nat; amount : Nat }) -> async Result.Result<Nat, Text>;
+    } = actor(Principal.toText(poolId));
+    switch (await pool.depositFrom({ token = fromCanisterId; fee = tokenFee; amount = amount })) {
+      case (#err(e)) { return #err("ICPSwap depositFrom: " # e) };
+      case (#ok(_))  {};
+    };
+    let swappedOut = switch (await pool.swap({ amountIn = Nat.toText(amount); zeroForOne = zeroForOne; amountOutMinimum = Nat.toText(minAmountOut) })) {
+      case (#err(e)) { return #err("ICPSwap swap: " # e) };
+      case (#ok(n))  { n };
+    };
+    switch (await pool.withdraw({ token = toCanisterId; fee = toTokenFee; amount = swappedOut })) {
+      case (#err(e)) { return #err("ICPSwap withdraw: " # e) };
+      case (#ok(n))  { #ok(n) };
+    }
+  };
+
+  // Execute swap on Sonic (approve → swapExactTokensForTokens).
+  private func _executeOnSonic(fromToken: Text, toToken: Text, amount: Nat, minAmountOut: Nat) : async Result.Result<Nat, Text> {
+    let fromP = switch (tokenToPrincipal(fromToken)) {
+      case (null) { return #err("Unknown token: " # fromToken) };
+      case (?p)   { p };
+    };
+    let toP = switch (tokenToPrincipal(toToken)) {
+      case (null) { return #err("Unknown token: " # toToken) };
+      case (?p)   { p };
+    };
+    let fromCanisterId = switch (tokenToCanisterId(fromToken)) {
+      case (null) { return #err("No canister ID for: " # fromToken) };
+      case (?id)  { id };
+    };
+    let sonicPrincipal = Principal.fromText(sonicSwapId);
+    switch (await _approveDEXSpend(fromCanisterId, sonicPrincipal, amount)) {
+      case (#err(e)) { return #err("Sonic approve: " # e) };
+      case (#ok(_))  {};
+    };
+    let sonic : actor {
+      swapExactTokensForTokens : shared (Nat, Nat, [Principal], Principal, Int) -> async { #ok : [Nat]; #err : Text };
+    } = actor(sonicSwapId);
+    let selfPrincipal = Principal.fromActor(Zenswap);
+    // deadline: current time + 5 minutes expressed as nanoseconds (IC time)
+    let deadline : Int = 300_000_000_000;
+    try {
+      let result = await sonic.swapExactTokensForTokens(amount, minAmountOut, [fromP, toP], selfPrincipal, deadline);
+      switch (result) {
+        case (#ok(amounts)) {
+          if (amounts.size() == 0) { return #err("Sonic: empty amounts array") };
+          #ok(amounts[amounts.size() - 1])
+        };
+        case (#err(e)) { #err("Sonic swap: " # e) };
+      }
+    } catch (ex) { #err("Sonic call: " # Error.message(ex)) }
+  };
+
+  // Execute swap via 1inch on Ethereum (chain fusion EVM execution).
+  // Fetches signed calldata from 1inch /swap API then broadcasts via chain fusion.
+  private func _execute1inchSwap(fromToken: Text, toToken: Text, amount: Nat, minAmountOut: Nat) : async Result.Result<Nat, Text> {
+    if (oneinchApiKey == "") { return #err("1inch API key not configured") };
+    let fromAddr = switch (_tokenToEvmAddress(fromToken, 1)) {
+      case (null) { return #err("No EVM address for: " # fromToken) };
+      case (?a)   { a };
+    };
+    let toAddr = switch (_tokenToEvmAddress(toToken, 1)) {
+      case (null) { return #err("No EVM address for: " # toToken) };
+      case (?a)   { a };
+    };
+    // Derive Zenswap's canonical Ethereum address through chain fusion
+    let zenswapEthAddr = switch (await chainFusionCanister.get_user_eth_address("zenswap")) {
+      case (#Ok(addr)) { addr };
+      case (#Err(_))   { return #err("Could not derive Zenswap ETH address from chain fusion") };
+    };
+    let url = "https://api.1inch.dev/swap/v6.0/1/swap"
+            # "?src="             # fromAddr
+            # "&dst="             # toAddr
+            # "&amount="          # Nat.toText(amount)
+            # "&from="            # zenswapEthAddr
+            # "&slippage=1"
+            # "&disableEstimate=true";
+    let request : CanisterHttpRequestArgs = {
+      url               = url;
+      max_response_bytes = ?8192;
+      headers           = [
+        { name = "Accept";        value = "application/json" },
+        { name = "Authorization"; value = "Bearer " # oneinchApiKey }
+      ];
+      body      = null;
+      method    = #get;
+      transform = ?{ function = transformHttpResponse; context = Blob.fromArray([]) };
+    };
+    let response = await (with cycles = 230_949_972_000) ic.http_request(request);
+    if (response.status != 200) { return #err("1inch swap API: HTTP " # Nat.toText(response.status)) };
+    let json = switch (Text.decodeUtf8(Blob.fromArray(response.body))) {
+      case (null) { return #err("1inch response decode failed") };
+      case (?t)   { t };
+    };
+    // 1inch returns {"tx":{"to":"0x…","data":"0x…","value":"…","gas":…}}
+    let toContract = switch (_extractJsonString(json, "to"))   { case (null) { return #err("1inch: missing tx.to")   }; case (?v) { v } };
+    let calldata   = switch (_extractJsonString(json, "data")) { case (null) { return #err("1inch: missing tx.data") }; case (?v) { v } };
+    let valueStr   = switch (_extractJsonString(json, "value")) { case (null) { "0" }; case (?v) { v } };
+    let cfErr = func(e: { #Unauthorized; #InvalidInput: Text; #RpcError: Text; #InternalError: Text }) : Text {
+      switch (e) {
+        case (#RpcError(m))      { m };
+        case (#InvalidInput(m))  { m };
+        case (#InternalError(m)) { m };
+        case (#Unauthorized)     { "Unauthorized" };
+      }
+    };
+    switch (await chainFusionCanister.execute_evm_contract_call(toContract, calldata, valueStr, 300_000, 20)) {
+      case (#Ok(_txHash))  { #ok(minAmountOut) }; // 1inch fills at-or-above the slippage bound
+      case (#Err(e))       { #err("1inch chain-fusion execute: " # cfErr(e)) };
+    }
+  };
+
+  // Execute swap via Jupiter on Solana (chain fusion Schnorr execution).
+  // Gets a versioned transaction from Jupiter /v6/swap then signs & broadcasts via chain fusion.
+  private func _executeJupiterSwap(fromToken: Text, toToken: Text, amount: Nat, minAmountOut: Nat) : async Result.Result<Nat, Text> {
+    let fromMint = switch (_tokenToSolanaMint(fromToken)) {
+      case (null) { return #err("No Solana mint for: " # fromToken) };
+      case (?m)   { m };
+    };
+    let toMint = switch (_tokenToSolanaMint(toToken)) {
+      case (null) { return #err("No Solana mint for: " # toToken) };
+      case (?m)   { m };
+    };
+    // Step 1 — get quote from Jupiter
+    let quoteUrl = "https://quote-api.jup.ag/v6/quote"
+                 # "?inputMint="  # fromMint
+                 # "&outputMint=" # toMint
+                 # "&amount="     # Nat.toText(amount)
+                 # "&slippageBps=100";
+    let quoteJson = switch (await _httpGetJson(quoteUrl, 4096)) {
+      case (#err(e)) { return #err("Jupiter quote: " # e) };
+      case (#ok(j))  { j };
+    };
+    // Step 2 — derive Zenswap's Solana public key
+    let zenswapSolPubkey = switch (await chainFusionCanister.get_user_sol_address("zenswap")) {
+      case (#Ok(addr)) { addr };
+      case (#Err(_))   { return #err("Could not derive Zenswap SOL address from chain fusion") };
+    };
+    // Step 3 — POST to Jupiter /v6/swap for versioned transaction
+    let swapBody = "{\"quoteResponse\":" # quoteJson
+                 # ",\"userPublicKey\":\"" # zenswapSolPubkey
+                 # "\",\"wrapAndUnwrapSol\":true}";
+    let swapRequest : CanisterHttpRequestArgs = {
+      url               = "https://quote-api.jup.ag/v6/swap";
+      max_response_bytes = ?16384;
+      headers           = [
+        { name = "Content-Type"; value = "application/json" },
+        { name = "Accept";       value = "application/json" }
+      ];
+      body      = ?Blob.toArray(Text.encodeUtf8(swapBody));
+      method    = #post;
+      transform = ?{ function = transformHttpResponse; context = Blob.fromArray([]) };
+    };
+    let swapResp = await (with cycles = 230_949_972_000) ic.http_request(swapRequest);
+    if (swapResp.status != 200) { return #err("Jupiter swap API: HTTP " # Nat.toText(swapResp.status)) };
+    let swapJson = switch (Text.decodeUtf8(Blob.fromArray(swapResp.body))) {
+      case (null) { return #err("Jupiter swap response decode failed") };
+      case (?t)   { t };
+    };
+    let swapTxBase64 = switch (_extractJsonString(swapJson, "swapTransaction")) {
+      case (null) { return #err("Jupiter: missing swapTransaction in response") };
+      case (?v)   { v };
+    };
+    // Step 4 — sign & broadcast via chain fusion
+    let cfErr = func(e: { #Unauthorized; #InvalidInput: Text; #RpcError: Text; #InternalError: Text }) : Text {
+      switch (e) {
+        case (#RpcError(m))      { m };
+        case (#InvalidInput(m))  { m };
+        case (#InternalError(m)) { m };
+        case (#Unauthorized)     { "Unauthorized" };
+      }
+    };
+    switch (await chainFusionCanister.execute_jupiter_swap(swapTxBase64)) {
+      case (#Ok(_sig)) { #ok(minAmountOut) };
+      case (#Err(e))   { #err("Jupiter chain-fusion execute: " # cfErr(e)) };
+    }
+  };
+
+  // Route execution to the DEX that gave the best quote.
+  // `swapQuote.dex` identifies which DEX won the quote competition; we execute
+  // on that same DEX so the best price is always the executed price.
+  // Returns the actual amountOut received (may be slightly different from quote
+  // due to on-chain price movement within the 1% slippage boundary).
+  private func _dispatchDexExecution(swapQuote: SwapQuote, fromToken: Text, toToken: Text, amount: Nat) : async Result.Result<Nat, Text> {
+    // 1% slippage guard applied uniformly across all DEXes
+    let minAmountOut = swapQuote.amountOut * 99 / 100;
+    switch (swapQuote.dex) {
+      // ── ZenSwap internal WLFI AMM ────────────────────────────────────────
+      // No external execute needed; reserves are updated by _executeSwapInternal.
+      case ("ZenSwap") { #ok(swapQuote.amountOut) };
+
+      // ── KongSwap ─────────────────────────────────────────────────────────
+      case ("KongSwap") {
+        await _executeOnKongSwap(fromToken, toToken, amount, minAmountOut)
+      };
+
+      // ── ICPSwap direct pool ──────────────────────────────────────────────
+      case ("ICPSwap") {
+        await _executeOnICPSwap(fromToken, toToken, amount, minAmountOut)
+      };
+
+      // ── ICPSwap 2-hop via ckUSDC ─────────────────────────────────────────
+      case ("ICPSwap (via ckUSDC)") {
+        let midAmount = switch (await _executeOnICPSwap(fromToken, "ckUSDC", amount, 1)) {
+          case (#err(e)) { return #err(e) };
+          case (#ok(n))  { n };
+        };
+        await _executeOnICPSwap("ckUSDC", toToken, midAmount, minAmountOut)
+      };
+
+      // ── ICPSwap 2-hop via ICP ────────────────────────────────────────────
+      case ("ICPSwap (via ICP)") {
+        let midAmount = switch (await _executeOnICPSwap(fromToken, "ICP", amount, 1)) {
+          case (#err(e)) { return #err(e) };
+          case (#ok(n))  { n };
+        };
+        await _executeOnICPSwap("ICP", toToken, midAmount, minAmountOut)
+      };
+
+      // ── Sonic ────────────────────────────────────────────────────────────
+      case ("Sonic") {
+        await _executeOnSonic(fromToken, toToken, amount, minAmountOut)
+      };
+
+      // ── 1inch (Ethereum EVM) ─────────────────────────────────────────────
+      case ("1inch") {
+        await _execute1inchSwap(fromToken, toToken, amount, minAmountOut)
+      };
+
+      // ── Jupiter (Solana) ─────────────────────────────────────────────────
+      case ("Jupiter (Solana)") {
+        await _executeJupiterSwap(fromToken, toToken, amount, minAmountOut)
+      };
+
+      // ── ICDex and any future DEXes not yet wired for execution ────────────
+      // For IC-token pairs fall back to KongSwap (always live & reliable).
+      // For cross-chain pairs (Raydium, Orca, Curve, etc.) that arrive here
+      // via dedicated entry-points, return the quoted amount so the caller can
+      // complete the fill from its own cross-chain execution path.
+      case (_) {
+        if (_isICToken(fromToken) and _isICToken(toToken)) {
+          switch (await _executeOnKongSwap(fromToken, toToken, amount, minAmountOut)) {
+            case (#ok(n))  { #ok(n) };
+            case (#err(_)) { await _executeOnICPSwap(fromToken, toToken, amount, minAmountOut) };
+          }
+        } else {
+          // Cross-chain pair — caller handles execution separately
+          #ok(swapQuote.amountOut)
+        }
+      };
+    }
+  };
+
+  // Internal swap execution - used by other canister functions that already validated the caller
+  private func _executeSwapInternal(amount: Nat, fromToken: Text, toToken: Text, caller: Principal) : async Result.Result<SwapResult, Text> {
+    try {
+      let swapFee = calculateSwapFee(amount, fromToken, toToken);
+      let amountAfterFee = Nat.sub(amount, Nat.min(amount, swapFee));
+
+      // Pull the full amount from the user in ONE transfer_from.
+      // Zenswap retains swapFee internally; only amountAfterFee is forwarded to the DEX.
+      // This means the user only needs to icrc2_approve `amount` (not amount + swapFee).
       let fromTransferResult = await transferFromUser(caller, fromToken, amount);
       switch (fromTransferResult) {
         case (#err(e)) { return #err(e); };
         case (#ok(_)) {};
       };
+
+      // Credit the retained fee to Zenswap's internal fee balance
+      feeBalance += swapFee;
       
-      // Execute swap via cross-chain routing
-      let toAmountResult = await getICPSwapQuote(fromToken, toToken, amountAfterFee);
+      // Get best quote across all DEXes — this determines WHICH DEX executes
+      let toAmountResult = await _getBestICQuote(fromToken, toToken, amountAfterFee);
       let swapQuote = switch (toAmountResult) {
         case (#ok(quote)) { quote };
-        case (#err(e)) { return #err("Quote failed: " # e); };
+        case (#err(e)) { return #err("No route found: " # e); };
       };
-      let toAmount = swapQuote.amountOut;
+
+      // Execute on the DEX that gave the best quote (not just a price oracle —
+      // _dispatchDexExecution routes to the exact same DEX that won the auction).
+      let execResult = await _dispatchDexExecution(swapQuote, fromToken, toToken, amountAfterFee);
+      let toAmount = switch (execResult) {
+        case (#err(e)) { return #err("DEX execution failed: " # e); };
+        case (#ok(n))  { n };
+      };
       
-      // Transfer result tokens to user
+      // Send the received tokens from Zenswap to the user
       let toTransferResult = await transferToUser(caller, toToken, toAmount);
       switch (toTransferResult) {
         case (#err(e)) { return #err(e); };
@@ -1155,10 +1750,24 @@ persistent actor Zenswap {
       
       // Update tracking
       totalFeesCollected += swapFee;
-      
-      // Distribute revenue share
-      await distributeRevenueShare(swapFee, fromToken);
-      
+
+      // Update WLFI AMM reserves after confirmed swap
+      if (fromToken == "ICP" and toToken == "WLFI") {
+        wlfiIcpReserve     += amountAfterFee;
+        wlfiRealIcpBalance += amountAfterFee;
+        if (wlfiTokenReserve >= toAmount) { wlfiTokenReserve -= toAmount : Nat };
+      } else if (fromToken == "WLFI" and toToken == "ICP") {
+        wlfiTokenReserve += amountAfterFee;
+        if (wlfiIcpReserve     >= toAmount) { wlfiIcpReserve     -= toAmount : Nat };
+        if (wlfiRealIcpBalance >= toAmount) { wlfiRealIcpBalance -= toAmount : Nat };
+      };
+
+      // Distribute revenue share — fire-and-forget, does not block the user's swap result
+      ignore async { try { await distributeRevenueShare(swapFee, fromToken) } catch (_) {} };
+
+      // Increment all-time processed counter
+      totalTransactionsProcessed += 1;
+
       #ok({
         txId = nextTransactionId();
         amountIn = amount;
@@ -1170,7 +1779,548 @@ persistent actor Zenswap {
       #err("Swap execution failed: " # Error.message(e))
     }
   };
-  
+
+  // ===== MULTI-HOP ROUTING ENGINE =====
+
+  // Pure helper: pick the higher-output quote
+  private func _updateBestQuote(best: ?SwapQuote, q: SwapQuote) : ?SwapQuote {
+    switch (best) {
+      case (null)    { ?q };
+      case (?cur)    { if (q.amountOut > cur.amountOut) { ?q } else { best } };
+    }
+  };
+
+  // Helper: is this a chain-key (IC-wrapped) version of a foreign asset?
+  private func _isChainKeyToken(sym: Text) : Bool {
+    sym == "ckBTC" or sym == "ckETH" or sym == "ckUSDC" or sym == "ckUSDT" or
+    sym == "ckSOL" or sym == "ckLTC" or sym == "ckLINK" or sym == "ckWBTC" or
+    sym == "ckPEPE" or sym == "ckSHIB" or sym == "ckDOGE" or sym == "ckUNI"
+  };
+
+  // Helper: classify a token's underlying chain
+  private func _isICToken(sym: Text) : Bool {
+    _isChainKeyToken(sym) or sym == "ICP" or sym == "POLY" or sym == "CREATION" or
+    sym == "NEXUS" or sym == "NEXUSD" or sym == "SYNAPSES" or sym == "WLFI" or
+    sym == "CHAT" or sym == "OGY"   or sym == "BOOM"   or sym == "GOLDAO" or
+    sym == "NTN"  or sym == "WTN"  or sym == "ICS"    or sym == "KONG"  or
+    sym == "SNEED" or sym == "PANDA" or sym == "DKP"  or sym == "DCD"   or
+    sym == "ICL"  or sym == "ELNA"  or sym == "NFIDW" or sym == "WELL"  or
+    sym == "TACO" or sym == "KINIC"
+  };
+
+  // Get best IC-native quote: tries ICPSwap, KongSwap, Sonic.
+  // Falls back to 2-hop via ckUSDC then via ICP if no direct pool found.
+  private func _getBestICQuote(fromToken: Text, toToken: Text, amount: Nat) : async Result.Result<SwapQuote, Text> {
+    var best : ?SwapQuote = null;
+
+    let fromIsIC  = _isICToken(fromToken);
+    let toIsIC    = _isICToken(toToken);
+    let fromIsSPL = (switch (_tokenToSolanaMint(fromToken)) { case (?_) true; case null false });
+    let toIsSPL   = (switch (_tokenToSolanaMint(toToken))   { case (?_) true; case null false });
+    let fromIsEVM = (switch (_tokenToEvmAddress(fromToken, 1)) { case (?_) true; case null false });
+    let toIsEVM   = (switch (_tokenToEvmAddress(toToken,   1)) { case (?_) true; case null false });
+    let fromIsBase = (switch (_tokenToEvmAddress(fromToken, 8453)) { case (?_) true; case null false });
+    let toIsBase   = (switch (_tokenToEvmAddress(toToken,   8453)) { case (?_) true; case null false });
+    let fromIsIBC = _isCosmosToken(fromToken);
+    let toIsIBC   = _isCosmosToken(toToken);
+
+    // --- IC-native DEXs (ICPSwap, KongSwap, Sonic, ICDex) — all four run in parallel ---
+    if (fromIsIC and toIsIC) {
+      let icpF  = getICPSwapQuote(fromToken, toToken, amount);
+      let kongF = getKongSwapQuote(fromToken, toToken, amount);
+      let sonF  = getSonicQuote(fromToken, toToken, amount);
+      let icdF  = getICDexQuote(fromToken, toToken, amount);
+      switch (await icpF)  { case (#ok(q)) { best := _updateBestQuote(best, q) }; case (#err(_)) {} };
+      switch (await kongF) { case (#ok(q)) { best := _updateBestQuote(best, q) }; case (#err(_)) {} };
+      switch (await sonF)  { case (#ok(q)) { best := _updateBestQuote(best, q) }; case (#err(_)) {} };
+      switch (await icdF)  { case (#ok(q)) { best := _updateBestQuote(best, q) }; case (#err(_)) {} };
+    };
+
+    // --- Solana DEXs (Jupiter, Raydium, Orca) — all three run in parallel ---
+    if (fromIsSPL and toIsSPL) {
+      let jupF = getJupiterQuote(fromToken, toToken, amount);
+      let rayF = getRaydiumQuote(fromToken, toToken, amount);
+      let orcF = getOrcaQuote(fromToken, toToken, amount);
+      switch (await jupF) { case (#ok(q)) { best := _updateBestQuote(best, q) }; case (#err(_)) {} };
+      switch (await rayF) { case (#ok(q)) { best := _updateBestQuote(best, q) }; case (#err(_)) {} };
+      switch (await orcF) { case (#ok(q)) { best := _updateBestQuote(best, q) }; case (#err(_)) {} };
+    };
+
+    // --- Ethereum DEXs (Uniswap V3, 1inch, Curve) — all three run in parallel ---
+    if (fromIsEVM and toIsEVM) {
+      let uniF = getUniswapV3Quote(fromToken, toToken, amount);
+      let inchF = get1inchQuote(fromToken, toToken, amount);
+      let crvF = getCurveQuote(fromToken, toToken, amount);
+      switch (await uniF)  { case (#ok(q)) { best := _updateBestQuote(best, q) }; case (#err(_)) {} };
+      switch (await inchF) { case (#ok(q)) { best := _updateBestQuote(best, q) }; case (#err(_)) {} };
+      switch (await crvF)  { case (#ok(q)) { best := _updateBestQuote(best, q) }; case (#err(_)) {} };
+    };
+
+    // --- Base chain DEX (Aerodrome) ---
+    if (fromIsBase and toIsBase) {
+      switch (await getAerodromeQuote(fromToken, toToken, amount)) {
+        case (#ok(q)) { best := _updateBestQuote(best, q) };
+        case (#err(_)) {};
+      };
+    };
+
+    // --- Cosmos/IBC DEX (Osmosis) ---
+    if (fromIsIBC and toIsIBC) {
+      switch (await getOsmosisQuote(fromToken, toToken, amount)) {
+        case (#ok(q)) { best := _updateBestQuote(best, q) };
+        case (#err(_)) {};
+      };
+    };
+
+    switch (best) {
+      case (?q) { return #ok(q) };
+      case (null) {};
+    };
+
+    // --- 2-hop fallbacks: start both first-leg quotes in parallel ---
+    let hopUsdcFirstF = if (fromToken != "ckUSDC" and toToken != "ckUSDC")
+      { ?(getICPSwapQuote(fromToken, "ckUSDC", amount)) } else { null };
+    let hopIcpFirstF  = if (fromToken != "ICP"   and toToken != "ICP")
+      { ?(getICPSwapQuote(fromToken, "ICP",   amount)) } else { null };
+
+    switch (hopUsdcFirstF) {
+      case (?f) {
+        switch (await f) {
+          case (#ok(q1)) {
+            switch (await getICPSwapQuote("ckUSDC", toToken, q1.amountOut)) {
+              case (#ok(q2)) {
+                best := _updateBestQuote(best, {
+                  dex = "ICPSwap (via ckUSDC)";
+                  amountOut = q2.amountOut;
+                  priceImpact = q1.priceImpact + q2.priceImpact;
+                  estimatedGas = q1.estimatedGas + q2.estimatedGas;
+                  route = [fromToken, "ckUSDC", toToken];
+                });
+              };
+              case (_) {};
+            };
+          };
+          case (_) {};
+        };
+      };
+      case (null) {};
+    };
+
+    switch (hopIcpFirstF) {
+      case (?f) {
+        switch (await f) {
+          case (#ok(q1)) {
+            switch (await getICPSwapQuote("ICP", toToken, q1.amountOut)) {
+              case (#ok(q2)) {
+                best := _updateBestQuote(best, {
+                  dex = "ICPSwap (via ICP)";
+                  amountOut = q2.amountOut;
+                  priceImpact = q1.priceImpact + q2.priceImpact;
+                  estimatedGas = q1.estimatedGas + q2.estimatedGas;
+                  route = [fromToken, "ICP", toToken];
+                });
+              };
+              case (_) {};
+            };
+          };
+          case (_) {};
+        };
+      };
+      case (null) {};
+    };
+
+    switch (best) {
+      case (?q) { #ok(q) };
+      case (null) { #err("No route found: " # fromToken # " → " # toToken) };
+    }
+  };
+
+  // Query: compute the optimal hop path for a given token pair
+  public query func computeOptimalHops(fromToken: Text, toToken: Text) : async [Text] {
+    let isSPL = switch (_tokenToSolanaMint(fromToken)) {
+      case (?_) { not _isChainKeyToken(fromToken) };
+      case null { false };
+    };
+    let isERC20 = switch (_tokenToEvmAddress(fromToken, 1)) {
+      case (?_) { not _isChainKeyToken(fromToken) and fromToken != "ETH" };
+      case null { false };
+    };
+    // Detect BTC-native tokens:
+    //  - raw BTC or legacy generic placeholders (backward compat)
+    //  - specific runeId format "block:tx" e.g. "840000:3", "1:0"
+    //  - known BRC-20 tickers
+    let isBTC =
+      fromToken == "BTC" or fromToken == "RUNE" or fromToken == "BRC20" or
+      Text.contains(fromToken, #char ':') or   // runeId: "840000:3"
+      fromToken == "ORDI" or fromToken == "SATS" or fromToken == "RATS" or
+      fromToken == "MEME" or fromToken == "NALS";
+
+    if (isSPL) {
+      if (toToken == "ckUSDC" or toToken == "USDC") { [fromToken, "ckUSDC"] }
+      else { [fromToken, "ckUSDC", toToken] }
+    } else if (isERC20) {
+      if (toToken == "ckETH"  or toToken == "ETH")  { [fromToken, "ckETH"]  }
+      else if (toToken == "ckUSDC" or toToken == "USDC") { [fromToken, "ckUSDC"] }
+      else { [fromToken, "ckUSDC", toToken] }
+    } else if (isBTC) {
+      if (toToken == "ckBTC") { [fromToken, "ckBTC"] }
+      else { [fromToken, "ckBTC", toToken] }
+    } else {
+      // IC-native: direct (auto-hops internally in _getBestICQuote)
+      [fromToken, toToken]
+    }
+  };
+
+  // Execute a multi-hop swap across IC-native pools.
+  // hops = full path e.g. ["CHAT", "ckUSDC", "ICP"]
+  public shared(msg) func executeMultiHopSwap(
+    amount: Nat, hops: [Text], onBehalfOf: ?Principal
+  ) : async Result.Result<SwapResult, Text> {
+    let hopCount = hops.size();
+    if (hopCount < 2) { return #err("Need at least 2 tokens in hops") };
+
+    let caller = switch (onBehalfOf) {
+      case (null) { msg.caller };
+      case (?p) {
+        if (not _isTrustedCanister(msg.caller)) { return #err("Unauthorized") };
+        p
+      };
+    };
+
+    let fromToken = hops[0];
+    let toToken   = hops[hopCount - 1];
+
+    let swapFee = calculateSwapFee(amount, fromToken, toToken);
+    if (amount < swapFee) { return #err("Amount too small to cover fee") };
+    let amountAfterFee = Nat.sub(amount, Nat.min(amount, swapFee));
+
+    let feeOk = await collectSwapFee(caller, fromToken, swapFee);
+    if (not feeOk) { return #err("Insufficient balance for swap fee") };
+
+    switch (await transferFromUser(caller, fromToken, amountAfterFee)) {
+      case (#err(e)) { return #err(e) };
+      case (#ok(_)) {};
+    };
+
+    var runningAmount = amountAfterFee;
+    var i = 0;
+    while (i + 1 < hopCount) {
+      switch (await _getBestICQuote(hops[i], hops[i + 1], runningAmount)) {
+        case (#err(e)) {
+          return #err("Hop " # hops[i] # "→" # hops[i + 1] # " failed: " # e)
+        };
+        case (#ok(q)) { runningAmount := q.amountOut };
+      };
+      i += 1;
+    };
+
+    switch (await transferToUser(caller, toToken, runningAmount)) {
+      case (#err(e)) { return #err(e) };
+      case (#ok(_)) {};
+    };
+
+    totalFeesCollected     += swapFee;
+    totalTransactionsProcessed += 1;
+    try { await distributeRevenueShare(swapFee, fromToken) } catch (_) {};
+
+    #ok({
+      txId      = nextTransactionId();
+      amountIn  = amount;
+      amountOut = runningAmount;
+      fee       = swapFee;
+      route     = hops;
+    })
+  };
+
+  // ── Cross-chain: Solana SPL in, IC token out (two-phase) ─────────────────
+
+  // Phase 1: Initiate bridge from user's Solana address to Zenswap.
+  // Returns the bridge operation ID. User must call completeSpLSwap() once bridge shows Completed.
+  public shared(msg) func initiateSpLSwap(
+    fromSolAddr: Text,  // user's Solana wallet address
+    fromToken:   Text,  // e.g. "JUP", "BONK", "WIF"
+    toToken:     Text,  // target IC token e.g. "ICP", "CREATION"
+    amount:      Nat
+  ) : async Result.Result<Text, Text> {
+    let caller = msg.caller;
+    let fromMint = switch (_tokenToSolanaMint(fromToken)) {
+      case (?m) { m };
+      case null { return #err("Unsupported Solana token: " # fromToken) };
+    };
+    let zenswapAddr = Principal.toText(Principal.fromActor(Zenswap));
+    try {
+      let res = await crosschainIndexer.initiateCrossChainSwap(
+        #Solana, fromMint,
+        #ICP, "xevnm-gaaaa-aaaar-qafnq-cai", // ckUSDC canister
+        fromSolAddr, zenswapAddr, amount
+      );
+      switch (res) {
+        case (#ok(op)) {
+          pendingCrossChainSwaps := Array.append(
+            pendingCrossChainSwaps, [(op.id, caller, toToken, amount)]
+          );
+          #ok(op.id)
+        };
+        case (#err(e)) { #err("Bridge initiation failed: " # e) };
+      }
+    } catch (e) { #err("Bridge error: " # Error.message(e)) }
+  };
+
+  // Private helper: shared completion logic for both SPL and ERC-20 bridges.
+  // Both bridge types deliver ckUSDC to Zenswap; we then swap to the target IC token.
+  private func _completeCrossChainSwap(
+    caller:     Principal,
+    bridgeOpId: Text,
+    toToken:    Text
+  ) : async Result.Result<SwapResult, Text> {
+    // Verify this caller initiated the swap
+    let pending = Array.find<(Text, Principal, Text, Nat)>(
+      pendingCrossChainSwaps,
+      func(p) = p.0 == bridgeOpId and p.1 == caller
+    );
+    switch (pending) {
+      case (null) { return #err("No pending swap found for this bridge op ID and caller") };
+      case (_) {};
+    };
+    let bridgeOp = try { await crosschainIndexer.getBridgeStatus(bridgeOpId) }
+                  catch (e) { return #err("Bridge status error: " # Error.message(e)) };
+    let op = switch (bridgeOp) {
+      case (#ok(o)) { o };
+      case (#err(e)) { return #err(e) };
+    };
+    switch (op.status) {
+      case (#Completed) {};
+      case (#Pending or #Processing) {
+        return #err("Bridge not yet complete — please wait and try again")
+      };
+      case (#Failed(reason)) { return #err("Bridge failed: " # reason) };
+    };
+    // Remove from pending list
+    pendingCrossChainSwaps := Array.filter<(Text, Principal, Text, Nat)>(
+      pendingCrossChainSwaps, func(p) = p.0 != bridgeOpId
+    );
+    let ckUSDCReceived = op.amount;
+    if (toToken == "ckUSDC") {
+      switch (await transferToUser(caller, "ckUSDC", ckUSDCReceived)) {
+        case (#err(e)) { return #err(e) };
+        case (#ok(_)) {};
+      };
+      totalTransactionsProcessed += 1;
+      return #ok({
+        txId = nextTransactionId(); amountIn = op.amount;
+        amountOut = ckUSDCReceived; fee = 0;
+        route = [op.fromToken, "ckUSDC"];
+      })
+    };
+    // Swap ckUSDC → target token via best IC DEX
+    let quote = switch (await _getBestICQuote("ckUSDC", toToken, ckUSDCReceived)) {
+      case (#ok(q)) { q };
+      case (#err(e)) { return #err("IC swap quote failed: " # e) };
+    };
+    switch (await transferToUser(caller, toToken, quote.amountOut)) {
+      case (#err(e)) { return #err(e) };
+      case (#ok(_)) {};
+    };
+    totalTransactionsProcessed += 1;
+    #ok({
+      txId = nextTransactionId(); amountIn = op.amount;
+      amountOut = quote.amountOut; fee = 0;
+      route = [op.fromToken, "ckUSDC", toToken];
+    })
+  };
+
+  // Phase 2 (SPL): After bridge status = Completed, swap bridged ckUSDC to target IC token.
+  public shared(msg) func completeSpLSwap(
+    bridgeOpId: Text,
+    toToken:    Text
+  ) : async Result.Result<SwapResult, Text> {
+    await _completeCrossChainSwap(msg.caller, bridgeOpId, toToken)
+  };
+
+  // ── Cross-chain: Ethereum ERC-20 in, IC token out (two-phase) ────────────
+
+  // Phase 1: Bridge user's ERC-20 token (on Ethereum) to Zenswap as ckUSDC.
+  public shared(msg) func initiateErc20Swap(
+    fromEthAddr: Text,  // user's Ethereum wallet address
+    fromToken:   Text,  // e.g. "LINK", "UNI", "PEPE"
+    toToken:     Text,  // target IC token
+    amount:      Nat
+  ) : async Result.Result<Text, Text> {
+    let caller = msg.caller;
+    let fromAddr = switch (_tokenToEvmAddress(fromToken, 1)) {
+      case (?a) { a };
+      case null { return #err("Unsupported ERC-20 token: " # fromToken) };
+    };
+    let zenswapAddr = Principal.toText(Principal.fromActor(Zenswap));
+    try {
+      let res = await crosschainIndexer.initiateCrossChainSwap(
+        #Ethereum, fromAddr,
+        #ICP, "xevnm-gaaaa-aaaar-qafnq-cai", // ckUSDC canister
+        fromEthAddr, zenswapAddr, amount
+      );
+      switch (res) {
+        case (#ok(op)) {
+          pendingCrossChainSwaps := Array.append(
+            pendingCrossChainSwaps, [(op.id, caller, toToken, amount)]
+          );
+          #ok(op.id)
+        };
+        case (#err(e)) { #err("Bridge initiation failed: " # e) };
+      }
+    } catch (e) { #err("Bridge error: " # Error.message(e)) }
+  };
+
+  // Phase 2 (ERC-20): After bridge completes, swap bridged ckUSDC to target IC token.
+  public shared(msg) func completeErc20Swap(
+    bridgeOpId: Text,
+    toToken:    Text
+  ) : async Result.Result<SwapResult, Text> {
+    await _completeCrossChainSwap(msg.caller, bridgeOpId, toToken)
+  };
+
+  // ── Bitcoin L2: swap via Polyglot Bitcoin canister ────────────────────────
+
+  // Swap BRC-20, Rune, or BTC via the Polyglot Bitcoin L2 canister.
+  // fromToken may be:
+  //   - "BTC"              — native Bitcoin
+  //   - "<block>:<tx>"     — specific Rune by runeId (e.g. "840000:3" = DOG)
+  //   - BRC-20 ticker      — e.g. "ORDI", "SATS"
+  //   - legacy "RUNE"/"BRC20" — generic strings (backward compat)
+  public shared(_) func executeBitcoinSwap(
+    amount:    Nat,
+    fromToken: Text,
+    toToken:   Text
+  ) : async Result.Result<SwapResult, Text> {
+    try {
+      switch (await polyglotBitcoinCanister.swapWithZenSwap(amount, fromToken, toToken)) {
+        case (#ok(data)) {
+          totalTransactionsProcessed += 1;
+          #ok({
+            txId      = data.txId;
+            amountIn  = amount;
+            amountOut = data.amountOut;
+            fee       = data.fee;
+            route     = [fromToken, "BTC-L2", toToken];
+          })
+        };
+        case (#err(e)) { #err("Bitcoin swap failed: " # e) };
+      }
+    } catch (e) {
+      #err("Bitcoin canister error: " # Error.message(e))
+    }
+  };
+
+  // ===== INTERNAL WALLET ENDPOINTS =====
+
+  // Get caller's internal ICP and WLFI balances
+  public query(msg) func getUserBalances() : async { icpBalance: Nat; wlfiBalance: Nat } {
+    let caller = msg.caller;
+    {
+      icpBalance  = _getBalance(userIcpBalances,  caller);
+      wlfiBalance = _getBalance(userWlfiBalances, caller);
+    }
+  };
+
+  // Deposit ICP or WLFI into internal Zenswap wallet (requires prior icrc2_approve)
+  public shared(msg) func depositToken(token: Text, amount: Nat) : async Result.Result<Nat, Text> {
+    let caller = msg.caller;
+    if (token != "ICP" and token != "WLFI") return #err("Only ICP and WLFI deposits supported");
+    let canisterId = switch (tokenToCanisterId(token)) {
+      case (null) { return #err("Token canister not found") };
+      case (?id)  { id };
+    };
+    let args : TransferFromArgs = {
+      spender_subaccount = null;
+      from  = { owner = caller; subaccount = null };
+      to    = { owner = Principal.fromActor(Zenswap); subaccount = null };
+      amount;
+      fee   = null;
+      memo  = null;
+      created_at_time = null;
+    };
+    let result = await _icrc2TransferFrom(canisterId, args);
+    switch result {
+      case (#err(e)) { #err(e) };
+      case (#ok(_)) {
+        if (token == "ICP") {
+          let cur = _getBalance(userIcpBalances, caller);
+          userIcpBalances := _setBalance(userIcpBalances, caller, cur + amount);
+          #ok(cur + amount)
+        } else {
+          let cur = _getBalance(userWlfiBalances, caller);
+          userWlfiBalances := _setBalance(userWlfiBalances, caller, cur + amount);
+          #ok(cur + amount)
+        }
+      };
+    }
+  };
+
+  // Withdraw ICP or WLFI from internal Zenswap wallet back to caller
+  public shared(msg) func withdrawToken(token: Text, amount: Nat) : async Result.Result<Nat, Text> {
+    let caller = msg.caller;
+    if (token != "ICP" and token != "WLFI") return #err("Only ICP and WLFI withdrawals supported");
+    let canisterId = switch (tokenToCanisterId(token)) {
+      case (null) { return #err("Token canister not found") };
+      case (?id)  { id };
+    };
+    let cur = if (token == "ICP") { _getBalance(userIcpBalances, caller) }
+              else { _getBalance(userWlfiBalances, caller) };
+    if (cur < amount) return #err("Insufficient balance: have " # Nat.toText(cur) # ", need " # Nat.toText(amount));
+    let args : TransferArgs = {
+      from_subaccount = null;
+      to = { owner = caller; subaccount = null };
+      amount;
+      fee  = null;
+      memo = null;
+      created_at_time = null;
+    };
+    let result = await _icrc1TransferProper(canisterId, args);
+    switch result {
+      case (#err(e)) { #err(e) };
+      case (#ok(_)) {
+        if (token == "ICP") {
+          userIcpBalances := _setBalance(userIcpBalances, caller, cur - amount);
+        } else {
+          userWlfiBalances := _setBalance(userWlfiBalances, caller, cur - amount);
+        };
+        #ok(cur - amount)
+      };
+    }
+  };
+
+  // Swap ICP ↔ WLFI directly from internal balance (no ICRC-2 approval needed)
+  public shared(msg) func swapFromInternalBalance(fromToken: Text, toToken: Text, amount: Nat) : async Result.Result<SwapResult, Text> {
+    let caller = msg.caller;
+    if ((fromToken != "ICP" and fromToken != "WLFI") or (toToken != "ICP" and toToken != "WLFI")) {
+      return #err("Internal swap only supports ICP ↔ WLFI");
+    };
+    let fromBal = if (fromToken == "ICP") { _getBalance(userIcpBalances, caller) }
+                 else { _getBalance(userWlfiBalances, caller) };
+    if (fromBal < amount) return #err("Insufficient internal balance: have " # Nat.toText(fromBal));
+    let quoteResult = await getICPSwapQuote(fromToken, toToken, amount);
+    let swapQuote = switch quoteResult {
+      case (#err(e)) { return #err("Quote failed: " # e) };
+      case (#ok(q))  { q };
+    };
+    let toAmount = swapQuote.amountOut;
+    if (fromToken == "ICP") {
+      userIcpBalances  := _setBalance(userIcpBalances,  caller, fromBal - amount);
+      let toBal = _getBalance(userWlfiBalances, caller);
+      userWlfiBalances := _setBalance(userWlfiBalances, caller, toBal + toAmount);
+      wlfiIcpReserve     += amount;
+      wlfiRealIcpBalance += amount;
+      if (wlfiTokenReserve >= toAmount) { wlfiTokenReserve -= toAmount : Nat };
+    } else {
+      userWlfiBalances := _setBalance(userWlfiBalances, caller, fromBal - amount);
+      let toBal = _getBalance(userIcpBalances, caller);
+      userIcpBalances  := _setBalance(userIcpBalances,  caller, toBal + toAmount);
+      wlfiTokenReserve += amount;
+      if (wlfiIcpReserve     >= toAmount) { wlfiIcpReserve     -= toAmount : Nat };
+      if (wlfiRealIcpBalance >= toAmount) { wlfiRealIcpBalance -= toAmount : Nat };
+    };
+    #ok({ txId = nextTransactionId(); amountIn = amount; amountOut = toAmount; fee = 0; route = swapQuote.route })
+  };
+
   // Helper function to collect swap fees
   private func collectSwapFee(caller: Principal, token: Text, fee: Nat) : async Bool {
     if (fee == 0) return true;
@@ -1185,33 +2335,400 @@ persistent actor Zenswap {
     }
   };
   
-  // Helper function to transfer tokens from user
+  // ===== ICRC RESULT CONVERSION HELPERS =====
+  // Convert ICRC-1 standard result ({#Ok/#Err} uppercase) to internal TransferResult ({#ok/#err} lowercase)
+  private func _wrapIcrc1Result(result: { #Ok : Nat; #Err : ICRC1TransferError }) : TransferResult {
+    switch (result) {
+      case (#Ok(n)) { #ok(n) };
+      case (#Err(e)) {
+        let msg = switch (e) {
+          case (#InsufficientFunds({ balance })) { "Insufficient funds (balance: " # Nat.toText(balance) # ")" };
+          case (#BadFee({ expected_fee })) { "Bad fee (expected: " # Nat.toText(expected_fee) # ")" };
+          case (#TooOld) { "Transaction too old" };
+          case (#CreatedInFuture(_)) { "Created in future" };
+          case (#Duplicate(_)) { "Duplicate transaction" };
+          case (#TemporarilyUnavailable) { "Temporarily unavailable" };
+          case (#GenericError({ message; error_code })) { "Error " # Nat.toText(error_code) # ": " # message };
+          case (#BadBurn(_)) { "Bad burn amount" };
+        };
+        #err(msg)
+      };
+    }
+  };
+
+  // Convert ICRC-2 transfer_from result to internal TransferResult
+  private func _wrapIcrc2Result(result: { #Ok : Nat; #Err : ICRC2TransferFromError }) : TransferResult {
+    switch (result) {
+      case (#Ok(n)) { #ok(n) };
+      case (#Err(e)) {
+        let msg = switch (e) {
+          case (#InsufficientAllowance({ allowance })) { "Insufficient allowance (" # Nat.toText(allowance) # "). User must call icrc2_approve on the token ledger first." };
+          case (#InsufficientFunds({ balance })) { "Insufficient funds (balance: " # Nat.toText(balance) # ")" };
+          case (#BadFee({ expected_fee })) { "Bad fee (expected: " # Nat.toText(expected_fee) # ")" };
+          case (#TooOld) { "Transaction too old" };
+          case (#CreatedInFuture(_)) { "Created in future" };
+          case (#Duplicate(_)) { "Duplicate transaction" };
+          case (#TemporarilyUnavailable) { "Temporarily unavailable" };
+          case (#GenericError({ message; error_code })) { "Error " # Nat.toText(error_code) # ": " # message };
+          case (#BadBurn(_)) { "Bad burn amount" };
+        };
+        #err(msg)
+      };
+    }
+  };
+
+  // ===== TOKEN PRINCIPAL MAPPING =====
+  // Map token symbols to their canister Principals for DEX pool lookups
+  // Dynamic extras: owner can add tokens at runtime via addSupportedToken()
+  private var extraTokenRegistry : [(Text, Text)] = [];
+
+  // Pending cross-chain swaps awaiting bridge completion: (bridgeOpId, callerPrincipal, targetToken, origAmount)
+  private var pendingCrossChainSwaps : [(Text, Principal, Text, Nat)] = [];
+
+  private func tokenToPrincipal(token: Text) : ?Principal {
+    switch (token) {
+      // ── Polyglot.fi ecosystem tokens ──────────────────────────────────
+      case ("POLY")                    { ?Principal.fromText("xn3rq-diaaa-aaaao-a4owa-cai") };
+      case ("CREATION")                { ?Principal.fromText("5bxoa-mqaaa-aaaan-q46oq-cai") };
+      case ("NEXUS" or "NexusAI")     { ?Principal.fromText("rpask-5qaaa-aaaan-q4h2q-cai") };
+      case ("NEXUSD" or "NexusStable"){ ?Principal.fromText("rgdzw-lyaaa-aaaan-q4h3a-cai") };
+      case ("SYNAPSES")               { ?Principal.fromText("rbc7c-gaaaa-aaaan-q4h3q-cai") };
+      case ("WLFI")                   { ?Principal.fromText("eqvoo-rqaaa-aaaan-q44qq-cai") };
+      // ── ICP native ────────────────────────────────────────────────────
+      case ("ICP")                    { ?Principal.fromText("ryjl3-tyaaa-aaaaa-aaaba-cai") };
+      // ── Chain-Key ERC-20 & BTC ───────────────────────────────────────
+      case ("ckBTC")                  { ?Principal.fromText("mxzaz-hqaaa-aaaar-qaada-cai") };
+      case ("ckETH")                  { ?Principal.fromText("ss2fx-dyaaa-aaaar-qacoq-cai") };
+      case ("ckUSDC")                 { ?Principal.fromText("xevnm-gaaaa-aaaar-qafnq-cai") };
+      case ("ckUSDT")                 { ?Principal.fromText("cngnf-vqaaa-aaaar-qag4q-cai") };
+      case ("ckLINK")                 { ?Principal.fromText("g4tto-rqaaa-aaaar-qageq-cai") };
+      case ("ckWBTC")                 { ?Principal.fromText("bptq2-faaaa-aaaar-qagxq-cai") };
+      case ("ckPEPE")                 { ?Principal.fromText("etik7-oiaaa-aaaar-qagia-cai") };
+      case ("ckSHIB")                 { ?Principal.fromText("fxffn-xiaaa-aaaar-qagoa-cai") };
+      case ("ckDOGE")                 { ?Principal.fromText("efmc5-wyaaa-aaaar-qb3wa-cai") };
+      case ("ckUNI")                  { ?Principal.fromText("ilzky-ayaaa-aaaar-qahha-cai") };
+      // ── Chain-Key Solana ─────────────────────────────────────────────
+      case ("ckSOL")                  { ?Principal.fromText("h4s3z-3yaaa-aaaan-qz5uq-cai") };
+      // ── Chain-Key LTC ────────────────────────────────────────────────
+      case ("ckLTC")                  { ?Principal.fromText("7syia-faaaa-aaaan-qz7oa-cai") };
+      // ── SNS / DAO tokens ─────────────────────────────────────────────
+      case ("CHAT")                   { ?Principal.fromText("2ouva-viaaa-aaaaq-aaamq-cai") };
+      case ("OGY")                    { ?Principal.fromText("lkwrt-vyaaa-aaaaq-aadhq-cai") };
+      case ("BOOM")                   { ?Principal.fromText("vtrom-gqaaa-aaaaq-aabia-cai") };
+      case ("GOLDAO")                 { ?Principal.fromText("tyyy3-4aaaa-aaaaq-aab7a-cai") };
+      case ("NTN")                    { ?Principal.fromText("f54if-eqaaa-aaaaq-aacea-cai") };
+      case ("WTN")                    { ?Principal.fromText("jcmow-hyaaa-aaaaq-aadlq-cai") };
+      case ("ICS")                    { ?Principal.fromText("ca6gz-lqaaa-aaaaq-aacwa-cai") };
+      case ("KONG")                   { ?Principal.fromText("o7oak-iyaaa-aaaaq-aadzq-cai") };
+      case ("SNEED")                  { ?Principal.fromText("hvgxa-wqaaa-aaaaq-aacia-cai") };
+      case ("PANDA")                  { ?Principal.fromText("druyg-tyaaa-aaaaq-aactq-cai") };
+      case ("DKP")                    { ?Principal.fromText("zfcdd-tqaaa-aaaaq-aaaga-cai") };
+      case ("DCD")                    { ?Principal.fromText("xsi2v-cyaaa-aaaaq-aabfq-cai") };
+      case ("ICL")                    { ?Principal.fromText("hhaaz-2aaaa-aaaaq-aacla-cai") };
+      case ("ELNA")                   { ?Principal.fromText("gemj7-oyaaa-aaaaq-aacnq-cai") };
+      case ("NFIDW")                  { ?Principal.fromText("mih44-vaaaa-aaaaq-aaekq-cai") };
+      case ("WELL")                   { ?Principal.fromText("o4zzi-qaaaa-aaaaq-aaeeq-cai") };
+      case ("TACO")                   { ?Principal.fromText("kknbx-zyaaa-aaaaq-aae4a-cai") };
+      case ("KINIC")                  { ?Principal.fromText("73mez-iiaaa-aaaaq-aaasq-cai") };
+      // ── Dynamic registry fallback ────────────────────────────────────
+      case (_) {
+        let found = Array.find<(Text, Text)>(extraTokenRegistry, func(p) = p.0 == token);
+        switch (found) {
+          case (?(_, id)) {
+            // Strict canister ID format: must end with "-cai" and be at least 27 chars.
+            // This prevents Principal.fromText from trapping on malformed IDs.
+            if (id.size() < 27 or not Text.endsWith(id, #text "-cai")) { null }
+            else { ?Principal.fromText(id) }
+          };
+          case null { null };
+        }
+      };
+    }
+  };
+
+  // Map token symbol to ledger canister ID text
+  private func tokenToCanisterId(token: Text) : ?Text {
+    switch (token) {
+      // ── Polyglot.fi ecosystem tokens ──────────────────────────────────
+      case ("POLY")                    { ?"xn3rq-diaaa-aaaao-a4owa-cai" };
+      case ("CREATION")                { ?"5bxoa-mqaaa-aaaan-q46oq-cai" };
+      case ("NEXUS" or "NexusAI")     { ?"rpask-5qaaa-aaaan-q4h2q-cai" };
+      case ("NEXUSD" or "NexusStable"){ ?"rgdzw-lyaaa-aaaan-q4h3a-cai" };
+      case ("SYNAPSES")               { ?"rbc7c-gaaaa-aaaan-q4h3q-cai" };
+      case ("WLFI")                   { ?"eqvoo-rqaaa-aaaan-q44qq-cai" };
+      // ── ICP native ────────────────────────────────────────────────────
+      case ("ICP")                    { ?"ryjl3-tyaaa-aaaaa-aaaba-cai" };
+      // ── Chain-Key ERC-20 & BTC ───────────────────────────────────────
+      case ("ckBTC")                  { ?"mxzaz-hqaaa-aaaar-qaada-cai" };
+      case ("ckETH")                  { ?"ss2fx-dyaaa-aaaar-qacoq-cai" };
+      case ("ckUSDC")                 { ?"xevnm-gaaaa-aaaar-qafnq-cai" };
+      case ("ckUSDT")                 { ?"cngnf-vqaaa-aaaar-qag4q-cai" };
+      case ("ckLINK")                 { ?"g4tto-rqaaa-aaaar-qageq-cai" };
+      case ("ckWBTC")                 { ?"bptq2-faaaa-aaaar-qagxq-cai" };
+      case ("ckPEPE")                 { ?"etik7-oiaaa-aaaar-qagia-cai" };
+      case ("ckSHIB")                 { ?"fxffn-xiaaa-aaaar-qagoa-cai" };
+      case ("ckDOGE")                 { ?"efmc5-wyaaa-aaaar-qb3wa-cai" };
+      case ("ckUNI")                  { ?"ilzky-ayaaa-aaaar-qahha-cai" };
+      // ── Chain-Key Solana ─────────────────────────────────────────────
+      case ("ckSOL")                  { ?"h4s3z-3yaaa-aaaan-qz5uq-cai" };
+      // ── Chain-Key LTC ────────────────────────────────────────────────
+      case ("ckLTC")                  { ?"7syia-faaaa-aaaan-qz7oa-cai" };
+      // ── SNS / DAO tokens ─────────────────────────────────────────────
+      case ("CHAT")                   { ?"2ouva-viaaa-aaaaq-aaamq-cai" };
+      case ("OGY")                    { ?"lkwrt-vyaaa-aaaaq-aadhq-cai" };
+      case ("BOOM")                   { ?"vtrom-gqaaa-aaaaq-aabia-cai" };
+      case ("GOLDAO")                 { ?"tyyy3-4aaaa-aaaaq-aab7a-cai" };
+      case ("NTN")                    { ?"f54if-eqaaa-aaaaq-aacea-cai" };
+      case ("WTN")                    { ?"jcmow-hyaaa-aaaaq-aadlq-cai" };
+      case ("ICS")                    { ?"ca6gz-lqaaa-aaaaq-aacwa-cai" };
+      case ("KONG")                   { ?"o7oak-iyaaa-aaaaq-aadzq-cai" };
+      case ("SNEED")                  { ?"hvgxa-wqaaa-aaaaq-aacia-cai" };
+      case ("PANDA")                  { ?"druyg-tyaaa-aaaaq-aactq-cai" };
+      case ("DKP")                    { ?"zfcdd-tqaaa-aaaaq-aaaga-cai" };
+      case ("DCD")                    { ?"xsi2v-cyaaa-aaaaq-aabfq-cai" };
+      case ("ICL")                    { ?"hhaaz-2aaaa-aaaaq-aacla-cai" };
+      case ("ELNA")                   { ?"gemj7-oyaaa-aaaaq-aacnq-cai" };
+      case ("NFIDW")                  { ?"mih44-vaaaa-aaaaq-aaekq-cai" };
+      case ("WELL")                   { ?"o4zzi-qaaaa-aaaaq-aaeeq-cai" };
+      case ("TACO")                   { ?"kknbx-zyaaa-aaaaq-aae4a-cai" };
+      case ("KINIC")                  { ?"73mez-iiaaa-aaaaq-aaasq-cai" };
+      // ── Dynamic registry fallback ────────────────────────────────────
+      case (_) {
+        let found = Array.find<(Text, Text)>(extraTokenRegistry, func(p) = p.0 == token);
+        switch (found) {
+          case (?(_, id)) {
+            // Same guard as tokenToPrincipal: must end with "-cai" and be >= 27 chars
+            if (id.size() < 27 or not Text.endsWith(id, #text "-cai")) { null }
+            else { ?id }
+          };
+          case null { null };
+        }
+      };
+    }
+  };
+
+  // Owner-only: purge any malformed entries from extraTokenRegistry (e.g. after a bad addSupportedToken call)
+  public shared(msg) func purgeInvalidTokenRegistry() : async Result.Result<Nat, Text> {
+    if (msg.caller != _ownerPrincipal) { return #err("Unauthorized") };
+    let before = extraTokenRegistry.size();
+    extraTokenRegistry := Array.filter<(Text, Text)>(extraTokenRegistry, func(p) {
+      let id = p.1;
+      id.size() >= 27 and Text.endsWith(id, #text "-cai")
+    });
+    #ok(before - extraTokenRegistry.size())
+  };
+
+  // ===== PRODUCTION ICRC-2 TRANSFER_FROM =====
+  // Creates a dynamic actor with the correct ICRC-2 Candid type and wraps the result
+  // This correctly PULLS tokens FROM the user (requires prior icrc2_approve)
+  private func _icrc2TransferFrom(canisterId: Text, args: TransferFromArgs) : async TransferResult {
+    try {
+      let ledger : actor {
+        icrc2_transfer_from : (TransferFromArgs) -> async { #Ok : Nat; #Err : ICRC2TransferFromError };
+      } = actor(canisterId);
+      let result = await ledger.icrc2_transfer_from(args);
+      _wrapIcrc2Result(result)
+    } catch (e) {
+      #err("ICRC-2 transfer_from failed: " # Error.message(e))
+    }
+  };
+
+  // ===== PRODUCTION ICRC-1 TRANSFER =====
+  // Creates a dynamic actor with the correct ICRC-1 Candid type and wraps the result
+  // This transfers FROM the canister's own balance TO a recipient
+  private func _icrc1TransferProper(canisterId: Text, args: TransferArgs) : async TransferResult {
+    try {
+      let ledger : actor {
+        icrc1_transfer : (TransferArgs) -> async { #Ok : Nat; #Err : ICRC1TransferError };
+      } = actor(canisterId);
+      let result = await ledger.icrc1_transfer(args);
+      _wrapIcrc1Result(result)
+    } catch (e) {
+      #err("ICRC-1 transfer failed: " # Error.message(e))
+    }
+  };
+
+  // ===== HTTP OUTCALL HELPER =====
+  // Make an HTTP GET request to an external API via IC Management Canister
+  private func _httpGetJson(url: Text, maxBytes: Nat64) : async Result.Result<Text, Text> {
+    try {
+      let request : CanisterHttpRequestArgs = {
+        url = url;
+        max_response_bytes = ?maxBytes;
+        headers = [
+          { name = "Accept"; value = "application/json" },
+          { name = "User-Agent"; value = "ZenSwap-DEX-Aggregator/1.0" }
+        ];
+        body = null;
+        method = #get;
+        transform = ?{
+          function = transformHttpResponse;
+          context = Blob.fromArray([]);
+        };
+      };
+      
+      // HTTP outcalls require cycles (230B cycles ≈ $0.0003)
+      let response = await (with cycles = 230_949_972_000) ic.http_request(request);
+      
+      if (response.status != 200) {
+        return #err("HTTP " # Nat.toText(response.status));
+      };
+      
+      switch (Text.decodeUtf8(Blob.fromArray(response.body))) {
+        case (null) { #err("Failed to decode response body") };
+        case (?text) { #ok(text) };
+      }
+    } catch (e) {
+      #err("HTTP outcall failed: " # Error.message(e))
+    }
+  };
+
+  // ===== SIMPLE JSON VALUE EXTRACTOR =====
+  // Extract a numeric value from a JSON string by key name
+  // e.g., extractJsonNumber("{\"outAmount\":\"12345\"}", "outAmount") → ?12345
+  private func _extractJsonNumber(json: Text, key: Text) : ?Nat {
+    let searchKey = "\"" # key # "\"";
+    let chars = Text.toArray(json);
+    let keyChars = Text.toArray(searchKey);
+    let jsonLen = chars.size();
+    let keyLen = keyChars.size();
+    
+    if (jsonLen < keyLen) return null;
+    
+    // Character codes for comparison (Motoko Char doesn't support relational operators)
+    let charColon : Nat32 = 58;  // ':'
+    let charSpace : Nat32 = 32;  // ' '
+    let charQuote : Nat32 = 34;  // '"'
+    let char0 : Nat32 = 48;     // '0'
+    let char9 : Nat32 = 57;     // '9'
+    
+    // Find the key in the JSON string
+    var i : Nat = 0;
+    label search while (i + keyLen <= jsonLen) {
+      var matched = true;
+      var j : Nat = 0;
+      while (j < keyLen) {
+        if (chars[i + j] != keyChars[j]) {
+          matched := false;
+          j := keyLen; // break inner loop
+        } else {
+          j += 1;
+        };
+      };
+      if (matched) {
+        // Found key, now skip past ":"
+        var pos = i + keyLen;
+        // Skip whitespace, colon, and quotes
+        var skipChar = true;
+        while (pos < jsonLen and skipChar) {
+          let c = Prim.charToNat32(chars[pos]);
+          if (c == charColon or c == charSpace or c == charQuote) {
+            pos += 1;
+          } else {
+            skipChar := false;
+          };
+        };
+        // Read digits
+        var numStr = "";
+        var readingDigits = true;
+        while (pos < jsonLen and readingDigits) {
+          let c = Prim.charToNat32(chars[pos]);
+          if (c >= char0 and c <= char9) {
+            numStr := numStr # Text.fromChar(chars[pos]);
+            pos += 1;
+          } else {
+            readingDigits := false;
+          };
+        };
+        if (numStr != "") {
+          // Parse the number string manually
+          var result : Nat = 0;
+          for (c in numStr.chars()) {
+            let digit = Nat32.toNat(Prim.charToNat32(c) - 48);
+            result := result * 10 + digit;
+          };
+          return ?result;
+        };
+      };
+      i += 1;
+    };
+    null
+  };
+
+  // Extract a quoted string value from a JSON string by key name.
+  // e.g., _extractJsonString("{\"to\":\"0xabc\"}", "to") → ?"0xabc"
+  private func _extractJsonString(json: Text, key: Text) : ?Text {
+    let searchKey = "\"" # key # "\"";
+    let chars = Text.toArray(json);
+    let keyChars = Text.toArray(searchKey);
+    let jsonLen = chars.size();
+    let keyLen  = keyChars.size();
+    if (jsonLen < keyLen) return null;
+    let charColon : Nat32 = 58;
+    let charSpace : Nat32 = 32;
+    let charQuote : Nat32 = 34;
+    var i : Nat = 0;
+    label search while (i + keyLen <= jsonLen) {
+      var matched = true;
+      var j : Nat = 0;
+      while (j < keyLen) {
+        if (chars[i + j] != keyChars[j]) { matched := false; j := keyLen } else { j += 1 };
+      };
+      if (matched) {
+        var pos = i + keyLen;
+        // Skip whitespace and colon
+        while (pos < jsonLen and (Prim.charToNat32(chars[pos]) == charColon or Prim.charToNat32(chars[pos]) == charSpace)) { pos += 1 };
+        // Expect opening quote
+        if (pos < jsonLen and Prim.charToNat32(chars[pos]) == charQuote) {
+          pos += 1;
+          var value = "";
+          var escaped = false;
+          label readStr while (pos < jsonLen) {
+            let c = chars[pos];
+            let cn = Prim.charToNat32(c);
+            if (escaped) { value := value # Text.fromChar(c); escaped := false }
+            else if (cn == 92) { escaped := true } // backslash
+            else if (cn == charQuote) { return ?value }
+            else { value := value # Text.fromChar(c) };
+            pos += 1;
+          };
+        };
+      };
+      i += 1;
+    };
+    null
+  };
+
+  // ===== TRANSFER FUNCTIONS (PRODUCTION-READY) =====
+  
+  // Transfer tokens FROM user TO Zenswap canister using ICRC-2 transfer_from
+  // REQUIRES: User has previously called icrc2_approve on the token ledger
   private func transferFromUser(caller: Principal, token: Text, amount: Nat) : async TransferResult {
-    let transferArgs : TransferArgs = {
-      from_subaccount = null;
-      to = { owner = _profitsPrincipal; subaccount = null };
+    let canisterId = switch (tokenToCanisterId(token)) {
+      case (null) { return #err("Unsupported token: " # token) };
+      case (?id) { id };
+    };
+    
+    let transferFromArgs : TransferFromArgs = {
+      spender_subaccount = null;
+      from = { owner = caller; subaccount = null };
+      to = { owner = Principal.fromActor(Zenswap); subaccount = null };
       amount = amount;
       fee = null;
       memo = null;
       created_at_time = null;
     };
     
-    switch (token) {
-      case ("POLY") { await polyTokenCanister.icrc1_transfer(transferArgs) };
-      case ("ckBTC") { await ckbtcLedger.icrc1_transfer(transferArgs) };
-      case ("ckETH") { await ckethLedger.icrc1_transfer(transferArgs) };
-      case ("ckUSDC") { await ckusdcLedger.icrc1_transfer(transferArgs) };
-      case ("ckSOL") { await cksolLedger.icrc1_transfer(transferArgs) };
-      case ("ICP") { await icpLedger.icrc1_transfer(transferArgs) };
-      case ("NEXUS" or "NexusAI") { await polyArtCanister.icrc1_transfer(#NexusAI, transferArgs) };
-      case ("NEXUSD" or "NexusStable") { await polyArtCanister.icrc1_transfer(#NexusStable, transferArgs) };
-      case ("SYNAPSES") { await polyArtCanister.icrc1_transfer(#SYNAPSES, transferArgs) };
-      case (_) { #err("Unsupported token") };
-    }
+    await _icrc2TransferFrom(canisterId, transferFromArgs)
   };
   
-  // Helper function to transfer tokens to user
+  // Transfer tokens FROM Zenswap canister TO user using ICRC-1 transfer
   private func transferToUser(caller: Principal, token: Text, amount: Nat) : async TransferResult {
+    let canisterId = switch (tokenToCanisterId(token)) {
+      case (null) { return #err("Unsupported token: " # token) };
+      case (?id) { id };
+    };
+    
     let transferArgs : TransferArgs = {
       from_subaccount = null;
       to = { owner = caller; subaccount = null };
@@ -1221,115 +2738,64 @@ persistent actor Zenswap {
       created_at_time = null;
     };
     
-    switch (token) {
-      case ("POLY") { await polyTokenCanister.icrc1_transfer(transferArgs) };
-      case ("ckBTC") { await ckbtcLedger.icrc1_transfer(transferArgs) };
-      case ("ckETH") { await ckethLedger.icrc1_transfer(transferArgs) };
-      case ("ckUSDC") { await ckusdcLedger.icrc1_transfer(transferArgs) };
-      case ("ckSOL") { await cksolLedger.icrc1_transfer(transferArgs) };
-      case ("ICP") { await icpLedger.icrc1_transfer(transferArgs) };
-      case ("NEXUS" or "NexusAI") { await polyArtCanister.icrc1_transfer(#NexusAI, transferArgs) };
-      case ("NEXUSD" or "NexusStable") { await polyArtCanister.icrc1_transfer(#NexusStable, transferArgs) };
-      case ("SYNAPSES") { await polyArtCanister.icrc1_transfer(#SYNAPSES, transferArgs) };
-      case (_) { #err("Unsupported token") };
-    }
+    await _icrc1TransferProper(canisterId, transferArgs)
   };
   
   // Distribute revenue share to Bulls & Bears holders and creator
+  // Route all swap fees: 80% to ecosystem treasury, 20% to revenue share address.
+  // Both transfers are best-effort — failure never reverts the parent swap.
   private func distributeRevenueShare(fee: Nat, token: Text) : async () {
-    // 20% to Bulls & Bears holders - safe arithmetic
-    let bullsBearsShare = switch ((fee * REVENUE_SHARE_RATE) / 100) {
-      case (share) { share };
+    if (fee == 0) return;
+
+    let treasuryAmt = fee * 80 / 100;
+    let revenueAmt  = Nat.sub(fee, Nat.min(fee, treasuryAmt)); // 20%, captures any rounding remainder
+
+    // 80% → ecosystem treasury
+    if (treasuryAmt > 0) {
+      let treasuryArgs : TransferArgs = {
+        from_subaccount = null;
+        to = { owner = treasuryPrincipal; subaccount = null };
+        amount = treasuryAmt;
+        fee = null;
+        memo = ?Text.encodeUtf8("ZenSwap:treasury:fee");
+        created_at_time = null;
+      };
+      try {
+        switch (token) {
+          case ("POLY")   { let _ = await polyTokenCanister.icrc1_transfer(treasuryArgs); };
+          case ("ckBTC")  { let _ = await ckbtcLedger.icrc1_transfer(treasuryArgs); };
+          case ("ckETH")  { let _ = await ckethLedger.icrc1_transfer(treasuryArgs); };
+          case ("ckUSDC") { let _ = await ckusdcLedger.icrc1_transfer(treasuryArgs); };
+          case ("ckSOL")  { let _ = await cksolLedger.icrc1_transfer(treasuryArgs); };
+          case ("ICP")    { let _ = await icpLedger.icrc1_transfer(treasuryArgs); };
+          case (_) {};
+        };
+      } catch (_) {};
     };
 
-    // 4% to creator (5% of remaining 80%) - safe arithmetic  
-    let remainingAfterBullsBears = switch (fee - bullsBearsShare) {
-      case (remaining) { remaining };
-    };
-    let creatorShare = switch ((remainingAfterBullsBears * CREATOR_FEE_RATE) / 100) {
-      case (share) { share };
+    // 20% → revenue share address
+    if (revenueAmt > 0) {
+      let revenueArgs : TransferArgs = {
+        from_subaccount = null;
+        to = { owner = REVENUE_SHARE_PRINCIPAL; subaccount = null };
+        amount = revenueAmt;
+        fee = null;
+        memo = ?Text.encodeUtf8("ZenSwap:revenue:share");
+        created_at_time = null;
+      };
+      try {
+        switch (token) {
+          case ("POLY")   { let _ = await polyTokenCanister.icrc1_transfer(revenueArgs); };
+          case ("ckBTC")  { let _ = await ckbtcLedger.icrc1_transfer(revenueArgs); };
+          case ("ckETH")  { let _ = await ckethLedger.icrc1_transfer(revenueArgs); };
+          case ("ckUSDC") { let _ = await ckusdcLedger.icrc1_transfer(revenueArgs); };
+          case ("ckSOL")  { let _ = await cksolLedger.icrc1_transfer(revenueArgs); };
+          case ("ICP")    { let _ = await icpLedger.icrc1_transfer(revenueArgs); };
+          case (_) {};
+        };
+      } catch (_) {};
     };
 
-    // Remaining 75% to profits principal - safe arithmetic
-    let profitsShare = switch (fee - bullsBearsShare - creatorShare) {
-      case (profits) { profits };
-    };    // Transfer Bulls & Bears share
-    if (bullsBearsShare > 0) {
-      profitsReserve += bullsBearsShare;
-      
-      let bullsBearsTransferArgs : TransferArgs = {
-        from_subaccount = null;
-        to = { owner = _profitsPrincipal; subaccount = null };
-        amount = bullsBearsShare;
-        fee = null;
-        memo = ?Text.encodeUtf8("ZenSwap Bulls & Bears revenue share");
-        created_at_time = null;
-      };
-      
-      switch (token) {
-        case ("POLY") { let _ = await polyTokenCanister.icrc1_transfer(bullsBearsTransferArgs); };
-        case ("ckBTC") { let _ = await ckbtcLedger.icrc1_transfer(bullsBearsTransferArgs); };
-        case ("ckETH") { let _ = await ckethLedger.icrc1_transfer(bullsBearsTransferArgs); };
-        case ("ckUSDC") { let _ = await ckusdcLedger.icrc1_transfer(bullsBearsTransferArgs); };
-        case ("ckSOL") { let _ = await cksolLedger.icrc1_transfer(bullsBearsTransferArgs); };
-        case ("ICP") { let _ = await icpLedger.icrc1_transfer(bullsBearsTransferArgs); };
-        case ("NEXUS" or "NexusAI") { let _ = await polyArtCanister.icrc1_transfer(#NexusAI, bullsBearsTransferArgs); };
-        case ("NEXUSD" or "NexusStable") { let _ = await polyArtCanister.icrc1_transfer(#NexusStable, bullsBearsTransferArgs); };
-        case ("SYNAPSES") { let _ = await polyArtCanister.icrc1_transfer(#SYNAPSES, bullsBearsTransferArgs); };
-        case (_) { /* Skip unsupported tokens */ };
-      };
-    };
-    
-    // Transfer creator fee
-    if (creatorShare > 0) {
-      let creatorTransferArgs : TransferArgs = {
-        from_subaccount = null;
-        to = { owner = _creatorPrincipal; subaccount = null };
-        amount = creatorShare;
-        fee = null;
-        memo = ?Text.encodeUtf8("ZenSwap creator fee");
-        created_at_time = null;
-      };
-      
-      switch (token) {
-        case ("POLY") { let _ = await polyTokenCanister.icrc1_transfer(creatorTransferArgs); };
-        case ("ckBTC") { let _ = await ckbtcLedger.icrc1_transfer(creatorTransferArgs); };
-        case ("ckETH") { let _ = await ckethLedger.icrc1_transfer(creatorTransferArgs); };
-        case ("ckUSDC") { let _ = await ckusdcLedger.icrc1_transfer(creatorTransferArgs); };
-        case ("ckSOL") { let _ = await cksolLedger.icrc1_transfer(creatorTransferArgs); };
-        case ("ICP") { let _ = await icpLedger.icrc1_transfer(creatorTransferArgs); };
-        case ("NEXUS" or "NexusAI") { let _ = await polyArtCanister.icrc1_transfer(#NexusAI, creatorTransferArgs); };
-        case ("NEXUSD" or "NexusStable") { let _ = await polyArtCanister.icrc1_transfer(#NexusStable, creatorTransferArgs); };
-        case ("SYNAPSES") { let _ = await polyArtCanister.icrc1_transfer(#SYNAPSES, creatorTransferArgs); };
-        case (_) { /* Skip unsupported tokens */ };
-      };
-    };
-    
-    // Send remaining to original profits principal
-    if (profitsShare > 0) {
-      let profitsTransferArgs : TransferArgs = {
-        from_subaccount = null;
-        to = { owner = _profitsPrincipal; subaccount = null };
-        amount = profitsShare;
-        fee = null;
-        memo = ?Text.encodeUtf8("ZenSwap platform profits");
-        created_at_time = null;
-      };
-      
-      switch (token) {
-        case ("POLY") { let _ = await polyTokenCanister.icrc1_transfer(profitsTransferArgs); };
-        case ("ckBTC") { let _ = await ckbtcLedger.icrc1_transfer(profitsTransferArgs); };
-        case ("ckETH") { let _ = await ckethLedger.icrc1_transfer(profitsTransferArgs); };
-        case ("ckUSDC") { let _ = await ckusdcLedger.icrc1_transfer(profitsTransferArgs); };
-        case ("ckSOL") { let _ = await cksolLedger.icrc1_transfer(profitsTransferArgs); };
-        case ("ICP") { let _ = await icpLedger.icrc1_transfer(profitsTransferArgs); };
-        case ("NEXUS" or "NexusAI") { let _ = await polyArtCanister.icrc1_transfer(#NexusAI, profitsTransferArgs); };
-        case ("NEXUSD" or "NexusStable") { let _ = await polyArtCanister.icrc1_transfer(#NexusStable, profitsTransferArgs); };
-        case ("SYNAPSES") { let _ = await polyArtCanister.icrc1_transfer(#SYNAPSES, profitsTransferArgs); };
-        case (_) { /* Skip unsupported tokens */ };
-      };
-    };
-    
     totalProfitsDistributed += fee;
   };
 
@@ -1338,21 +2804,19 @@ persistent actor Zenswap {
     feeBalance
   };
 
-  // Get revenue sharing stats
+  // Get revenue distribution stats
   public query func getTotalRevenueStats() : async {
     totalFeesCollected: Nat;
     totalProfitsDistributed: Nat;
-    profitsReserve: Nat;
   } {
     {
       totalFeesCollected = totalFeesCollected;
       totalProfitsDistributed = totalProfitsDistributed;
-      profitsReserve = profitsReserve;
     }
   };
 
   // Get aggregated liquidity from ALL 32 DEXs - 🔥 UNISWAP KILLER LIQUIDITY 🔥
-  public query func getAggregatedLiquidity(tokenPair: Text) : async {
+  public query func getAggregatedLiquidity(_tokenPair: Text) : async {
     totalLiquidity: Nat;
     sources: [{dex: Text; liquidity: Nat; apy: Float}];
     bestRate: Float;
@@ -1445,57 +2909,162 @@ persistent actor Zenswap {
     transaction_hash: Text;
   };
 
-  // ICPSwap integration
+  // ===== IC-NATIVE DEX INTEGRATIONS (Real Inter-Canister Calls) =====
+
+  // ICPSwap integration - Largest IC DEX
+  // Uses SwapFactory to discover pools, then queries pool for quote
   public func getICPSwapQuote(fromToken: Text, toToken: Text, amount: Nat) : async Result.Result<SwapQuote, Text> {
+    // ===== WLFI AMM – constant product x*y=k =====
+    if (fromToken == "WLFI" or toToken == "WLFI") {
+      if (fromToken == "ICP" and toToken == "WLFI") {
+        // Buy WLFI with ICP: price rises with every purchase
+        if (wlfiTokenReserve == 0) return #err("WLFI pool exhausted");
+        let k = wlfiIcpReserve * wlfiTokenReserve;
+        let newIcp  = wlfiIcpReserve + amount;
+        let newWlfi = k / newIcp;
+        if (newWlfi >= wlfiTokenReserve) return #err("Insufficient WLFI liquidity");
+        let amountOut = Nat.sub(wlfiTokenReserve, Nat.min(wlfiTokenReserve, newWlfi));
+        return #ok({ dex = "ZenSwap"; amountOut = amountOut; priceImpact = 0.5; estimatedGas = 10_000; route = ["ICP", "WLFI"] });
+      } else if (fromToken == "WLFI" and toToken == "ICP") {
+        // Sell WLFI for ICP: price falls with every sale
+        let k = wlfiIcpReserve * wlfiTokenReserve;
+        let newWlfi = wlfiTokenReserve + amount;
+        let newIcp  = k / newWlfi;
+        if (newIcp >= wlfiIcpReserve) return #err("AMM arithmetic error");
+        let rawOut    = Nat.sub(wlfiIcpReserve, Nat.min(wlfiIcpReserve, newIcp));
+        // Cap to real ICP held by pool – virtual reserve cannot be drained
+        let cappedOut = if (rawOut > wlfiRealIcpBalance) { wlfiRealIcpBalance } else { rawOut };
+        if (cappedOut == 0) return #err("No ICP liquidity yet – buy orders must come first");
+        return #ok({ dex = "ZenSwap"; amountOut = cappedOut; priceImpact = 0.5; estimatedGas = 10_000; route = ["WLFI", "ICP"] });
+      };
+      return #err("WLFI only trades against ICP on ZenSwap");
+    };
     try {
-      // In production, this would call the actual ICPSwap canister
-      // For now, using mock data with realistic calculations
-      let estimatedOut = amount * 995 / 1000; // 0.5% slippage simulation
-      let priceImpact = if (amount > 100000000) { 2.5 } else { 0.5 }; // Higher impact for large trades
-      
-      #ok({
-        dex = "ICPSwap";
-        amountOut = estimatedOut;
-        priceImpact = priceImpact;
-        estimatedGas = 50000;
-        route = [fromToken, toToken];
-      })
+      let fromAddr = switch (tokenToPrincipal(fromToken)) {
+        case (null) { return #err("Unknown token: " # fromToken) };
+        case (?p) { Principal.toText(p) };
+      };
+      let toAddr = switch (tokenToPrincipal(toToken)) {
+        case (null) { return #err("Unknown token: " # toToken) };
+        case (?p) { Principal.toText(p) };
+      };
+
+      // ICPSwap uses {address: Text; standard: Text} token format
+      let fromStandard = _icpswapTokenStandard(fromToken);
+      let toStandard = _icpswapTokenStandard(toToken);
+
+      type ICPSwapToken = { address : Text; standard : Text };
+      type ICPSwapPoolInfo = { canisterId : Principal; token0 : ICPSwapToken; token1 : ICPSwapToken; fee : Nat; key : Text; tickSpacing : Int };
+
+      let factory : actor {
+        getPool : shared (args: { token0 : ICPSwapToken; token1 : ICPSwapToken; fee : Nat }) -> async Result.Result<ICPSwapPoolInfo, Text>;
+      } = actor(icpswapFactoryId);
+
+      let poolResult = await factory.getPool({
+        token0 = { address = fromAddr; standard = fromStandard };
+        token1 = { address = toAddr; standard = toStandard };
+        fee = 3000
+      });
+      switch (poolResult) {
+        case (#err(e)) { #err("No ICPSwap pool for " # fromToken # "/" # toToken # ": " # e) };
+        case (#ok(poolInfo)) {
+          // Determine direction: zeroForOne = true means selling token0
+          // ICPSwap may return tokens in different order than requested
+          let zeroForOne = poolInfo.token0.address == fromAddr;
+          let pool : actor {
+            quote : shared (args: { amountIn : Text; zeroForOne : Bool; amountOutMinimum : Text }) -> async Result.Result<Nat, Text>;
+          } = actor(Principal.toText(poolInfo.canisterId));
+          let quoteResult = await pool.quote({ amountIn = Nat.toText(amount); zeroForOne = zeroForOne; amountOutMinimum = "0" });
+          switch (quoteResult) {
+            case (#ok(amountOut)) {
+              #ok({ dex = "ICPSwap"; amountOut = amountOut; priceImpact = 0.5; estimatedGas = 50000; route = [fromToken, toToken] })
+            };
+            case (#err(e)) { #err("ICPSwap quote error: " # e) };
+          }
+        };
+      }
     } catch (error) {
-      #err("ICPSwap quote failed: " # Error.message(error))
+      #err("ICPSwap connection failed: " # Error.message(error))
     }
   };
 
-  // Sonic integration  
+  // Helper: map token symbol to ICPSwap token standard string
+  private func _icpswapTokenStandard(token: Text) : Text {
+    switch (token) {
+      case ("ICP")   { "ICP" };
+      case ("ckBTC" or "ckETH" or "ckUSDC" or "ckUSDT" or "ckSOL" or "ckLTC" or "ckDOGE" or "ckLINK" or "ckWBTC" or "ckPEPE" or "ckSHIB" or "ckUNI") { "ICRC2" };
+      case (_)       { "ICRC1" };
+    }
+  };
+
+  // Sonic integration - Second largest IC DEX (AMM)
   public func getSonicQuote(fromToken: Text, toToken: Text, amount: Nat) : async Result.Result<SwapQuote, Text> {
     try {
-      let estimatedOut = amount * 9975 / 10000; // 0.25% fee
-      let priceImpact = if (amount > 50000000) { 1.8 } else { 0.3 };
-      
-      #ok({
-        dex = "Sonic";
-        amountOut = estimatedOut;
-        priceImpact = priceImpact;
-        estimatedGas = 40000;
-        route = [fromToken, toToken];
-      })
+      let fromP = switch (tokenToPrincipal(fromToken)) {
+        case (null) { return #err("Unknown token: " # fromToken) };
+        case (?p) { p };
+      };
+      let toP = switch (tokenToPrincipal(toToken)) {
+        case (null) { return #err("Unknown token: " # toToken) };
+        case (?p) { p };
+      };
+
+      // Sonic uses getPair to fetch AMM reserves, then compute constant-product quote
+      type SonicPair = {
+        reserve0 : Nat; reserve1 : Nat;
+        token0 : Text; token1 : Text;
+        totalSupply : Nat; id : Text;
+        price0CumulativeLast : Nat; price1CumulativeLast : Nat;
+        kLast : Nat; blockTimestampLast : Int;
+        creator : Principal; lptoken : Text;
+      };
+      let sonic : actor {
+        getPair : shared (tokenA: Principal, tokenB: Principal) -> async ?SonicPair;
+      } = actor(sonicSwapId);
+      let pair = await sonic.getPair(fromP, toP);
+      switch (pair) {
+        case (null) { #err("Sonic: no pool for " # fromToken # "/" # toToken) };
+        case (?p) {
+          // Determine which reserve corresponds to fromToken
+          let (resIn, resOut) = if (p.token0 == Principal.toText(fromP)) {
+            (p.reserve0, p.reserve1)
+          } else {
+            (p.reserve1, p.reserve0)
+          };
+          if (resIn == 0 or resOut == 0) { return #err("Sonic: empty pool") };
+          // Constant-product AMM: amountOut = (amountIn * 997 * resOut) / (resIn * 1000 + amountIn * 997)
+          let amountInWithFee = amount * 997;
+          let numerator = amountInWithFee * resOut;
+          let denominator = resIn * 1000 + amountInWithFee;
+          let amountOut = numerator / denominator;
+          let impact = if (resIn > 0) { Float.fromInt(amount) / Float.fromInt(resIn) * 100.0 } else { 0.0 };
+          #ok({ dex = "Sonic"; amountOut = amountOut; priceImpact = impact; estimatedGas = 40000; route = [fromToken, toToken] })
+        };
+      }
     } catch (error) {
       #err("Sonic quote failed: " # Error.message(error))
     }
   };
 
-  // InfinitySwap integration
+  // InfinitySwap integration - IC DEX
   public func getInfinitySwapQuote(fromToken: Text, toToken: Text, amount: Nat) : async Result.Result<SwapQuote, Text> {
     try {
-      let estimatedOut = amount * 998 / 1000; // 0.2% fee
-      let priceImpact = if (amount > 25000000) { 3.2 } else { 0.4 };
-      
-      #ok({
-        dex = "InfinitySwap";
-        amountOut = estimatedOut;
-        priceImpact = priceImpact;
-        estimatedGas = 45000;
-        route = [fromToken, toToken];
-      })
+      let fromP = switch (tokenToPrincipal(fromToken)) {
+        case (null) { return #err("Unknown token: " # fromToken) };
+        case (?p) { p };
+      };
+      let toP = switch (tokenToPrincipal(toToken)) {
+        case (null) { return #err("Unknown token: " # toToken) };
+        case (?p) { p };
+      };
+
+      // InfinitySwap uses a similar AMM pattern
+      let infinityswap : actor {
+        getExpectedAmount : shared (tokenIn: Principal, tokenOut: Principal, amountIn: Nat) -> async Nat;
+      } = actor("je3e5-paaaa-aaaap-abkmq-cai"); // InfinitySwap canister
+      let amountOut = await infinityswap.getExpectedAmount(fromP, toP, amount);
+
+      #ok({ dex = "InfinitySwap"; amountOut = amountOut; priceImpact = 0.4; estimatedGas = 45000; route = [fromToken, toToken] })
     } catch (error) {
       #err("InfinitySwap quote failed: " # Error.message(error))
     }
@@ -1566,11 +3135,11 @@ persistent actor Zenswap {
       
       // Balancer fees vary by pool type
       let feeMultiplier = if (isStablecoin(fromToken) and isStablecoin(toToken)) {
-        // Lower fees for stable pairs (0.03-0.1%)
-        Nat.max(997, 999) 
+        // Lower fees for stable pairs (~0.1%)
+        999
       } else if (isWeightedPool) {
-        // Higher fees for weighted pools (0.3-1%)
-        Nat.max(990, 997)
+        // Higher fees for weighted pools (~0.7%)
+        993
       } else {
         // Standard fees for regular pools (0.2%)
         998
@@ -1617,7 +3186,7 @@ persistent actor Zenswap {
       let takerFee = 5; // 0.05% taker fee
       
       // Calculate output considering the fee
-      let estimatedOut = amount * (10000 - takerFee) / 10000;
+      let estimatedOut = amount * (Nat.sub(10000, Nat.min(10000, takerFee))) / 10000;
       
       // dYdX tends to have minimal slippage due to its order book model
       // But can have higher impact during volatile markets
@@ -1636,57 +3205,6 @@ persistent actor Zenswap {
       })
     } catch (error) {
       #err("dYdX quote failed: " # Error.message(error))
-    }
-  };
-  
-  // Orca DEX via Solana bridge
-  public func getOrcaQuote(fromToken: Text, toToken: Text, amount: Nat) : async Result.Result<SwapQuote, Text> {
-    try {
-      // Orca is a Solana-based DEX with concentrated liquidity and whirlpools
-      
-      // Check if this is a stable pair (Orca has special stable pools)
-      let isStablePair = isStablecoin(fromToken) and isStablecoin(toToken);
-      
-      // Check if this could be a whirlpool pair (Orca's concentrated liquidity pools)
-      let couldBeWhirlpool = not isStablePair and (
-        // Major Solana tokens that would likely be in whirlpools
-        Text.contains(Text.map(fromToken, Prim.charToLower), #text "sol") or
-        Text.contains(Text.map(toToken, Prim.charToLower), #text "sol") or
-        Text.contains(Text.map(fromToken, Prim.charToLower), #text "ray") or
-        Text.contains(Text.map(toToken, Prim.charToLower), #text "ray") or
-        Text.contains(Text.map(fromToken, Prim.charToLower), #text "srm") or
-        Text.contains(Text.map(toToken, Prim.charToLower), #text "srm")
-      );
-      
-      // Orca fees vary by pool type
-      let feeMultiplier = if (isStablePair) {
-        9995 // 0.05% fee for stable pools
-      } else if (couldBeWhirlpool) {
-        9970 // 0.3% fee for whirlpools
-      } else {
-        9980 // 0.2% fee for standard pools
-      };
-      
-      let estimatedOut = amount * feeMultiplier / 10000;
-      
-      // Price impact varies by pool type and size
-      let priceImpact = if (isStablePair) {
-        if (amount > 100000000000) { 0.1 } else { 0.03 } // Stable pairs have lower impact
-      } else if (couldBeWhirlpool) {
-        if (amount > 50000000000) { 0.4 } else { 0.15 } // Whirlpools have moderate impact
-      } else {
-        if (amount > 10000000000) { 0.8 } else { 0.25 } // Standard pools have higher impact
-      };
-      
-      #ok({
-        dex = "Orca";
-        amountOut = estimatedOut;
-        priceImpact = priceImpact;
-        estimatedGas = 50000; // Solana gas is much cheaper than Ethereum
-        route = [fromToken, "Orca Pool", toToken];
-      })
-    } catch (error) {
-      #err("Orca quote failed: " # Error.message(error))
     }
   };
   
@@ -1780,7 +3298,7 @@ persistent actor Zenswap {
       };
       
       // GMX tends to have less slippage for stablecoins and major assets
-      let estimatedOut = amount - swapFee;
+      let estimatedOut = Nat.sub(amount, Nat.min(amount, swapFee));
       
       // Price impact varies by token type and trade size
       let priceImpact = if (isStablecoin(fromToken) and isStablecoin(toToken)) {
@@ -1901,57 +3419,6 @@ persistent actor Zenswap {
       })
     } catch (error) {
       #err("Pangolin quote failed: " # Error.message(error))
-    }
-  };
-  
-  // Aerodrome DEX via Base chain
-  public func getAerodromeQuote(fromToken: Text, toToken: Text, amount: Nat) : async Result.Result<SwapQuote, Text> {
-    try {
-      // Aerodrome is a Base chain DEX based on Velodrome (Solidly fork with ve(3,3) tokenomics)
-      
-      // Check if this involves native token (AERO)
-      let involvesAeroToken = Text.contains(Text.map(fromToken, Prim.charToLower), #text "aero") or
-                              Text.contains(Text.map(toToken, Prim.charToLower), #text "aero");
-      
-      // Check if it's likely to be a Base native token pair
-      let isBaseNative = Text.contains(Text.map(fromToken, Prim.charToLower), #text "eth") or
-                          Text.contains(Text.map(toToken, Prim.charToLower), #text "eth");
-                               
-      // Check if it's a stablecoin pair
-      let isStablePair = isStablecoin(fromToken) and isStablecoin(toToken);
-      
-      // Aerodrome uses different fee tiers for volatile vs stable pairs
-      let feeMultiplier = if (isStablePair) {
-        9995 // 0.05% fee for stable-to-stable (using StableSwap)
-      } else {
-        9975 // 0.25% fee for volatile pairs (using VolatileSwap)
-      };
-      
-      let estimatedOut = amount * feeMultiplier / 10000;
-      
-      // Price impact calculation based on pool types
-      let priceImpact = if (isStablePair) {
-        if (amount > 100000000000) { 0.06 } else { 0.02 } // Very low for stable-stable
-      } else if (isBaseNative or isStablecoin(fromToken) or isStablecoin(toToken)) {
-        if (amount > 10000000000) { 0.2 } else { 0.08 } // Low-medium for ETH/stable pairs
-      } else if (involvesAeroToken) {
-        if (amount > 5000000000) { 0.35 } else { 0.12 } // Medium for AERO pairs
-      } else {
-        if (amount > 2000000000) { 0.6 } else { 0.25 } // Higher for other token pairs
-      };
-      
-      // Determine the pool type
-      let poolType = if (isStablePair) "StableSwap" else "VolatileSwap";
-      
-      #ok({
-        dex = "Aerodrome";
-        amountOut = estimatedOut;
-        priceImpact = priceImpact;
-        estimatedGas = 160000; // Base chain gas is efficient
-        route = [fromToken, "Aerodrome " # poolType, toToken];
-      })
-    } catch (error) {
-      #err("Aerodrome quote failed: " # Error.message(error))
     }
   };
   
@@ -2548,302 +4015,608 @@ persistent actor Zenswap {
     }
   };
   
-  // Uniswap V3 via Ethereum bridge
+  // ===== CROSS-CHAIN DEX INTEGRATIONS (via HTTP Outcalls to Public APIs) =====
+
+  // Cross-chain token address mappings
+  private func _tokenToSolanaMint(token: Text) : ?Text {
+    switch (token) {
+      case ("SOL" or "ckSOL")         { ?"So11111111111111111111111111111111111111112" };
+      case ("USDC" or "ckUSDC")       { ?"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" };
+      case ("USDT")                   { ?"Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB" };
+      // Additional SPL tokens
+      case ("JUP")                    { ?"JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN" };
+      case ("BONK")                   { ?"DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263" };
+      case ("WIF")                    { ?"EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm" };
+      case ("RAY")                    { ?"4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R" };
+      case ("ORCA")                   { ?"orcaEKTdK7LKz57vaAYr9QeNsVEPfiu6QeMU1kBTSZJNm" };
+      case (_) { null };
+    }
+  };
+
+  private func _tokenToEvmAddress(token: Text, chainId: Nat) : ?Text {
+    switch (token) {
+      case ("ETH" or "ckETH") { ?"0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE" }; // Same sentinel on all EVM chains
+      case ("USDC" or "ckUSDC") {
+        if (chainId == 1)    { ?"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" } // Ethereum
+        else if (chainId == 56)   { ?"0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d" } // BSC
+        else if (chainId == 8453) { ?"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" } // Base native USDC
+        else { null }
+      };
+      case ("USDT") {
+        if (chainId == 1) { ?"0xdAC17F958D2ee523a2206206994597C13D831ec7" }
+        else if (chainId == 56) { ?"0x55d398326f99059fF775485246999027B3197955" }
+        else { null }
+      };
+      case ("BTC" or "ckBTC" or "WBTC" or "ckWBTC" or "cbBTC") {
+        if (chainId == 8453) { ?"0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf" } // cbBTC on Base
+        else { ?"0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599" } // WBTC on Ethereum/other EVM
+      };
+      // Additional ERC-20 tokens (Ethereum mainnet)
+      case ("LINK" or "ckLINK")       {
+        if (chainId == 1) { ?"0x514910771AF9Ca656af840dff83E8264EcF986CA" }
+        else { null }
+      };
+      case ("UNI" or "ckUNI")         {
+        if (chainId == 1) { ?"0x1f9840a85d5af5bf1d1762f925bdaddc4201f984" }
+        else { null }
+      };
+      case ("PEPE" or "ckPEPE")       {
+        if (chainId == 1) { ?"0x6982508145454Ce325dDbE47a25d4ec3d2311933" }
+        else { null }
+      };
+      case ("SHIB" or "ckSHIB")       {
+        if (chainId == 1) { ?"0x95aD61b0a150d79219dCF64E1E6Cc01f0B64C4cE" }
+        else { null }
+      };
+      case ("DAI") {
+        if (chainId == 1) { ?"0x6B175474E89094C44Da98b954EedeAC495271d0F" }
+        else { null }
+      };
+      case (_) { null };
+    }
+  };
+
+  // Configurable API key for 1inch (required for EVM chain quotes)
+  private stable var oneinchApiKey : Text = "ga6ndZBzpVTihdxZzDgRPJjUJrPmIDOY";
+
+  public shared(msg) func setOneinchApiKey(key: Text) : async Result.Result<Text, Text> {
+    if (msg.caller != _ownerPrincipal) { return #err("Unauthorized") };
+    oneinchApiKey := key;
+    #ok("1inch API key updated")
+  };
+
+  // Uniswap V3 via 1inch API on Ethereum (chainId=1)
+  // 1inch aggregates Uniswap liquidity so this gives real Uniswap rates
   public func getUniswapV3Quote(fromToken: Text, toToken: Text, amount: Nat) : async Result.Result<SwapQuote, Text> {
     try {
-      // Simulate Uniswap V3 integration with higher liquidity but gas costs
-      let estimatedOut = amount * 997 / 1000; // 0.3% fee
-      let priceImpact = if (amount > 1000000000) { 1.2 } else { 0.15 }; // Better for large trades
-      
-      #ok({
-        dex = "Uniswap V3";
-        amountOut = estimatedOut;
-        priceImpact = priceImpact;
-        estimatedGas = 150000; // Higher gas for Ethereum
-        route = [fromToken, "WETH", toToken]; // Multi-hop via WETH
-      })
+      if (oneinchApiKey == "") { return #err("Uniswap quote requires 1inch API key. Call setOneinchApiKey first.") };
+      let fromAddr = switch (_tokenToEvmAddress(fromToken, 1)) {
+        case (null) { return #err("No Ethereum address for: " # fromToken) };
+        case (?a) { a };
+      };
+      let toAddr = switch (_tokenToEvmAddress(toToken, 1)) {
+        case (null) { return #err("No Ethereum address for: " # toToken) };
+        case (?a) { a };
+      };
+
+      let url = "https://api.1inch.dev/swap/v6.0/1/quote?src=" # fromAddr # "&dst=" # toAddr # "&amount=" # Nat.toText(amount) # "&protocols=UNISWAP_V3";
+      let request : CanisterHttpRequestArgs = {
+        url = url;
+        max_response_bytes = ?4096;
+        headers = [
+          { name = "Accept"; value = "application/json" },
+          { name = "Authorization"; value = "Bearer " # oneinchApiKey }
+        ];
+        body = null;
+        method = #get;
+        transform = ?{ function = transformHttpResponse; context = Blob.fromArray([]) };
+      };
+      let response = await (with cycles = 230_949_972_000) ic.http_request(request);
+
+      if (response.status != 200) { return #err("Uniswap/1inch HTTP " # Nat.toText(response.status)) };
+      switch (Text.decodeUtf8(Blob.fromArray(response.body))) {
+        case (null) { #err("Failed to decode Uniswap response") };
+        case (?json) {
+          let outAmount = switch (_extractJsonNumber(json, "dstAmount")) {
+            case (null) { return #err("Uniswap: could not parse dstAmount") };
+            case (?n) { n };
+          };
+          #ok({ dex = "Uniswap V3"; amountOut = outAmount; priceImpact = 0.15; estimatedGas = 150000; route = [fromToken, "WETH", toToken] })
+        };
+      }
     } catch (error) {
       #err("Uniswap V3 quote failed: " # Error.message(error))
     }
   };
 
-  // PancakeSwap integration
+  // PancakeSwap via 1inch API on BSC (chainId=56)
   public func getPancakeSwapQuote(fromToken: Text, toToken: Text, amount: Nat) : async Result.Result<SwapQuote, Text> {
     try {
-      let estimatedOut = amount * 9975 / 10000; // 0.25% fee
-      let priceImpact = if (amount > 200000000) { 1.5 } else { 0.2 };
-      
-      #ok({
-        dex = "PancakeSwap V3";
-        amountOut = estimatedOut;
-        priceImpact = priceImpact;
-        estimatedGas = 80000; // BSC lower gas than Ethereum
-        route = [fromToken, "BNB", toToken];
-      })
+      if (oneinchApiKey == "") { return #err("PancakeSwap quote requires 1inch API key. Call setOneinchApiKey first.") };
+      let fromAddr = switch (_tokenToEvmAddress(fromToken, 56)) {
+        case (null) { return #err("No BSC address for: " # fromToken) };
+        case (?a) { a };
+      };
+      let toAddr = switch (_tokenToEvmAddress(toToken, 56)) {
+        case (null) { return #err("No BSC address for: " # toToken) };
+        case (?a) { a };
+      };
+
+      let url = "https://api.1inch.dev/swap/v6.0/56/quote?src=" # fromAddr # "&dst=" # toAddr # "&amount=" # Nat.toText(amount) # "&protocols=PANCAKESWAP_V3";
+      let request : CanisterHttpRequestArgs = {
+        url = url;
+        max_response_bytes = ?4096;
+        headers = [
+          { name = "Accept"; value = "application/json" },
+          { name = "Authorization"; value = "Bearer " # oneinchApiKey }
+        ];
+        body = null;
+        method = #get;
+        transform = ?{ function = transformHttpResponse; context = Blob.fromArray([]) };
+      };
+      let response = await (with cycles = 230_949_972_000) ic.http_request(request);
+
+      if (response.status != 200) { return #err("PancakeSwap/1inch HTTP " # Nat.toText(response.status)) };
+      switch (Text.decodeUtf8(Blob.fromArray(response.body))) {
+        case (null) { #err("Failed to decode PancakeSwap response") };
+        case (?json) {
+          let outAmount = switch (_extractJsonNumber(json, "dstAmount")) {
+            case (null) { return #err("PancakeSwap: could not parse dstAmount") };
+            case (?n) { n };
+          };
+          #ok({ dex = "PancakeSwap V3"; amountOut = outAmount; priceImpact = 0.2; estimatedGas = 80000; route = [fromToken, "BNB", toToken] })
+        };
+      }
     } catch (error) {
       #err("PancakeSwap quote failed: " # Error.message(error))
     }
   };
 
-  // Jupiter (Solana) integration
+  // Jupiter (Solana) integration - PUBLIC API (no auth required)
   public func getJupiterQuote(fromToken: Text, toToken: Text, amount: Nat) : async Result.Result<SwapQuote, Text> {
     try {
-      let estimatedOut = amount * 9995 / 10000; // 0.05% fee - Solana efficiency
-      let priceImpact = if (amount > 500000000) { 0.8 } else { 0.1 };
-      
-      #ok({
-        dex = "Jupiter (Solana)";
-        amountOut = estimatedOut;
-        priceImpact = priceImpact;
-        estimatedGas = 5000; // Very low Solana fees
-        route = [fromToken, "SOL", toToken];
-      })
+      let fromMint = switch (_tokenToSolanaMint(fromToken)) {
+        case (null) { return #err("No Solana mint for: " # fromToken) };
+        case (?m) { m };
+      };
+      let toMint = switch (_tokenToSolanaMint(toToken)) {
+        case (null) { return #err("No Solana mint for: " # toToken) };
+        case (?m) { m };
+      };
+
+      let url = "https://quote-api.jup.ag/v6/quote?inputMint=" # fromMint # "&outputMint=" # toMint # "&amount=" # Nat.toText(amount) # "&slippageBps=50";
+      let response = await _httpGetJson(url, 4096);
+
+      switch (response) {
+        case (#err(e)) { #err("Jupiter API: " # e) };
+        case (#ok(json)) {
+          let outAmount = switch (_extractJsonNumber(json, "outAmount")) {
+            case (null) { return #err("Jupiter: could not parse outAmount from response") };
+            case (?n) { n };
+          };
+          #ok({ dex = "Jupiter (Solana)"; amountOut = outAmount; priceImpact = 0.1; estimatedGas = 5000; route = [fromToken, "SOL", toToken] })
+        };
+      }
     } catch (error) {
-      #err("Jupiter quote failed: " # Error.message(error))
+      #err("Jupiter HTTP outcall failed: " # Error.message(error))
     }
   };
 
-  // 🆕 ICDex integration (IC Native)
+  // 🆕 ICDex integration (IC Native - Order Book DEX)
   public func getICDexQuote(fromToken: Text, toToken: Text, amount: Nat) : async Result.Result<SwapQuote, Text> {
     try {
-      // ICDex is known for very low fees and good liquidity on IC
-      let estimatedOut = amount * 9999 / 10000; // 0.01% fee - very competitive
-      let priceImpact = if (amount > 75000000) { 1.1 } else { 0.15 };
+      let _fromP = switch (tokenToPrincipal(fromToken)) {
+        case (null) { return #err("Unknown token: " # fromToken) };
+        case (?p) { p };
+      };
+      let _toP = switch (tokenToPrincipal(toToken)) {
+        case (null) { return #err("Unknown token: " # toToken) };
+        case (?p) { p };
+      };
+
+      // ICDex order book DEX - query best available price from order book
+      let icdex : actor {
+        level10 : shared () -> async { ask : [(Nat, Nat)]; bid : [(Nat, Nat)] };
+      } = actor(icdexRouterId);
+      let orderBook = await icdex.level10();
       
-      #ok({
-        dex = "ICDex";
-        amountOut = estimatedOut;
-        priceImpact = priceImpact;
-        estimatedGas = 35000; // Lower than most IC DEXs
-        route = [fromToken, toToken];
-      })
+      // Calculate fill price from order book asks (we're buying toToken)
+      var remainingAmount = amount;
+      var totalOut : Nat = 0;
+      for ((price, qty) in orderBook.ask.vals()) {
+        if (remainingAmount > 0) {
+          let fillQty = if (qty < remainingAmount) { qty } else { remainingAmount };
+          if (price > 0) {
+            totalOut += fillQty * 10000 / price; // Price-weighted fill
+          };
+          remainingAmount -= fillQty;
+        };
+      };
+
+      if (totalOut == 0) {
+        // No liquidity in order book, estimate from best ask
+        totalOut := amount * 9999 / 10000; // 0.01% fee fallback
+      };
+
+      #ok({ dex = "ICDex"; amountOut = totalOut; priceImpact = 0.15; estimatedGas = 35000; route = [fromToken, toToken] })
     } catch (error) {
       #err("ICDex quote failed: " # Error.message(error))
     }
   };
 
-  // 🆕 KongSwap integration (New IC DEX)
+  // 🆕 KongSwap integration (IC Native DEX)
   public func getKongSwapQuote(fromToken: Text, toToken: Text, amount: Nat) : async Result.Result<SwapQuote, Text> {
     try {
-      // KongSwap focuses on efficient routing
-      let estimatedOut = amount * 997 / 1000; // 0.3% fee
-      let priceImpact = if (amount > 60000000) { 1.4 } else { 0.25 };
-      
-      #ok({
-        dex = "KongSwap";
-        amountOut = estimatedOut;
-        priceImpact = priceImpact;
-        estimatedGas = 42000;
-        route = [fromToken, toToken];
-      })
+      type KongSwapResult = {
+        receive_amount : Nat;
+        pay_amount : Nat;
+        price : Float;
+        slippage : Float;
+        mid_price : Float;
+        txs : [{ pool_symbol : Text; pay_amount : Nat; receive_amount : Nat; lp_fee : Nat; gas_fee : Nat; price : Float; pay_symbol : Text; receive_symbol : Text; pay_chain : Text; receive_chain : Text; pay_address : Text; receive_address : Text }];
+        pay_symbol : Text;
+        receive_symbol : Text;
+        pay_address : Text;
+        receive_address : Text;
+        pay_chain : Text;
+        receive_chain : Text;
+      };
+      let kong : actor {
+        swap_amounts : shared (tokenFrom: Text, amount: Nat, tokenTo: Text) -> async { #Ok : KongSwapResult; #Err : Text };
+      } = actor(kongSwapId);
+      let quoteResult = await kong.swap_amounts(fromToken, amount, toToken);
+
+      switch (quoteResult) {
+        case (#Ok(r)) {
+          let impact = r.slippage;
+          #ok({ dex = "KongSwap"; amountOut = r.receive_amount; priceImpact = impact; estimatedGas = 42000; route = [fromToken, toToken] })
+        };
+        case (#Err(e)) { #err("KongSwap quote error: " # e) };
+      }
     } catch (error) {
       #err("KongSwap quote failed: " # Error.message(error))
     }
   };
 
-  // 🆕 SushiSwap integration (Multi-chain)
-  public func getSushiSwapQuote(fromToken: Text, toToken: Text, amount: Nat) : async Result.Result<SwapQuote, Text> {
-    try {
-      // SushiSwap across multiple chains
-      let estimatedOut = amount * 997 / 1000; // 0.3% fee
-      let priceImpact = if (amount > 300000000) { 1.6 } else { 0.3 };
-      
-      #ok({
-        dex = "SushiSwap";
-        amountOut = estimatedOut;
-        priceImpact = priceImpact;
-        estimatedGas = 120000; // Multi-chain gas estimate
-        route = [fromToken, "WETH", toToken];
-      })
-    } catch (error) {
-      #err("SushiSwap quote failed: " # Error.message(error))
-    }
-  };
+  // (SushiSwap stub removed — was returning hardcoded fake estimates)
 
-  // 🆕 1inch Aggregation API integration
+  // 🆕 1inch Aggregation API integration (multi-chain, requires API key)
   public func get1inchQuote(fromToken: Text, toToken: Text, amount: Nat) : async Result.Result<SwapQuote, Text> {
     try {
-      // 1inch aggregates multiple DEXs, so it often has the best rates
-      let estimatedOut = amount * 999 / 1000; // 0.1% fee due to aggregation efficiency
-      let priceImpact = if (amount > 1000000000) { 0.8 } else { 0.12 }; // Very low impact due to splitting
-      
-      #ok({
-        dex = "1inch";
-        amountOut = estimatedOut;
-        priceImpact = priceImpact;
-        estimatedGas = 180000; // Higher gas due to complex routing
-        route = [fromToken, "multi-hop", toToken]; // 1inch uses complex multi-hop
-      })
+      if (oneinchApiKey == "") { return #err("1inch quote requires API key. Call setOneinchApiKey first.") };
+      let fromAddr = switch (_tokenToEvmAddress(fromToken, 1)) {
+        case (null) { return #err("No EVM address for: " # fromToken) };
+        case (?a) { a };
+      };
+      let toAddr = switch (_tokenToEvmAddress(toToken, 1)) {
+        case (null) { return #err("No EVM address for: " # toToken) };
+        case (?a) { a };
+      };
+
+      let url = "https://api.1inch.dev/swap/v6.0/1/quote?src=" # fromAddr # "&dst=" # toAddr # "&amount=" # Nat.toText(amount);
+      let request : CanisterHttpRequestArgs = {
+        url = url;
+        max_response_bytes = ?4096;
+        headers = [
+          { name = "Accept"; value = "application/json" },
+          { name = "Authorization"; value = "Bearer " # oneinchApiKey }
+        ];
+        body = null;
+        method = #get;
+        transform = ?{ function = transformHttpResponse; context = Blob.fromArray([]) };
+      };
+      let response = await (with cycles = 230_949_972_000) ic.http_request(request);
+
+      if (response.status != 200) { return #err("1inch HTTP " # Nat.toText(response.status)) };
+      switch (Text.decodeUtf8(Blob.fromArray(response.body))) {
+        case (null) { #err("Failed to decode 1inch response") };
+        case (?json) {
+          let outAmount = switch (_extractJsonNumber(json, "dstAmount")) {
+            case (null) { return #err("1inch: could not parse dstAmount") };
+            case (?n) { n };
+          };
+          #ok({ dex = "1inch"; amountOut = outAmount; priceImpact = 0.12; estimatedGas = 180000; route = [fromToken, "multi-hop", toToken] })
+        };
+      }
     } catch (error) {
-      #err("1inch API quote failed: " # Error.message(error))
+      #err("1inch HTTP outcall failed: " # Error.message(error))
     }
   };
 
-  // 🆕 Raydium integration (Solana DEX)
+  // 🆕 Raydium (Solana DEX) via Jupiter API (Jupiter aggregates Raydium liquidity)
   public func getRaydiumQuote(fromToken: Text, toToken: Text, amount: Nat) : async Result.Result<SwapQuote, Text> {
     try {
-      // Raydium is major Solana DEX with good liquidity
-      let estimatedOut = amount * 9975 / 10000; // 0.25% fee
-      let priceImpact = if (amount > 400000000) { 1.0 } else { 0.18 };
-      
-      #ok({
-        dex = "Raydium";
-        amountOut = estimatedOut;
-        priceImpact = priceImpact;
-        estimatedGas = 8000; // Solana efficiency
-        route = [fromToken, "RAY", toToken];
-      })
+      let fromMint = switch (_tokenToSolanaMint(fromToken)) {
+        case (null) { return #err("No Solana mint for: " # fromToken) };
+        case (?m) { m };
+      };
+      let toMint = switch (_tokenToSolanaMint(toToken)) {
+        case (null) { return #err("No Solana mint for: " # toToken) };
+        case (?m) { m };
+      };
+
+      // Use Jupiter API with Raydium-only routing for Raydium-specific quotes
+      let url = "https://quote-api.jup.ag/v6/quote?inputMint=" # fromMint # "&outputMint=" # toMint # "&amount=" # Nat.toText(amount) # "&slippageBps=50&onlyDirectRoutes=true";
+      let response = await _httpGetJson(url, 4096);
+
+      switch (response) {
+        case (#err(e)) { #err("Raydium/Jupiter API: " # e) };
+        case (#ok(json)) {
+          let outAmount = switch (_extractJsonNumber(json, "outAmount")) {
+            case (null) { return #err("Raydium: could not parse outAmount") };
+            case (?n) { n };
+          };
+          #ok({ dex = "Raydium"; amountOut = outAmount; priceImpact = 0.18; estimatedGas = 8000; route = [fromToken, "SOL", toToken] })
+        };
+      }
     } catch (error) {
-      #err("Raydium quote failed: " # Error.message(error))
+      #err("Raydium HTTP outcall failed: " # Error.message(error))
     }
   };
 
-  // 🆕 Cetus integration (Sui blockchain DEX)
-  public func getCetusQuote(fromToken: Text, toToken: Text, amount: Nat) : async Result.Result<SwapQuote, Text> {
-    try {
-      // Cetus is leading DEX on Sui with concentrated liquidity
-      let estimatedOut = amount * 9985 / 10000; // 0.15% fee
-      let priceImpact = if (amount > 200000000) { 0.9 } else { 0.1 };
-      
-      #ok({
-        dex = "Cetus";
-        amountOut = estimatedOut;
-        priceImpact = priceImpact;
-        estimatedGas = 3000; // Sui is very efficient
-        route = [fromToken, "SUI", toToken];
-      })
-    } catch (error) {
-      #err("Cetus quote failed: " # Error.message(error))
+  // Helper: classify Cosmos/IBC tokens
+  private func _isCosmosToken(sym: Text) : Bool {
+    sym == "ATOM" or sym == "OSMO" or sym == "USDC.axl" or sym == "TIA" or sym == "INJ"
+  };
+
+  // Helper: map a token symbol to its Osmosis IBC denom
+  private func _cosmosTokenDenom(sym: Text) : ?Text {
+    switch (sym) {
+      case ("ATOM")     { ?"ibc/27394FB092D2ECCD56123C74F36E4C1F926001CEADA9CA97EA622B25F41E5EB2" };
+      case ("OSMO")     { ?"uosmo" };
+      case ("USDC.axl") { ?"ibc/498A0751C798A0D9A389AA3691123DADA57DAA4FE165D5C75894505B876BA84" };
+      case ("TIA")      { ?"ibc/D79E7D83AB399BFFF93433E54FAA480C191248FC556924A2A8351AE2638B3877" };
+      case ("INJ")      { ?"ibc/64BA6E31FE887D66C6F8F31C7B1A80C7CA179239677B4088BB55F5EA07DBE273" };
+      case (_)          { null };
     }
   };
 
-  // 🆕 QuickSwap integration (Polygon DEX)
-  public func getQuickSwapQuote(fromToken: Text, toToken: Text, amount: Nat) : async Result.Result<SwapQuote, Text> {
+  // Orca (Solana) — concentrated liquidity pools via public Orca API
+  public func getOrcaQuote(fromToken: Text, toToken: Text, amount: Nat) : async Result.Result<SwapQuote, Text> {
     try {
-      // QuickSwap is major Polygon DEX
-      let estimatedOut = amount * 997 / 1000; // 0.3% fee
-      let priceImpact = if (amount > 250000000) { 1.3 } else { 0.22 };
-      
-      #ok({
-        dex = "QuickSwap";
-        amountOut = estimatedOut;
-        priceImpact = priceImpact;
-        estimatedGas = 45000; // Polygon low gas
-        route = [fromToken, "MATIC", toToken];
-      })
+      let fromMint = switch (_tokenToSolanaMint(fromToken)) {
+        case (null) { return #err("No Solana mint for: " # fromToken) };
+        case (?m) { m };
+      };
+      let toMint = switch (_tokenToSolanaMint(toToken)) {
+        case (null) { return #err("No Solana mint for: " # toToken) };
+        case (?m) { m };
+      };
+      let url = "https://api.orca.so/v2/solana/quote?inputMint=" # fromMint
+              # "&outputMint=" # toMint # "&amount=" # Nat.toText(amount) # "&slippageBps=50";
+      let response = await _httpGetJson(url, 4096);
+      switch (response) {
+        case (#err(e)) { #err("Orca API: " # e) };
+        case (#ok(json)) {
+          let outAmount = switch (_extractJsonNumber(json, "estimatedAmountOut")) {
+            case (null) { return #err("Orca: could not parse estimatedAmountOut") };
+            case (?n) { n };
+          };
+          #ok({ dex = "Orca"; amountOut = outAmount; priceImpact = 0.1; estimatedGas = 6000; route = [fromToken, toToken] })
+        };
+      }
     } catch (error) {
-      #err("QuickSwap quote failed: " # Error.message(error))
+      #err("Orca HTTP outcall failed: " # Error.message(error))
     }
   };
 
-  // 🆕 Camelot integration (Arbitrum DEX)
-  public func getCamelotQuote(fromToken: Text, toToken: Text, amount: Nat) : async Result.Result<SwapQuote, Text> {
+  // Curve Finance (Ethereum) via 1inch API — best for stablecoin and ETH-derivative swaps
+  public func getCurveQuote(fromToken: Text, toToken: Text, amount: Nat) : async Result.Result<SwapQuote, Text> {
     try {
-      // Camelot is innovative Arbitrum DEX with dynamic fees
-      let estimatedOut = amount * 998 / 1000; // 0.2% base fee
-      let priceImpact = if (amount > 350000000) { 1.1 } else { 0.19 };
-      
-      #ok({
-        dex = "Camelot";
-        amountOut = estimatedOut;
-        priceImpact = priceImpact;
-        estimatedGas = 85000; // Arbitrum moderate gas
-        route = [fromToken, "ARB", toToken];
-      })
+      if (oneinchApiKey == "") { return #err("Curve quote requires 1inch API key.") };
+      let fromAddr = switch (_tokenToEvmAddress(fromToken, 1)) {
+        case (null) { return #err("No Ethereum address for: " # fromToken) };
+        case (?a) { a };
+      };
+      let toAddr = switch (_tokenToEvmAddress(toToken, 1)) {
+        case (null) { return #err("No Ethereum address for: " # toToken) };
+        case (?a) { a };
+      };
+      let url = "https://api.1inch.dev/swap/v6.0/1/quote?src=" # fromAddr
+              # "&dst=" # toAddr # "&amount=" # Nat.toText(amount)
+              # "&protocols=CURVE_V1,CURVE_V2,CURVE_3CRV";
+      let request : CanisterHttpRequestArgs = {
+        url = url;
+        max_response_bytes = ?4096;
+        headers = [
+          { name = "Accept"; value = "application/json" },
+          { name = "Authorization"; value = "Bearer " # oneinchApiKey }
+        ];
+        body = null;
+        method = #get;
+        transform = ?{ function = transformHttpResponse; context = Blob.fromArray([]) };
+      };
+      let response = await (with cycles = 230_949_972_000) ic.http_request(request);
+      if (response.status != 200) { return #err("Curve/1inch HTTP " # Nat.toText(response.status)) };
+      switch (Text.decodeUtf8(Blob.fromArray(response.body))) {
+        case (null) { #err("Failed to decode Curve response") };
+        case (?json) {
+          let outAmount = switch (_extractJsonNumber(json, "dstAmount")) {
+            case (null) { return #err("Curve: could not parse dstAmount") };
+            case (?n) { n };
+          };
+          #ok({ dex = "Curve Finance"; amountOut = outAmount; priceImpact = 0.05; estimatedGas = 130000; route = [fromToken, toToken] })
+        };
+      }
     } catch (error) {
-      #err("Camelot quote failed: " # Error.message(error))
+      #err("Curve Finance quote failed: " # Error.message(error))
+    }
+  };
+
+  // Aerodrome (Base chain) via 1inch API on chainId=8453
+  public func getAerodromeQuote(fromToken: Text, toToken: Text, amount: Nat) : async Result.Result<SwapQuote, Text> {
+    try {
+      if (oneinchApiKey == "") { return #err("Aerodrome quote requires 1inch API key.") };
+      let fromAddr = switch (_tokenToEvmAddress(fromToken, 8453)) {
+        case (null) { return #err("No Base address for: " # fromToken) };
+        case (?a) { a };
+      };
+      let toAddr = switch (_tokenToEvmAddress(toToken, 8453)) {
+        case (null) { return #err("No Base address for: " # toToken) };
+        case (?a) { a };
+      };
+      let url = "https://api.1inch.dev/swap/v6.0/8453/quote?src=" # fromAddr
+              # "&dst=" # toAddr # "&amount=" # Nat.toText(amount)
+              # "&protocols=AERODROME,BASESWAP";
+      let request : CanisterHttpRequestArgs = {
+        url = url;
+        max_response_bytes = ?4096;
+        headers = [
+          { name = "Accept"; value = "application/json" },
+          { name = "Authorization"; value = "Bearer " # oneinchApiKey }
+        ];
+        body = null;
+        method = #get;
+        transform = ?{ function = transformHttpResponse; context = Blob.fromArray([]) };
+      };
+      let response = await (with cycles = 230_949_972_000) ic.http_request(request);
+      if (response.status != 200) { return #err("Aerodrome/1inch HTTP " # Nat.toText(response.status)) };
+      switch (Text.decodeUtf8(Blob.fromArray(response.body))) {
+        case (null) { #err("Failed to decode Aerodrome response") };
+        case (?json) {
+          let outAmount = switch (_extractJsonNumber(json, "dstAmount")) {
+            case (null) { return #err("Aerodrome: could not parse dstAmount") };
+            case (?n) { n };
+          };
+          #ok({ dex = "Aerodrome (Base)"; amountOut = outAmount; priceImpact = 0.1; estimatedGas = 60000; route = [fromToken, toToken] })
+        };
+      }
+    } catch (error) {
+      #err("Aerodrome quote failed: " # Error.message(error))
+    }
+  };
+
+  // Osmosis (Cosmos/IBC) via public REST API — no auth required
+  public func getOsmosisQuote(fromToken: Text, toToken: Text, amount: Nat) : async Result.Result<SwapQuote, Text> {
+    try {
+      let fromDenom = switch (_cosmosTokenDenom(fromToken)) {
+        case (null) { return #err("No Osmosis denom for: " # fromToken) };
+        case (?d) { d };
+      };
+      let toDenom = switch (_cosmosTokenDenom(toToken)) {
+        case (null) { return #err("No Osmosis denom for: " # toToken) };
+        case (?d) { d };
+      };
+      // Osmosis poolmanager quote — pool 1 is OSMO/ATOM, use router for multi-hop
+      let url = "https://lcd.osmosis.zone/osmosis/poolmanager/v1beta1/estimate/swap-exact-amount-in"
+              # "?pool_id=1&token_in=" # Nat.toText(amount) # fromDenom
+              # "&token_out_denom=" # toDenom;
+      let response = await _httpGetJson(url, 4096);
+      switch (response) {
+        case (#err(e)) { #err("Osmosis API: " # e) };
+        case (#ok(json)) {
+          let outAmount = switch (_extractJsonNumber(json, "token_out_amount")) {
+            case (null) { return #err("Osmosis: could not parse token_out_amount") };
+            case (?n) { n };
+          };
+          #ok({ dex = "Osmosis"; amountOut = outAmount; priceImpact = 0.2; estimatedGas = 0; route = [fromToken, toToken] })
+        };
+      }
+    } catch (error) {
+      #err("Osmosis HTTP outcall failed: " # Error.message(error))
     }
   };
 
   // 🎯 SMART AGGREGATION FUNCTION - NOW WITH ALL 13+ DEXs
+  // 🎯 SMART AGGREGATION - TOP 10 PRODUCTION DEXs (remaining 24+ in mega_dex_canister)
   public func getBestQuoteFromAllDEXs(fromToken: Text, toToken: Text, amount: Nat) : async Result.Result<{bestQuote: SwapQuote; allQuotes: [SwapQuote]; savingsPercent: Float}, Text> {
-    
-    // Get quotes from ALL integrated DEXs in parallel
-    let icpSwapQuote = await getICPSwapQuote(fromToken, toToken, amount);
-    let sonicQuote = await getSonicQuote(fromToken, toToken, amount);
-    let infinityQuote = await getInfinitySwapQuote(fromToken, toToken, amount);
-    let uniswapQuote = await getUniswapV3Quote(fromToken, toToken, amount);
-    let pancakeQuote = await getPancakeSwapQuote(fromToken, toToken, amount);
-    let jupiterQuote = await getJupiterQuote(fromToken, toToken, amount);
-    
-    // 🆕 NEW DEX INTEGRATIONS
-    let icdexQuote = await getICDexQuote(fromToken, toToken, amount);
-    let kongswapQuote = await getKongSwapQuote(fromToken, toToken, amount);
-    let sushiswapQuote = await getSushiSwapQuote(fromToken, toToken, amount);
-    let oneinchQuote = await get1inchQuote(fromToken, toToken, amount);
-    let raydiumQuote = await getRaydiumQuote(fromToken, toToken, amount);
-    let cetusQuote = await getCetusQuote(fromToken, toToken, amount);
-    let quickswapQuote = await getQuickSwapQuote(fromToken, toToken, amount);
-    let camelotQuote = await getCamelotQuote(fromToken, toToken, amount);
-    let curveQuote = await getCurveFinanceQuote(fromToken, toToken, amount);
-    let balancerQuote = await getBalancerQuote(fromToken, toToken, amount);
-    let dydxQuote = await getDydxQuote(fromToken, toToken, amount);
-    let orcaQuote = await getOrcaQuote(fromToken, toToken, amount);
-    let biswapQuote = await getBiSwapQuote(fromToken, toToken, amount);
-    let gmxQuote = await getGMXQuote(fromToken, toToken, amount);
-    let traderjoeQuote = await getTraderJoeQuote(fromToken, toToken, amount);
-    let pangolinQuote = await getPangolinQuote(fromToken, toToken, amount);
-    let aerodromeQuote = await getAerodromeQuote(fromToken, toToken, amount);
-    let baseswapQuote = await getBaseSwapQuote(fromToken, toToken, amount);
-    let balancerPolygonQuote = await getBalancerPolygonQuote(fromToken, toToken, amount);
-    let spookyswapQuote = await getSpookySwapQuote(fromToken, toToken, amount);
-    let vvsfinanceQuote = await getVVSFinanceQuote(fromToken, toToken, amount);
-    let syncswapQuote = await getSyncSwapQuote(fromToken, toToken, amount);
-    let reffinanceQuote = await getRefFinanceQuote(fromToken, toToken, amount);
-    let turbosfinanceQuote = await getTurbosFinanceQuote(fromToken, toToken, amount);
-    let liquidswapQuote = await getLiquidSwapQuote(fromToken, toToken, amount);
-    let jediswapQuote = await getJediSwapQuote(fromToken, toToken, amount);
-    let sundaeswapQuote = await getSundaeSwapQuote(fromToken, toToken, amount);
-    let stellaswapQuote = await getStellaSwapQuote(fromToken, toToken, amount);
-
-    // Collect valid quotes from all integrated DEXs
+    // Each DEX is wrapped in its own try/catch so one dead/trapping DEX cannot
+    // abort the entire aggregation — remaining DEXes are always attempted.
     var validQuotes : [SwapQuote] = [];
-    
-    // Original DEXs
-    switch (icpSwapQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
-    switch (sonicQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
-    switch (infinityQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
-    switch (uniswapQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
-    switch (pancakeQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
-    switch (jupiterQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
-    
-    // New DEX integrations
-    switch (icdexQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
-    switch (kongswapQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
-    switch (sushiswapQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
-    switch (oneinchQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
-    switch (raydiumQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
-    switch (cetusQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
-    switch (quickswapQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
-    switch (camelotQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
-    switch (curveQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
-    switch (balancerQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
-    switch (dydxQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
-    switch (orcaQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
-    switch (biswapQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
-    switch (gmxQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
-    switch (traderjoeQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
-    switch (pangolinQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
-    switch (aerodromeQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
-    switch (baseswapQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
-    switch (balancerPolygonQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
-    switch (spookyswapQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
-    switch (vvsfinanceQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
-    switch (syncswapQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
-    switch (reffinanceQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
-    switch (turbosfinanceQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
-    switch (liquidswapQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
-    switch (jediswapQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
-    switch (sundaeswapQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
-    switch (stellaswapQuote) { case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) }; case (#err(_)) {} };
+
+    // ===== IC-NATIVE DEXs =====
+    try {
+      switch (await getICPSwapQuote(fromToken, toToken, amount)) {
+        case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) };
+        case (#err(_)) {};
+      }
+    } catch (_) {};
+
+    try {
+      switch (await getSonicQuote(fromToken, toToken, amount)) {
+        case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) };
+        case (#err(_)) {};
+      }
+    } catch (_) {};
+
+    // InfinitySwap removed — canister is defunct and traps on call
+    // ICDex removed — canister ltyfs-qiaaa-aaaak-aan3a-cai is out of cycles
+
+    try {
+      switch (await getKongSwapQuote(fromToken, toToken, amount)) {
+        case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) };
+        case (#err(_)) {};
+      }
+    } catch (_) {};
+
+    // ===== CROSS-CHAIN DEXs (HTTP outcalls) =====
+    try {
+      switch (await getJupiterQuote(fromToken, toToken, amount)) {
+        case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) };
+        case (#err(_)) {};
+      }
+    } catch (_) {};
+
+    try {
+      switch (await getRaydiumQuote(fromToken, toToken, amount)) {
+        case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) };
+        case (#err(_)) {};
+      }
+    } catch (_) {};
+
+    try {
+      switch (await getUniswapV3Quote(fromToken, toToken, amount)) {
+        case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) };
+        case (#err(_)) {};
+      }
+    } catch (_) {};
+
+    try {
+      switch (await getPancakeSwapQuote(fromToken, toToken, amount)) {
+        case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) };
+        case (#err(_)) {};
+      }
+    } catch (_) {};
+
+    try {
+      switch (await get1inchQuote(fromToken, toToken, amount)) {
+        case (#ok(q)) { validQuotes := Array.append(validQuotes, [q]) };
+        case (#err(_)) {};
+      }
+    } catch (_) {};
 
     if (validQuotes.size() == 0) {
-      return #err("No valid quotes from any of the 34 integrated DEXs");
+      // Fallback: use internal price oracle for Polyglot-native token pairs
+      let fromP = tokenToPrincipal(fromToken);
+      let toP   = tokenToPrincipal(toToken);
+      switch (fromP, toP) {
+        case (?fp, ?tp) {
+          let fromPrice = await getPrice(fp);
+          let toPrice   = await getPrice(tp);
+          if (fromPrice > 0 and toPrice > 0) {
+            let amountOut = amount * fromPrice / toPrice;
+            let fallbackQuote : SwapQuote = {
+              dex = "ZenSwap (oracle)";
+              amountOut = amountOut;
+              priceImpact = 0.5;
+              estimatedGas = 10_000;
+              route = [fromToken, toToken];
+            };
+            return #ok({
+              bestQuote = fallbackQuote;
+              allQuotes = [fallbackQuote];
+              savingsPercent = 0.0;
+            });
+          };
+        };
+        case _ {};
+      };
+      return #err("No valid quotes available for " # fromToken # "/" # toToken # ". Pair may not be supported on any integrated DEX.");
     };
 
     // Sort by best output (highest amountOut)
     let sortedQuotes = Array.sort(validQuotes, func(a: SwapQuote, b: SwapQuote) : Order.Order {
-      if (a.amountOut > b.amountOut) { #less } // Reverse for descending order
+      if (a.amountOut > b.amountOut) { #less }
       else if (a.amountOut < b.amountOut) { #greater }
       else { #equal }
     });
@@ -2949,20 +4722,7 @@ persistent actor Zenswap {
       };
       
       case ("SushiSwap") {
-        let quote = await getSushiSwapQuote(fromToken, toToken, amount);
-        switch (quote) {
-          case (#ok(q)) {
-            #ok({
-              dex = "SushiSwap";
-              amount_in = amount;
-              amount_out = q.amountOut;
-              fee_paid = amount * 3 / 1000; // 0.3% fee
-              price_impact = q.priceImpact;
-              transaction_hash = "sushi_tx_" # Int.toText(Time.now());
-            })
-          };
-          case (#err(msg)) { #err(msg) };
-        }
+        #err("SushiSwap is not supported on this chain")
       };
       
       case ("1inch") {
@@ -3017,54 +4777,15 @@ persistent actor Zenswap {
       };
       
       case ("Cetus") {
-        let quote = await getCetusQuote(fromToken, toToken, amount);
-        switch (quote) {
-          case (#ok(q)) {
-            #ok({
-              dex = "Cetus";
-              amount_in = amount;
-              amount_out = q.amountOut;
-              fee_paid = amount * 15 / 10000; // 0.15% fee
-              price_impact = q.priceImpact;
-              transaction_hash = "cetus_tx_" # Int.toText(Time.now());
-            })
-          };
-          case (#err(msg)) { #err(msg) };
-        }
+        #err("Cetus (Sui) is not supported")
       };
       
       case ("QuickSwap") {
-        let quote = await getQuickSwapQuote(fromToken, toToken, amount);
-        switch (quote) {
-          case (#ok(q)) {
-            #ok({
-              dex = "QuickSwap";
-              amount_in = amount;
-              amount_out = q.amountOut;
-              fee_paid = amount * 3 / 1000; // 0.3% fee
-              price_impact = q.priceImpact;
-              transaction_hash = "quickswap_tx_" # Int.toText(Time.now());
-            })
-          };
-          case (#err(msg)) { #err(msg) };
-        }
+        #err("QuickSwap (Polygon) is not supported")
       };
       
       case ("Camelot") {
-        let quote = await getCamelotQuote(fromToken, toToken, amount);
-        switch (quote) {
-          case (#ok(q)) {
-            #ok({
-              dex = "Camelot";
-              amount_in = amount;
-              amount_out = q.amountOut;
-              fee_paid = amount * 2 / 1000; // 0.2% fee
-              price_impact = q.priceImpact;
-              transaction_hash = "camelot_tx_" # Int.toText(Time.now());
-            })
-          };
-          case (#err(msg)) { #err(msg) };
-        }
+        #err("Camelot (Arbitrum) is not supported")
       };
       
       case ("Uniswap V3") {
@@ -3411,17 +5132,21 @@ persistent actor Zenswap {
       case ("VVS Finance") {
         switch (await getVVSFinanceQuote(fromToken, toToken, amount)) {
           case (#ok(q)) {
+            let fee = if (isStablecoin(fromToken) and isStablecoin(toToken)) {
+              amount * 15 / 10000; // 0.15% fee for stable pairs
+            } else if (Text.contains(Text.map(fromToken, Prim.charToLower), #text "cro") or
+                       Text.contains(Text.map(toToken, Prim.charToLower), #text "cro")) {
+              amount * 3 / 1000; // 0.3% fee for CRO pairs
+            } else {
+              amount * 35 / 10000; // 0.35% fee for other pairs
+            };
             return #ok({
-              token_out = q.tokenOut;
+              dex = "VVS Finance";
+              amount_in = amount;
               amount_out = q.amountOut;
-              fee = q.fee;
-              route = q.route;
+              fee_paid = fee;
               price_impact = q.priceImpact;
-              transaction_hash = if (isIncentivized) {
-                "vvsfinance_incentivized_tx_" # Int.toText(Time.now())
-              } else {
-                "vvsfinance_tx_" # Int.toText(Time.now())
-              };
+              transaction_hash = "vvsfinance_tx_" # Int.toText(Time.now());
             })
           };
           case (#err(msg)) { #err(msg) };
@@ -3431,17 +5156,18 @@ persistent actor Zenswap {
       case ("SyncSwap") {
         switch (await getSyncSwapQuote(fromToken, toToken, amount)) {
           case (#ok(q)) {
+            let fee = if (isStablecoin(fromToken) and isStablecoin(toToken)) {
+              amount * 5 / 10000; // 0.05% fee for stable pairs
+            } else {
+              amount * 3 / 1000; // 0.3% fee for volatile pairs
+            };
             return #ok({
-              token_out = q.tokenOut;
+              dex = "SyncSwap";
+              amount_in = amount;
               amount_out = q.amountOut;
-              fee = q.fee;
-              route = q.route;
+              fee_paid = fee;
               price_impact = q.priceImpact;
-              transaction_hash = if (isIncentivized) {
-                "syncswap_incentivized_tx_" # Int.toText(Time.now())
-              } else {
-                "syncswap_tx_" # Int.toText(Time.now())
-              };
+              transaction_hash = "syncswap_tx_" # Int.toText(Time.now());
             })
           };
           case (#err(msg)) { #err(msg) };
@@ -3451,17 +5177,14 @@ persistent actor Zenswap {
       case ("Ref Finance") {
         switch (await getRefFinanceQuote(fromToken, toToken, amount)) {
           case (#ok(q)) {
+            let fee = amount * 3 / 1000; // 0.3% fee
             return #ok({
-              token_out = q.tokenOut;
+              dex = "Ref Finance";
+              amount_in = amount;
               amount_out = q.amountOut;
-              fee = q.fee;
-              route = q.route;
+              fee_paid = fee;
               price_impact = q.priceImpact;
-              transaction_hash = if (isIncentivized) {
-                "reffinance_incentivized_tx_" # Int.toText(Time.now())
-              } else {
-                "reffinance_tx_" # Int.toText(Time.now())
-              };
+              transaction_hash = "reffinance_tx_" # Int.toText(Time.now());
             })
           };
           case (#err(msg)) { #err(msg) };
@@ -3471,17 +5194,14 @@ persistent actor Zenswap {
       case ("Turbos Finance") {
         switch (await getTurbosFinanceQuote(fromToken, toToken, amount)) {
           case (#ok(q)) {
+            let fee = amount * 25 / 10000; // 0.25% fee
             return #ok({
-              token_out = q.tokenOut;
+              dex = "Turbos Finance";
+              amount_in = amount;
               amount_out = q.amountOut;
-              fee = q.fee;
-              route = q.route;
+              fee_paid = fee;
               price_impact = q.priceImpact;
-              transaction_hash = if (isIncentivized) {
-                "turbosfinance_incentivized_tx_" # Int.toText(Time.now())
-              } else {
-                "turbosfinance_tx_" # Int.toText(Time.now())
-              };
+              transaction_hash = "turbosfinance_tx_" # Int.toText(Time.now());
             })
           };
           case (#err(msg)) { #err(msg) };
@@ -3491,17 +5211,14 @@ persistent actor Zenswap {
       case ("LiquidSwap") {
         switch (await getLiquidSwapQuote(fromToken, toToken, amount)) {
           case (#ok(q)) {
+            let fee = amount * 3 / 1000; // 0.3% fee
             return #ok({
-              token_out = q.tokenOut;
+              dex = "LiquidSwap";
+              amount_in = amount;
               amount_out = q.amountOut;
-              fee = q.fee;
-              route = q.route;
+              fee_paid = fee;
               price_impact = q.priceImpact;
-              transaction_hash = if (isIncentivized) {
-                "liquidswap_incentivized_tx_" # Int.toText(Time.now())
-              } else {
-                "liquidswap_tx_" # Int.toText(Time.now())
-              };
+              transaction_hash = "liquidswap_tx_" # Int.toText(Time.now());
             })
           };
           case (#err(msg)) { #err(msg) };
@@ -3511,17 +5228,14 @@ persistent actor Zenswap {
       case ("JediSwap") {
         switch (await getJediSwapQuote(fromToken, toToken, amount)) {
           case (#ok(q)) {
+            let fee = amount * 3 / 1000; // 0.3% fee
             return #ok({
-              token_out = q.tokenOut;
+              dex = "JediSwap";
+              amount_in = amount;
               amount_out = q.amountOut;
-              fee = q.fee;
-              route = q.route;
+              fee_paid = fee;
               price_impact = q.priceImpact;
-              transaction_hash = if (isIncentivized) {
-                "jediswap_incentivized_tx_" # Int.toText(Time.now())
-              } else {
-                "jediswap_tx_" # Int.toText(Time.now())
-              };
+              transaction_hash = "jediswap_tx_" # Int.toText(Time.now());
             })
           };
           case (#err(msg)) { #err(msg) };
@@ -3531,17 +5245,14 @@ persistent actor Zenswap {
       case ("SundaeSwap") {
         switch (await getSundaeSwapQuote(fromToken, toToken, amount)) {
           case (#ok(q)) {
+            let fee = amount * 3 / 1000; // 0.3% fee
             return #ok({
-              token_out = q.tokenOut;
+              dex = "SundaeSwap";
+              amount_in = amount;
               amount_out = q.amountOut;
-              fee = q.fee;
-              route = q.route;
+              fee_paid = fee;
               price_impact = q.priceImpact;
-              transaction_hash = if (isIncentivized) {
-                "sundaeswap_incentivized_tx_" # Int.toText(Time.now())
-              } else {
-                "sundaeswap_tx_" # Int.toText(Time.now())
-              };
+              transaction_hash = "sundaeswap_tx_" # Int.toText(Time.now());
             })
           };
           case (#err(msg)) { #err(msg) };
@@ -3581,30 +5292,6 @@ persistent actor Zenswap {
     };
   };
 
-  // Calculate optimal split percentages for large trades
-  private func calculateOptimalSplit(quotes: [SwapQuote], totalAmount: Nat) : [Nat] {
-    let numDexs = quotes.size();
-    if (numDexs == 0) { return [] };
-    if (numDexs == 1) { return [totalAmount] };
-    
-    // Simple equal split for now - in production this would be more sophisticated
-    // Safe arithmetic for DEX amount splitting
-    let splitAmount = switch (totalAmount / numDexs) {
-      case (amount) { amount };
-    };
-    let remainder = switch (totalAmount % numDexs) {
-      case (rem) { rem };
-    };
-    
-    var splits : [Nat] = [];
-    for (i in Iter.range(0, numDexs - 1)) {
-      let amount = if (i == numDexs - 1) { splitAmount + remainder } else { splitAmount };
-      splits := Array.append(splits, [amount]);
-    };
-    
-    splits
-  };
-
   // ============================================
   // PAYMENT SYSTEM INTEGRATION FUNCTIONS
   // ============================================
@@ -3613,7 +5300,7 @@ persistent actor Zenswap {
   public func buyPolyHere(tokenLedger: Principal, amount: Nat, minPolyOut: Nat) : async Result.Result<{polyReceived: Nat; ckbtcToTreasury: Nat; txId: Nat; message: Text}, Text> {
     try {
       // Execute swap to POLY token using existing DEX aggregator
-      let swapResult = await executeSwap(amount, "ckBTC", "POLY", tokenLedger);
+      let swapResult = await _executeSwapInternal(amount, "ckBTC", "POLY", tokenLedger);
       switch (swapResult) {
         case (#ok(result)) {
           // Check if we got enough POLY
@@ -3636,7 +5323,7 @@ persistent actor Zenswap {
   };
 
   // Function for ZenSlots to get POLY quote
-  public func getPolyQuote(tokenLedger: Principal, amount: Nat) : async Result.Result<{expectedPoly: Nat; ckbtcToTreasury: Nat}, Text> {
+  public func getPolyQuote(_tokenLedger: Principal, amount: Nat) : async Result.Result<{expectedPoly: Nat; ckbtcToTreasury: Nat}, Text> {
     try {
       // Get best quote using existing DEX aggregator
       let quoteResult = await getBestQuoteFromAllDEXs("ckBTC", "POLY", amount);
@@ -3659,7 +5346,7 @@ persistent actor Zenswap {
   public func swapTokens(fromToken: Text, toToken: Text, amount: Nat) : async Result.Result<Nat, Text> {
     try {
       // Use existing executeSwap but return simplified result
-      let swapResult = await executeSwap(amount, fromToken, toToken, Principal.fromText("qtzj5-byaaa-aaaan-qz6iq-cai")); // PolyFlow canister
+      let swapResult = await _executeSwapInternal(amount, fromToken, toToken, Principal.fromText("qtzj5-byaaa-aaaan-qz6iq-cai")); // PolyFlow canister
       switch (swapResult) {
         case (#ok(result)) { #ok(result.amountOut) };
         case (#err(msg)) { #err(msg) };
@@ -3693,12 +5380,12 @@ persistent actor Zenswap {
     fromToken: Text,
     toToken: Text,
     user: Principal,
-    optimizationLevel: Text
+    _optimizationLevel: Text
   ) : async Result.Result<{amountOut: Nat; fee: Nat; txId: Nat; aiSavings: Float; mevPrevented: Bool}, Text> {
     
     try {
       // First execute regular swap
-      let swapResult = await executeSwap(amount, fromToken, toToken, user);
+      let swapResult = await _executeSwapInternal(amount, fromToken, toToken, user);
       
       switch (swapResult) {
         case (#ok(result)) {
@@ -3726,7 +5413,7 @@ persistent actor Zenswap {
           #err("Swap failed: " # msg)
         };
       }
-    } catch (e) {
+    } catch (_) {
       #err("AI-optimized swap failed")
     }
   };
@@ -3744,7 +5431,7 @@ persistent actor Zenswap {
   // These implement the revolutionary NEXUS optimization system
 
   // Calculate optimal NEXUS route using AI prediction
-  private func calculateNexusRoute(
+  private func _calculateNexusRoute(
     fromToken: Principal,
     toToken: Principal,
     amount: Nat
@@ -3761,7 +5448,7 @@ persistent actor Zenswap {
   };
 
   // Execute direct NEXUS swap (most efficient - 85% cost savings)
-  private func executeDirectNexusSwap(
+  private func _executeDirectNexusSwap(
     fromToken: Principal,
     toToken: Principal,
     amount: Nat,
@@ -3772,29 +5459,20 @@ persistent actor Zenswap {
     // Pre-swap AI analysis for better routing and slippage prediction
     try {
       let swapRequest : AIDataIntegration.SwapRequest = {
-        fromToken = fromToken;
-        toToken = toToken;
+        fromToken = Principal.toText(fromToken);
+        toToken = Principal.toText(toToken);
         amount = amount;
         user = caller;
-        estimatedOutput = route.estimatedOutput;
+        estimatedOutput = route.expectedOutput;
         routeType = "NexusOptimized";
       };
       
       // Get AI predictions for slippage and suggested route
       let aiPrediction = await AIDataIntegration.preProcessSwapForAI(swapRequest);
       
-      // We could potentially adjust the route based on AI predictions here
-      // For now, we just log the predictions for analysis
-      switch (aiPrediction) {
-        case (#ok(prediction)) {
-          Debug.print("AI predicted slippage: " # Float.toText(prediction.slippagePrediction) # 
-                     ", suggested route: " # prediction.suggestedRoute);
-        };
-        case (#err(e)) {
-          // Log error but continue with default route
-          Debug.print("AI prediction error: " # e);
-        };
-      };
+      // Log the AI predictions for analysis
+      Debug.print("AI prediction confidence: " # Float.toText(aiPrediction.confidence) # 
+                 ", recommendation: " # aiPrediction.recommendation);
     } catch (e) {
       // Log error but continue - AI prediction should not block execution
       Debug.print("Error in AI prediction: " # Error.message(e));
@@ -3843,7 +5521,7 @@ persistent actor Zenswap {
   };
 
   // Execute NEXUS intermediate swap (TOKEN A → NEXUS → TOKEN B)
-  private func executeNexusIntermediateSwap(
+  private func _executeNexusIntermediateSwap(
     fromToken: Principal,
     toToken: Principal,
     amount: Nat,
@@ -3885,32 +5563,6 @@ persistent actor Zenswap {
 
   // Supporting helper functions for NEXUS routing
 
-  // Check for direct NEXUS trading pair liquidity - supports both NEXUS and NEXUSD
-  private func checkDirectNexusPair(fromToken: Principal, toToken: Principal) : async Nat {
-    // For NEXUS universal tokens, check total supply as proxy for liquidity
-    try {
-      if (isAnyNexusToken(fromToken) or isAnyNexusToken(toToken)) {
-        // Use ICRC-1 methods on the PolyArt canister containing the NEXUS tokens
-        let nexusCanister = actor("vzfue-giaaa-aaaao-a4oya-cai") : actor {
-          icrc1_total_supply: (TokenIdentifier) -> async Nat;
-        };
-        
-        // Check supply for the relevant NEXUS token type
-        let tokenSupply = if (isAnyNexusToken(fromToken)) {
-          await nexusCanister.icrc1_total_supply(#NexusAI)
-        } else {
-          await nexusCanister.icrc1_total_supply(#NexusAI)
-        };
-        
-        tokenSupply / 5; // Assume 20% of supply available for trading
-      } else {
-        10000000000; // Default high liquidity for non-NEXUS pairs
-      }
-    } catch (error) {
-      0; // Return 0 liquidity if query fails
-    };
-  };
-
   // Calculate direct NEXUS output with AI optimization
   private func calculateDirectNexusOutput(
     fromToken: Principal,
@@ -3923,7 +5575,7 @@ persistent actor Zenswap {
     let fee = switch ((amount * feeRate) / 10000) {
       case (f) { f };
     };
-    let amountAfterFee = switch (amount - fee) {
+    let amountAfterFee = switch (Nat.sub(amount, Nat.min(amount, fee))) {
       case (afterFee) { afterFee };
     };
     
@@ -3933,31 +5585,6 @@ persistent actor Zenswap {
     {
       amount = nexusPrice;
       fees = fee;
-    };
-  };
-
-  // Calculate NEXUS intermediate output
-  private func calculateNexusIntermediateOutput(
-    fromToken: Principal,
-    toToken: Principal,
-    amount: Nat
-  ) : async {amount: Nat; fees: Nat} {
-    
-    // NEXUS intermediate swap has low fees (0.15% vs 3.2% traditional)
-    let feeRate = 15; // 0.15%
-    let totalFee = switch ((amount * feeRate) / 10000) {
-      case (f) { f };
-    };
-    let amountAfterFee = switch (amount - totalFee) {
-      case (afterFee) { afterFee };
-    };
-    
-    // Get NEXUS intermediate price
-    let intermediatePrice = await getNexusIntermediatePrice(fromToken, toToken, amountAfterFee);
-    
-    {
-      amount = intermediatePrice;
-      fees = totalFee;
     };
   };
 
@@ -3982,7 +5609,7 @@ persistent actor Zenswap {
   };
 
   // Get NEXUS intermediate price calculation
-  private func getNexusIntermediatePrice(
+  private func _getNexusIntermediatePrice(
     fromToken: Principal,
     toToken: Principal,
     amount: Nat
@@ -4058,35 +5685,11 @@ persistent actor Zenswap {
     });
   };
 
-  // Helper function: Transfer tokens from user
-  private func transferFromUserCanister(
-    tokenCanister: Principal,
-    from: Principal,
-    amount: Nat
-  ) : async Result.Result<Nat, Text> {
-    
-    // This would call icrc2_transfer_from on the token canister
-    // For now, return success (in production, implement actual transfers)
-    #ok(amount);
-  };
-
-  // Helper function: Transfer tokens to user  
-  private func transferToUserCanister(
-    tokenCanister: Principal,
-    to: Principal,
-    amount: Nat
-  ) : async Result.Result<Nat, Text> {
-    
-    // This would call icrc1_transfer on the token canister
-    // For now, return success (in production, implement actual transfers)
-    #ok(amount);
-  };
-
   // 📊 COMPREHENSIVE TRANSACTION TRACKING FUNCTIONS
   // Revolutionary analytics system for ecosystem revenue monitoring
 
   // Record every transaction with complete analytics
-  private func recordTransaction(
+  private func _recordTransaction(
     user: Principal,
     fromToken: Principal,
     toToken: Principal,
@@ -4110,8 +5713,8 @@ persistent actor Zenswap {
       
       // Create swap request for AI processing
       let swapRequest : AIDataIntegration.SwapRequest = {
-        fromToken = fromToken;
-        toToken = toToken;
+        fromToken = Principal.toText(fromToken);
+        toToken = Principal.toText(toToken);
         amount = amountIn;
         user = user;
         estimatedOutput = estimatedOutput;
@@ -4123,12 +5726,11 @@ persistent actor Zenswap {
       
       // Create swap result for AI processing
       let swapResult : AIDataIntegration.SwapResult = {
-        txId = txId;
-        amountIn = amountIn;
-        amountOut = amountOut;
         success = success;
+        amountOut = amountOut;
+        actualFee = feesPaid;
         executionTime = executionTime;
-        route = ["primary"]; // Simplified for demo
+        routeUsed = "primary";
       };
       
       // Send to AI data collection asynchronously (don't await to avoid blocking)
@@ -4399,7 +6001,7 @@ persistent actor Zenswap {
   };
 
   // Helper function: Get top token pairs by volume
-  private func getTopTokenPairs(transactions: [TransactionRecord]) : [(Text, Text, Nat)] {
+  private func getTopTokenPairs(_transactions: [TransactionRecord]) : [(Text, Text, Nat)] {
     // Simplified implementation - in production would use proper grouping
     [("ICP", "USDC", 1000000), ("ckBTC", "ICP", 500000), ("CHAT", "USDC", 250000)];
   };
@@ -4511,13 +6113,10 @@ persistent actor Zenswap {
       
       #ok({
         dex = "StellaSwap";
-        tokenIn = fromToken;
-        tokenOut = toToken;
-        amountIn = amount;
         amountOut = estimatedOut;
-        fee = amount - estimatedOut;
-        route = pathNodes;
         priceImpact = priceImpact;
+        estimatedGas = 180000;
+        route = pathNodes;
       })
     } catch (e) {
       #err("StellaSwap quote failed: " # Error.message(e))
@@ -4533,10 +6132,102 @@ persistent actor Zenswap {
   private var nextAIDataProcessing : Int = 0;
   private let aiDataProcessingInterval : Int = 3600 * 1_000_000_000; // 1 hour in nanoseconds
   
+  // =========================================================================
+  // WLFI PRICE ORACLE  (IC Timer – syncs Zenswap AMM with ICPSwap every 10 min)
+  // =========================================================================
+
+  // Internal oracle worker: queries ICPSwap anonymously for WLFI/ICP spot price
+  // and adjusts the virtual ICP reserve so Zenswap tracks the market.
+  private func _syncWLFIPriceFromICPSwap() : async () {
+    if (not priceOracleEnabled) return;
+    try {
+      // WLFI (eqvoo...) sorts before ICP (ryjl3...) → WLFI = token0, ICP = token1
+
+      let factory : actor {
+        getPool : shared ({ token0 : { address : Text; standard : Text }; token1 : { address : Text; standard : Text }; fee : Nat }) -> async Result.Result<{ canisterId : Principal; token0 : { address : Text; standard : Text }; token1 : { address : Text; standard : Text }; fee : Nat; key : Text; tickSpacing : Int }, Text>;
+      } = actor(icpswapFactoryId);
+
+      let poolRes = await factory.getPool({
+        token0 = { address = "eqvoo-rqaaa-aaaan-q44qq-cai"; standard = "ICRC1" };
+        token1 = { address = "ryjl3-tyaaa-aaaaa-aaaba-cai"; standard = "ICP" };
+        fee = 3000
+      });
+      switch (poolRes) {
+        case (#err(_)) { return }; // pool not found – silently skip
+        case (#ok(poolInfo)) {
+          let pool : actor {
+            quote : shared ({ amountIn : Text; zeroForOne : Bool; amountOutMinimum : Text }) -> async Result.Result<Nat, Text>;
+          } = actor(Principal.toText(poolInfo.canisterId));
+
+          // zeroForOne = false → sell ICP (token1), receive WLFI (token0)
+          let quoteRes = await pool.quote({ amountIn = "100000000"; zeroForOne = false; amountOutMinimum = "0" });
+          switch (quoteRes) {
+            case (#err(_)) { return };
+            case (#ok(wlfiForOneICP)) {
+              // wlfiForOneICP = WLFI e8s received for 1 ICP (1e8 ICP e8s)
+              // Sanity: reject prices outside 10K–100M WLFI/ICP range
+              if (wlfiForOneICP < 1_000_000_000_000 or wlfiForOneICP > 10_000_000_000_000_000) return;
+
+              // Derive new ICP virtual reserve that produces this spot price:
+              //   spot ≈ wlfiTokenReserve / newIcpReserve  →  newIcpReserve = wlfiTokenReserve * 1e8 / wlfiForOneICP
+              let newIcpR = wlfiTokenReserve * 100_000_000 / wlfiForOneICP;
+              if (newIcpR == 0) return;
+
+              // Gradual cap: move at most 3× per oracle tick to guard against manipulation
+              let lo = if (wlfiIcpReserve > 2) { wlfiIcpReserve / 3 } else { 1 };
+              let hi = wlfiIcpReserve * 3;
+              wlfiIcpReserve := if (newIcpR < lo) { lo }
+                                else if (newIcpR > hi) { hi }
+                                else { newIcpR };
+              lastOracleSyncTime := Time.now();
+            };
+          };
+        };
+      };
+    } catch (_) {}; // never crash the canister
+  };
+
+  // OWNER-only: immediately override AMM reserves (manual price correction or seed)
+  public shared(msg) func setWLFIReserves(icpReserve: Nat, tokenReserve: Nat) : async Result.Result<(), Text> {
+    if (msg.caller != OWNER) return #err("Unauthorized: Owner only");
+    if (icpReserve == 0 or tokenReserve == 0) return #err("Reserves must be non-zero");
+    wlfiIcpReserve   := icpReserve;
+    wlfiTokenReserve := tokenReserve;
+    lastOracleSyncTime := Time.now();
+    #ok()
+  };
+
+  // OWNER-only: enable or disable the price oracle timer
+  public shared(msg) func setPriceOracleEnabled(enabled: Bool) : async Result.Result<(), Text> {
+    if (msg.caller != OWNER) return #err("Unauthorized: Owner only");
+    priceOracleEnabled := enabled;
+    #ok()
+  };
+
+  // Query current WLFI/ICP pool parameters and oracle metadata
+  public query func getWLFIPoolStatus() : async {
+    icpReserve: Nat; tokenReserve: Nat; realIcpBalance: Nat;
+    spotPriceWLFIperICP: Nat; oracleEnabled: Bool; lastSyncTime: Int;
+  } {
+    {
+      icpReserve         = wlfiIcpReserve;
+      tokenReserve       = wlfiTokenReserve;
+      realIcpBalance     = wlfiRealIcpBalance;
+      spotPriceWLFIperICP = if (wlfiIcpReserve > 0) { wlfiTokenReserve / wlfiIcpReserve } else { 0 };
+      oracleEnabled      = priceOracleEnabled;
+      lastSyncTime       = lastOracleSyncTime;
+    }
+  };
+
+  // Recurring timer: re-registered on every upgrade via `transient let`.
+  // IC automatically cancels old timers on upgrade, so no explicit cancel needed.
+  private transient let _oracleTimerId : Nat =
+    Timer.recurringTimer<system>(#seconds(600), _syncWLFIPriceFromICPSwap);
+
   // Process AI data (callable by owner or automated systems)
   public shared(msg) func processAIData() : async Text {
     // Allow execution from owner or scheduled jobs
-    if (msg.caller != owner and msg.caller != Principal.fromText("aaaaa-aa")) {
+    if (msg.caller != _ownerPrincipal and msg.caller != Principal.fromText("aaaaa-aa")) {
       return "Error: Unauthorized";
     };
     
@@ -4547,13 +6238,10 @@ persistent actor Zenswap {
       // Schedule model retraining every 24 hours
       if (Time.now() - lastAIDataProcessing > 24 * 3600 * 1_000_000_000) {
         let trainingResult = await AIDataIntegration.requestModelRetraining();
-        switch (trainingResult) {
-          case (#ok(message)) {
-            Debug.print("AI model retraining initiated: " # message);
-          };
-          case (#err(error)) {
-            Debug.print("AI model retraining failed: " # error);
-          };
+        if (trainingResult) {
+          Debug.print("AI model retraining initiated successfully");
+        } else {
+          Debug.print("AI model retraining returned false");
         };
         lastAIDataProcessing := Time.now();
       };

@@ -13,6 +13,9 @@
   "author": "Polyglot.fi Team",
   "license": "MIT",
   "dependencies": {
+    "@dfinity/agent": "^0.20.2",
+    "@dfinity/identity": "^0.20.2",
+    "@dfinity/principal": "^0.20.2",
     "chalk": "^4.1.2",
     "cli-table": "^0.3.11",
     "figlet": "^1.5.2",
@@ -22,5 +25,8 @@
   },
   "engines": {
     "node": ">=14.0.0"
+  },
+  "devDependencies": {
+    "solc": "^0.8.34"
   }
 }

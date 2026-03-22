@@ -1,0 +1,313 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 380" width="880" height="380">
+  <defs>
+    <!-- Background gradient -->
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#030310"/>
+      <stop offset="50%" stop-color="#07071a"/>
+      <stop offset="100%" stop-color="#0a0318"/>
+    </linearGradient>
+
+    <!-- Solana teal glow -->
+    <radialGradient id="solHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#14F195" stop-opacity="0.25"/>
+      <stop offset="60%" stop-color="#00C4FF" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#14F195" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- ICP orange glow -->
+    <radialGradient id="icpHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FF8800" stop-opacity="0.35"/>
+      <stop offset="50%" stop-color="#FF4400" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#FF2200" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Center purple glow -->
+    <radialGradient id="centerHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#9D00FF" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#5500AA" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Solana S bar gradient -->
+    <linearGradient id="solBar" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#14F195"/>
+      <stop offset="100%" stop-color="#00D4FF"/>
+    </linearGradient>
+
+    <!-- ICP text gradient -->
+    <linearGradient id="icpGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF8800"/>
+      <stop offset="100%" stop-color="#FF3300"/>
+    </linearGradient>
+
+    <!-- ICP box stroke gradient -->
+    <linearGradient id="icpBoxGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF6600"/>
+      <stop offset="50%" stop-color="#FF9900"/>
+      <stop offset="100%" stop-color="#FF3300"/>
+    </linearGradient>
+
+    <!-- Infinity stroke gradient -->
+    <linearGradient id="infGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#14F195" stop-opacity="0.9"/>
+      <stop offset="30%" stop-color="#9D00FF"/>
+      <stop offset="70%" stop-color="#CC00FF"/>
+      <stop offset="100%" stop-color="#FF6600" stop-opacity="0.9"/>
+    </linearGradient>
+
+    <!-- Glow filter - medium -->
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="5" result="b1"/>
+      <feGaussianBlur stdDeviation="12" result="b2"/>
+      <feMerge><feMergeNode in="b2"/><feMergeNode in="b1"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+
+    <!-- Glow filter - strong -->
+    <filter id="strongGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="8" result="b1"/>
+      <feGaussianBlur stdDeviation="20" result="b2"/>
+      <feGaussianBlur stdDeviation="35" result="b3"/>
+      <feMerge><feMergeNode in="b3"/><feMergeNode in="b2"/><feMergeNode in="b1"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+
+    <!-- Soft glow for text -->
+    <filter id="textGlow" x="-20%" y="-40%" width="140%" height="180%">
+      <feGaussianBlur stdDeviation="4" result="b1"/>
+      <feGaussianBlur stdDeviation="10" result="b2"/>
+      <feMerge><feMergeNode in="b2"/><feMergeNode in="b1"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+
+    <!-- Fire/plasma filter for ICP -->
+    <filter id="fire" x="-30%" y="-30%" width="160%" height="160%">
+      <feTurbulence type="turbulence" baseFrequency="0.03 0.07" numOctaves="2" seed="3" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="6" xChannelSelector="R" yChannelSelector="G" result="displaced"/>
+      <feGaussianBlur in="displaced" stdDeviation="3" result="b1"/>
+      <feGaussianBlur in="displaced" stdDeviation="10" result="b2"/>
+      <feMerge><feMergeNode in="b2"/><feMergeNode in="b1"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+
+    <!-- Matrix column clip -->
+    <clipPath id="leftClip">
+      <rect x="0" y="0" width="430" height="380"/>
+    </clipPath>
+
+    <!-- Sunburst pattern for sol circle -->
+    <pattern id="sunburst" x="0" y="0" width="1" height="1">
+      <rect width="1" height="1" fill="none"/>
+    </pattern>
+  </defs>
+
+  <!-- ═══ BACKGROUND ═══ -->
+  <rect width="880" height="380" fill="url(#bgGrad)"/>
+
+  <!-- Ambient glow blobs -->
+  <ellipse cx="215" cy="175" rx="210" ry="170" fill="url(#solHalo)"/>
+  <ellipse cx="660" cy="185" rx="210" ry="165" fill="url(#icpHalo)"/>
+  <ellipse cx="440" cy="175" rx="220" ry="170" fill="url(#centerHalo)"/>
+
+  <!-- ═══ MATRIX RAIN (left half only) ═══ -->
+  <g clip-path="url(#leftClip)" opacity="0.55" font-family="monospace" font-size="11" fill="#00FF41">
+    <!-- Column 1 x=18 -->
+    <text x="18" y="22"  fill-opacity="0.9">1</text>
+    <text x="18" y="36"  fill-opacity="0.7">0</text>
+    <text x="18" y="50"  fill-opacity="0.5">1</text>
+    <text x="18" y="64"  fill-opacity="0.3">1</text>
+    <text x="18" y="120" fill-opacity="0.8">0</text>
+    <text x="18" y="134" fill-opacity="0.9">1</text>
+    <text x="18" y="148" fill-opacity="0.6">0</text>
+    <text x="18" y="220" fill-opacity="0.7">1</text>
+    <text x="18" y="234" fill-opacity="0.5">0</text>
+    <text x="18" y="310" fill-opacity="0.4">1</text>
+    <text x="18" y="324" fill-opacity="0.6">0</text>
+    <!-- Column 2 x=36 -->
+    <text x="36" y="45"  fill-opacity="0.6">0</text>
+    <text x="36" y="59"  fill-opacity="0.8">1</text>
+    <text x="36" y="73"  fill-opacity="0.9">0</text>
+    <text x="36" y="87"  fill-opacity="0.7">1</text>
+    <text x="36" y="101" fill-opacity="0.5">0</text>
+    <text x="36" y="165" fill-opacity="0.8">1</text>
+    <text x="36" y="179" fill-opacity="0.9">0</text>
+    <text x="36" y="193" fill-opacity="0.6">1</text>
+    <text x="36" y="270" fill-opacity="0.5">0</text>
+    <text x="36" y="284" fill-opacity="0.7">1</text>
+    <text x="36" y="340" fill-opacity="0.9">0</text>
+    <!-- Column 3 x=54 -->
+    <text x="54" y="18"  fill-opacity="0.5">1</text>
+    <text x="54" y="80"  fill-opacity="0.8">0</text>
+    <text x="54" y="94"  fill-opacity="0.9">1</text>
+    <text x="54" y="108" fill-opacity="0.7">0</text>
+    <text x="54" y="200" fill-opacity="0.6">1</text>
+    <text x="54" y="214" fill-opacity="0.8">0</text>
+    <text x="54" y="228" fill-opacity="0.5">1</text>
+    <text x="54" y="300" fill-opacity="0.7">0</text>
+    <text x="54" y="314" fill-opacity="0.9">1</text>
+    <!-- Column 4 x=72 -->
+    <text x="72" y="30"  fill-opacity="0.7">0</text>
+    <text x="72" y="55"  fill-opacity="0.6">1</text>
+    <text x="72" y="69"  fill-opacity="0.9">0</text>
+    <text x="72" y="140" fill-opacity="0.5">1</text>
+    <text x="72" y="154" fill-opacity="0.8">0</text>
+    <text x="72" y="168" fill-opacity="0.7">1</text>
+    <text x="72" y="245" fill-opacity="0.6">0</text>
+    <text x="72" y="259" fill-opacity="0.8">1</text>
+    <text x="72" y="330" fill-opacity="0.5">0</text>
+    <text x="72" y="344" fill-opacity="0.7">1</text>
+    <!-- Column 5 x=90 -->
+    <text x="90" y="14"  fill-opacity="0.9">1</text>
+    <text x="90" y="28"  fill-opacity="0.8">0</text>
+    <text x="90" y="42"  fill-opacity="0.6">1</text>
+    <text x="90" y="110" fill-opacity="0.5">0</text>
+    <text x="90" y="124" fill-opacity="0.9">1</text>
+    <text x="90" y="138" fill-opacity="0.7">0</text>
+    <text x="90" y="220" fill-opacity="0.8">1</text>
+    <text x="90" y="234" fill-opacity="0.6">0</text>
+    <text x="90" y="305" fill-opacity="0.7">1</text>
+    <text x="90" y="319" fill-opacity="0.5">0</text>
+    <!-- Columns further right, fading as approach center-left -->
+    <text x="108" y="35"  fill-opacity="0.4">1</text>
+    <text x="108" y="90"  fill-opacity="0.5">0</text>
+    <text x="108" y="160" fill-opacity="0.4">1</text>
+    <text x="108" y="240" fill-opacity="0.3">0</text>
+    <text x="108" y="310" fill-opacity="0.4">1</text>
+    <text x="122" y="50"  fill-opacity="0.3">0</text>
+    <text x="122" y="115" fill-opacity="0.4">1</text>
+    <text x="122" y="180" fill-opacity="0.3">0</text>
+    <text x="122" y="260" fill-opacity="0.2">1</text>
+    <text x="122" y="335" fill-opacity="0.3">0</text>
+    <text x="136" y="25"  fill-opacity="0.2">1</text>
+    <text x="136" y="95"  fill-opacity="0.3">0</text>
+    <text x="136" y="195" fill-opacity="0.2">1</text>
+    <text x="136" y="290" fill-opacity="0.2">0</text>
+  </g>
+
+  <!-- ═══ SOLANA CIRCLE / HALO RINGS ═══ -->
+  <!-- Outer dim ring -->
+  <circle cx="215" cy="172" r="118" fill="none" stroke="#14F195" stroke-width="0.5" stroke-opacity="0.2" filter="url(#glow)"/>
+  <!-- Mid ring -->
+  <circle cx="215" cy="172" r="108" fill="none" stroke="#14F195" stroke-width="1" stroke-opacity="0.3" filter="url(#glow)"/>
+  <!-- Bright inner ring -->
+  <circle cx="215" cy="172" r="96" fill="none" stroke="#14F195" stroke-width="2" stroke-opacity="0.6" filter="url(#glow)"/>
+
+  <!-- Sunburst lines radiating from sol center -->
+  <g stroke="#14F195" stroke-width="0.8" stroke-opacity="0.15" filter="url(#glow)">
+    <line x1="215" y1="172" x2="215" y2="40"/><line x1="215" y1="172" x2="215" y2="304"/>
+    <line x1="215" y1="172" x2="83"  y2="172"/><line x1="215" y1="172" x2="347" y2="172"/>
+    <line x1="215" y1="172" x2="122" y2="79"/> <line x1="215" y1="172" x2="308" y2="265"/>
+    <line x1="215" y1="172" x2="308" y2="79"/> <line x1="215" y1="172" x2="122" y2="265"/>
+    <line x1="215" y1="172" x2="147" y2="56"/> <line x1="215" y1="172" x2="283" y2="288"/>
+    <line x1="215" y1="172" x2="283" y2="56"/> <line x1="215" y1="172" x2="147" y2="288"/>
+  </g>
+
+  <!-- Bright center spot -->
+  <circle cx="215" cy="172" r="18" fill="#14F195" fill-opacity="0.08" filter="url(#strongGlow)"/>
+
+  <!-- ═══ SOLANA  S  LOGO ═══ (3 parallelogram bars) -->
+  <!-- Glow layer (blurred duplicate) -->
+  <g fill="#14F195" filter="url(#strongGlow)" opacity="0.5">
+    <polygon points="182,138 268,138 257,156 171,156"/>
+    <polygon points="168,166 254,166 243,184 157,184"/>
+    <polygon points="154,194 240,194 229,212 143,212"/>
+  </g>
+  <!-- Main bars -->
+  <g fill="url(#solBar)" filter="url(#glow)">
+    <polygon points="182,138 268,138 257,156 171,156"/>
+    <polygon points="168,166 254,166 243,184 157,184"/>
+    <polygon points="154,194 240,194 229,212 143,212"/>
+  </g>
+
+  <!-- ═══ INFINITY SYMBOL ═══ -->
+  <!-- Outer soft glow for infinity -->
+  <path d="M 440,178
+    C 460,80  665,80  660,178
+    C 665,276 460,276 440,178
+    C 420,80  215,80  220,178
+    C 215,276 420,276 440,178 Z"
+    fill="none" stroke="#9D00FF" stroke-width="28" stroke-opacity="0.18" filter="url(#strongGlow)"/>
+  <!-- Mid glow -->
+  <path d="M 440,178
+    C 460,80  665,80  660,178
+    C 665,276 460,276 440,178
+    C 420,80  215,80  220,178
+    C 215,276 420,276 440,178 Z"
+    fill="none" stroke="#BF00FF" stroke-width="14" stroke-opacity="0.45" filter="url(#glow)"/>
+  <!-- Core bright stroke -->
+  <path d="M 440,178
+    C 460,80  665,80  660,178
+    C 665,276 460,276 440,178
+    C 420,80  215,80  220,178
+    C 215,276 420,276 440,178 Z"
+    fill="none" stroke="url(#infGrad)" stroke-width="5" stroke-opacity="0.9" filter="url(#glow)"/>
+  <!-- Electric sparks along infinity path (small bright dots) -->
+  <g fill="#DD88FF" filter="url(#glow)">
+    <circle cx="440" cy="178" r="4" fill="#FFFFFF" fill-opacity="0.9"/>
+    <circle cx="548" cy="102" r="3" fill-opacity="0.8"/>
+    <circle cx="630" cy="148" r="2.5" fill-opacity="0.7"/>
+    <circle cx="648" cy="178" r="3" fill="#FFAAFF" fill-opacity="0.8"/>
+    <circle cx="330" cy="102" r="3" fill-opacity="0.8"/>
+    <circle cx="248" cy="148" r="2.5" fill-opacity="0.7"/>
+    <circle cx="232" cy="178" r="3" fill="#AAFFDD" fill-opacity="0.8"/>
+    <circle cx="330" cy="254" r="2.5" fill-opacity="0.6"/>
+    <circle cx="548" cy="254" r="2.5" fill-opacity="0.6"/>
+  </g>
+
+  <!-- ═══ ICP LOGO ═══ -->
+  <!-- Outer fire aura glow (large) -->
+  <rect x="570" y="82" width="152" height="152" rx="12"
+        fill="#FF6600" fill-opacity="0.04"
+        stroke="#FF5500" stroke-width="35" stroke-opacity="0.08" filter="url(#fire)"/>
+  <!-- Mid orange glow ring -->
+  <rect x="575" y="87" width="142" height="142" rx="10"
+        fill="#FF4400" fill-opacity="0.06"
+        stroke="#FF6600" stroke-width="14" stroke-opacity="0.30" filter="url(#strongGlow)"/>
+  <!-- Box border - bright -->
+  <rect x="580" y="92" width="132" height="132" rx="8"
+        fill="#0A0218" fill-opacity="0.7"
+        stroke="url(#icpBoxGrad)" stroke-width="3" filter="url(#glow)"/>
+  <!-- ICP inner glow lines (circuit-like) -->
+  <g stroke="#FF7700" stroke-width="0.7" stroke-opacity="0.35">
+    <line x1="580" y1="110" x2="712" y2="110"/>
+    <line x1="580" y1="214" x2="712" y2="214"/>
+    <line x1="598" y1="92"  x2="598" y2="224"/>
+    <line x1="694" y1="92"  x2="694" y2="224"/>
+  </g>
+  <!-- ICP text (glow shadow) -->
+  <text x="646" y="172" text-anchor="middle" dominant-baseline="middle"
+        font-size="46" font-weight="900" font-family="Arial Black, Impact, sans-serif"
+        fill="#FF4400" filter="url(#strongGlow)" opacity="0.6">ICP</text>
+  <!-- ICP text (main) -->
+  <text x="646" y="172" text-anchor="middle" dominant-baseline="middle"
+        font-size="46" font-weight="900" font-family="Arial Black, Impact, sans-serif"
+        fill="url(#icpGrad)" filter="url(#glow)">ICP</text>
+
+  <!-- ═══ LABELS ═══ -->
+  <!-- SOLANA label — fully visible at bottom left -->
+  <text x="68" y="318"
+        font-size="34" font-weight="900" letter-spacing="8"
+        font-family="Arial Black, Impact, sans-serif"
+        fill="#14F195" fill-opacity="0.85"
+        filter="url(#textGlow)">SOLANA</text>
+  <!-- Subtle underline glow for SOLANA -->
+  <line x1="68" y1="326" x2="340" y2="326" stroke="#14F195" stroke-width="1.5" stroke-opacity="0.4" filter="url(#glow)"/>
+
+  <!-- ∞ symbol between labels -->
+  <text x="440" y="318"
+        font-size="30" text-anchor="middle"
+        font-family="Arial, sans-serif"
+        fill="#9D00FF" fill-opacity="0.9"
+        filter="url(#textGlow)">∞</text>
+
+  <!-- ICP bottom label -->
+  <text x="646" y="318" text-anchor="middle"
+        font-size="22" font-weight="700" letter-spacing="4"
+        font-family="Arial Black, Impact, sans-serif"
+        fill="#FF7700" fill-opacity="0.8"
+        filter="url(#textGlow)">INTERNET COMPUTER</text>
+
+  <!-- Edge vignette (dark borders) -->
+  <defs>
+    <radialGradient id="vignette" cx="50%" cy="50%" r="70%">
+      <stop offset="60%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.55"/>
+    </radialGradient>
+  </defs>
+  <rect width="880" height="380" fill="url(#vignette)"/>
+</svg>

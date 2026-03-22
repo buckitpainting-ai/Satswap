@@ -1,0 +1,92 @@
+type TransferResult = 
+ variant {
+   Err: TransferError;
+   Ok: nat;
+ };
+type TransferError = 
+ variant {
+   BadBurn: record {min_burn_amount: nat;};
+   BadFee: record {expected_fee: nat;};
+   CreatedInFuture: record {ledger_time: nat64;};
+   Duplicate: record {duplicate_of: nat;};
+   GenericError: record {
+                   error_code: nat;
+                   message: text;
+                 };
+   InsufficientFunds: record {balance: nat;};
+   TemporarilyUnavailable;
+   TooOld;
+ };
+type TransferArgs = 
+ record {
+   amount: nat;
+   created_at_time: opt nat64;
+   fee: opt nat;
+   from_subaccount: opt vec nat8;
+   memo: opt vec nat8;
+   to: Account;
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok: text;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok: nat;
+ };
+type MintRequest = 
+ record {
+   amount: nat;
+   block_height: nat;
+   doge_txid: text;
+   to: Account;
+   vout: nat;
+ };
+type Metadata = 
+ variant {
+   Blob: vec nat8;
+   Int: int;
+   Nat: nat;
+   Text: text;
+ };
+type DOGEAddress = text;
+type ChainKeyStats = 
+ record {
+   btc_network: text;
+   fee_per_byte: nat;
+   min_confirmations: nat;
+   pending_burns: nat;
+   total_burned: nat;
+   total_minted: nat;
+   total_supply: nat;
+ };
+type BurnRequest = 
+ record {
+   amount: nat;
+   doge_address: DOGEAddress;
+   from: Account;
+ };
+type Account = 
+ record {
+   owner: principal;
+   subaccount: opt vec nat8;
+ };
+service : {
+  burn_ckdoge: (request: BurnRequest) -> (Result_1);
+  get_doge_address: (owner: principal) -> (text);
+  get_stats: () -> (ChainKeyStats) query;
+  icrc1_balance_of: (account: Account) -> (nat) query;
+  icrc1_decimals: () -> (nat8) query;
+  icrc1_fee: () -> (nat) query;
+  icrc1_metadata: () -> (vec record {
+                               text;
+                               Metadata;
+                             }) query;
+  icrc1_name: () -> (text) query;
+  icrc1_symbol: () -> (text) query;
+  icrc1_total_supply: () -> (nat) query;
+  icrc1_transfer: (args: TransferArgs) -> (TransferResult);
+  mint_ckdoge: (request: MintRequest) -> (Result);
+}

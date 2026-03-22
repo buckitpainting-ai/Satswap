@@ -1,0 +1,1 @@
+import service "vzfue-giaaa-aaaao-a4oya-cai" as canister; identity default; call canister.__get_candid_interface_tmp_hack(); call canister.__get_candid_interface_tmp_hack();

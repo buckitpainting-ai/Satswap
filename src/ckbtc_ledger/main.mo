@@ -42,7 +42,9 @@ persistent actor CkBTC_Ledger {
   private let TOKEN_SYMBOL = "ckBTC";
   private let DECIMALS : Nat8 = 8;
   private let FEE : Nat = 10; // 10 satoshi
-  private let TOTAL_SUPPLY : Nat = 21_000_000_00000000; // 21M ckBTC
+  private let _TOTAL_SUPPLY : Nat = 21_000_000_00000000; // 21M ckBTC max cap
+  private stable var TOTAL_SUPPLY : Nat = 21_000_000_00000000; // Preserve for upgrade compatibility
+  private var _circulatingSupply : Nat = 0;
 
   // Business logic constants for profit sharing and rewards
   private let _BASIS_POINTS : Nat = 10000;
@@ -54,7 +56,7 @@ persistent actor CkBTC_Ledger {
   private let TIER_2_MULTIPLIER : Nat = 200; // 2x rewards
   private let _TOTAL_FEE_RATE : Nat = 100;
   private var networkOutagesSurvived : Nat = 0;
-    private let _platformProfitsPrincipal : Principal = Principal.fromText("b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae");
+    private let _platformProfitsPrincipal : Principal = Principal.fromText("u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae");
   private var bitcoinWhales : Nat = 0;
   private var totalFeesCollected : Nat = 0;
   private var totalPolyRewardsDistributed : Nat = 0;
@@ -90,9 +92,23 @@ persistent actor CkBTC_Ledger {
   public query func icrc1_symbol() : async Text { TOKEN_SYMBOL };
   public query func icrc1_decimals() : async Nat8 { DECIMALS };
   public query func icrc1_fee() : async Nat { FEE };
-  public query func icrc1_total_supply() : async Nat { TOTAL_SUPPLY };
+  public query func icrc1_total_supply() : async Nat { _circulatingSupply };
+
+  public query func icrc1_metadata() : async [(Text, { #Nat : Nat; #Int : Int; #Text : Text; #Blob : Blob })] {
+    [
+      ("icrc1:name", #Text(TOKEN_NAME)),
+      ("icrc1:symbol", #Text(TOKEN_SYMBOL)),
+      ("icrc1:decimals", #Nat(8)),
+      ("icrc1:fee", #Nat(FEE))
+    ]
+  };
 
   public query func icrc1_balance_of(account : Account) : async Nat {
+    _getBalance(account)
+  };
+
+  // Synchronous balance lookup to avoid race conditions
+  private func _getBalance(account : Account) : Nat {
     switch (balances.get(account)) {
       case (?balance) { balance };
       case null { 0 };
@@ -101,7 +117,7 @@ persistent actor CkBTC_Ledger {
 
   public shared(_msg) func icrc1_transfer(args : TransferArgs) : async TransferResult {
     let caller_account = { owner = _msg.caller; subaccount = args.from_subaccount };
-    let caller_balance = await icrc1_balance_of(caller_account);
+    let caller_balance = _getBalance(caller_account);
     
     let total_amount = args.amount + FEE;
     
@@ -112,7 +128,7 @@ persistent actor CkBTC_Ledger {
     // Update balances
     balances.put(caller_account, caller_balance - total_amount);
     
-    let to_balance = await icrc1_balance_of(args.to);
+    let to_balance = _getBalance(args.to);
     balances.put(args.to, to_balance + args.amount);
 
     // Process fee distribution (85% platform, 15% POLY rewards)
@@ -129,7 +145,7 @@ persistent actor CkBTC_Ledger {
     let rewardShare = (feeAmount * POLY_REWARD_RATE) / 100;
     
     // Calculate user tier multiplier based on their balance
-    let userBalance = await icrc1_balance_of({ owner = user; subaccount = null });
+    let userBalance = _getBalance({ owner = user; subaccount = null });
     let multiplier = if (userBalance >= BTC_TIER_2_THRESHOLD) { TIER_2_MULTIPLIER }
                     else if (userBalance >= BTC_TIER_1_THRESHOLD) { TIER_1_MULTIPLIER }
                     else { 100 };
@@ -143,10 +159,14 @@ persistent actor CkBTC_Ledger {
     };
   };
 
-  // Additional helper functions for minting (for testing)
-  public shared(_msg) func mint(to: Account, amount: Nat) : async TransferResult {
-    let current_balance = await icrc1_balance_of(to);
+  // Minting (restricted to authorized minter only)
+  public shared(msg) func mint(to: Account, amount: Nat) : async TransferResult {
+    if (msg.caller != _platformProfitsPrincipal) {
+      return #err(#GenericError { error_code = 401; message = "Unauthorized: only authorized minter can mint" });
+    };
+    let current_balance = _getBalance(to);
     balances.put(to, current_balance + amount);
+    _circulatingSupply += amount;
     
     // Track user minting history for POLY rewards
     updateUserMintedTotal(to.owner, amount);

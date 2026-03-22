@@ -24,7 +24,10 @@
   <link rel="stylesheet" href="./assets/styles.css" />
   <link rel="stylesheet" href="./assets/enhanced-gaming-styles.css" />
   <link rel="stylesheet" href="./assets/canistercreatures-gaming-styles.css" />
-  <script src="./assets/common.js" defer></script>
+  <script src="./js/dfinity-shim.js"></script>
+<script src="./assets/services/walletService.js" defer></script>
+<script src="./assets/scripts/universal-wallet-fix.js" defer></script>
+<script src="./assets/common.js" defer></script>
   <script src="./assets/app.js" defer></script>
   <script src="./assets/services/gamingService.js" defer></script>
   <script src="./assets/enhanced-gaming-platform.js" defer></script>
@@ -142,6 +145,7 @@
     ]
   }
   </script>
+  <link rel="stylesheet" href="./assets/css/production-badges.css">
 </head>
 <body class="cosmic-bg">
   <div id="site-header"></div>
@@ -3282,6 +3286,36 @@
     }
   }
   </style>
+
+<!-- Coming Soon: auto-show overlay when visiting gaming.html directly -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Give header a beat to load, then show the popup
+  setTimeout(function() {
+    if (typeof showGamingComingSoon === 'function') {
+      showGamingComingSoon();
+    } else {
+      // Fallback if header partial hasn't injected the function yet
+      const o = document.createElement('div');
+      o.id = 'gaming-coming-soon-overlay';
+      Object.assign(o.style, {
+        position:'fixed', inset:'0', zIndex:'100000',
+        background:'rgba(0,0,0,0.85)', display:'flex',
+        alignItems:'center', justifyContent:'center',
+        backdropFilter:'blur(6px)'
+      });
+      o.innerHTML = '<div style="background:linear-gradient(145deg,#1a1a2e,#16213e);border:1px solid rgba(0,240,255,0.3);border-radius:20px;padding:48px 40px;max-width:480px;width:90%;text-align:center;box-shadow:0 0 60px rgba(0,240,255,0.15);color:#e0e0e0;font-family:system-ui,sans-serif;">'
+        + '<div style="font-size:64px;margin-bottom:16px;">🎮</div>'
+        + '<h2 style="margin:0 0 8px;font-size:28px;background:linear-gradient(90deg,#00f0ff,#7b2ff7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Game Room — Coming Soon</h2>'
+        + '<p style="margin:0 0 24px;color:#94a3b8;font-size:15px;line-height:1.6;">We\'re building a provably-fair, cross-chain gaming experience powered by ICP smart contracts. ZenSlots, JackpotNest, and more are on the way!</p>'
+        + '<a href="./index.html" style="display:inline-block;background:linear-gradient(135deg,#00f0ff,#7b2ff7);color:#fff;border:none;border-radius:12px;padding:12px 36px;font-size:16px;font-weight:600;text-decoration:none;cursor:pointer;">Back to Home</a>'
+        + '</div>';
+      o.addEventListener('click', function(e){ if(e.target===o) window.location.href='./index.html'; });
+      document.body.appendChild(o);
+    }
+  }, 300);
+});
+</script>
 
 </body>
 </html>

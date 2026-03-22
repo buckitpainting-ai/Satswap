@@ -43,7 +43,12 @@ export const idlFactory = ({ IDL }) => {
     'acceptRequest' : IDL.Func([IDL.Text], [Result], []),
     'acceptRequestWithSwap' : IDL.Func([IDL.Text, IDL.Principal], [Result], []),
     'confirmPaymentReceived' : IDL.Func([IDL.Text], [Result], []),
-    'getBalance' : IDL.Func([IDL.Principal, IDL.Text], [IDL.Nat], ['query']),
+    'discoverUserTokens' : IDL.Func(
+        [IDL.Principal],
+        [IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text, IDL.Nat))],
+        [],
+      ),
+    'getBalance' : IDL.Func([IDL.Principal, IDL.Text], [IDL.Nat], []),
     'getOpenRequests' : IDL.Func([], [IDL.Vec(PaymentRequest)], ['query']),
     'getPlatformStats' : IDL.Func(
         [],
@@ -58,11 +63,16 @@ export const idlFactory = ({ IDL }) => {
         ],
         ['query'],
       ),
-    'getPrice' : IDL.Func([IDL.Principal], [IDL.Nat], ['query']),
+    'getPrice' : IDL.Func([IDL.Principal], [IDL.Nat], []),
     'getSupportedTokens' : IDL.Func([], [IDL.Vec(IDL.Principal)], ['query']),
     'getSwapQuote' : IDL.Func(
         [IDL.Principal, IDL.Principal, IDL.Nat],
         [SwapQuote],
+        [],
+      ),
+    'getUniversalPortfolio' : IDL.Func(
+        [IDL.Principal],
+        [IDL.Vec(IDL.Tuple(IDL.Text, IDL.Nat, IDL.Nat))],
         [],
       ),
     'getUserRequests' : IDL.Func(

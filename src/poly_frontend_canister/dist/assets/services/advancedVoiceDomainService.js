@@ -35,7 +35,6 @@ class AdvancedVoiceDomainService {
             this.setupPWAIntegration();
             
             this.isInitialized = true;
-            console.log('🎯 Advanced Voice Domain Service initialized with 18 AI agents!');
         } catch (error) {
             console.error('❌ Failed to initialize Advanced Voice Domain Service:', error);
         }
@@ -121,7 +120,6 @@ class AdvancedVoiceDomainService {
                 autonomousGovernanceEngine: await this.getAIAgent('autonomous_governance_engine')
             };
             
-            console.log('🤖 Connected to 18 AI agents for domain intelligence!');
         } catch (error) {
             console.error('❌ Failed to connect to AI canister:', error);
             // Fallback to local processing
@@ -483,7 +481,6 @@ class AdvancedVoiceDomainService {
         if (statusElement) {
             statusElement.textContent = message;
         }
-        console.log('🎤 Voice Status:', message);
     }
 
     updateTranscriptDisplay(transcript, isFinal) {
@@ -541,7 +538,6 @@ class AdvancedVoiceDomainService {
     async registerServiceWorker() {
         try {
             const registration = await navigator.serviceWorker.register('/sw.js');
-            console.log('✅ Service Worker registered for voice domains');
         } catch (error) {
             console.error('❌ Service Worker registration failed:', error);
         }
@@ -562,7 +558,6 @@ class AdvancedVoiceDomainService {
                     if (deferredPrompt) {
                         deferredPrompt.prompt();
                         const { outcome } = await deferredPrompt.userChoice;
-                        console.log(`User ${outcome} the install prompt`);
                         deferredPrompt = null;
                     }
                 });
@@ -663,7 +658,6 @@ class AdvancedVoiceDomainService {
 
     clearCache() {
         this.domainCache.clear();
-        console.log('🗑️ Domain cache cleared');
     }
 
     exportHistory() {
@@ -687,4 +681,3 @@ if (document.readyState === 'loading') {
     window.advancedVoiceDomainService = new AdvancedVoiceDomainService();
 }
 
-console.log('🎯 Advanced Voice Domain Service loaded - Ready for PWA integration!');

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1a1a2e"/>
+      <stop offset="100%" stop-color="#0d0d1a"/>
+    </radialGradient>
+    <style>
+      .float { animation: float 3s ease-in-out infinite; transform-origin: 100px 100px; }
+      .blink { animation: blink 4s step-end infinite; }
+      .pulse { animation: pulse 2s ease-in-out infinite; transform-origin: 100px 100px; }
+      .spin  { animation: spin 6s linear infinite; transform-origin: 100px 100px; }
+      .laser { animation: laser 1.5s ease-in-out infinite alternate; }
+      .shake { animation: shake 0.5s ease-in-out infinite alternate; }
+      @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+      @keyframes blink { 0%,95%,100% { opacity:1; } 96%,99% { opacity:0; } }
+      @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+      @keyframes spin  { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes laser { 0% { opacity:0.6; filter:blur(1px); } 100% { opacity:1; filter:blur(0); } }
+      @keyframes shake { 0% { transform: rotate(-1deg); } 100% { transform: rotate(1deg); } }
+    </style>
+  </defs>
+  <!-- background -->
+  <rect width="200" height="200" rx="20" fill="url(#bg)"/>
+  
+  <g class="float">
+    <!-- casual FTX tshirt -->
+    <rect x="60" y="128" width="80" height="65" rx="8" fill="#0e1f40"/>
+    <!-- FTX logo area -->
+    <text x="100" y="158" text-anchor="middle" font-size="11" fill="#9945ff" font-weight="bold" class="pulse">FTX</text>
+    <text x="100" y="170" text-anchor="middle" font-size="8" fill="#ef4444">BANKRUPT</text>
+    <!-- neck -->
+    <rect x="88" y="113" width="24" height="18" rx="4" fill="#f0c080"/>
+    <!-- head -->
+    <ellipse cx="100" cy="88" rx="36" ry="38" fill="#f0c080"/>
+    <!-- extremely curly hair -->
+    <circle cx="80" cy="60" r="14" fill="#3e2723"/>
+    <circle cx="92" cy="52" r="14" fill="#3e2723"/>
+    <circle cx="108" cy="52" r="14" fill="#3e2723"/>
+    <circle cx="120" cy="60" r="14" fill="#3e2723"/>
+    <circle cx="100" cy="56" r="12" fill="#3e2723"/>
+    <circle cx="72" cy="72" r="10" fill="#3e2723"/>
+    <circle cx="128" cy="72" r="10" fill="#3e2723"/>
+    <!-- tired eyes -->
+    <ellipse cx="84" cy="87" rx="8" ry="6" fill="white" class="blink"/>
+    <ellipse cx="116" cy="87" rx="8" ry="6" fill="white" class="blink"/>
+    <circle cx="84" cy="87" r="4" fill="#2a1a0a"/>
+    <circle cx="116" cy="87" r="4" fill="#2a1a0a"/>
+    <!-- apologetic mouth -->
+    <path d="M86 112 Q100 107 114 112" stroke="#c08060" stroke-width="2.5" fill="none"/>
+    <!-- money going down chart -->
+    <rect x="140" y="75" width="42" height="30" rx="4" fill="#0d0d1a" stroke="#ef4444" stroke-width="1.5"/>
+    <polyline points="144,80 150,83 156,82 162,90 168,94 178,100" stroke="#ef4444" stroke-width="2" fill="none" class="pulse"/>
+    <text x="100" y="192" text-anchor="middle" font-size="11" fill="#9945ff" font-family="sans-serif" font-weight="bold">SBF</text>
+  </g>
+
+</svg>

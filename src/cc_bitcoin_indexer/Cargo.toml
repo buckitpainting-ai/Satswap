@@ -1,0 +1,31 @@
+[package]
+name    = "cc_bitcoin_indexer"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+# ICP CDK
+candid         = "0.10"
+ic-cdk         = "0.17"
+ic-cdk-macros  = "0.17"
+ic-stable-structures = "0.6"
+
+# Serialisation
+serde          = { version = "1", features = ["derive"] }
+serde_json     = "1"
+
+# Hex / bytes
+hex            = "0.4"
+
+# SHA-256 for inscription content hashing (no_std compatible)
+sha2           = { version = "0.10", default-features = false }
+
+[profile.release]
+# Optimise for WASM binary size
+lto            = true
+opt-level      = "z"
+codegen-units  = 1
+strip          = true

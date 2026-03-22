@@ -31,7 +31,6 @@ class RevolutionaryTradingEngine {
 
     try {
       const results = await Promise.allSettled(loadPromises);
-      console.log('🌐 Multi-chain collections loaded:', results);
       return results;
     } catch (error) {
       console.error('❌ Error loading multi-chain collections:', error);
@@ -381,7 +380,6 @@ class RevolutionaryTradingEngine {
 
   // Cross-chain swap simulation
   async simulateCrossChainSwap(fromNFT, toChain) {
-    console.log(`🔄 Simulating cross-chain swap from ${fromNFT.collection} to ${toChain}`);
     
     // Simulate swap process
     const swapDetails = {
@@ -396,9 +394,7 @@ class RevolutionaryTradingEngine {
     return new Promise((resolve) => {
       setTimeout(() => {
         if (swapDetails.success) {
-          console.log('✅ Cross-chain swap completed successfully!');
         } else {
-          console.log('❌ Cross-chain swap failed - please try again');
         }
         resolve(swapDetails);
       }, 2000);

@@ -1,0 +1,231 @@
+type TopUpResult = 
+ record {
+   cyclePortion: nat;
+   cyclesDeposited: nat;
+   icpReceived: nat;
+   minerCanisterId: principal;
+   treasuryFee: nat;
+ };
+type TicketStatus = 
+ variant {
+   Open;
+   Resolved;
+ };
+type SupportTicket = 
+ record {
+   adminResponse: opt text;
+   body: text;
+   id: text;
+   owner: principal;
+   respondedAt: opt int;
+   status: TicketStatus;
+   subject: text;
+   submittedAt: int;
+ };
+type Result_9 = 
+ variant {
+   err: text;
+   ok: nat;
+ };
+type Result_8 = 
+ variant {
+   err: text;
+   ok: PurchaseQuote;
+ };
+type Result_7 = 
+ variant {
+   err: text;
+   ok: PurchaseResult;
+ };
+type Result_6 = 
+ variant {
+   err: text;
+   ok: nat64;
+ };
+type Result_5 = 
+ variant {
+   err: text;
+   ok: MinerRegistration;
+ };
+type Result_4 = 
+ variant {
+   err: text;
+   ok: MiningChallenge;
+ };
+type Result_3 = 
+ variant {
+   err: text;
+   ok: opt BlockReward;
+ };
+type Result_2 = 
+ variant {
+   err: text;
+   ok: text;
+ };
+type Result_10 = 
+ variant {
+   err: text;
+   ok: vec SupportTicket;
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok: TopUpResult;
+ };
+type PurchaseResult = 
+ record {
+   cyclesAllocated: nat;
+   minerCanisterId: principal;
+   paymentTxId: nat;
+ };
+type PurchaseQuote = 
+ record {
+   foundersSlots: nat;
+   icpE8s: nat;
+   tier: text;
+   usdApprox: text;
+   xdrPermyriad: nat64;
+ };
+type ProofOfWork = 
+ record {
+   challengeId: text;
+   computeTimeMs: nat;
+   hash: text;
+   minerCanister: principal;
+   nonce: nat;
+ };
+type NetworkStats = 
+ record {
+   activeMiners: nat;
+   averageBlockTime: float64;
+   currentBlockReward: nat;
+   currentDifficulty: nat;
+   halvingCountdown: nat;
+   maxMinersPerUser: nat;
+   maxSupply: nat;
+   minerCreationCostICP: nat;
+   networkHashRate: nat;
+   nextDifficultyAdjustment: nat;
+   totalBlocks: nat;
+   totalMiners: nat;
+   totalNexusMinted: nat;
+ };
+type MiningTier = 
+ variant {
+   High;
+   Low;
+   Medium;
+ };
+type MiningChallenge = 
+ record {
+   blockHeight: nat;
+   challengeId: text;
+   difficulty: nat;
+   expiresAt: nat64;
+   issuedAt: nat64;
+   previousHash: text;
+   seed: blob;
+ };
+type MinerStatus = 
+ variant {
+   Active;
+   Inactive;
+   Suspended;
+ };
+type MinerRegistration = 
+ record {
+   blocksFound: nat;
+   currentStake: nat;
+   minerCanisterId: principal;
+   miningTier: MiningTier;
+   ownerPrincipal: principal;
+   registeredAt: int;
+   status: MinerStatus;
+   totalRewards: nat;
+ };
+type BlockReward = 
+ record {
+   blockHeight: nat;
+   difficulty: nat;
+   minerCanister: principal;
+   minerPrincipal: principal;
+   reward: nat;
+   timestamp: int;
+ };
+service : {
+  /// Add OWNER (builder_v2) as a controller of any child miner canister.
+  /// Needed to recover miners created before OWNER was included in the controller list.
+  adminAddController: (canisterId: principal) -> (Result_2);
+  /// * Admin: Create a free miner canister for a recipient (no ICP payment).
+  ///    * Used for marketing giveaways, partnerships, and promotions.
+  ///    * Cycles are drawn from the MCC's own cycle balance.
+  ///    * Still enforces per-user and global miner limits.
+  adminCreateMiner: (recipient: principal) -> (Result_7);
+  /// Admin: Get all tickets, optionally filtered by status.
+  adminGetAllTickets: (statusFilter: opt TicketStatus) -> (Result_10);
+  /// Install (or reinstall) the stored miner Wasm on any child miner canister.
+  /// Use this to recover miners created before Wasm was uploaded, or after template upgrades.
+  adminInstallWasm: (canisterId: principal, owner: principal) -> (Result_2);
+  /// Admin: Respond to a ticket and mark it Resolved.
+  adminRespondTicket: (ticketId: text, response: text) -> (Result_1);
+  /// * Admin-only: transfer ICP out of MCC to any principal.
+  ///    * Used to honour fee splits for admin-created miners or to refund stuck funds.
+  adminTransferICP: (to: principal, amount: nat, memo: text) -> (Result_9);
+  getMCCBalance: () -> (nat);
+  getMCCCycles: () -> (nat) query;
+  getMCCPrincipal: () -> (principal) query;
+  getMinerCount: (owner: principal) -> (nat) query;
+  getMinerInfo: (minerCanisterId: principal) -> (opt MinerRegistration) query;
+  getMinersByOwner: (owner: principal) -> (vec MinerRegistration) query;
+  /// Get the caller's own support tickets including any admin responses.
+  getMyTickets: () -> (vec SupportTicket) query;
+  getNetworkStats: () -> (NetworkStats) query;
+  /// Returns the live USD-pegged purchase price for a new miner canister.
+  /// Calls CMC for the current ICP/XDR rate. Use this before transferring ICP.
+  /// Instant query — returns the current purchase quote using the cached XDR rate.
+  /// Call refreshXdrRate() first if you need a guaranteed fresh rate.
+  getPurchaseQuote: () -> (Result_8) query;
+  getRecentBlocks: (limit: nat) -> (vec BlockReward) query;
+  /// * Purchase a new miner canister.
+  ///    *
+  ///    * Flow:
+  ///    *   1. User does icrc1_transfer of 10 ICP to this canister's principal.
+  ///    *   2. User calls purchaseMiner(blockIndex) with the resulting tx block index.
+  ///    *   3. MCC verifies payment via balance check + replay protection,
+  ///    *      forwards 8.5 ICP → treasury, converts 1.5 ICP → cycles via CMC,
+  ///    *      creates a new canister, installs the miner Wasm, and registers the miner.
+  purchaseMiner: (icpTxBlockIndex: nat) -> (Result_7);
+  /// Update call — fetches live XDR/ICP rate from CMC and caches it.
+  /// Call this once after deploy and periodically from the frontend to keep the quote fresh.
+  refreshXdrRate: () -> (Result_6);
+  /// * Manually register an existing miner canister (admin / migration).
+  registerMiner: (minerCanisterId: principal) -> (Result_5);
+  requestChallenge: (minerCanisterId: principal) -> (Result_4);
+  setDifficulty: (newDifficulty: nat) -> (Result_1);
+  setMinerWasm: (wasm: blob) -> (Result_1);
+  /// * Submit a proof-of-work solution.
+  ///    * On-chain check: hash prefix has `difficulty` hex zeros, length = 64.
+  ///    * On valid proof: mints NEXUS reward to the miner canister.
+  submitProof: (proof: ProofOfWork) -> (Result_3);
+  /// Submit a support ticket. Rate-limited to 1 per hour per principal.
+  submitTicket: (subject: text, body: text) -> (Result_2);
+  suspendMiner: (minerCanisterId: principal) -> (Result_1);
+  /// * Top up a miner canister with cycles.
+  ///    *
+  ///    * Flow:
+  ///    *   1. User transfers ICP to this canister (MCC).
+  ///    *   2. User calls topUpMiner(blockIndex, minerCanisterId, expectedAmount).
+  ///    *   3. MCC deducts 5% fee → treasury, converts remaining 95% → cycles via CMC.
+  ///    *   4. CMC deposits cycles into the target miner canister.
+  ///    *
+  ///    * @param icpTxBlockIndex — ICP ledger block index of the transfer.
+  ///    * @param minerCanisterId — Target miner canister to receive cycles.
+  ///    * @param expectedAmount  — ICP amount (e8s) the user transferred (scoped to this top-up).
+  topUpMiner: (icpTxBlockIndex: nat, minerCanisterId: principal,
+   expectedAmount: nat) -> (Result);
+}

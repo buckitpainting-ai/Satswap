@@ -1,0 +1,52 @@
+// Version: 1.0.0
+type Account__856276939 = {owner : Principal; subaccount : ?[Nat8]};
+type LitecoinAddress__647569513 = Text;
+type LitecoinTxId__357972901 = Text;
+type MintRequest__620910101 =
+  {
+    ckltc_amount : Nat;
+    confirmations : Nat32;
+    created_at : Nat64;
+    destination_account : Account__856276939;
+    id : Nat;
+    ltc_amount : Satoshi__1038410890;
+    ltc_txid : LitecoinTxId__357972901;
+    requester : Principal;
+    status : MintStatus__590446663
+  };
+type MintStatus__590446663 =
+  {
+    #Confirmed;
+    #Failed : {reason : Text};
+    #Minted : {block_index : Nat};
+    #Pending : {min_confirmations : Nat32}
+  };
+type Satoshi__1038410890 = Nat64;
+type Transaction__691120545 =
+  {
+    amount : Nat;
+    created_at_time : ?Nat64;
+    fee : Nat;
+    from : Account__856276939;
+    memo : ?[Nat8];
+    to : Account__856276939
+  };
+actor {
+  stable _authorizedMinter : Principal;
+  stable var _keyName : Text;
+  stable var balances_entries : [(Text, Nat)];
+  stable var canisterLitecoinAddress : ?LitecoinAddress__647569513;
+  stable var lastUtxoRefresh : Int;
+  stable var minConfirmations : Nat32;
+  stable var minRetrievalAmount : Nat;
+  stable var mintRequests_entries : [(Nat, MintRequest__620910101)];
+  stable var network : {#Mainnet; #Regtest; #Testnet};
+  stable var nextMintId : Nat;
+  stable var nextRetrievalId : Nat;
+  stable var nextTransactionId : Nat;
+  stable var retrievalFee : Nat;
+  stable var totalSupply : Nat;
+  stable var transactions_entries : [(Nat, Transaction__691120545)];
+  stable var transferFee : Nat;
+  stable var utxoRefreshInterval : Int
+};

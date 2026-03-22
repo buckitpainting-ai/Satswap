@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1a1a2e"/>
+      <stop offset="100%" stop-color="#0d0d1a"/>
+    </radialGradient>
+    <style>
+      .float { animation: float 3s ease-in-out infinite; transform-origin: 100px 100px; }
+      .blink { animation: blink 4s step-end infinite; }
+      .pulse { animation: pulse 2s ease-in-out infinite; transform-origin: 100px 100px; }
+      .spin  { animation: spin 6s linear infinite; transform-origin: 100px 100px; }
+      .laser { animation: laser 1.5s ease-in-out infinite alternate; }
+      .shake { animation: shake 0.5s ease-in-out infinite alternate; }
+      @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+      @keyframes blink { 0%,95%,100% { opacity:1; } 96%,99% { opacity:0; } }
+      @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+      @keyframes spin  { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes laser { 0% { opacity:0.6; filter:blur(1px); } 100% { opacity:1; filter:blur(0); } }
+      @keyframes shake { 0% { transform: rotate(-1deg); } 100% { transform: rotate(1deg); } }
+    </style>
+  </defs>
+  <!-- background -->
+  <rect width="200" height="200" rx="20" fill="url(#bg)"/>
+  
+  <g class="float">
+    <!-- suit -->
+    <rect x="55" y="130" width="90" height="65" rx="8" fill="#5d4037"/>
+    <polygon points="100,128 90,155 100,158 110,155" fill="#b8860b"/>
+    <rect x="94" y="128" width="12" height="26" fill="#fffde7"/>
+    <!-- neck -->
+    <rect x="87" y="113" width="26" height="20" rx="4" fill="#e8b090"/>
+    <!-- head -->
+    <ellipse cx="100" cy="91" rx="38" ry="40" fill="#e8b090"/>
+    <!-- grey hair (balding) -->
+    <path d="M62 82 Q66 58 100 60 Q134 58 138 82 Q125 66 100 68 Q75 66 62 82Z" fill="#9e9e9e"/>
+    <!-- annoyed frown -->
+    <path d="M84 115 Q100 108 116 115" stroke="#c08060" stroke-width="3" fill="none"/>
+    <path d="M84 115 Q100 110 116 115" stroke="#c08060" stroke-width="2" fill="none"/>
+    <!-- eyes -->
+    <ellipse cx="84" cy="88" rx="8" ry="6" fill="white" class="blink"/>
+    <ellipse cx="116" cy="88" rx="8" ry="6" fill="white" class="blink"/>
+    <circle cx="84" cy="88" r="4" fill="#2a1a0a"/>
+    <circle cx="116" cy="88" r="4" fill="#2a1a0a"/>
+    <!-- gold bars he loves -->
+    <rect x="24" y="88" width="30" height="20" rx="2" fill="#fdd835" stroke="#f9a825" stroke-width="1.5" class="pulse"/>
+    <rect x="24" y="110" width="30" height="20" rx="2" fill="#fdd835" stroke="#f9a825" stroke-width="1.5" class="pulse"/>
+    <text x="39" y="101" text-anchor="middle" font-size="7" fill="#5d4037" font-weight="bold">GOLD</text>
+    <text x="39" y="123" text-anchor="middle" font-size="7" fill="#5d4037" font-weight="bold">GOLD</text>
+    <!-- X through BTC -->
+    <circle cx="158" cy="42" r="16" fill="#0d0d1a" stroke="#fdd835" stroke-width="1.5"/>
+    <text x="158" y="47" text-anchor="middle" font-size="13" fill="#555">₿</text>
+    <line x1="146" y1="30" x2="170" y2="54" stroke="#fdd835" stroke-width="2.5"/>
+    <text x="100" y="192" text-anchor="middle" font-size="11" fill="#fdd835" font-family="sans-serif" font-weight="bold">PETER SCHIFF</text>
+  </g>
+
+</svg>

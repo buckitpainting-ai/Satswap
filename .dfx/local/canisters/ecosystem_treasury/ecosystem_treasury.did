@@ -1,0 +1,142 @@
+type TreasuryStats = 
+ record {
+   authorizedDepositorCount: nat;
+   tokenTypesTracked: nat;
+   totalDepositCount: nat;
+   uptimeSince: int;
+ };
+type TransferResult = 
+ variant {
+   err: text;
+   ok: nat;
+ };
+type TokenInterface = 
+ variant {
+   GroupA;
+   GroupB;
+ };
+type TokenInfo = 
+ record {
+   decimals: nat8;
+   iface: TokenInterface;
+   ledger: principal;
+   symbol: text;
+ };
+type Result_2 = 
+ variant {
+   err: text;
+   ok: record {
+         failed: nat;
+         succeeded: nat;
+       };
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok: nat;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok;
+ };
+type DepositRecord = 
+ record {
+   amount: nat;
+   memo: text;
+   source: principal;
+   timestamp: int;
+   token: principal;
+ };
+type Account = 
+ record {
+   owner: principal;
+   subaccount: opt blob;
+ };
+service : {
+  /// Add an ecosystem canister as an authorized depositor
+  addAuthorizedDepositor: (canister: principal) -> (Result);
+  /// Batch-add multiple authorized depositors at once
+  addAuthorizedDepositors: (canisters: vec principal) -> (Result_1);
+  /// Batch withdraw to multiple recipients (OWNER only)
+  batchWithdraw: (tokenLedger: principal, transfers:
+   vec record {
+         amount: nat;
+         memo: opt text;
+         to: Account;
+       }) -> (Result_2);
+  /// Burn ICP into cycles (self-sustaining ecosystem)
+  /// Note: Requires the cycles-minting canister integration
+  convertICPtoCycles: (_amount: nat) -> (Result);
+  /// Emergency: transfer all of a token out to OWNER (circuit breaker)
+  emergencyDrain: (tokenLedger: principal) -> (TransferResult);
+  /// Emergency: drain ALL known tokens to OWNER at once
+  emergencyDrainAll: () ->
+   (vec record {
+          result: TransferResult;
+          symbol: text;
+        });
+  /// Get ALL known token balances in one call
+  getAllBalances: () ->
+   (vec record {
+          balance: nat;
+          ledger: principal;
+          symbol: text;
+        });
+  /// List all authorized depositors
+  getAuthorizedDepositors: () -> (vec principal) query;
+  /// Get the treasury's live balance of a specific token
+  getBalance: (tokenLedger: principal) -> (nat);
+  /// Get balance by token symbol (e.g., "ICP", "POLY", "ckBTC")
+  getBalanceBySymbol: (symbol: text) -> (Result_1);
+  /// Get all tracked cumulative deposit totals per token
+  getDepositTotals: () -> (vec record {
+                                 text;
+                                 nat;
+                               }) query;
+  /// Get deposit records in a range
+  getDeposits: (offset: nat, limit: nat) ->
+   (record {
+      records: vec DepositRecord;
+      total: nat;
+    }) query;
+  /// Get ICP balance specifically
+  getICPBalance: () -> (nat);
+  /// Get the owner principal (public knowledge)
+  getOwner: () -> (principal) query;
+  /// Get recent deposit records (newest first)
+  getRecentDeposits: (limit: nat) -> (vec DepositRecord) query;
+  /// Get deposit totals per source canister
+  getSourceTotals: () -> (vec record {
+                                text;
+                                nat;
+                              }) query;
+  /// Get treasury statistics
+  getStats: () -> (TreasuryStats) query;
+  /// Get the token registry (list all known tokens with metadata)
+  getTokenRegistry: () -> (vec TokenInfo) query;
+  /// Get the treasury's own principal (for configuring other canisters)
+  getTreasuryPrincipal: () -> (principal) query;
+  /// Health check — returns key info for monitoring
+  healthCheck: () ->
+   (record {
+      depositorCount: nat;
+      owner: principal;
+      self: principal;
+      tokenTypes: nat;
+      totalDeposits: nat;
+    }) query;
+  /// Register a deposit from an authorized ecosystem canister.
+  /// Call this AFTER transferring tokens to the treasury's principal.
+  registerDeposit: (token: principal, amount: nat, memo: text) -> (Result);
+  /// Remove an authorized depositor
+  removeAuthorizedDepositor: (canister: principal) -> (Result);
+  /// Withdraw tokens from treasury to any account (OWNER only)
+  withdraw: (tokenLedger: principal, to: Account, amount: nat, memo:
+   opt text) -> (TransferResult);
+  /// Withdraw a known token by symbol (e.g., "ICP", "POLY", "ckBTC")
+  withdrawBySymbol: (symbol: text, to: Account, amount: nat, memo:
+   opt text) -> (TransferResult);
+  /// Withdraw to the OWNER's own account (convenience shortcut)
+  withdrawToOwner: (tokenLedger: principal, amount: nat) -> (TransferResult);
+}

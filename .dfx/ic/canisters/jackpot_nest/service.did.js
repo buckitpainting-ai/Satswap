@@ -1,10 +1,24 @@
 export const idlFactory = ({ IDL }) => {
-  const Result_5 = IDL.Variant({
+  const Result_6 = IDL.Variant({
     'ok' : IDL.Record({ 'polyReceived' : IDL.Nat, 'message' : IDL.Text }),
     'err' : IDL.Text,
   });
   const Result_1 = IDL.Variant({ 'ok' : IDL.Nat, 'err' : IDL.Text });
   const TransferResult = IDL.Variant({ 'ok' : IDL.Nat, 'err' : IDL.Text });
+  const Result_5 = IDL.Variant({
+    'ok' : IDL.Record({
+      'currentPolyBalance' : IDL.Nat,
+      'totalRewardsDistributed' : IDL.Nat,
+      'bullsBearsShareRate' : IDL.Nat,
+      'totalUsersServed' : IDL.Nat,
+      'totalValueLocked' : IDL.Nat,
+      'emergencyPauseStatus' : IDL.Bool,
+      'stakerShareRate' : IDL.Nat,
+      'platformShareRate' : IDL.Nat,
+      'platformLaunchTime' : IDL.Int,
+    }),
+    'err' : IDL.Text,
+  });
   const Result_4 = IDL.Variant({
     'ok' : IDL.Record({ 'message' : IDL.Text, 'expectedPoly' : IDL.Nat }),
     'err' : IDL.Text,
@@ -31,8 +45,8 @@ export const idlFactory = ({ IDL }) => {
     'lastRewardCalculation' : IDL.Int,
   });
   return IDL.Service({
-    'buyPolyForPolyFlow' : IDL.Func([IDL.Principal, IDL.Nat], [Result_5], []),
-    'buyPolyForStaking' : IDL.Func([IDL.Principal, IDL.Nat], [Result_5], []),
+    'buyPolyForPolyFlow' : IDL.Func([IDL.Principal, IDL.Nat], [Result_6], []),
+    'buyPolyForStaking' : IDL.Func([IDL.Principal, IDL.Nat], [Result_6], []),
     'deposit' : IDL.Func([IDL.Nat], [Result_1], []),
     'emergencyWithdraw' : IDL.Func([IDL.Nat], [TransferResult], []),
     'getBalance' : IDL.Func([], [IDL.Nat], []),
@@ -48,6 +62,7 @@ export const idlFactory = ({ IDL }) => {
         ],
         [],
       ),
+    'getPolyFlowAnalytics' : IDL.Func([], [Result_5], []),
     'getPolyQuoteForStaking' : IDL.Func(
         [IDL.Principal, IDL.Nat],
         [Result_4],
@@ -78,8 +93,11 @@ export const idlFactory = ({ IDL }) => {
           IDL.Record({
             'totalRewardsDistributed' : IDL.Nat,
             'totalPolyStaked' : IDL.Nat,
+            'totalValueLocked' : IDL.Nat,
             'averageAPY' : IDL.Nat,
+            'emergencyPauseStatus' : IDL.Bool,
             'totalUsers' : IDL.Nat,
+            'platformLaunchTime' : IDL.Int,
           }),
         ],
         ['query'],

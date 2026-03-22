@@ -115,6 +115,7 @@
     if(!sharedState.filteredNfts) return;
     grid.innerHTML = sharedState.filteredNfts.map(n=>`
       <div class="nft-card" onclick="openNftModal('${n.id}')">
+        ${n.owner === 'unminted' ? '<div class="demo-badge">Preview</div>' : ''}
         <div class="nft-image-container">
           <img src="${n.image}" alt="${n.name}" class="nft-image" onerror="this.src='./assets/images/placeholder-nft.png'" />
           <div class="nft-rarity ${n.rarity}">${n.rarityEmoji} ${n.rarity.toUpperCase()}</div>
@@ -243,13 +244,6 @@
         }
       } else {
         // Verified payment - legitimate ownership transfer
-        console.log('🔄 NFT transfer (payment verified):', {
-          nftId: nft.id,
-          buyer: window.userPrincipal,
-          paymentTx: paymentTransactionId,
-          price: nft.price
-        });
-        
         return {
           success: true,
           tokenId: nft.id,
@@ -451,7 +445,6 @@
   setupEnhancements();
   renderUserListings();
   exposeGlobals();
-  console.log('✅ MarketplaceLogic initialized (enhanced)');
   }
 
   function exposeGlobals(){

@@ -1,12 +1,22 @@
-type Result_1 = 
+type Result_2 = 
  variant {
    err: text;
    ok: CrossChainTokenInfo;
  };
-type Result = 
+type Result_1 = 
  variant {
    err: text;
    ok: BridgeOperation;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok;
+ };
+type RegisterSplResult = 
+ variant {
+   err: text;
+   ok: principal;
  };
 type CrossChainTokenInfo = 
  record {
@@ -34,8 +44,15 @@ type CrossChainTokenInfo =
  };
 type ChainType = 
  variant {
+   Arbitrum;
+   Avalanche;
+   BNB;
+   Base;
+   Bitcoin;
+   Dogecoin;
    Ethereum;
    ICP;
+   Polygon;
    Solana;
  };
 type BridgeStatus = 
@@ -61,12 +78,19 @@ type BridgeOperation =
    txHash: opt text;
  };
 service : {
-  addCustomToken: (chain: ChainType, address: text) -> (Result_1);
+  addCustomToken: (chain: ChainType, address: text) -> (Result_2);
+  addPlatformCanister: (p: principal) -> (Result);
   bootstrapCrossChainTokens: () -> (nat);
-  discoverTokenWithMetadata: (chain: ChainType, address: text) -> (Result_1);
+  discoverTokenWithMetadata: (chain: ChainType, address: text) -> (Result_2);
   getAllCrossChainTokens: () -> (vec CrossChainTokenInfo) query;
-  getBridgeStatus: (operationId: text) -> (Result);
+  getBridgeStatus: (operationId: text) -> (Result_1);
   getBridgeableTokens: () -> (vec CrossChainTokenInfo) query;
+  getRuneByTxid: (txid: text) -> (opt CrossChainTokenInfo) query;
+  getRunesByName: () -> (vec CrossChainTokenInfo) query;
+  getSplTokenRegistry: () -> (vec record {
+                                    text;
+                                    principal;
+                                  }) query;
   getStats: () ->
    (record {
       bridgeableTokens: nat;
@@ -97,11 +121,16 @@ service : {
       totalTokens: nat;
       version: text;
     }) query;
+  indexRuneEtching: (txid: text, runeName: text, runeSymbol: text,
+   totalSupply: nat, divisibility: nat) -> ();
   initiateCrossChainSwap: (fromChain: ChainType, fromToken: text, toChain:
    ChainType, toToken: text, fromAddress: text, toAddress: text, amount:
-   nat) -> (Result);
+   nat) -> (Result_1);
+  registerSplToken: (solMintAddress: text, name: text, symbol: text,
+   tokenDecimals: nat8, logoUrlArg: text) -> (RegisterSplResult);
   searchCrossChainTokens: (searchTerm: text) ->
    (vec CrossChainTokenInfo) query;
+  setSplTemplateWasm: (wasm: blob) -> (Result);
   startEthereumScan: () -> (text);
   startSolanaScan: () -> (text);
 }

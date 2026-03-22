@@ -1,0 +1,10 @@
+// Version: 1.0.0
+actor {
+  stable PERMITTED_DRIFT_NS : Nat64;
+  stable TRANSACTION_WINDOW_NS : Nat64;
+  stable WINDOW_NS_NAT : Nat;
+  stable var allowances_entries : [(Text, Nat)];
+  stable var balances_entries : [(Text, Nat)];
+  stable var dedup_entries : [(Text, (Nat, Nat))];
+  stable var txCount : Nat
+};

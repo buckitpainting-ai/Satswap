@@ -5,6 +5,8 @@ import Iter "mo:base/Iter";
 import Nat32 "mo:base/Nat32";
 import Array "mo:base/Array";
 import Text "mo:base/Text";
+import Time "mo:base/Time";
+import Nat "mo:base/Nat";
 
 // 🏰 ENHANCED NFT MARKETPLACE WITH DOMAIN PORTFOLIO INTEGRATION
 actor DomainMarketplace {
@@ -45,8 +47,8 @@ actor DomainMarketplace {
   private var listings = Map.fromIter<Nat, DomainListing>(listings_entries.vals(), 10, func(a: Nat, b: Nat): Bool { a == b }, func(a: Nat): Nat32 { Nat32.fromNat(a) });
   private stable var nextListingId: Nat = 1;
 
-  // Owner and profits principal
-  let ownerPrincipal: Principal = Principal.fromText("b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae");
+  // Owner and ecosystem principal
+  let ownerPrincipal: Principal = Principal.fromText("u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae");
   let polyartPrincipal: Principal = Principal.fromText("houma-xiaaa-aaaan-qz5xq-cai"); // Your PolyArt canister
 
   // 🎨 GENERATE CUSTOM NFT ARTWORK FOR DOMAINS
@@ -83,7 +85,19 @@ actor DomainMarketplace {
     marketValue: Nat
   ) : async Result.Result<Nat, Text> {
     
-    // Verify ownership through PolyArt canister (you'll need to implement this check)
+    // Verify ownership through PolyArt canister
+    try {
+      let polyart = actor("vzfue-giaaa-aaaao-a4oya-cai") : actor {
+        verifyDomainOwnership : (Text, Principal) -> async Bool;
+      };
+      let fullDomain = domain # "." # tld;
+      let isOwner = await polyart.verifyDomainOwnership(fullDomain, msg.caller);
+      if (not isOwner) {
+        return #err("Unauthorized: You do not own this domain");
+      };
+    } catch (_e) {
+      return #err("Failed to verify domain ownership via PolyArt");
+    };
     
     let listingId = nextListingId;
     nextListingId := nextListingId + 1;
@@ -110,7 +124,7 @@ actor DomainMarketplace {
       featured = featured;
       forSaleSign = forSaleSign;
       is_moderated = false;
-      created_at = 1756816972524159566; // Current timestamp
+      created_at = Time.now();
     };
     
     listings.put(listingId, newListing);
@@ -121,14 +135,67 @@ actor DomainMarketplace {
   public shared(msg) func buyDomain(listingId: Nat) : async Result.Result<Text, Text> {
     switch (listings.get(listingId)) {
       case (?listing) {
-        // Check payment in POLY tokens (implement ICRC-1 transfer)
+        // Prevent self-purchase
+        if (listing.seller == msg.caller) {
+          return #err("Cannot buy your own listing");
+        };
         
-        // Transfer domain NFT to buyer through PolyArt canister
-        // let transferResult = await polyart.transferDomain(listing.tokenId, msg.caller);
+        // Process payment via ICRC-1 transfer
+        let icrc1 = actor("ryjl3-tyaaa-aaaaa-aaaba-cai") : actor {
+          icrc1_transfer : ({
+            to: { owner: Principal; subaccount: ?[Nat8] };
+            amount: Nat;
+            fee: ?Nat;
+            memo: ?[Nat8];
+            from_subaccount: ?[Nat8];
+            created_at_time: ?Nat64;
+          }) -> async { #Ok: Nat; #Err: { #InsufficientFunds: { balance: Nat }; #BadFee: { expected_fee: Nat }; #TemporarilyUnavailable; #GenericError: { error_code: Nat; message: Text }; #Duplicate: { duplicate_of: Nat }; #BadBurn: { min_burn_amount: Nat }; #CreatedInFuture: { ledger_time: Nat64 }; #TooOld } };
+        };
         
-        // Calculate fees and distribute profits
+        // Calculate fees
         let marketplaceFee = listing.price * 25 / 1000; // 2.5% fee
         let sellerAmount = listing.price - marketplaceFee;
+        
+        // Transfer seller amount
+        let sellerTransfer = await icrc1.icrc1_transfer({
+          to = { owner = listing.seller; subaccount = null };
+          amount = sellerAmount;
+          fee = null;
+          memo = null;
+          from_subaccount = null;
+          created_at_time = null;
+        });
+        
+        switch (sellerTransfer) {
+          case (#Err(e)) {
+            return #err("Payment failed: " # debug_show(e));
+          };
+          case (#Ok(_)) {};
+        };
+        
+        // Transfer marketplace fee to owner
+        let _feeTransfer = await icrc1.icrc1_transfer({
+          to = { owner = ownerPrincipal; subaccount = null };
+          amount = marketplaceFee;
+          fee = null;
+          memo = null;
+          from_subaccount = null;
+          created_at_time = null;
+        });
+        
+        // Transfer domain NFT to buyer through PolyArt canister
+        try {
+          let polyart = actor("vzfue-giaaa-aaaao-a4oya-cai") : actor {
+            transferDomain : (Nat, Principal) -> async Result.Result<(), Text>;
+          };
+          let transferResult = await polyart.transferDomain(listing.tokenId, msg.caller);
+          switch (transferResult) {
+            case (#err(e)) { return #err("Domain transfer failed: " # e) };
+            case (#ok(())) {};
+          };
+        } catch (_e) {
+          return #err("Domain transfer failed — contact support for refund");
+        };
         
         ignore listings.remove(listingId);
         #ok("Domain " # listing.domain # "." # listing.tld # " purchased successfully for " # Nat.toText(listing.price) # " POLY!")
@@ -158,7 +225,7 @@ actor DomainMarketplace {
     
     {
       totalDomains = allListings.size();
-      totalValue = 52000000; // Your estimated $52M portfolio
+      totalValue = totalValue;
       totalMarketValue = totalValue;
       forSaleCount = allListings.size();
       forSaleValue = forSaleValue;

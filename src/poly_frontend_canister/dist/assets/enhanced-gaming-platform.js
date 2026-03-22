@@ -34,7 +34,6 @@ class EnhancedGamingPlatform {
         this.cryptoBlackjack = new CryptoBlackjack();
         
         this.isInitialized = true;
-        console.log('Enhanced Gaming Platform initialized');
     }
 }
 
@@ -313,7 +312,6 @@ class CryptoSlots {
     }
 
     showMessage(message, type = 'info') {
-        console.log(`[CryptoSlots] ${type.toUpperCase()}: ${message}`);
         // Could show toast notification here
     }
 
@@ -454,7 +452,6 @@ class CryptoPoker {
     }
 
     showMessage(message, type) {
-        console.log(`[CryptoPoker] ${type.toUpperCase()}: ${message}`);
     }
 }
 
@@ -634,7 +631,6 @@ class CrashGame {
     }
 
     showMessage(message, type) {
-        console.log(`[CrashGame] ${type.toUpperCase()}: ${message}`);
     }
 }
 
@@ -757,7 +753,6 @@ class DiceGame {
     }
 
     showMessage(message, type) {
-        console.log(`[DiceGame] ${type.toUpperCase()}: ${message}`);
     }
 
     delay(ms) {
@@ -800,7 +795,6 @@ class CryptoRoulette {
         if (!this.currentBets[betType]) this.currentBets[betType] = 0;
         this.currentBets[betType] += this.selectedChip;
         this.balance -= this.selectedChip;
-        console.log(`Placed ${this.selectedChip} on ${betType}`);
     }
 
     async spin() {
@@ -810,7 +804,6 @@ class CryptoRoulette {
         await new Promise(resolve => setTimeout(resolve, 2000));
         const result = this.numbers[Math.floor(Math.random() * this.numbers.length)];
         
-        console.log(`Roulette result: ${result}`);
         this.currentBets = {};
         this.isSpinning = false;
     }
@@ -847,21 +840,18 @@ class CryptoBlackjack {
         this.playerCards = [this.drawCard(), this.drawCard()];
         this.dealerCards = [this.drawCard(), this.drawCard()];
         
-        console.log("Cards dealt - Game started!");
     }
 
     hit() {
         if (this.gameState !== "playing") return;
         
         this.playerCards.push(this.drawCard());
-        console.log("Player hits!");
     }
 
     stand() {
         if (this.gameState !== "playing") return;
         
         this.gameState = "finished";
-        console.log("Player stands - Dealer plays");
     }
 
     drawCard() {

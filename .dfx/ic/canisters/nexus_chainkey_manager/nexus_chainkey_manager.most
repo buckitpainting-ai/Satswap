@@ -1,0 +1,12 @@
+// Version: 1.0.0
+actor {
+  stable var arbitrumRpcUrl : Text;
+  stable var baseRpcUrl : Text;
+  stable var bscRpcUrl : Text;
+  stable var btcNetwork : {#mainnet; #regtest; #testnet};
+  stable var ecdsaKeyName : Text;
+  stable var ethRpcUrl : Text;
+  stable var polygonRpcUrl : Text;
+  stable var schnorrKeyName : Text;
+  stable var solanaRpcUrl : Text
+};

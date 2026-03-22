@@ -1,0 +1,62 @@
+// Version: 1.0.0
+type Achievement__196817922 =
+  {
+    #CrossChainPioneer;
+    #EnergyEfficient;
+    #FirstBlock;
+    #GenesisElite;
+    #GenesisMinor;
+    #HundredBlocks;
+    #LightningEnthusiast;
+    #LightningMaster;
+    #LightningPioneer;
+    #LightningPowerhouse;
+    #MarathonMiner;
+    #PoolFounder;
+    #ReferralMaster;
+    #SegWitAdopter;
+    #ThousandBlocks;
+    #WhaleInvestor
+  };
+type GenesisLicense__175974577 =
+  {
+    achievements : [Achievement__196817922];
+    activationTime : Int;
+    expirationTime : ?Int;
+    isActive : Bool;
+    licenseNumber : Nat;
+    licensee : Principal;
+    lightningBoosts : Nat;
+    lightningChannels : [Text];
+    paymentTxHash : Text;
+    referralUsed : ?Text;
+    walletType : WalletType__1053607409
+  };
+type WalletType__1053607409 =
+  {
+    #BitfinityWallet;
+    #InternetIdentity;
+    #LightningWallet;
+    #MetaMaskBridge;
+    #PlugWallet;
+    #StoicWallet;
+    #UniversalWallet;
+    #WalletConnect
+  };
+actor {
+  stable _MIN_MINING_INTERVAL_NS : Int;
+  stable var _nextEquipmentId : Nat;
+  stable var _nextPoolId : Nat;
+  stable var _nextSessionId : Nat;
+  stable var balances_entries : [(Text, Nat)];
+  stable var blockReward : Nat;
+  stable var currentDifficulty : Nat;
+  stable var genesisLicenses_entries :
+    [(Principal, GenesisLicense__175974577)];
+  stable var genesisMinerCount : Nat;
+  stable var halvingInterval : Nat;
+  stable var nextTransactionId : Nat;
+  stable var totalBlocksMined : Nat;
+  stable var totalSupply : Nat;
+  stable var transferFee : Nat
+};

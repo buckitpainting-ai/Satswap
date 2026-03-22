@@ -436,4 +436,3 @@ customElements.define('wallet-connect-component', WalletConnect);
 customElements.define('crypto-stats-widget', CryptoStats);
 customElements.define('dao-governance-widget', DAOGovernance);
 
-console.log('✅ Web3 components registered successfully');

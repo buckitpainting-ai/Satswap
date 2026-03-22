@@ -18,7 +18,7 @@ class GamingService {
         this.supportedTokens = {
             POLY: { decimals: 8, symbol: 'POLY', name: 'Polyglot Token' },
             CKBTC: { decimals: 8, symbol: 'ckBTC', name: 'Chain-Key Bitcoin' },
-            FUNNAI: { decimals: 8, symbol: 'FUNNAI', name: 'Funnai Token' }
+            DNSRES: { decimals: 8, symbol: 'DNSRES', name: 'DNS Resolver' }
         };
         
         // Game configurations
@@ -46,7 +46,6 @@ class GamingService {
     }
     
     onWalletConnected(walletInfo) {
-        console.log('Gaming Service: Wallet connected', walletInfo);
         // Refresh gaming balances and enable gaming features
         this.refreshGamingData();
     }
@@ -123,7 +122,7 @@ class GamingService {
                 recentWins: [
                     { player: 'xyz...abc', amount: 0.5, token: 'CKBTC', time: Date.now() - 300000 },
                     { player: 'def...ghi', amount: 0.25, token: 'POLY', time: Date.now() - 600000 },
-                    { player: 'jkl...mno', amount: 0.1, token: 'FUNNAI', time: Date.now() - 900000 }
+                    { player: 'jkl...mno', amount: 0.1, token: 'DNSRES', time: Date.now() - 900000 }
                 ]
             };
         }
@@ -257,7 +256,6 @@ class GamingService {
             }
             
             // Production logging
-            console.log(`🔥 PRODUCTION CALL: ${canisterId}.${method}`, args);
             
             // In production, this would use the IC Agent:
             // const actor = Actor.createActor(idlFactory, { agent, canisterId });
@@ -344,7 +342,6 @@ class GamingService {
     
     async refreshGamingData() {
         // Refresh all gaming-related data
-        console.log('Refreshing gaming data...');
         
         // Emit event for UI components to update
         window.dispatchEvent(new CustomEvent('gamingDataRefreshed', {

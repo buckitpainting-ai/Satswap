@@ -1,0 +1,84 @@
+{
+  "name": "CanisterBull Gen2 #928",
+  "description": "A second-generation bull holding a BNB canister. Part of the authentic 994-piece CanisterCreatures Gen2 Bitcoin Ordinal collection on Polyglot.fi",
+  "image": "ordinal-1482.png",
+  "generation": 2,
+  "attributes": [
+    {
+      "trait_type": "Generation",
+      "value": "Gen2"
+    },
+    {
+      "trait_type": "Creature",
+      "value": "Bull"
+    },
+    {
+      "trait_type": "Color",
+      "value": "Golden"
+    },
+    {
+      "trait_type": "Outfit",
+      "value": "Steampunk"
+    },
+    {
+      "trait_type": "Stance",
+      "value": "Thinking"
+    },
+    {
+      "trait_type": "Canister Token",
+      "value": "BNB"
+    },
+    {
+      "trait_type": "Background",
+      "value": "BearMarket"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Epic"
+    },
+    {
+      "trait_type": "Aura",
+      "value": "None"
+    },
+    {
+      "trait_type": "Eyes",
+      "value": "Moon"
+    },
+    {
+      "trait_type": "Accessory",
+      "value": "Crown"
+    },
+    {
+      "trait_type": "Market Mood",
+      "value": "NGMI"
+    },
+    {
+      "trait_type": "Chain Affinity",
+      "value": "BNB"
+    },
+    {
+      "trait_type": "Special Ability",
+      "value": "Staking"
+    },
+    {
+      "trait_type": "Chaos Level",
+      "value": "High"
+    },
+    {
+      "trait_type": "Power Level",
+      "value": 60
+    },
+    {
+      "trait_type": "Psychedelic Level",
+      "value": 8
+    }
+  ],
+  "ordinal_number": 1482,
+  "gen2_sequence": 928,
+  "collection": "CanisterCreatures Gen2",
+  "artist": "Polyglot.fi Original",
+  "royalty_percentage": 5.0,
+  "blockchain": "Bitcoin Ordinals",
+  "minted": false,
+  "inscription_ready": true
+}

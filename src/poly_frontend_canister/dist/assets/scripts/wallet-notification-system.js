@@ -4,7 +4,6 @@
 (function(global) {
   'use strict';
   
-  console.log('🔔 Initializing Universal Wallet Notification System...');
   
   // Create the notification container if it doesn't exist
   function ensureNotificationContainer() {
@@ -291,7 +290,6 @@
       ]);
     }
     
-    console.log('✅ Universal Wallet Notification System initialized');
   }
   
   // Initialize on page load

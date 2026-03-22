@@ -1,12 +1,22 @@
-type Result_1 = 
+type Result_2 = 
  variant {
    err: text;
    ok: CrossChainTokenInfo;
  };
-type Result = 
+type Result_1 = 
  variant {
    err: text;
    ok: BridgeOperation;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok;
+ };
+type RegisterSplResult = 
+ variant {
+   err: text;
+   ok: principal;
  };
 type CrossChainTokenInfo = 
  record {
@@ -34,8 +44,15 @@ type CrossChainTokenInfo =
  };
 type ChainType = 
  variant {
+   Arbitrum;
+   Avalanche;
+   BNB;
+   Base;
+   Bitcoin;
+   Dogecoin;
    Ethereum;
    ICP;
+   Polygon;
    Solana;
  };
 type BridgeStatus = 
@@ -61,12 +78,23 @@ type BridgeOperation =
    txHash: opt text;
  };
 service : {
-  addCustomToken: (chain: ChainType, address: text) -> (Result_1);
+  addCustomToken: (chain: ChainType, address: text) -> (Result_2);
+  /// Admin: authorize a platform canister (e.g. sol_token_platform_canister) to call registerSplToken
+  addPlatformCanister: (p: principal) -> (Result);
   bootstrapCrossChainTokens: () -> (nat);
-  discoverTokenWithMetadata: (chain: ChainType, address: text) -> (Result_1);
+  discoverTokenWithMetadata: (chain: ChainType, address: text) -> (Result_2);
   getAllCrossChainTokens: () -> (vec CrossChainTokenInfo) query;
-  getBridgeStatus: (operationId: text) -> (Result);
+  getBridgeStatus: (operationId: text) -> (Result_1);
   getBridgeableTokens: () -> (vec CrossChainTokenInfo) query;
+  /// Query a Rune by its etching txid.
+  getRuneByTxid: (txid: text) -> (opt CrossChainTokenInfo) query;
+  /// Query all etched Runes known to the indexer.
+  getRunesByName: () -> (vec CrossChainTokenInfo) query;
+  /// Query all registered SPL token mappings
+  getSplTokenRegistry: () -> (vec record {
+                                    text;
+                                    principal;
+                                  }) query;
   getStats: () ->
    (record {
       bridgeableTokens: nat;
@@ -97,11 +125,19 @@ service : {
       totalTokens: nat;
       version: text;
     }) query;
+  /// Register a newly etched Rune (called by ZenLaunch after broadcast).
+  indexRuneEtching: (txid: text, runeName: text, runeSymbol: text,
+   totalSupply: nat, divisibility: nat) -> ();
   initiateCrossChainSwap: (fromChain: ChainType, fromToken: text, toChain:
    ChainType, toToken: text, fromAddress: text, toAddress: text, amount:
-   nat) -> (Result);
+   nat) -> (Result_1);
+  /// Register a new SPL token on ICP — deploys a fresh ICRC-1 ledger canister.
+  /// Caller must be an admin or have sent the registration fee in a prior transfer.
+  registerSplToken: (solMintAddress: text, name: text, symbol: text,
+   tokenDecimals: nat8, logoUrlArg: text) -> (RegisterSplResult);
   searchCrossChainTokens: (searchTerm: text) ->
    (vec CrossChainTokenInfo) query;
+  setSplTemplateWasm: (wasm: blob) -> (Result);
   startEthereumScan: () -> (text);
   startSolanaScan: () -> (text);
 }

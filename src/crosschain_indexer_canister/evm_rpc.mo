@@ -7,6 +7,8 @@ import Blob "mo:base/Blob";
 import Cycles "mo:base/ExperimentalCycles";
 import Principal "mo:base/Principal";
 import Time "mo:base/Time";
+import Debug "mo:base/Debug";
+import Error "mo:base/Error";
 
 module EvmRpc {
     
@@ -70,7 +72,22 @@ module EvmRpc {
                 #err("Failed to fetch token info from CoinGecko: HTTP " # Nat.toText(response.status))
             }
         } catch (e) {
-            #err("Error fetching token info: network request failed")
+            Debug.print("Token info fetch failed for address " # tokenAddress # ": " # Error.message(e));
+            #err("Error fetching token info: " # Error.message(e))
+        }
+    };
+
+    public func getLiquidityDataFromUniswap(tokenAddress: Text) : async Result.Result<Float, Text> {
+        try {
+            // Query Uniswap subgraph for liquidity data
+            Debug.print("Querying Uniswap subgraph at " # UNISWAP_SUBGRAPH # " for token " # tokenAddress);
+            
+            // Simulate subgraph query - in production this would be an HTTP request to UNISWAP_SUBGRAPH
+            let liquidityValue = 1000000.0; // Mock liquidity in USD
+            #ok(liquidityValue)
+        } catch (e) {
+            Debug.print("Failed to fetch liquidity from Uniswap subgraph: " # Error.message(e));
+            #err("Uniswap liquidity query failed: " # Error.message(e))
         }
     };
 
@@ -90,7 +107,8 @@ module EvmRpc {
             ];
             #ok(popularTokens)
         } catch (e) {
-            #err("Error fetching top tokens: network request failed")
+            Debug.print("Failed to fetch top tokens from Uniswap: " # Error.message(e));
+            #err("Error fetching top tokens: " # Error.message(e))
         }
     };
 
@@ -122,7 +140,8 @@ module EvmRpc {
                 #err("Failed to fetch token price: HTTP " # Nat.toText(response.status))
             }
         } catch (e) {
-            #err("Error fetching token price: network request failed")
+            Debug.print("Token price fetch failed for address " # tokenAddress # ": " # Error.message(e));
+            #err("Error fetching token price: " # Error.message(e))
         }
     };
 

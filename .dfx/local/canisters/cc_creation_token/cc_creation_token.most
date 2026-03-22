@@ -1,0 +1,31 @@
+// Version: 1.0.0
+type TxRecord__58891959 =
+  {
+    amount : Nat;
+    fee : Nat;
+    from : ?Principal;
+    kind : Text;
+    timestamp : Int;
+    to : ?Principal;
+    txId : Nat
+  };
+actor {
+  stable ARCHIVE_THRESHOLD : Nat;
+  stable EPOCH_BLOCKS : Nat;
+  stable MAX_EPOCH_MINT : Nat;
+  stable OWNER : Principal;
+  stable TOKEN_DECIMALS : Nat8;
+  stable TOKEN_FEE : Nat;
+  stable TOKEN_NAME : Text;
+  stable TOKEN_SYMBOL : Text;
+  stable TOTAL_SUPPLY : Nat;
+  stable var allowanceEntries : [(Text, (Nat, ?Nat64))];
+  stable var balanceEntries : [(Principal, Nat)];
+  stable var epochMinted : Nat;
+  stable var epochStartBlock : Nat;
+  stable var lockedEntries : [(Principal, Nat)];
+  stable var marketplaceCanister : Text;
+  stable var nextTxId : Nat;
+  stable var totalMinted : Nat;
+  stable var txEntries : [TxRecord__58891959]
+};

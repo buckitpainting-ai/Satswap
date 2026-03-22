@@ -1,0 +1,115 @@
+type TreasuryStats = 
+ record {
+   authorizedDepositorCount: nat;
+   tokenTypesTracked: nat;
+   totalDepositCount: nat;
+   uptimeSince: int;
+ };
+type TransferResult = 
+ variant {
+   err: text;
+   ok: nat;
+ };
+type TokenInterface = 
+ variant {
+   GroupA;
+   GroupB;
+ };
+type TokenInfo = 
+ record {
+   decimals: nat8;
+   iface: TokenInterface;
+   ledger: principal;
+   symbol: text;
+ };
+type Result_2 = 
+ variant {
+   err: text;
+   ok: record {
+         failed: nat;
+         succeeded: nat;
+       };
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok: nat;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok;
+ };
+type DepositRecord = 
+ record {
+   amount: nat;
+   memo: text;
+   source: principal;
+   timestamp: int;
+   token: principal;
+ };
+type Account = 
+ record {
+   owner: principal;
+   subaccount: opt blob;
+ };
+service : {
+  addAuthorizedDepositor: (canister: principal) -> (Result);
+  addAuthorizedDepositors: (canisters: vec principal) -> (Result_1);
+  batchWithdraw: (tokenLedger: principal, transfers:
+   vec record {
+         amount: nat;
+         memo: opt text;
+         to: Account;
+       }) -> (Result_2);
+  convertICPtoCycles: (_amount: nat) -> (Result);
+  emergencyDrain: (tokenLedger: principal) -> (TransferResult);
+  emergencyDrainAll: () ->
+   (vec record {
+          result: TransferResult;
+          symbol: text;
+        });
+  getAllBalances: () ->
+   (vec record {
+          balance: nat;
+          ledger: principal;
+          symbol: text;
+        });
+  getAuthorizedDepositors: () -> (vec principal) query;
+  getBalance: (tokenLedger: principal) -> (nat);
+  getBalanceBySymbol: (symbol: text) -> (Result_1);
+  getDepositTotals: () -> (vec record {
+                                 text;
+                                 nat;
+                               }) query;
+  getDeposits: (offset: nat, limit: nat) ->
+   (record {
+      records: vec DepositRecord;
+      total: nat;
+    }) query;
+  getICPBalance: () -> (nat);
+  getOwner: () -> (principal) query;
+  getRecentDeposits: (limit: nat) -> (vec DepositRecord) query;
+  getSourceTotals: () -> (vec record {
+                                text;
+                                nat;
+                              }) query;
+  getStats: () -> (TreasuryStats) query;
+  getTokenRegistry: () -> (vec TokenInfo) query;
+  getTreasuryPrincipal: () -> (principal) query;
+  healthCheck: () ->
+   (record {
+      depositorCount: nat;
+      owner: principal;
+      self: principal;
+      tokenTypes: nat;
+      totalDeposits: nat;
+    }) query;
+  registerDeposit: (token: principal, amount: nat, memo: text) -> (Result);
+  removeAuthorizedDepositor: (canister: principal) -> (Result);
+  withdraw: (tokenLedger: principal, to: Account, amount: nat, memo:
+   opt text) -> (TransferResult);
+  withdrawBySymbol: (symbol: text, to: Account, amount: nat, memo:
+   opt text) -> (TransferResult);
+  withdrawToOwner: (tokenLedger: principal, amount: nat) -> (TransferResult);
+}

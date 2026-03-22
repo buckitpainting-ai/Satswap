@@ -3,6 +3,16 @@
  * Integrates with PolyglotFi ecosystem canisters
  */
 
+// Resolve IC SDK from global CDN scripts
+const Actor = window.ic?.Actor;
+const HttpAgent = window.ic?.HttpAgent;
+const AuthClient = window.ic?.AuthClient;
+const IDL = window.ic?.IDL;
+
+// Use canister IDL from registry if available
+const idlFactory = window.CANISTER_IDL?.registry?.['quypj-maaaa-aaaan-qz6ia-cai'] || window.CANISTER_IDL?.factories?.genericCanisterIdlFactory;
+const aiIdlFactory = window.CANISTER_IDL?.factories?.genericCanisterIdlFactory;
+
 class WebsiteBuilder {
     constructor() {
         this.editor = null;
@@ -15,7 +25,6 @@ class WebsiteBuilder {
     }
     
     async initialize() {
-        console.log('🚀 Initializing Web3 Website Builder...');
         
         // Initialize authentication
         await this.initAuth();
@@ -26,7 +35,6 @@ class WebsiteBuilder {
         // Load templates from canister
         await this.loadTemplates();
         
-        console.log('✅ Website Builder initialized successfully');
     }
     
     async initAuth() {
@@ -36,9 +44,7 @@ class WebsiteBuilder {
             
             if (this.isAuthenticated) {
                 await this.connectToCanister();
-                console.log('✅ User authenticated');
             } else {
-                console.log('ℹ️ User not authenticated, will prompt when needed');
             }
         } catch (error) {
             console.error('❌ Auth initialization failed:', error);
@@ -54,17 +60,24 @@ class WebsiteBuilder {
             });
             
             // In development, fetch root key
-            if (process.env.NODE_ENV === 'development') {
+            if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
                 await agent.fetchRootKey();
             }
             
             // Connect to website builder canister
             this.canisterActor = Actor.createActor(idlFactory, {
                 agent,
-                canisterId: process.env.WEBSITE_BUILDER_CANISTER_ID
+                canisterId: window.POLY_CONFIG?.CANISTER_IDS?.WEBSITE_BUILDER || 'quypj-maaaa-aaaan-qz6ia-cai'
             });
             
-            console.log('✅ Connected to website builder canister');
+            // Connect to AI canister for hybrid domain processing
+            if (window.POLY_CONFIG?.CANISTER_IDS?.AI_CANISTER) {
+                this.aiCanisterActor = Actor.createActor(aiIdlFactory, {
+                    agent,
+                    canisterId: window.POLY_CONFIG.CANISTER_IDS.AI_CANISTER
+                });
+            }
+            
         } catch (error) {
             console.error('❌ Canister connection failed:', error);
         }
@@ -206,7 +219,6 @@ class WebsiteBuilder {
                 `;
                 
                 this.domain = fullDomain;
-                console.log(`✅ Domain available: ${fullDomain}`);
                 
             } else {
                 const alternatives = this.generateDomainAlternatives(domainName, tld);
@@ -320,7 +332,6 @@ class WebsiteBuilder {
                 onSuccess: async () => {
                     this.isAuthenticated = true;
                     await this.connectToCanister();
-                    console.log('✅ Authentication successful');
                 },
                 onError: (error) => {
                     console.error('❌ Authentication failed:', error);
@@ -336,9 +347,7 @@ class WebsiteBuilder {
         try {
             if (this.canisterActor) {
                 const templates = await this.canisterActor.getTemplates();
-                console.log('📋 Templates loaded from canister:', templates);
             } else {
-                console.log('ℹ️ Using default templates (canister not connected)');
             }
         } catch (error) {
             console.error('❌ Template loading error:', error);
@@ -351,7 +360,6 @@ class WebsiteBuilder {
             return;
         }
         
-        console.log(`🎨 Template selected: ${templateId}`);
         this.currentTemplate = templateId;
         
         try {
@@ -360,7 +368,6 @@ class WebsiteBuilder {
             
             if ('ok' in result) {
                 this.websiteId = result.ok;
-                console.log(`✅ Website created: ${this.websiteId}`);
                 
                 // Initialize the builder
                 await this.initializeBuilder();
@@ -384,7 +391,6 @@ class WebsiteBuilder {
     }
     
     async initializeBuilder() {
-        console.log('🛠️ Initializing GrapesJS builder...');
         
         this.editor = grapesjs.init({
             container: '#website-builder',
@@ -430,7 +436,6 @@ class WebsiteBuilder {
         // Load website content if exists
         await this.loadWebsiteContent();
         
-        console.log('✅ Builder initialized successfully');
     }
     
     addWeb3Blocks() {
@@ -546,7 +551,6 @@ class WebsiteBuilder {
             }
         });
         
-        console.log('✅ Web3 blocks added to builder');
     }
     
     async loadWebsiteContent() {
@@ -562,7 +566,6 @@ class WebsiteBuilder {
                 this.editor.setComponents(website.content.html);
                 this.editor.setStyle(website.content.css);
                 
-                console.log('✅ Website content loaded');
             }
         } catch (error) {
             console.error('❌ Content loading error:', error);
@@ -590,7 +593,6 @@ class WebsiteBuilder {
             const result = await this.canisterActor.updateWebsite(this.websiteId, content);
             
             if ('ok' in result) {
-                console.log('✅ Website saved successfully');
                 this.showNotification('Website saved successfully!', 'success');
             } else {
                 throw new Error(result.err);
@@ -629,7 +631,6 @@ class WebsiteBuilder {
             </html>
         `);
         
-        console.log('👀 Preview opened');
     }
     
     async publishWebsite() {
@@ -646,7 +647,6 @@ class WebsiteBuilder {
             
             if ('ok' in result) {
                 const liveUrl = result.ok;
-                console.log(`✅ Website published: ${liveUrl}`);
                 
                 this.showNotification(
                     `🎉 Website published successfully! Live at: ${liveUrl}`,

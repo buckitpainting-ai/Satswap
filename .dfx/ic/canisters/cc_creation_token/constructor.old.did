@@ -1,0 +1,154 @@
+type TxRecord = 
+ record {
+   amount: nat;
+   fee: nat;
+   from: opt principal;
+   kind: text;
+   timestamp: int;
+   to: opt principal;
+   txId: nat;
+ };
+type TransferResult = 
+ variant {
+   Err: TransferError;
+   Ok: nat;
+ };
+type TransferFromResult = 
+ variant {
+   Err: TransferFromError;
+   Ok: nat;
+ };
+type TransferFromError = 
+ variant {
+   BadBurn: record {min_burn_amount: nat;};
+   BadFee: record {expected_fee: nat;};
+   CreatedInFuture: record {ledger_time: nat64;};
+   Duplicate: record {duplicate_of: nat;};
+   GenericError: record {
+                   error_code: nat;
+                   message: text;
+                 };
+   InsufficientAllowance: record {allowance: nat;};
+   InsufficientFunds: record {balance: nat;};
+   TemporarilyUnavailable;
+   TooOld;
+ };
+type TransferFromArgs = 
+ record {
+   amount: nat;
+   created_at_time: opt nat64;
+   fee: opt nat;
+   from: Account;
+   memo: opt blob;
+   spender_subaccount: opt blob;
+   to: Account;
+ };
+type TransferError = 
+ variant {
+   BadBurn: record {min_burn_amount: nat;};
+   BadFee: record {expected_fee: nat;};
+   CreatedInFuture: record {ledger_time: nat64;};
+   Duplicate: record {duplicate_of: nat;};
+   GenericError: record {
+                   error_code: nat;
+                   message: text;
+                 };
+   InsufficientFunds: record {balance: nat;};
+   TemporarilyUnavailable;
+   TooOld;
+ };
+type TransferArg = 
+ record {
+   amount: nat;
+   created_at_time: opt nat64;
+   fee: opt nat;
+   from_subaccount: opt blob;
+   memo: opt blob;
+   to: Account;
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok: nat;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok;
+ };
+type ApproveResult = 
+ variant {
+   Err: ApproveError;
+   Ok: nat;
+ };
+type ApproveError = 
+ variant {
+   AllowanceChanged: record {current_allowance: nat;};
+   BadFee: record {expected_fee: nat;};
+   CreatedInFuture: record {ledger_time: nat64;};
+   Duplicate: record {duplicate_of: nat;};
+   Expired: record {ledger_time: nat64;};
+   GenericError: record {
+                   error_code: nat;
+                   message: text;
+                 };
+   InsufficientFunds: record {balance: nat;};
+   TemporarilyUnavailable;
+   TooOld;
+ };
+type ApproveArgs = 
+ record {
+   amount: nat;
+   created_at_time: opt nat64;
+   expected_allowance: opt nat;
+   expires_at: opt nat64;
+   fee: opt nat;
+   from_subaccount: opt blob;
+   memo: opt blob;
+   spender: Account;
+ };
+type Account = 
+ record {
+   owner: principal;
+   subaccount: opt blob;
+ };
+service : {
+  getTransactions: (skip: nat, take: nat) -> (vec TxRecord) query;
+  icrc1_balance_of: (account: Account) -> (nat) query;
+  icrc1_decimals: () -> (nat8) query;
+  icrc1_fee: () -> (nat) query;
+  icrc1_metadata: () ->
+   (vec record {
+          text;
+          variant {
+            Blob: blob;
+            Int: int;
+            Nat: nat;
+            Text: text;
+          };
+        }) query;
+  icrc1_minting_account: () -> (opt Account) query;
+  icrc1_name: () -> (text) query;
+  icrc1_supported_standards: () -> (vec record {
+                                          name: text;
+                                          url: text;
+                                        }) query;
+  icrc1_symbol: () -> (text) query;
+  icrc1_total_supply: () -> (nat) query;
+  icrc1_transfer: (arg: TransferArg) -> (TransferResult);
+  icrc2_allowance: (args: record {
+                            account: Account;
+                            spender: Account;
+                          }) ->
+   (record {
+      allowance: nat;
+      expires_at: opt nat64;
+    }) query;
+  icrc2_approve: (arg: ApproveArgs) -> (ApproveResult);
+  icrc2_transfer_from: (arg: TransferFromArgs) -> (TransferFromResult);
+  lockForGovernance: (amount: nat) -> (Result);
+  lockedBalanceOf: (account: Account) -> (nat) query;
+  mintReward: (recipient: principal, amount: nat) -> (Result_1);
+  setMarketplaceCanister: (canId: text) -> (Result);
+  unlockGovernance: (amount: nat) -> (Result);
+}

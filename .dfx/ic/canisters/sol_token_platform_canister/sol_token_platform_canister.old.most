@@ -1,0 +1,201 @@
+// Version: 1.0.0
+type CreatorSettings__661659394 =
+  {
+    buyFeeBps : Nat;
+    feeRecipient : Principal;
+    locked : Bool;
+    sellFeeBps : Nat;
+    transferFeeBps : Nat
+  };
+type Listing__197423126 =
+  {
+    active : Bool;
+    id : Nat;
+    listedAt : Int;
+    pricePerUnitE8s : Nat;
+    seller : Principal;
+    tokenId : Nat;
+    tokenLedger : Principal;
+    tokensDeposited : Nat;
+    tokensRemaining : Nat;
+    totalIcpRaised : Nat;
+    tradeCount : Nat
+  };
+type PaymentToken__89133301 =
+  {
+    #ICP;
+    #NEXUS_AI;
+    #NEXUS_STABLE;
+    #POLY;
+    #SYNAPSES;
+    #ckBTC;
+    #ckETH;
+    #ckSOL;
+    #ckUSDC
+  };
+type Result__615207661<Ok, Err> = {#err : Err; #ok : Ok};
+type SupportTicket__479492975 =
+  {
+    adminNotes : Text;
+    caller : Principal;
+    createdAt : Int;
+    id : Nat;
+    message : Text;
+    status : TicketStatus__548757306;
+    subject : Text;
+    tokenId : ?Nat
+  };
+type TicketStatus__548757306 = {#InProgress; #Open; #Resolved};
+type Tier__216271486 = {#Premium; #Standard; #Starter};
+type TokenMeta__626462480 =
+  {
+    decimals : Nat8;
+    description : Text;
+    discordLink : Text;
+    logoUrl : Text;
+    name : Text;
+    symbol : Text;
+    telegramLink : Text;
+    totalSupply : Nat;
+    twitterHandle : Text;
+    websiteUrl : Text
+  };
+type TokenRecord__638999515 =
+  {
+    createdAt : Int;
+    creatorPrincipal : Principal;
+    icpCanisterId : ?Principal;
+    id : Nat;
+    meta : TokenMeta__626462480;
+    paymentAmountRaw : Nat;
+    paymentToken : PaymentToken__89133301;
+    solMintAddress : Text;
+    tier : Tier__216271486;
+    zenswapListed : Bool
+  };
+type Trade__494926417 =
+  {
+    buyer : Principal;
+    icpPaid : Nat;
+    id : Nat;
+    listingId : Nat;
+    platformFee : Nat;
+    timestamp : Int;
+    tokenAmount : Nat
+  };
+actor {
+  stable CKBTC_LEDGER : Principal;
+  stable CKETH_LEDGER : Principal;
+  stable CKSOL_LEDGER : Principal;
+  stable CKUSDC_LEDGER : Principal;
+  stable CMC : Principal;
+  stable CROSSCHAIN_INDEXER : Principal;
+  stable GRAD_THRESHOLD_E8S : Nat;
+  stable HTTP_OUTCALL_CYCLES : Nat;
+  stable ICP_FEE_E8S : Nat;
+  stable ICP_LEDGER : Principal;
+  stable LEDGER_INIT_CYCLES : Nat;
+  stable LIST_FEE_BPS : Nat;
+  stable LIST_FEE_MIN_E8S : Nat;
+  stable NEXUS_AI_LEDGER : Principal;
+  stable NEXUS_ST_LEDGER : Principal;
+  stable OWNER : Principal;
+  stable POLY_LEDGER : Principal;
+  stable PREMIUM_USD_CENTS : Nat;
+  stable SCHNORR_KEY_NAME : Text;
+  stable SCHNORR_SIGN_CYCLES : Nat;
+  stable SOLANA_RPC_URL : Text;
+  stable SOL_MINT_RENT_LAMPORTS : Nat64;
+  stable STANDARD_USD_CENTS : Nat;
+  stable STARTER_USD_CENTS : Nat;
+  stable SYNAPSES_LEDGER : Principal;
+  stable TRADE_FEE_BPS : Nat;
+  stable TREASURY : Principal;
+  stable TREASURY_BPS : Nat;
+  stable ZENSWAP_USD_CENTS : Nat;
+  stable var cachedBlockhashAt : Int;
+  stable var cachedBlockhashB58 : ?Text;
+  stable var cachedSolBlockhash : [Nat8];
+  stable var cachedXdrRate : Nat64;
+  stable cmcActor :
+    actor {
+      get_icp_xdr_conversion_rate :
+        shared () ->
+          async
+            {
+              data :
+                {timestamp_seconds : Nat64; xdr_permyriad_per_icp : Nat64}
+            };
+      notify_top_up :
+        shared {block_index : Nat64; canister_id : Principal} ->
+          async
+            {
+              #Err :
+                {
+                  #InvalidTransaction : Text;
+                  #NotificationAlreadyProcessed;
+                  #Other : {error_code : Nat64; error_message : Text};
+                  #Refunded : {block_index : ?Nat64; reason : Text};
+                  #Subscribed : {subscriber : Principal};
+                  #TransactionTooOld : Nat64
+                };
+              #Ok : Nat
+            }
+    };
+  stable var creatorSettingsMap : [(Nat, CreatorSettings__661659394)];
+  stable crosschainIndexer :
+    actor {
+      registerSplToken :
+        shared (Text, Text, Text, Nat8, Text) ->
+          async {#err : Text; #ok : Principal}
+    };
+  stable var listingCounter : Nat;
+  stable var listingUsdPegs : [(Nat, Nat)];
+  stable var listings : [Listing__197423126];
+  stable var metadataPdaMap : [(Nat, Text)];
+  stable mgmtCanister :
+    actor {
+      canister_status :
+        shared {canister_id : Principal} ->
+          async
+            {
+              cycles : Nat;
+              idle_cycles_burned_per_day : Nat;
+              memory_size : Nat;
+              status : {#running; #stopped; #stopping}
+            };
+      create_canister :
+        shared {
+                 settings :
+                   ?{
+                      compute_allocation : ?Nat;
+                      controllers : ?[Principal];
+                      freezing_threshold : ?Nat;
+                      memory_allocation : ?Nat
+                    }
+               } ->
+          async {canister_id : Principal};
+      install_code :
+        shared {
+                 arg : Blob;
+                 canister_id : Principal;
+                 mode : {#install; #reinstall; #upgrade};
+                 wasm_module : Blob
+               } ->
+          async ()
+    };
+  stable var platformSolPubkey : ?[Nat8];
+  stable var priceTable : [(Text, Nat)];
+  stable var splTemplateWasm : Blob;
+  stable var supportTickets : [SupportTicket__479492975];
+  stable var ticketCounter : Nat;
+  stable var tokenCounter : Nat;
+  stable var tokenRecords : [TokenRecord__638999515];
+  stable var tradeCounter : Nat;
+  stable var trades : [Trade__494926417];
+  stable treasuryActor :
+    actor {
+      registerDeposit :
+        shared (Principal, Nat, Text) -> async Result__615207661<(), Text>
+    }
+};

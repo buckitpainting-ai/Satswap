@@ -18,6 +18,8 @@ import Principal "mo:base/Principal";
 import Result "mo:base/Result";
 import Nat "mo:base/Nat";
 import Time "mo:base/Time";
+import Int "mo:base/Int";
+import Debug "mo:base/Debug";
 import Text "mo:base/Text";
 import Map "mo:base/HashMap";
 import Array "mo:base/Array";
@@ -106,7 +108,27 @@ persistent actor JackpotNest {
   // =======================================================================
   // CONFIGURATION & STATE VARIABLES
   // =======================================================================
-  private transient let profitsPrincipal: Principal = Principal.fromText("b74jr-izcdv-6q5c7-lgjsl-7knzu-zzhi2-z6nzd-gmlhn-3dz3f-d3uq2-cae");
+  // ============== ECOSYSTEM ACCESS CONTROL ==============
+  private transient let OWNER : Principal = Principal.fromText(
+      "u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae"
+  );
+
+  // Treasury principal — where all fees are routed
+  private var treasuryPrincipal : Principal = Principal.fromText(
+      "u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae"
+  );
+
+  // Legacy alias
+  private transient let profitsPrincipal: Principal = Principal.fromText("u2bji-bcio2-o64ei-kbq2n-awoif-wkw2a-4evu2-7ck3k-zttxb-wsqqt-bae");
+
+  /// OWNER-only: update treasury principal
+  public shared(msg) func setTreasuryPrincipal(newTreasury : Principal) : async Result.Result<(), Text> {
+      if (msg.caller != OWNER) return #err("Unauthorized: Owner only");
+      treasuryPrincipal := newTreasury;
+      #ok()
+  };
+
+  public query func getTreasuryPrincipal() : async Principal { treasuryPrincipal };
   // Game canister principals (authorized to request jackpot status)
   // Will be set after deployment with actual canister IDs
 
@@ -170,24 +192,32 @@ persistent actor JackpotNest {
 
   // Handle revenue sharing with Bulls & Bears holders - REAL TRANSFERS
   private func distributeManagementFees(feeAmount: Nat) : async Result.Result<(), Text> {
+    // Safe arithmetic with bounds checking to prevent trap
+    if (feeAmount == 0) { return #err("No fee amount to distribute"); };
+    
     let profitShare = (feeAmount * REVENUE_SHARE_RATE) / 100; // 20% to Bulls & Bears
-    let creatorFee = (feeAmount * CREATOR_FEE_RATE * (100 - REVENUE_SHARE_RATE)) / 10000; // 5% of remaining 80%
+    
+    // Safe calculation for creator fee with bounds checking to prevent trap
+    let remainingShare = if (REVENUE_SHARE_RATE <= 100) { 
+      Int.abs(100 - REVENUE_SHARE_RATE) // Use Int.abs to prevent negative trap
+    } else { 0 };
+    let creatorFee = (feeAmount * CREATOR_FEE_RATE * remainingShare) / 10000; // 5% of remaining 80%
     
     try {
-      // Transfer 20% of management fees to profits principal in ckBTC
+      // Transfer 20% of management fees to treasury in ckBTC
       let transferResult = await ckbtcLedger.icrc1_transfer({
         from_subaccount = null;
-        to = { owner = profitsPrincipal; subaccount = null };
+        to = { owner = treasuryPrincipal; subaccount = null };
         amount = profitShare;
         fee = null;
         memo = ?Text.encodeUtf8("JackpotNest Bulls&Bears Management Fee Share");
         created_at_time = null;
       });
       
-      // Transfer creator fee to creator principal
+      // Transfer creator fee to treasury
       let creatorTransferResult = await ckbtcLedger.icrc1_transfer({
         from_subaccount = null;
-        to = { owner = profitsPrincipal; subaccount = null }; // Using profitsPrincipal as creator
+        to = { owner = treasuryPrincipal; subaccount = null };
         amount = creatorFee;
         fee = null;
         memo = ?Text.encodeUtf8("JackpotNest Creator Fee");
@@ -196,6 +226,9 @@ persistent actor JackpotNest {
       
       switch (transferResult, creatorTransferResult) {
         case (#ok(txId), #ok(_)) {
+          // Log successful fee distribution for compliance and analytics  
+          Debug.print("💰 Management Fee Distribution - TxID: " # Nat.toText(txId) # ", Profit Share: " # Nat.toText(profitShare) # ", Fee Amount: " # Nat.toText(feeAmount));
+          
           // Update tracking after successful transfers
           totalProfitsDistributed += profitShare;
           totalManagementFees += feeAmount;
@@ -210,6 +243,9 @@ persistent actor JackpotNest {
         };
       };
     } catch (error) {
+      // Log error for debugging and monitoring, then fall back to tracking
+      Debug.print("🚨 Management Fee Distribution Error: " # Error.message(error));
+      
       // If any error occurs, fall back to tracking
       profitsReserve += profitShare;
       totalProfitsDistributed += profitShare;
@@ -221,6 +257,9 @@ persistent actor JackpotNest {
   // Deposit funds into the jackpot nest
   public shared(msg) func deposit(amount: Nat): async Result.Result<Nat, Text> {
     let caller = msg.caller;
+    
+    // Log deposit attempt for analytics and compliance
+    Debug.print("💰 Deposit Attempt - User: " # Principal.toText(caller) # ", Amount: " # Nat.toText(amount));
     
     try {
       // Transfer funds from caller to this canister
@@ -241,6 +280,16 @@ persistent actor JackpotNest {
           let managementFee = (amount * MANAGEMENT_FEE_RATE) / 100;
           let distributionResult = await distributeManagementFees(managementFee);
           
+          // Log management fee distribution result for transparency
+          switch (distributionResult) {
+            case (#ok()) { 
+              Debug.print("✅ Management fee distributed successfully for deposit"); 
+            };
+            case (#err(msg)) { 
+              Debug.print("⚠️ Management fee distribution issue: " # msg); 
+            };
+          };
+          
           totalDeposits += amount;
           return #ok(txId);
         };
@@ -249,7 +298,8 @@ persistent actor JackpotNest {
         };
       };
     } catch (error) {
-      return #err("Deposit transaction failed");
+      Debug.print("🚨 Deposit Transaction Error: " # Error.message(error));
+      return #err("Deposit transaction failed: " # Error.message(error));
     };
   };
 
@@ -270,8 +320,14 @@ persistent actor JackpotNest {
 
   // Payout jackpot to winner (only callable by authorized game canisters)
   public shared(msg) func payout(winner: Principal, amount: Nat): async TransferResult {
-    // Verify caller is authorized (in production, you'd check against known game canister IDs)
-    // For now, we'll allow any caller for testing
+    // Log payout attempt for security and analytics
+    Debug.print("💰 Payout Request - Caller: " # Principal.toText(msg.caller) # ", Winner: " # Principal.toText(winner) # ", Amount: " # Nat.toText(amount));
+    
+    // Verify caller is authorized: owner or known game canister (zenslots)
+    let zenslotsCanister = Principal.fromText("f5lpa-7qaaa-aaaan-qz5za-cai");
+    if (msg.caller != OWNER and msg.caller != zenslotsCanister) {
+      return #err("Unauthorized: caller is not an authorized game canister");
+    };
     
     try {
       let currentBalance = await getBalance();
@@ -298,7 +354,8 @@ persistent actor JackpotNest {
         };
       };
     } catch (error) {
-      return #err("Payout transaction failed");
+      Debug.print("🚨 Payout Transaction Error: " # Error.message(error));
+      return #err("Payout transaction failed: " # Error.message(error));
     };
   };
 
@@ -449,7 +506,8 @@ persistent actor JackpotNest {
       };
       
     } catch (error) {
-      return #err("PolyFlow staking transaction failed");
+      Debug.print("🚨 PolyFlow Staking Error: " # Error.message(error));
+      return #err("PolyFlow staking transaction failed: " # Error.message(error));
     };
   };
   
@@ -556,7 +614,8 @@ persistent actor JackpotNest {
           };
           
         } catch (error) {
-          return #err("PolyFlow unstaking transaction failed");
+          Debug.print("🚨 PolyFlow Unstaking Error: " # Error.message(error));
+          return #err("PolyFlow unstaking transaction failed: " # Error.message(error));
         };
       };
     };
@@ -582,6 +641,9 @@ persistent actor JackpotNest {
     totalUsers: Nat;
     totalRewardsDistributed: Nat;
     averageAPY: Nat;
+    totalValueLocked: Nat;
+    platformLaunchTime: Int;
+    emergencyPauseStatus: Bool;
   } {
     let averageAPY = if (totalPolyStaked > 0) {
       (totalPolyRewards * 100) / totalPolyStaked
@@ -592,7 +654,45 @@ persistent actor JackpotNest {
       totalUsers = polyFlowUsers;
       totalRewardsDistributed = totalPolyRewards;
       averageAPY = averageAPY;
+      totalValueLocked = polyflowTotalValueLocked;
+      platformLaunchTime = polyflowLaunchTime;
+      emergencyPauseStatus = polyflowEmergencyPause;
     };
+  };
+  
+  // Get comprehensive PolyFlow analytics using all tracking parameters
+  public func getPolyFlowAnalytics(): async Result.Result<{
+    totalValueLocked: Nat;
+    totalUsersServed: Nat;
+    totalRewardsDistributed: Nat;
+    platformLaunchTime: Int;
+    stakerShareRate: Nat;
+    bullsBearsShareRate: Nat;
+    platformShareRate: Nat;
+    currentPolyBalance: Nat;
+    emergencyPauseStatus: Bool;
+  }, Text> {
+    try {
+      // Get current POLY balance from ledger for real-time analytics
+      let currentBalance = await polyLedger.icrc1_balance_of({
+        owner = Principal.fromActor(JackpotNest);
+        subaccount = null;
+      });
+      
+      #ok({
+        totalValueLocked = polyflowTotalValueLocked;
+        totalUsersServed = polyflowTotalUsersServed;
+        totalRewardsDistributed = polyflowTotalRewardsDistributed;
+        platformLaunchTime = polyflowLaunchTime;
+        stakerShareRate = POLYFLOW_STAKER_SHARE;
+        bullsBearsShareRate = POLYFLOW_BULLS_BEARS_SHARE;
+        platformShareRate = POLYFLOW_PLATFORM_SHARE;
+        currentPolyBalance = currentBalance;
+        emergencyPauseStatus = polyflowEmergencyPause;
+      })
+    } catch (error) {
+      #err("Analytics error: " # Error.message(error))
+    }
   };
   
   // Get supported tokens for PolyFlow staking
@@ -615,20 +715,26 @@ persistent actor JackpotNest {
     paymentAmount: Nat
   ): async Result.Result<{polyReceived: Nat; message: Text}, Text> {
     
+    // Log staking purchase for analytics and compliance
+    Debug.print("🏦 POLY Staking Purchase - User: " # Principal.toText(msg.caller) # ", Payment Token: " # Principal.toText(paymentToken) # ", Amount: " # Nat.toText(paymentAmount));
+    
     try {
       // Staking requires reasonable minimum (200 POLY)
       let minPolyForStaking = 200_000_000; // 200 POLY (8 decimals)
       
-      // TODO: Re-enable when polyPurchaseSystem is properly configured
-      // let result = await polyPurchaseSystem.buyPolyWithToken(paymentToken, paymentAmount, minPolyForStaking);
-      let result = #err("PolyFlow staking temporarily disabled - purchase system not configured");
+      // Use ZenSwap to convert payment token to POLY for staking
+      let result = await zenSwap.swapTokens(Principal.toText(paymentToken), "POLY", paymentAmount);
       
       switch (result) {
-        case (#ok(purchase)) {
-          #ok({
-            polyReceived = purchase.polyReceived;
-            message = "🏦 POLY purchased for staking! Ready to earn yields in the Jackpot Nest! Purchased: " # Nat.toText(purchase.polyReceived) # " POLY";
-          })
+        case (#ok(polyReceived)) {
+          if (polyReceived < minPolyForStaking) {
+            #err("Insufficient POLY received for staking. Minimum required: " # Nat.toText(minPolyForStaking) # " POLY, received: " # Nat.toText(polyReceived) # " POLY")
+          } else {
+            #ok({
+              polyReceived = polyReceived;
+              message = "🏦 POLY purchased for staking! Ready to earn yields in the Jackpot Nest! Purchased: " # Nat.toText(polyReceived) # " POLY";
+            })
+          }
         };
         case (#err(error)) {
           #err("POLY purchase failed: " # error)
@@ -645,6 +751,9 @@ persistent actor JackpotNest {
     paymentAmount: Nat
   ): async Result.Result<{polyReceived: Nat; message: Text}, Text> {
     
+    // Log PolyFlow purchase for analytics and compliance
+    Debug.print("🤖 PolyFlow Purchase - User: " # Principal.toText(msg.caller) # ", Payment Token: " # Principal.toText(paymentToken) # ", Amount: " # Nat.toText(paymentAmount));
+    
     try {
       // PolyFlow multi-token staking requires higher minimum (300 POLY)
       let minPolyForPolyFlow = 300_000_000; // 300 POLY (8 decimals)
@@ -653,10 +762,16 @@ persistent actor JackpotNest {
       
       switch (result) {
         case (#ok(polyReceived)) {
-          #ok({
-            polyReceived = polyReceived;
-            message = "🤖 POLY purchased for PolyFlow! AI-powered multi-token staking unlocked! Purchased: " # Nat.toText(polyReceived) # " POLY";
-          })
+          // Validate minimum requirement for PolyFlow staking
+          if (polyReceived < minPolyForPolyFlow) {
+            Debug.print("⚠️ PolyFlow Minimum Not Met - Required: " # Nat.toText(minPolyForPolyFlow) # ", Received: " # Nat.toText(polyReceived));
+            #err("Insufficient POLY for PolyFlow staking. Minimum required: " # Nat.toText(minPolyForPolyFlow) # " POLY, received: " # Nat.toText(polyReceived) # " POLY")
+          } else {
+            #ok({
+              polyReceived = polyReceived;
+              message = "🤖 POLY purchased for PolyFlow! AI-powered multi-token staking unlocked! Purchased: " # Nat.toText(polyReceived) # " POLY";
+            })
+          }
         };
         case (#err(error)) {
           #err("POLY swap failed: " # error)
@@ -673,12 +788,15 @@ persistent actor JackpotNest {
       let tokenText = Principal.toText(paymentToken);
       let quoteResult = await zenSwap.getTokenPrice(tokenText, "POLY");
       switch (quoteResult) {
-        case (#ok(priceText)) {
+        case (#ok(priceNat)) {
+          // Log price data for analytics and validation
+          Debug.print("💹 Price Quote - Token: " # tokenText # ", Price: " # Nat.toText(priceNat) # ", Amount: " # Nat.toText(paymentAmount));
+          
           // Simple calculation based on price (this is a basic implementation)
           let expectedPoly = paymentAmount; // Simplified - should calculate based on actual price
           #ok({
             expectedPoly = expectedPoly;
-            message = "You'll receive ~" # Nat.toText(expectedPoly) # " POLY for staking and yields!";
+            message = "You'll receive ~" # Nat.toText(expectedPoly) # " POLY for staking and yields! (Price: " # Nat.toText(priceNat) # ")";
           })
         };
         case (#err(error)) {

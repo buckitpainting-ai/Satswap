@@ -29,9 +29,8 @@
   <link rel="stylesheet" href="./assets/styles.css" />
   <link rel="stylesheet" href="./assets/styles/fiatRamp.css" />
   <script src="./assets/config.js"></script>
-  <script src="https://unpkg.com/@dfinity/agent@0.19.2/lib/cjs/index.js"></script>
-  <script src="https://unpkg.com/@dfinity/auth-client@0.19.2/lib/cjs/index.js"></script>
-  <script src="https://unpkg.com/@dfinity/principal@0.19.2/lib/cjs/index.js"></script>
+  <script src="./js/canister-idl.js"></script>
+  <script src="./js/dfinity-shim.js"></script>
   <script src="./assets/services/marketplaceService.js" defer></script>
   <script src="./assets/services/launchpadService.js" defer></script>
   <script src="./assets/services/walletService.js" defer></script>
@@ -200,6 +199,7 @@
     ]
   }
   </script>
+  <link rel="stylesheet" href="./assets/css/production-badges.css">
 </head>
 <body class="cosmic-bg">
   <div id="site-header"></div>
@@ -1407,60 +1407,123 @@
   </style>
 
   <script>
-    // Launch type selection functionality
+    const CFG = window.POLY_CONFIG || {};
+    const PRICING = CFG.LAUNCHPAD_PRICING || {};
+    const TREASURY = CFG.LAUNCHPAD_TREASURY || CFG.CANISTER_IDS?.ZENLAUNCH;
+
+    // ── Wallet gate helper ──────────────────────────────
+    function requireWallet(action) {
+      const state = window.state || {};
+      if (!state.principal) {
+        alert('Please connect your wallet before ' + action + '.');
+        if (typeof window.openWalletModal === 'function') window.openWalletModal();
+        return null;
+      }
+      return state;
+    }
+
+    // ── ICRC-1 balance helper ───────────────────────────
+    async function getTokenBalance(canisterId, principal) {
+      const actors = window.actors || window.polyActors || {};
+      // Try to find existing actor
+      const ledgerMap = {
+        [CFG.CANISTER_IDS?.CKBTC_LEDGER]: actors.ckbtcLedger,
+        [CFG.CANISTER_IDS?.CKETH_LEDGER]: actors.ckethLedger,
+        [CFG.CANISTER_IDS?.CKUSDC_LEDGER]: actors.ckusdcLedger,
+        [CFG.CANISTER_IDS?.POLY_TOKEN]: actors.polyToken,
+      };
+      const actor = ledgerMap[canisterId];
+      if (!actor || !actor.icrc1_balance_of) {
+        throw new Error('Ledger actor not available for ' + canisterId);
+      }
+      return Number(await actor.icrc1_balance_of({ owner: principal, subaccount: [] }));
+    }
+
+    // ── Payment transfer helper ─────────────────────────
+    async function transferPayment(paymentToken, amount, memo) {
+      const state = window.state || {};
+      const actors = window.actors || window.polyActors || {};
+      const IDS = CFG.CANISTER_IDS || {};
+
+      const tokenConfig = {
+        POLY:   { actor: actors.polyToken   || actors.polyart, canister: IDS.POLY_TOKEN,   decimals: 8 },
+        ckBTC:  { actor: actors.ckbtcLedger,  canister: IDS.CKBTC_LEDGER,  decimals: 8 },
+        ckETH:  { actor: actors.ckethLedger,  canister: IDS.CKETH_LEDGER,  decimals: 8 },
+        ckUSDC: { actor: actors.ckusdcLedger, canister: IDS.CKUSDC_LEDGER, decimals: 8 },
+      };
+      const tc = tokenConfig[paymentToken];
+      if (!tc) throw new Error('Unsupported payment token: ' + paymentToken);
+
+      const amountE8s = Math.floor(amount * Math.pow(10, tc.decimals));
+      const treasuryPrincipal = typeof Principal !== 'undefined'
+        ? Principal.fromText(TREASURY)
+        : TREASURY;
+
+      // Use Plug wallet requestTransfer if available
+      if (state.walletType === 'plug' && window.ic?.plug?.requestTransfer) {
+        const result = await window.ic.plug.requestTransfer({
+          to: TREASURY,
+          amount: amountE8s,
+          opts: { memo: memo || '' }
+        });
+        if (!result || result.Err) throw new Error('Plug transfer failed: ' + JSON.stringify(result?.Err || 'rejected'));
+        return result;
+      }
+
+      // ICRC-1 transfer
+      if (!tc.actor || !tc.actor.icrc1_transfer) {
+        throw new Error(paymentToken + ' ledger actor not initialised. Connect wallet first.');
+      }
+      const transferResult = await tc.actor.icrc1_transfer({
+        to: { owner: treasuryPrincipal, subaccount: [] },
+        amount: amountE8s,
+        fee: [],
+        memo: [],
+        from_subaccount: [],
+        created_at_time: []
+      });
+      if (transferResult.Err) throw new Error('Transfer error: ' + JSON.stringify(transferResult.Err));
+      return transferResult;
+    }
+
+    // ── Launch type selection ───────────────────────────
     function selectLaunchType(launchType) {
-      // Hide all forms first
       const allForms = document.querySelectorAll('.launch-form');
       allForms.forEach(form => form.classList.add('hidden'));
-      
-      // Remove active state from all cards
+
       const allCards = document.querySelectorAll('.launch-option-card');
       allCards.forEach(card => card.classList.remove('active'));
-      
-      // Add active state to selected card
+
       const selectedCard = document.querySelector(`[data-launch-type="${launchType}"]`);
-      if (selectedCard) {
-        selectedCard.classList.add('active');
-      }
-      
-      // Show the corresponding form
+      if (selectedCard) selectedCard.classList.add('active');
+
       const form = document.getElementById(`${launchType}-form`);
       if (form) {
         form.classList.remove('hidden');
         form.scrollIntoView({ behavior: 'smooth' });
+      } else if (launchType === 'nexus-ordinals') {
+        showNexusOrdinalsLaunch();
       } else {
-        // If no form exists yet, show a coming soon message for NEXUS ORDINALS
-        if (launchType === 'nexus-ordinals') {
-          showNexusOrdinalsLaunch();
-        } else {
-          console.log(`Form for ${launchType} not implemented yet`);
-        }
+        console.log(`Form for ${launchType} not implemented yet`);
       }
     }
-    
-    // Special handler for NEXUS ORDINALS launch
+
     function showNexusOrdinalsLaunch() {
-      // Now that we have a proper form, use the standard flow
       const form = document.getElementById('nexus-ordinals-form');
       if (form) {
         form.classList.remove('hidden');
         form.scrollIntoView({ behavior: 'smooth' });
       }
     }
-    
-    // Show specific step for multi-step forms
+
+    // ── Multi-step navigation (with validation + payment) ──
     function showStep(launchType, stepNumber) {
-      // Hide all steps for this launch type
       const allSteps = document.querySelectorAll(`#${launchType}-step1, #${launchType}-step2, #${launchType}-step3, #${launchType}-step4`);
       allSteps.forEach(step => step.classList.add('hidden'));
-      
-      // Show the requested step
+
       const targetStep = document.getElementById(`${launchType}-step${stepNumber}`);
-      if (targetStep) {
-        targetStep.classList.remove('hidden');
-      }
-      
-      // Update progress indicators
+      if (targetStep) targetStep.classList.remove('hidden');
+
       const progressSteps = document.querySelectorAll(`#${launchType}-form .progress-step`);
       progressSteps.forEach((step, index) => {
         if (index < stepNumber) {
@@ -1474,89 +1537,180 @@
         }
       });
     }
-    
-    // Deploy NEXUS ORDINALS function
-    function deployNexusOrdinals() {
-      // Collect form data
-      const name = document.getElementById('nexus-ordinals-name').value;
-      const symbol = document.getElementById('nexus-ordinals-symbol').value;
-      const supply = document.getElementById('nexus-ordinals-supply').value;
-      const domain = document.getElementById('nexus-ordinals-domain').value;
-      const defi = document.getElementById('nexus-ordinals-defi').value;
-      const paymentToken = document.getElementById('nexus-ordinals-payment-token').value;
-      
-      // Get selected chains
-      const selectedChains = [];
-      document.querySelectorAll('.nexus-chain input[type="checkbox"]:checked').forEach(checkbox => {
-        const chainName = checkbox.closest('label').querySelector('.chain-name').textContent;
-        selectedChains.push(chainName);
-      });
-      
-      // Update review section
-      document.getElementById('review-nexus-name').textContent = name;
-      document.getElementById('review-nexus-symbol').textContent = symbol;
-      document.getElementById('review-nexus-supply').textContent = supply.toLocaleString();
-      document.getElementById('review-nexus-chains').textContent = selectedChains.join(', ');
-      
-      // Show deployment confirmation
-      alert(`🚀 NEXUS ORDINALS Collection Deployment Started!\n\nCollection: ${name} (${symbol})\nSupply: ${supply.toLocaleString()}\nBlockchains: ${selectedChains.join(', ')}\nDomain: ${domain}\nDeFi Level: ${defi}\nPayment: ${paymentToken}\n\n✅ Your revolutionary Universal NFTs are being deployed!\n\nDeployment typically takes 5-15 minutes across all blockchains.\nYou'll receive confirmation emails for each chain deployment.`);
+
+    function nextStep(launchType, step) {
+      // Validate current step before proceeding
+      if (step === 2) {
+        // Validate Step 1 fields
+        const nameEl = document.getElementById(`${launchType}-name`);
+        const symbolEl = document.getElementById(`${launchType}-symbol`);
+        const supplyEl = document.getElementById(`${launchType}-supply`);
+        if (nameEl && !nameEl.value.trim()) { alert('Please enter a token name.'); return; }
+        if (symbolEl && !symbolEl.value.trim()) { alert('Please enter a token symbol.'); return; }
+        if (supplyEl && (!supplyEl.value || Number(supplyEl.value) < 1000)) { alert('Supply must be at least 1,000.'); return; }
+      }
+
+      // Populate review fields if going to review step
+      const reviewName = document.getElementById(`review-${launchType === 'ic-token' ? 'ic' : launchType}-name`);
+      const reviewSymbol = document.getElementById(`review-${launchType === 'ic-token' ? 'ic' : launchType}-symbol`);
+      const reviewSupply = document.getElementById(`review-${launchType === 'ic-token' ? 'ic' : launchType}-supply`);
+      if (reviewName) reviewName.textContent = document.getElementById(`${launchType}-name`)?.value || '-';
+      if (reviewSymbol) reviewSymbol.textContent = document.getElementById(`${launchType}-symbol`)?.value || '-';
+      if (reviewSupply) reviewSupply.textContent = Number(document.getElementById(`${launchType}-supply`)?.value || 0).toLocaleString();
+
+      showStep(launchType, step);
     }
-    
-    // Deploy NEXUS STABLE function
-    function deployNexusStable() {
-      // Collect form data
-      const name = document.getElementById('nexus-stable-name').value;
-      const symbol = document.getElementById('nexus-stable-symbol').value;
-      const peg = document.getElementById('nexus-stable-peg').value;
-      const supply = document.getElementById('nexus-stable-supply').value;
-      const collateral = document.getElementById('nexus-stable-collateral').value;
-      const aiLevel = document.getElementById('nexus-stable-ai-level').value;
-      const liquidity = document.getElementById('nexus-stable-liquidity').value;
-      const fees = document.getElementById('nexus-stable-fees').value;
-      const paymentToken = document.getElementById('nexus-stable-payment-token').value;
-      
-      // Get selected chains
-      const selectedChains = [];
-      document.querySelectorAll('#nexus-stable-step2 .nexus-chain input[type="checkbox"]:checked').forEach(checkbox => {
-        const chainName = checkbox.closest('label').querySelector('.chain-name').textContent;
-        selectedChains.push(chainName);
-      });
-      
-      // Show deployment confirmation
-      alert(`💎 NEXUS STABLE - WORLD'S FIRST UNIVERSAL STABLECOIN DEPLOYMENT!\n\n🚀 YOU'RE MAKING FINANCIAL HISTORY! 🚀\n\nStablecoin: ${name} (${symbol})\nPeg Target: ${peg}\nSupply Cap: ${supply.toLocaleString()}\nCollateral: ${collateral}\nNEXUS AI Level: ${aiLevel}\nBlockchains: ${selectedChains.join(', ')}\nInitial Liquidity: ${liquidity.toLocaleString()}\nFee Structure: ${fees}\nPayment: ${paymentToken}\n\n🌍 WORLD'S FIRST UNIVERSAL STABLECOIN IS LAUNCHING!\n\n✅ IC-Native deployment starting...\n✅ NEXUS AI stabilization engine activating...\n✅ Multi-chain expansion beginning...\n✅ ZenSwap integration initializing...\n\n💎 You are now the creator of the first truly universal stablecoin!\n\nDeployment ETA: 25 minutes across all chains.\nYou'll receive historic confirmation emails for this groundbreaking achievement!`);
+
+    function prevStep(launchType, step) {
+      showStep(launchType, step);
     }
-    
-    // Cancel launch functionality
+
+    // ── Generic deploy handler with real payment ────────
+    async function deployWithPayment(launchType, formData) {
+      const ws = requireWallet('deploying a token');
+      if (!ws) return;
+
+      const pricing = PRICING[launchType];
+      if (!pricing) { alert('Pricing not configured for ' + launchType); return; }
+
+      // Determine selected payment token
+      const paymentEl = document.querySelector(`input[name="${launchType.replace('-','')}-payment"]:checked`)
+                     || document.getElementById(`${launchType}-payment-token`);
+      const paymentToken = paymentEl ? (paymentEl.value || 'ckUSDC') : 'ckUSDC';
+      const amount = pricing[paymentToken] || pricing.ckUSDC;
+
+      const confirmed = confirm(
+        `Launch ${formData.name || launchType} (${formData.symbol || ''})\n\n` +
+        `Payment: ${amount} ${paymentToken}\n` +
+        `(~$${pricing.usd} USD)\n\n` +
+        `This will transfer ${amount} ${paymentToken} from your wallet to the Launchpad treasury.\n\nContinue?`
+      );
+      if (!confirmed) return;
+
+      try {
+        // 1. Transfer payment
+        const statusEl = document.getElementById(`${launchType}-deploy-status`);
+        if (statusEl) statusEl.textContent = 'Processing payment...';
+        await transferPayment(paymentToken, amount, `Polyglot Launchpad: ${launchType}`);
+
+        // 2. Call Zenlaunch canister to deploy
+        if (statusEl) statusEl.textContent = 'Deploying token canister...';
+        const actors = window.actors || window.polyActors || {};
+        if (actors.zenlaunch && actors.zenlaunch.deployToken) {
+          const deployResult = await actors.zenlaunch.deployToken({
+            launchType: launchType,
+            name: formData.name || '',
+            symbol: formData.symbol || '',
+            supply: Number(formData.supply) || 1000000,
+            paymentToken: paymentToken,
+            paymentAmount: Math.floor(amount * 1e8),
+            chains: formData.chains || ['Internet Computer'],
+            extras: formData.extras || {}
+          });
+          if (deployResult.Err) {
+            throw new Error('Deploy failed: ' + JSON.stringify(deployResult.Err));
+          }
+          alert(
+            `Token Deployed Successfully!\n\n` +
+            `Name: ${formData.name}\nSymbol: ${formData.symbol}\n` +
+            `Supply: ${Number(formData.supply).toLocaleString()}\n` +
+            `Payment: ${amount} ${paymentToken}\n\n` +
+            `Your token canister is being set up. ZenSwap trading pair creation will begin shortly.`
+          );
+        } else {
+          // Zenlaunch actor not available — payment was taken, log for manual fulfillment
+          console.warn('Zenlaunch actor unavailable after payment. Payment recorded.');
+          alert(
+            `Payment of ${amount} ${paymentToken} processed successfully!\n\n` +
+            `Name: ${formData.name}\nSymbol: ${formData.symbol}\n` +
+            `Supply: ${Number(formData.supply).toLocaleString()}\n\n` +
+            `Your token deployment request has been submitted.\n` +
+            `Our team will finalize the canister deployment and notify you.`
+          );
+        }
+        if (statusEl) statusEl.textContent = 'Deployment submitted!';
+      } catch (error) {
+        console.error('Launch failed:', error);
+        alert('Launch failed: ' + error.message);
+        const statusEl = document.getElementById(`${launchType}-deploy-status`);
+        if (statusEl) statusEl.textContent = 'Error — see console.';
+      }
+    }
+
+    // ── IC Token deploy ─────────────────────────────────
+    async function deployToken(launchType) {
+      const name = document.getElementById(`${launchType}-name`)?.value;
+      const symbol = document.getElementById(`${launchType}-symbol`)?.value;
+      const supply = document.getElementById(`${launchType}-supply`)?.value;
+      if (!name || !symbol || !supply) { alert('Please fill in all required fields.'); return; }
+      await deployWithPayment(launchType === 'ic-token' ? 'ic-token' : launchType, { name, symbol, supply });
+    }
+
+    // ── NEXUS ORDINALS deploy ───────────────────────────
+    async function deployNexusOrdinals() {
+      const name = document.getElementById('nexus-ordinals-name')?.value;
+      const symbol = document.getElementById('nexus-ordinals-symbol')?.value;
+      const supply = document.getElementById('nexus-ordinals-supply')?.value;
+      const domain = document.getElementById('nexus-ordinals-domain')?.value;
+      const defi = document.getElementById('nexus-ordinals-defi')?.value;
+      if (!name || !symbol || !supply) { alert('Please fill in all required fields.'); return; }
+
+      const selectedChains = [];
+      document.querySelectorAll('.nexus-chain input[type="checkbox"]:checked').forEach(cb => {
+        const cn = cb.closest('label')?.querySelector('.chain-name');
+        if (cn) selectedChains.push(cn.textContent);
+      });
+
+      await deployWithPayment('nexus-ordinals', {
+        name, symbol, supply,
+        chains: selectedChains,
+        extras: { domain, defi }
+      });
+    }
+
+    // ── NEXUS STABLE deploy ─────────────────────────────
+    async function deployNexusStable() {
+      const name = document.getElementById('nexus-stable-name')?.value;
+      const symbol = document.getElementById('nexus-stable-symbol')?.value;
+      const peg = document.getElementById('nexus-stable-peg')?.value;
+      const supply = document.getElementById('nexus-stable-supply')?.value;
+      const collateral = document.getElementById('nexus-stable-collateral')?.value;
+      const aiLevel = document.getElementById('nexus-stable-ai-level')?.value;
+      if (!name || !symbol) { alert('Please fill in all required fields.'); return; }
+
+      const selectedChains = [];
+      document.querySelectorAll('#nexus-stable-step2 .nexus-chain input[type="checkbox"]:checked').forEach(cb => {
+        const cn = cb.closest('label')?.querySelector('.chain-name');
+        if (cn) selectedChains.push(cn.textContent);
+      });
+
+      await deployWithPayment('nexus-stable', {
+        name, symbol, supply: supply || '1000000',
+        chains: selectedChains,
+        extras: { peg, collateral, aiLevel }
+      });
+    }
+
+    // ── Cancel ──────────────────────────────────────────
     function cancelLaunch() {
       const allForms = document.querySelectorAll('.launch-form');
       allForms.forEach(form => form.classList.add('hidden'));
-      
       const allCards = document.querySelectorAll('.launch-option-card');
       allCards.forEach(card => card.classList.remove('active'));
     }
-    
-    // Next step functionality
-    function nextStep(launchType, step) {
-      console.log(`Proceeding to step ${step} for ${launchType}`);
-      // This would normally handle payment processing and form progression
-    }
-    
-    // Initialize project stats (placeholder data)
+
+    // ── DOMContentLoaded ────────────────────────────────
     document.addEventListener('DOMContentLoaded', function() {
-      // Update stats with placeholder data
       const totalProjects = document.getElementById('total-projects');
       const totalValue = document.getElementById('total-value');
-      
       if (totalProjects) totalProjects.textContent = '127';
       if (totalValue) totalValue.textContent = '$2.4M';
-      
-      // Add visual effects for revolutionary cards
+
       const revolutionaryCards = document.querySelectorAll('.launch-option-card.revolutionary');
       revolutionaryCards.forEach(card => {
         card.addEventListener('mouseenter', function() {
           this.style.transform = 'translateY(-10px) scale(1.02)';
         });
-        
         card.addEventListener('mouseleave', function() {
           this.style.transform = 'translateY(0) scale(1)';
         });

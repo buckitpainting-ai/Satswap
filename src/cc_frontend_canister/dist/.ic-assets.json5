@@ -1,0 +1,9 @@
+[
+  {
+    "match": "**/*",
+    "headers": {
+      "Content-Security-Policy": "img-src 'self' data: blob: https:;"
+    },
+    "disable_security_policy_warning": true
+  }
+]

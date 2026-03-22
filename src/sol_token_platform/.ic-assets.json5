@@ -1,0 +1,37 @@
+[
+  {
+    "match": "**/*",
+    "security_policy": "standard",
+    "headers": {
+      // Allow Internet Identity popup/redirect, esm.sh CDN, Google Fonts,
+      // Solscan embeds, and ICP dashboard links
+      "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://esm.sh https://fonts.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: blob:; connect-src 'self' https://ic0.app https://icp0.io https://esm.sh https://identity.ic0.app https://icp-api.io https://*.icp0.io; frame-src https://identity.ic0.app https://identity.internetcomputer.org; object-src 'none'; base-uri 'self';",
+      "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+      "X-Frame-Options": "SAMEORIGIN",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
+    },
+    "allow_raw_access": true
+  },
+  {
+    "match": "**/*.js",
+    "headers": {
+      "Cache-Control": "public, max-age=0, must-revalidate",
+      "Content-Type": "application/javascript"
+    }
+  },
+  {
+    "match": "**/*.css",
+    "headers": {
+      "Cache-Control": "public, max-age=0, must-revalidate",
+      "Content-Type": "text/css"
+    }
+  },
+  {
+    "match": "index.html",
+    "headers": {
+      "Cache-Control": "no-store"
+    }
+  }
+]

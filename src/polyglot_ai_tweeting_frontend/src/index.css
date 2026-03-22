@@ -1,0 +1,152 @@
+:root {
+  --bg-primary:    #0a0a0f;
+  --bg-secondary:  #111118;
+  --bg-card:       #16161f;
+  --bg-card-hover: #1d1d28;
+  --border:        #2a2a3a;
+  --border-accent: #4a3f88;
+  --text-primary:  #e8e8f0;
+  --text-secondary:#9999bb;
+  --text-muted:    #666688;
+  --accent:        #7c5cfc;
+  --accent-light:  #a07cff;
+  --accent-dark:   #5a3dd8;
+  --success:       #22c55e;
+  --warning:       #f59e0b;
+  --error:         #ef4444;
+  --twitter-blue:  #1d9bf0;
+  --radius-sm:     6px;
+  --radius-md:     12px;
+  --radius-lg:     20px;
+  --shadow-card:   0 4px 24px rgba(0,0,0,0.4);
+  --shadow-glow:   0 0 24px rgba(124,92,252,0.25);
+  --transition:    all 0.2s ease;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root { min-height: 100vh; display: flex; flex-direction: column; }
+
+a { color: var(--accent-light); text-decoration: none; }
+a:hover { color: var(--accent); }
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+  border: none;
+  outline: none;
+  transition: var(--transition);
+}
+
+input, textarea, select {
+  font-family: inherit;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  width: 100%;
+  font-size: 15px;
+  transition: var(--transition);
+}
+
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(124,92,252,0.15);
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-primary); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-accent); }
+
+/* Utility classes */
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  border-radius: var(--radius-sm);
+  padding: 11px 24px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.btn-primary:hover:not(:disabled) { background: var(--accent-light); transform: translateY(-1px); box-shadow: var(--shadow-glow); }
+.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+.btn-secondary {
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 11px 24px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent-light); }
+
+.btn-twitter {
+  background: var(--twitter-blue);
+  color: #fff;
+  border-radius: var(--radius-sm);
+  padding: 11px 24px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.btn-twitter:hover:not(:disabled) { background: #1a8cd8; }
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  transition: var(--transition);
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.badge-cartoon   { background: rgba(124,92,252,0.2); color: #a07cff; }
+.badge-animal    { background: rgba(34,197,94,0.2);  color: #4ade80; }
+.badge-fantasy   { background: rgba(245,158,11,0.2); color: #fbbf24; }
+.badge-historical{ background: rgba(239,68,68,0.2);  color: #f87171; }
+.badge-user      { background: rgba(29,155,240,0.2); color: #60c5fa; }
+
+.badge-basic    { background: rgba(100,100,120,0.3); color: #9999bb; }
+.badge-standard { background: rgba(124,92,252,0.2);  color: #a07cff; }
+.badge-premium  { background: rgba(245,158,11,0.2);  color: #fbbf24; }
+
+.spinner {
+  width: 20px; height: 20px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: inline-block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.error-text  { color: var(--error); font-size: 13px; margin-top: 6px; }
+.success-text{ color: var(--success); font-size: 13px; margin-top: 6px; }
+.muted       { color: var(--text-muted); font-size: 13px; }
+
+@media (max-width: 768px) {
+  .btn-primary, .btn-secondary, .btn-twitter { padding: 10px 18px; font-size: 14px; }
+}

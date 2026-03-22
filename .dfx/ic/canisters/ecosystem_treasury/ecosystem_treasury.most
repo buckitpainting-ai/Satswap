@@ -1,0 +1,41 @@
+// Version: 1.0.0
+type DepositRecord__923320582 =
+  {
+    amount : Nat;
+    memo : Text;
+    source : Principal;
+    timestamp : Int;
+    token : Principal
+  };
+type TokenInfo__287221487 =
+  {
+    decimals : Nat8;
+    iface : TokenInterface__778391492;
+    ledger : Principal;
+    symbol : Text
+  };
+type TokenInterface__778391492 = {#GroupA; #GroupB};
+actor {
+  stable CKBTC_LEDGER : Principal;
+  stable CKDOGE_LEDGER : Principal;
+  stable CKETH_LEDGER : Principal;
+  stable CKLTC_LEDGER : Principal;
+  stable CKSOL_LEDGER : Principal;
+  stable CKUSDC_LEDGER : Principal;
+  stable DOGNX_LEDGER : Principal;
+  stable ICP_LEDGER : Principal;
+  stable LTCNX_LEDGER : Principal;
+  stable NEXUS_AI_LEDGER : Principal;
+  stable NEXUS_STABLE_LEDGER : Principal;
+  stable OWNER : Principal;
+  stable POLY_LEDGER : Principal;
+  stable SYNAPSES_LEDGER : Principal;
+  stable TOKEN_REGISTRY : [TokenInfo__287221487];
+  stable WLFI_LEDGER : Principal;
+  stable var authorizedDepositors : [Principal];
+  stable var createdAt : Int;
+  stable var depositLog : [DepositRecord__923320582];
+  stable var sourceTotals_entries : [(Text, Nat)];
+  stable var tokenTotals_entries : [(Text, Nat)];
+  stable var totalDepositCount : Nat
+};

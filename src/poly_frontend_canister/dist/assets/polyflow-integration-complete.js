@@ -8,7 +8,7 @@
 
 class PolyFlowIntegration {
   constructor() {
-    this.canisterId = 'YOUR_JACKPOT_NEST_CANISTER_ID'; // JackpotNest with PolyFlow integration
+    this.canisterId = 'hawbi-myaaa-aaaan-qz5wq-cai'; // JackpotNest with PolyFlow integration
     this.polyTokenId = 'bkyz2-fmaaa-aaaah-qaaaq-cai'; // POLY token canister ID
     this.actor = null;
     this.userPositions = [];
@@ -31,7 +31,6 @@ class PolyFlowIntegration {
       // Load initial data
       await this.loadPlatformStats();
       
-      console.log('PolyFlow integration initialized successfully');
     } catch (error) {
       console.error('Failed to initialize PolyFlow:', error);
     }
@@ -39,7 +38,6 @@ class PolyFlowIntegration {
 
   async initializeActor() {
     try {
-      console.log('Initializing PolyFlow actor with JackpotNest canister...');
       
       // Use existing Polyglot.fi authentication if available
       if (window.ic && window.ic.plug) {
@@ -85,7 +83,6 @@ class PolyFlowIntegration {
         }
       }
       
-      console.log('PolyFlow actor initialized successfully');
     } catch (error) {
       console.error('Failed to initialize actor:', error);
       this.updateConnectionStatus(false);
@@ -103,7 +100,6 @@ class PolyFlowIntegration {
       { symbol: 'CHAT', name: 'OpenChat Token', decimals: 8 }
     ];
     
-    console.log('Supported tokens loaded:', this.supportedTokens.length);
     this.populateTokenDropdown();
   }
 
@@ -167,7 +163,6 @@ class PolyFlowIntegration {
 
   async connectWallet() {
     try {
-      console.log('Attempting to connect wallet...');
       
       // Use Internet Identity or Plug Wallet
       if (window.ic?.plug) {
@@ -180,11 +175,9 @@ class PolyFlowIntegration {
           await this.initializeActor();
           await this.loadPlatformStats();
           await this.loadUserPositions();
-          console.log('Wallet connected successfully');
         }
       } else {
         // Fallback to Internet Identity
-        console.log('Plug wallet not found, using Internet Identity...');
         this.showMessage('Please install Plug Wallet or use Internet Identity', 'error');
       }
     } catch (error) {

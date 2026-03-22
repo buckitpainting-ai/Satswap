@@ -1,0 +1,88 @@
+// Version: 1.0.0
+type Account__903250728 = {owner : Principal; subaccount : ?[Nat8]};
+type Achievement__76085857 =
+  {
+    #CrossChainPioneer;
+    #EnergyEfficient;
+    #FirstBlock;
+    #GenesisElite;
+    #GenesisMinor;
+    #HundredBlocks;
+    #MarathonMiner;
+    #PoolFounder;
+    #ReferralMaster;
+    #TeslaEnthusiast;
+    #TeslaPowerhouse;
+    #ThousandBlocks;
+    #WhaleInvestor
+  };
+type GenesisLicense__193666154 =
+  {
+    achievements : [Achievement__76085857];
+    activationTime : Int;
+    expirationTime : ?Int;
+    isActive : Bool;
+    licenseNumber : Nat;
+    licensee : Principal;
+    paymentTxHash : Text;
+    referralUsed : ?Text;
+    teslaBoosts : Nat;
+    walletType : WalletType__620845198
+  };
+type Result__615207661<Ok, Err> = {#err : Err; #ok : Ok};
+type TransferArgs__836777804 =
+  {
+    amount : Nat;
+    created_at_time : ?Nat64;
+    fee : ?Nat;
+    from_subaccount : ?[Nat8];
+    memo : ?[Nat8];
+    to : Account__903250728
+  };
+type TransferError__413208773 =
+  {
+    #BadBurn : {min_burn_amount : Nat};
+    #BadFee : {expected_fee : Nat};
+    #CreatedInFuture : {ledger_time : Nat64};
+    #Duplicate : {duplicate_of : Nat};
+    #GenericError : {error_code : Nat; message : Text};
+    #InsufficientFunds : {balance : Nat};
+    #TemporarilyUnavailable;
+    #TooOld
+  };
+type TransferResult__874901952 =
+  Result__615207661<Nat, TransferError__413208773>;
+type WalletType__620845198 =
+  {
+    #BitfinityWallet;
+    #InternetIdentity;
+    #MetaMaskBridge;
+    #PlugWallet;
+    #StoicWallet;
+    #UniversalWallet;
+    #WalletConnect
+  };
+actor {
+  stable OWNER : Principal;
+  stable _MIN_MINING_INTERVAL_NS : Int;
+  stable var _nextEquipmentId : Nat;
+  stable var _nextPoolId : Nat;
+  stable var _nextSessionId : Nat;
+  stable var balances_entries : [(Text, Nat)];
+  stable var blockReward : Nat;
+  stable ckdogeLedger :
+    actor {
+      icrc1_balance_of : shared Account__903250728 -> async Nat;
+      icrc1_transfer :
+        shared TransferArgs__836777804 -> async TransferResult__874901952
+    };
+  stable var currentDifficulty : Nat;
+  stable var genesisLicenses_entries :
+    [(Principal, GenesisLicense__193666154)];
+  stable var genesisMinerCount : Nat;
+  stable var halvingInterval : Nat;
+  stable var nextTransactionId : Nat;
+  stable var totalBlocksMined : Nat;
+  stable var totalSupply : Nat;
+  stable var transferFee : Nat
+};

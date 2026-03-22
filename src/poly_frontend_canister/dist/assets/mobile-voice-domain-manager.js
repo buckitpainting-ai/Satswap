@@ -43,7 +43,6 @@ class MobileVoiceDomainManager {
                 this.synthesis = window.speechSynthesis;
             }
 
-            console.log('🎤 Mobile voice services initialized successfully');
         } catch (error) {
             console.error('❌ Failed to initialize voice services:', error);
         }
@@ -53,18 +52,15 @@ class MobileVoiceDomainManager {
     async initializeCanisterConnection() {
         try {
             // In real implementation, this would connect to the IC canister
-            console.log('🔗 Connecting to cross-platform voice domain canister...');
             
             // Mock connection - replace with actual IC agent setup
             this.canisterActor = {
                 processVoiceDomainCommand: async (userId, platform, audioData, language, deviceId, sessionId) => {
                     // This would be the actual canister call
-                    console.log('📞 Calling canister with voice command');
                     return this.mockCanisterResponse(audioData);
                 }
             };
 
-            console.log('✅ Canister connection established');
         } catch (error) {
             console.error('❌ Failed to connect to canister:', error);
         }
@@ -90,7 +86,6 @@ class MobileVoiceDomainManager {
             this.isListening = true;
             this.recognition.lang = options.language || this.config.defaultLanguage;
             
-            console.log('🎤 Starting voice listening...');
             this.recognition.start();
 
             // Show visual feedback
@@ -114,7 +109,6 @@ class MobileVoiceDomainManager {
             this.recognition.stop();
             this.isListening = false;
             this.hideVoiceListeningUI();
-            console.log('🛑 Voice listening stopped');
         }
     }
 
@@ -124,7 +118,6 @@ class MobileVoiceDomainManager {
             const transcript = event.results[0][0].transcript;
             const confidence = event.results[0][0].confidence;
 
-            console.log('🎤 Voice recognized:', transcript, 'Confidence:', confidence);
 
             // Show transcript to user
             this.showTranscript(transcript, confidence);
@@ -141,7 +134,6 @@ class MobileVoiceDomainManager {
     // 🚀 PROCESS VOICE COMMAND WITH CANISTER
     async processVoiceCommand(transcript, confidence = 0.9) {
         try {
-            console.log('🚀 Processing voice command with AI canister...');
             
             // Generate or use existing session ID
             if (!this.sessionId) {
@@ -173,7 +165,6 @@ class MobileVoiceDomainManager {
 
     // ✅ HANDLE SUCCESS RESPONSE
     async handleSuccessResponse(response) {
-        console.log('✅ Voice command processed successfully:', response);
 
         // Update UI with response
         this.updateUI(response);
@@ -442,7 +433,6 @@ class MobileVoiceDomainManager {
 
     // 🎯 HANDLE ACTION BUTTON CLICKS
     async handleActionButton(button) {
-        console.log('🎯 Action button clicked:', button.action);
 
         // Provide voice confirmation
         if (this.config.voiceEnabled) {
@@ -474,7 +464,6 @@ class MobileVoiceDomainManager {
 
     // 🚀 ACTION HANDLERS
     async handleDomainRegistration() {
-        console.log('📝 Starting domain registration process...');
         await this.speak('Starting domain registration. Please wait while I prepare everything.');
         
         // In real implementation, this would trigger the actual registration process
@@ -484,7 +473,6 @@ class MobileVoiceDomainManager {
     }
 
     async handlePriceCheck() {
-        console.log('💰 Checking domain prices...');
         await this.speak('Let me check the latest pricing for you.');
         
         // Mock price check
@@ -494,7 +482,6 @@ class MobileVoiceDomainManager {
     }
 
     async handleShowAlternatives() {
-        console.log('🔍 Showing domain alternatives...');
         await this.speak('Here are some similar available domains for you.');
         
         // Show alternatives in UI
@@ -502,7 +489,6 @@ class MobileVoiceDomainManager {
     }
 
     async handleConfirmRegistration() {
-        console.log('✅ Confirming domain registration...');
         await this.speak('Excellent! I\'m processing your domain registration now. This will take just a moment.');
         
         // Show loading state
@@ -516,7 +502,6 @@ class MobileVoiceDomainManager {
     }
 
     async handleCancelRegistration() {
-        console.log('❌ Cancelling domain registration...');
         await this.speak('No problem. Registration cancelled. Is there anything else I can help you with?');
         this.resetUI();
     }
@@ -638,7 +623,6 @@ class MobileVoiceDomainManager {
 
     enableOfflineMode() {
         // Enable offline functionality
-        console.log('📴 Offline mode enabled for voice domain management');
     }
 
     // 🔌 PUBLIC API METHODS
@@ -652,7 +636,6 @@ class MobileVoiceDomainManager {
 
     toggleVoiceMode() {
         this.config.voiceEnabled = !this.config.voiceEnabled;
-        console.log('🔊 Voice mode:', this.config.voiceEnabled ? 'enabled' : 'disabled');
         return this.config.voiceEnabled;
     }
 
@@ -661,7 +644,6 @@ class MobileVoiceDomainManager {
         if (this.recognition) {
             this.recognition.lang = languageCode;
         }
-        console.log('🌍 Language changed to:', languageCode);
     }
 
     // 📊 ANALYTICS
@@ -685,13 +667,10 @@ if (typeof module !== 'undefined' && module.exports) {
 
 // 📱 MOBILE-SPECIFIC INITIALIZATION
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('📱 Mobile Voice Domain Manager ready to initialize');
     
     // Auto-initialize if configuration is provided
     if (typeof window !== 'undefined' && window.mobileVoiceDomainConfig) {
         window.voiceDomainManager = new MobileVoiceDomainManager(window.mobileVoiceDomainConfig);
-        console.log('🚀 Mobile Voice Domain Manager auto-initialized');
     }
 });
 
-console.log('📱 Mobile Voice Domain Manager loaded successfully!');

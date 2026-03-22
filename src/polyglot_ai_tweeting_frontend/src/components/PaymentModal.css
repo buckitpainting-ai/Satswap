@@ -1,0 +1,129 @@
+.pay-modal__overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.pay-modal {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: var(--shadow-card);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.pay-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.pay-modal__header h2 { font-size: 20px; font-weight: 700; }
+.pay-modal__close {
+  background: none;
+  color: var(--text-muted);
+  font-size: 18px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+}
+.pay-modal__close:hover { background: var(--bg-secondary); color: var(--text-primary); }
+
+.pay-modal__summary {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pay-modal__summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 14px;
+  gap: 12px;
+}
+.pay-modal__summary-row span { color: var(--text-muted); flex-shrink: 0; }
+.pay-modal__summary-row strong { color: var(--text-primary); text-align: right; }
+.pay-modal__summary-row--message { flex-direction: column; gap: 4px; }
+.pay-modal__summary-row--message em { color: var(--text-secondary); font-style: italic; font-size: 13px; }
+
+.pay-modal__section-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 10px;
+}
+
+.pay-modal__token-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.pay-modal__token {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 6px;
+  background: var(--bg-secondary);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: var(--transition);
+}
+.pay-modal__token:hover:not(:disabled) { border-color: var(--border-accent); }
+.pay-modal__token--selected { border-color: var(--accent); background: rgba(124,92,252,0.12); }
+.pay-modal__token:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.pay-modal__token-icon { font-size: 18px; font-weight: 700; color: var(--accent-light); }
+.pay-modal__token-label { font-size: 10px; font-weight: 600; color: var(--text-secondary); }
+
+.pay-modal__fee {
+  text-align: center;
+  padding: 16px;
+  background: rgba(124,92,252,0.08);
+  border: 1px solid rgba(124,92,252,0.2);
+  border-radius: var(--radius-md);
+  margin-bottom: 16px;
+}
+.pay-modal__fee-loading { color: var(--text-secondary); display: flex; align-items: center; justify-content: center; gap: 8px; }
+.pay-modal__fee-amount { font-size: 22px; font-weight: 700; color: var(--accent-light); }
+.pay-modal__fee-usd { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+.pay-modal__notice {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+  padding: 10px 12px;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-sm);
+  line-height: 1.5;
+}
+
+.pay-modal__actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+.pay-modal__actions .btn-secondary { flex: 0 0 auto; }
+.pay-modal__actions .btn-primary   { flex: 1; display: flex; align-items: center; justify-content: center; }
+
+@media (max-width: 480px) {
+  .pay-modal__token-grid { grid-template-columns: repeat(3, 1fr); }
+}

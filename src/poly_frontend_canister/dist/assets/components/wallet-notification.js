@@ -345,7 +345,6 @@
   
   // Initialize wallet notification system
   function initWalletNotificationSystem() {
-    console.log('🔔 Initializing wallet notification system...');
     
     // Setup global error handler
     setupGlobalWalletErrorHandler();
@@ -363,7 +362,6 @@
       isWalletConnected: isWalletConnected
     };
     
-    console.log('✅ Wallet notification system initialized');
   }
   
   // Initialize on load

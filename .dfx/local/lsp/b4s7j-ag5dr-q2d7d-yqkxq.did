@@ -1,0 +1,441 @@
+type UserStats = 
+ record {
+   averageTransactionSize: nat;
+   firstTransactionDate: int;
+   lastTransactionDate: int;
+   lifetimeValue: float64;
+   loyaltyTier: text;
+   preferredTokenPairs: vec record {
+                              text;
+                              text;
+                            };
+   totalSavingsDelivered: float64;
+   totalTransactions: nat;
+   totalVolume: nat;
+   userId: principal;
+ };
+type TradeResult = 
+ record {
+   amount_in: nat;
+   amount_out: nat;
+   dex: text;
+   fee_paid: nat;
+   price_impact: float64;
+   transaction_hash: text;
+ };
+type TokenInfo = 
+ record {
+   allowanceSupported: bool;
+   decimals: nat8;
+   fee: nat;
+   isVerified: bool;
+   lastUpdated: int;
+   logoUrl: opt text;
+   metadata: vec record {
+                   text;
+                   text;
+                 };
+   name: text;
+   "principal": principal;
+   standard: text;
+   symbol: text;
+   totalSupply: nat;
+ };
+type SwapResult = 
+ record {
+   amountIn: nat;
+   amountOut: nat;
+   fee: nat;
+   route: vec text;
+   txId: nat;
+ };
+type SwapQuote = 
+ record {
+   amountOut: nat;
+   dex: text;
+   estimatedGas: nat;
+   priceImpact: float64;
+   route: vec text;
+ };
+type RevenueStats = 
+ record {
+   averageFeePerTx: float64;
+   gasOptimizationSavings: nat;
+   nexusRoutingSuccessRate: float64;
+   period: text;
+   profitMargin: float64;
+   topTokenPairs: vec record {
+                        text;
+                        text;
+                        nat;
+                      };
+   totalFees: nat;
+   totalTransactions: nat;
+   totalVolume: nat;
+ };
+type Result_9 = 
+ variant {
+   err: text;
+   ok:
+    record {
+      bridgeFee: nat;
+      estimatedOutput: nat;
+      estimatedTime: text;
+      route: vec text;
+      swapFee: nat;
+    };
+ };
+type Result_8 = 
+ variant {
+   err: text;
+   ok: record {
+         ckbtcToTreasury: nat;
+         expectedPoly: nat;
+       };
+ };
+type Result_7 = 
+ variant {
+   err: text;
+   ok: vec record {
+             ChainType;
+             ChainType;
+           };
+ };
+type Result_6 = 
+ variant {
+   err: text;
+   ok: SwapQuote;
+ };
+type Result_5 = 
+ variant {
+   err: text;
+   ok: vec record {
+             CrossChainTokenInfo;
+             CrossChainTokenInfo;
+           };
+ };
+type Result_4 = 
+ variant {
+   err: text;
+   ok: IntelligentSwapResult;
+ };
+type Result_3 = 
+ variant {
+   err: text;
+   ok: vec CrossChainTokenInfo;
+ };
+type Result_2 = 
+ variant {
+   err: text;
+   ok: vec TokenInfo;
+ };
+type Result_17 = 
+ variant {
+   err: text;
+   ok: CrossChainTokenInfo;
+ };
+type Result_16 = 
+ variant {
+   err: text;
+   ok: TokenInfo;
+ };
+type Result_15 = 
+ variant {
+   err: text;
+   ok:
+    record {
+      ckbtcToTreasury: nat;
+      message: text;
+      polyReceived: nat;
+      txId: nat;
+    };
+ };
+type Result_14 = 
+ variant {
+   err: text;
+   ok:
+    record {
+      aiSavings: float64;
+      amountOut: nat;
+      fee: nat;
+      mevPrevented: bool;
+      txId: nat;
+    };
+ };
+type Result_13 = 
+ variant {
+   err: text;
+   ok: SwapResult;
+ };
+type Result_12 = 
+ variant {
+   err: text;
+   ok: TradeResult;
+ };
+type Result_11 = 
+ variant {
+   err: text;
+   ok:
+    record {
+      allQuotes: vec SwapQuote;
+      bestQuote: SwapQuote;
+      savingsPercent: float64;
+    };
+ };
+type Result_10 = 
+ variant {
+   err: text;
+   ok:
+    record {
+      bridgeFee: nat;
+      estimatedOutput: nat;
+      route: vec text;
+      swapFee: nat;
+    };
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok: nat;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok: text;
+ };
+type OptimizationImpact = 
+ record {
+   environmentalImpact: nat;
+   nexusSuccessRate: float64;
+   totalGasSaved: nat;
+   totalUsdSaved: float64;
+   traditionalFallbackRate: float64;
+   userSatisfactionScore: float64;
+ };
+type NexusRouteType = 
+ variant {
+   NexusOptimized;
+   TraditionalFallback;
+ };
+type IntelligentSwapResult = 
+ record {
+   amountIn: nat;
+   amountOut: nat;
+   costSavings: float64;
+   executionTime: nat;
+   fee: nat;
+   route: vec text;
+   routeType: NexusRouteType;
+   txId: nat;
+ };
+type HttpResponsePayload = 
+ record {
+   body: vec nat8;
+   headers: vec HttpHeader;
+   status: nat;
+ };
+type HttpHeader = 
+ record {
+   name: text;
+   value: text;
+ };
+type EcosystemMetrics = 
+ record {
+   averageTransactionTime: float64;
+   dailyActiveUsers: nat;
+   marketShare: float64;
+   revenueGrowthRate: float64;
+   systemUptime: float64;
+   totalValueLocked: nat;
+   userRetentionRate: float64;
+ };
+type CrossChainTokenInfo = 
+ record {
+   bridgeSupported: bool;
+   chain: ChainType;
+   decimals: nat8;
+   fee: nat;
+   icpWrappedPrincipal: opt principal;
+   isActive: bool;
+   isVerified: bool;
+   lastUpdated: int;
+   liquidityPools: vec text;
+   logoUrl: opt text;
+   marketCap: opt nat;
+   metadata: vec record {
+                   text;
+                   text;
+                 };
+   name: text;
+   nativeAddress: text;
+   symbol: text;
+   tokenStandard: text;
+   totalSupply: nat;
+   volume24h: opt nat;
+ };
+type ChainType = 
+ variant {
+   Ethereum;
+   ICP;
+   Solana;
+ };
+service : {
+  addCustomCrossChainToken: (chain: ChainType, address: text) -> (Result_17);
+  addCustomTokenViaIndexer: ("principal": principal) -> (Result_16);
+  buyPolyHere: (tokenLedger: principal, amount: nat, minPolyOut: nat) ->
+   (Result_15);
+  enhancedCrossChainSwap: (fromChain: ChainType, fromTokenAddress: text,
+   toChain: ChainType, toTokenAddress: text, amount: nat) -> (Result);
+  executeAIOptimizedBitcoinSwap: (amount: nat, fromToken: text, toToken:
+   text, user: principal, optimizationLevel: text) -> (Result_14);
+  executeSwap: (amount: nat, fromToken: text, toToken: text, onBehalfOf:
+   opt principal) -> (Result_13);
+  executeSwapOnDEX: (fromToken: text, toToken: text, amount: nat, dex:
+   text) -> (Result_12);
+  get1inchQuote: (fromToken: text, toToken: text, amount: nat) -> (Result_6);
+  getAerodromeQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_6);
+  getAggregatedLiquidity: (tokenPair: text) ->
+   (record {
+      bestRate: float64;
+      sources: vec record {
+                     apy: float64;
+                     dex: text;
+                     liquidity: nat;
+                   };
+      totalLiquidity: nat;
+    }) query;
+  getAllCrossChainTokens: () -> (Result_3);
+  getAllSupportedDexs: () -> (vec text) query;
+  getAvailableTokensFromIndexer: () -> (Result_2);
+  getBalancerPolygonQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_6);
+  getBalancerQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_6);
+  getBaseSwapQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_6);
+  getBestQuoteFromAllDEXs: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_11);
+  getBiSwapQuote: (fromToken: text, toToken: text, amount: nat) -> (Result_6);
+  getBitcoinL2Status: () ->
+   (record {
+      active: bool;
+      aiOptimization: bool;
+      quantumResistant: bool;
+    }) query;
+  getBridgeableTokens: () -> (Result_3);
+  getCamelotQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_6);
+  getCetusQuote: (fromToken: text, toToken: text, amount: nat) -> (Result_6);
+  getCrossChainSwapEstimate: (fromChain: ChainType, fromTokenAddress: 
+   text, toChain: ChainType, toTokenAddress: text, amount: nat) ->
+   (Result_10);
+  getCrossChainSwapStatus: (operationId: text) -> (Result);
+  getCurveFinanceQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_6);
+  getDydxQuote: (fromToken: text, toToken: text, amount: nat) -> (Result_6);
+  getEcosystemMetrics: () -> (EcosystemMetrics) query;
+  getEnhancedCrossChainSwapEstimate: (fromChain: ChainType, fromTokenAddress:
+   text, toChain: ChainType, toTokenAddress: text, amount: nat) -> (Result_9);
+  getFeeBalance: () -> (nat) query;
+  getGMXQuote: (fromToken: text, toToken: text, amount: nat) -> (Result_6);
+  getICDexQuote: (fromToken: text, toToken: text, amount: nat) -> (Result_6);
+  getICPSwapQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_6);
+  getInfinitySwapQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_6);
+  getJediSwapQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_6);
+  getJupiterQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_6);
+  getKongSwapQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_6);
+  getLiquidSwapQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_6);
+  getLiveMetrics: () ->
+   (record {
+      activeUsersToday: nat;
+      averageSavingsDelivered: float64;
+      nexusOptimizationRate: float64;
+      systemStatus: text;
+      transactionsToday: nat;
+    }) query;
+  getOptimizationImpact: () -> (OptimizationImpact) query;
+  getOrcaQuote: (fromToken: text, toToken: text, amount: nat) -> (Result_6);
+  getPancakeSwapQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_6);
+  getPangolinQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_6);
+  getPolyQuote: (tokenLedger: principal, amount: nat) -> (Result_8);
+  getPrice: (token: principal) -> (nat) query;
+  getQuickSwapQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_6);
+  getRaydiumQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_6);
+  getRefFinanceQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_6);
+  getRevenueStats: (period: text) -> (RevenueStats) query;
+  getSonicQuote: (fromToken: text, toToken: text, amount: nat) -> (Result_6);
+  getSpookySwapQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_6);
+  getStellaSwapQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_6);
+  getSundaeSwapQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_6);
+  getSupportedCrossChainRoutes: () -> (Result_7);
+  getSupportedTokens: () -> (vec principal) query;
+  getSushiSwapQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_6);
+  getSwapEstimate: (fromToken: principal, toToken: principal, amount: 
+   nat) -> (Result_1) query;
+  getSwapEstimateWithIndexer: (fromTokenPrincipal: principal,
+   toTokenPrincipal: principal, amount: nat) -> (Result_1);
+  getSyncSwapQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_6);
+  getTokenCountFromIndexer: () -> (Result_1);
+  getTokenPrice: (fromToken: text, toToken: text) -> (Result_1);
+  getTokensByChain: (chain: ChainType) -> (Result_3);
+  getTotalRevenue: () ->
+   (record {
+      dailyRevenue: nat;
+      gasSavingsDelivered: nat;
+      monthlyRevenue: nat;
+      totalFees: nat;
+      transactionCount: nat;
+      userCount: nat;
+      weeklyRevenue: nat;
+    });
+  getTotalRevenueStats: () ->
+   (record {
+      profitsReserve: nat;
+      totalFeesCollected: nat;
+      totalProfitsDistributed: nat;
+    }) query;
+  getTraderJoeQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_6);
+  getTurbosFinanceQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_6);
+  getUniswapV3Quote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_6);
+  getUserStats: (userId: principal) -> (opt UserStats) query;
+  getVVSFinanceQuote: (fromToken: text, toToken: text, amount: nat) ->
+   (Result_6);
+  getVerifiedTokensForSwap: () -> (Result_2);
+  getWrappedTokenPairs: () -> (Result_5);
+  intelligentSwap: (fromToken: principal, toToken: principal, amount: 
+   nat) -> (Result_4);
+  intelligentSwapBySymbol: (fromTokenSymbol: text, toTokenSymbol: text,
+   amount: nat) -> (Result_4);
+  processAIData: () -> (text);
+  searchCrossChainTokens: (searchTerm: text) -> (Result_3);
+  searchTokensViaIndexer: (searchTerm: text) -> (Result_2);
+  setOneinchApiKey: (key: text) -> (Result);
+  swap: (fromToken: principal, toToken: principal, amount: nat) -> (Result);
+  swapTokens: (fromToken: text, toToken: text, amount: nat) -> (Result_1);
+  transformHttpResponse: (args:
+   record {
+     context: blob;
+     response: HttpResponsePayload;
+   }) -> (HttpResponsePayload) query;
+  updateDexCanisterId: (dex: text, canisterId: text) -> (Result);
+}

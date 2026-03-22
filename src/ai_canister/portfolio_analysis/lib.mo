@@ -21,10 +21,10 @@ import Time "mo:base/Time";
 import Int "mo:base/Int";
 import Order "mo:base/Order";
 
-import PortfolioOpt "portfolio_optimization";
-import TokenCorr "token_correlation_analysis";
-import TokenEmbed "token_embeddings";
-import MarketRegime "market_regime_detection";
+import PortfolioOpt "../portfolio_optimization";
+import TokenCorr "../token_correlation_analysis";
+import TokenEmbed "../token_embeddings";
+import MarketRegime "../market_regime_detection";
 
 module {
     type Portfolio = PortfolioOpt.Portfolio;

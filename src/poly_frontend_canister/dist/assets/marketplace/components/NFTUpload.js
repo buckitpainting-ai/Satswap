@@ -143,10 +143,6 @@ const NexusNFTUpload = () => {
     
     try {
       // Simulate revolutionary minting process
-      console.log('🎨 Minting Revolutionary NFT for your children\'s legacy...');
-      console.log('📊 Revolutionary Metadata:', nftMetadata);
-      console.log('🖼️ Uploaded Files:', uploadedFiles);
-      console.log('⚡ Revolutionary Score:', revolutionaryScore);
       
       // Simulate minting delay with progressive updates
       for (let i = 0; i <= 100; i += 10) {

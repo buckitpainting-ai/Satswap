@@ -60,6 +60,7 @@ service : {
     }) query;
   migrateDomain: (oldDomain: text, newDomain: text, migrationStrategy:
    text) -> (Result_4);
+  resolveAndTrack: (domain: text) -> (Result_2);
   resolveBulk: (domains: vec text) ->
    (vec record {
           text;

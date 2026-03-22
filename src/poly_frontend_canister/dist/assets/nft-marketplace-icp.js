@@ -991,22 +991,18 @@ function scrollCollection(direction) {
  * Modal functions for creator tools
  */
 function openSingleUploadModal() {
-  console.log('Opening single NFT upload modal...');
   // Implementation for single upload modal
 }
 
 function openBulkUploadModal() {
-  console.log('Opening bulk collection upload modal...');
   // Implementation for bulk upload modal
 }
 
 function viewNFTDetails(nftId) {
-  console.log('Viewing NFT details for ID:', nftId);
   // Implementation for NFT detail view
 }
 
 function loadMoreNFTs() {
-  console.log('Loading more NFTs...');
   // Implementation for loading more NFTs
 }
 

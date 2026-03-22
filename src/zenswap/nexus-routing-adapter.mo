@@ -12,13 +12,14 @@ import Buffer "mo:base/Buffer";
 import Error "mo:base/Error";
 import Option "mo:base/Option";
 import Time "mo:base/Time";
+import Iter "mo:base/Iter";
 
 // Import advanced routing modules
-import AdvancedMultiHopRouting "../ai_canister/advanced_multi_hop_routing";
-import NexusRouting "./nexus-advanced-routing";
+import AdvancedMultiHopRouting "./advanced_multi_hop_routing";
+import NexusRouting "./nexus-routing-helpers";
 import RoutingIntegration "./advanced-routing-integration";
-import DynamicParams "../ai_canister/dynamic_parameter_adjustment";
-import AIPrediction "../ai_canister/route_prediction";
+import DynamicParams "./dynamic-routing-parameters";
+import AIPrediction "./enhanced_route_prediction";
 
 module {
   // ============================================================================
@@ -88,13 +89,13 @@ module {
       try {
         return await calculateWithAdvancedRouting(fromToken, toToken, amount, adapterConfig);
       } catch (e) {
-        Debug.print("Error in advanced routing: " # debug_show(e));
+        Debug.print("Error in advanced routing: " # Error.message(e));
         
         if (adapterConfig.fallbackToLegacy) {
           Debug.print("Falling back to legacy routing");
           return await calculateWithLegacyRouting(fromToken, toToken, amount);
         } else {
-          throw Error.reject("Advanced routing failed: " # debug_show(e));
+          throw Error.reject("Advanced routing failed: " # Error.message(e));
         };
       };
     } else {
@@ -117,10 +118,10 @@ module {
       };
     };
     
-    // Extract pool addresses
-    let poolAddresses = Array.map<AdvancedMultiHopRouting.RoutingHop, Text>(
+    // Extract pool addresses  
+    let poolAddresses = Array.map<AdvancedMultiHopRouting.RouteHop, Text>(
       route.hops,
-      func(hop) { hop.poolAddress }
+      func(hop) { hop.dexOrSystem }
     );
     
     // Extract bridge info if present
@@ -181,7 +182,7 @@ module {
     alternativeRoutes : [LegacyRoute];
   } {
     // Get AI prediction
-    let prediction = await AIPrediction.predictOptimalRoute(
+    let prediction = AIPrediction.predictOptimalRoute(
       Principal.toText(fromToken),
       Principal.toText(toToken),
       Float.fromInt(amount)
@@ -242,37 +243,34 @@ module {
   // PRIVATE HELPER FUNCTIONS
   // ============================================================================
   
-  // Calculate route with advanced routing
   private func calculateWithAdvancedRouting(
     fromToken : Principal,
     toToken : Principal,
     amount : Nat,
     config : RoutingAdapterConfig
   ) : async LegacyRoute {
-    // Prepare Nexus config
-    let nexusConfig : NexusRouting.NexusRouteConfig = {
-      maxHops = if (config.useDynamicParams) {
-        await DynamicParams.getOptimalParameterValue("maxHops", Nat.toText(config.maxHops))
-      } else {
-        config.maxHops
-      };
-      timeoutMs = 5000;
-      includeCrossChain = config.includeCrossChain;
-      optimizeFor = config.defaultPriority;
-      useAIPredictions = config.useAIPredictions;
-      slippageTolerance = 0.005;
+    // Calculate liquidity threshold based on config
+    let liquidityThreshold = if (config.useDynamicParams) {
+      let thresholdText = await DynamicParams.getOptimalParameterValue("liquidityThreshold", Nat.toText(amount / 10));
+      switch (Nat.fromText(thresholdText)) {
+        case (?threshold) { threshold };
+        case (null) { amount / 10 };
+      }
+    } else {
+      amount / 10
     };
     
-    // Calculate route with Nexus advanced routing
+    // Calculate route with Nexus routing
     let routeResult = await NexusRouting.calculateNexusRoute(
       fromToken,
       toToken,
       amount,
-      ?nexusConfig
+      liquidityThreshold,
+      Principal.toText(fromToken) // Use fromToken as nexus canister reference
     );
     
     // Convert to legacy format
-    return convertAdvancedToLegacyRoute(routeResult.bestRoute);
+    return convertAdvancedToLegacyRoute(routeResult);
   };
   
   // Calculate route with legacy routing system
@@ -297,9 +295,9 @@ module {
   };
   
   // Find bridge hop in route if present
-  private func findBridgeHop(hops : [AdvancedMultiHopRouting.RoutingHop]) : ?AdvancedMultiHopRouting.RoutingHop {
+  private func findBridgeHop(hops : [AdvancedMultiHopRouting.RouteHop]) : ?AdvancedMultiHopRouting.RouteHop {
     for (hop in hops.vals()) {
-      if (Text.startsWith(hop.poolAddress, #text("bridge:"))) {
+      if (Text.startsWith(Principal.toText(hop.fromToken), #text("bridge:"))) {
         return ?hop;
       };
     };
@@ -309,9 +307,23 @@ module {
   // Extract chain identifier from token symbol
   private func extractChainFromToken(tokenSymbol : Text) : Text {
     let parts = Text.split(tokenSymbol, #char(':'));
-    if (parts.size() > 0) {
-      return parts[0];
+    let partsArray = Iter.toArray(parts);
+    if (partsArray.size() > 0) {
+      return partsArray[0];
     };
-    return "ETH";  // Default to ETH if no chain specified
+    
+    // For true "any token, any chain" design - detect from Principal format
+    // Check for Chain Key token patterns (IC-native)
+    if (Text.startsWith(tokenSymbol, #text("ck"))) {
+      return "ICP"; // Chain Key tokens are IC-native
+    };
+    
+    // Check for known token patterns to determine likely chain
+    if (Text.contains(tokenSymbol, #text("0x")) or Text.size(tokenSymbol) == 42) {
+      return "ETH"; // Ethereum address format
+    };
+    
+    // Default to ICP for unknown tokens (Chain Key ecosystem fallback)
+    return "ICP"; // Revolutionary DEX built on Internet Computer
   };
 };

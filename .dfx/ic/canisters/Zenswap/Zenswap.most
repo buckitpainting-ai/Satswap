@@ -32,19 +32,33 @@ type TransactionRecord__402236836 =
     user : Principal
   };
 actor {
+  stable var _polyArtStableCanisterId : Text;
+  stable var _revenueHistory : [RevenueStats__784136139];
+  stable aiDataProcessingInterval : Int;
   stable var dailyTransactionCount : Nat;
+  stable var extraTokenRegistry : [(Text, Text)];
   stable var feeBalance : Nat;
+  stable var icdexRouterId : Text;
+  stable var icpswapFactoryId : Text;
+  stable var kongSwapId : Text;
+  stable var lastAIDataProcessing : Int;
+  stable var lastOracleSyncTime : Int;
   stable var lastResetTimestamp : Int;
+  stable var nextAIDataProcessing : Int;
   stable var nexusLiquidityThreshold : Nat;
   stable var nexusOptimizationEnabled : Bool;
   stable var nexusOptimizedCount : Nat;
   stable var nexusStablecoinSupported : Bool;
   stable var nexusSuccessRate : Float;
+  stable var oneinchApiKey : Text;
+  stable var pendingCrossChainSwaps : [(Text, Principal, Text, Nat)];
   stable var polyArtCanisterId : Text;
   stable var polyArtStableCanisterId : Text;
+  stable var priceOracleEnabled : Bool;
   stable var profitsReserve : Nat;
   stable var revenueHistory : [RevenueStats__784136139];
   stable var revenueShare : Float;
+  stable var sonicSwapId : Text;
   stable var totalFeesCollected : Nat;
   stable var totalGasSaved : Nat;
   stable var totalProfitsDistributed : Nat;
@@ -55,5 +69,11 @@ actor {
   stable var traditionalFallbackCount : Nat;
   stable var transactionCount : Nat;
   stable var transactionHistory : [TransactionRecord__402236836];
-  stable var uniqueUsersToday : [Principal]
+  stable var treasuryPrincipal : Principal;
+  stable var uniqueUsersToday : [Principal];
+  stable var userIcpBalances : [(Principal, Nat)];
+  stable var userWlfiBalances : [(Principal, Nat)];
+  stable var wlfiIcpReserve : Nat;
+  stable var wlfiRealIcpBalance : Nat;
+  stable var wlfiTokenReserve : Nat
 };

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1a1a2e"/>
+      <stop offset="100%" stop-color="#0d0d1a"/>
+    </radialGradient>
+    <style>
+      .float { animation: float 3s ease-in-out infinite; transform-origin: 100px 100px; }
+      .blink { animation: blink 4s step-end infinite; }
+      .pulse { animation: pulse 2s ease-in-out infinite; transform-origin: 100px 100px; }
+      .spin  { animation: spin 6s linear infinite; transform-origin: 100px 100px; }
+      .laser { animation: laser 1.5s ease-in-out infinite alternate; }
+      .shake { animation: shake 0.5s ease-in-out infinite alternate; }
+      @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+      @keyframes blink { 0%,95%,100% { opacity:1; } 96%,99% { opacity:0; } }
+      @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+      @keyframes spin  { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes laser { 0% { opacity:0.6; filter:blur(1px); } 100% { opacity:1; filter:blur(0); } }
+      @keyframes shake { 0% { transform: rotate(-1deg); } 100% { transform: rotate(1deg); } }
+    </style>
+  </defs>
+  <!-- background -->
+  <rect width="200" height="200" rx="20" fill="url(#bg)"/>
+  
+  <g class="float">
+    <!-- body -->
+    <ellipse cx="100" cy="152" rx="50" ry="42" fill="#e8c97a"/>
+    <!-- tail -->
+    <path d="M145 140 Q175 110 168 90 Q162 108 150 130Z" fill="#e8c97a"/>
+    <!-- head -->
+    <ellipse cx="100" cy="88" rx="46" ry="42" fill="#f0d894"/>
+    <!-- ears -->
+    <path d="M58 70 Q50 40 70 48 Q66 62 68 75Z" fill="#e8c97a"/>
+    <path d="M142 70 Q150 40 130 48 Q134 62 132 75Z" fill="#e8c97a"/>
+    <!-- inner ears -->
+    <path d="M62 70 Q56 50 70 54 Q67 64 68 72Z" fill="#c8907a"/>
+    <path d="M138 70 Q144 50 130 54 Q133 64 132 72Z" fill="#c8907a"/>
+    <!-- eyes -->
+    <circle cx="82" cy="82" r="10" fill="white" class="blink"/>
+    <circle cx="118" cy="82" r="10" fill="white" class="blink"/>
+    <circle cx="83" cy="83" r="6" fill="#2a1a0a"/>
+    <circle cx="119" cy="83" r="6" fill="#2a1a0a"/>
+    <circle cx="84" cy="81" r="2" fill="white"/>
+    <circle cx="120" cy="81" r="2" fill="white"/>
+    <!-- snout -->
+    <ellipse cx="100" cy="103" rx="18" ry="12" fill="#e8b87a"/>
+    <ellipse cx="100" cy="100" rx="6" ry="4" fill="#1a1a1a"/>
+    <!-- mouth -->
+    <path d="M88 110 Q100 118 112 110" stroke="#c08060" stroke-width="2" fill="none"/>
+    <!-- wow text -->
+    <text x="155" y="55" font-size="13" fill="#c6a827" font-family="sans-serif" font-weight="bold" transform="rotate(-15,155,55)">wow</text>
+    <text x="28" y="65" font-size="11" fill="#c6a827" font-family="sans-serif" font-weight="bold" transform="rotate(10,28,65)">such coin</text>
+    <!-- Doge coin -->
+    <circle cx="100" cy="162" r="16" fill="#c6a827" class="spin"/>
+    <text x="100" y="168" text-anchor="middle" font-size="14" font-weight="bold" fill="white">Ð</text>
+    <text x="100" y="192" text-anchor="middle" font-size="11" fill="#c6a827" font-family="sans-serif" font-weight="bold">DOGE</text>
+  </g>
+
+</svg>

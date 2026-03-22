@@ -42,7 +42,6 @@ class CanisterCreaturesGamingIntegration {
         await this.checkUserNFTs();
         this.applyNFTBonuses();
         this.setupExclusiveFeatures();
-        console.log(`🎮 CanisterCreatures Gaming Integration initialized - VIP Level: ${this.userVipLevel}`);
     }
 
     async checkUserNFTs() {
@@ -178,7 +177,6 @@ class CanisterCreaturesGamingIntegration {
     enableProgressiveBoost() {
         // NFT holders contribute more to progressive jackpot but have higher win chances
         const boost = this.getWinMultiplier() * 0.1; // 10-30% boost
-        console.log(`🎰 Progressive Jackpot Boost: +${(boost * 100).toFixed(1)}%`);
     }
 
     setupRevenueSharing() {
@@ -186,13 +184,11 @@ class CanisterCreaturesGamingIntegration {
         const sharePercentage = this.revenueSharing[rarity] || 0;
         
         if (sharePercentage > 0) {
-            console.log(`💰 Revenue Sharing Enabled: ${(sharePercentage * 100)}% of gaming profits`);
             this.monthlyRevenueShare = sharePercentage;
         }
     }
 
     enableExclusiveTournaments() {
-        console.log('🏆 Exclusive Tournament Access Enabled');
         // Create exclusive tournaments for NFT holders
         this.exclusiveTournaments = [
             {
@@ -279,7 +275,6 @@ class CanisterCreaturesGamingIntegration {
 
     showNFTBonusNotification(multiplier) {
         if (multiplier > 1.0) {
-            console.log(`🎉 CanisterCreatures Bonus Active! ${multiplier}x win multiplier`);
             
             // Show toast notification
             if (typeof window !== 'undefined') {
@@ -323,7 +318,6 @@ class CanisterCreaturesGamingIntegration {
             this.monthlyPayouts[currentMonth] += revenueShare;
         }
         
-        console.log(`📊 Revenue tracked: ${gameType} - ${isWin ? 'Payout' : 'Profit'}: ${amount} ckBTC`);
     }
 
     getMonthlyPayout() {
@@ -349,7 +343,6 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
         if (window.enhancedGamingPlatform) {
             window.canisterCreaturesGaming = new CanisterCreaturesGamingIntegration();
-            console.log('🐲 CanisterCreatures Gaming Integration loaded!');
         }
     }, 1000);
 });

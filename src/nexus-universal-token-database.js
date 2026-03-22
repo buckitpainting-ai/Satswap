@@ -303,9 +303,9 @@ class NexusUniversalTokenDatabase {
           features: ['AI Optimization', 'Domain Empire', 'Children Legacy']
         },
         {
-          symbol: 'FunnAI',
-          name: 'FunnAI Token',
-          address: 'hhxh4-baaaa-aaaan-qz5wa-cai', // Real FunnAI mainnet canister ID
+          symbol: 'DNSRES',
+          name: 'DNS Resolver',
+          address: 'hhxh4-baaaa-aaaan-qz5wa-cai', // DNS Resolver mainnet canister ID
           decimals: 8,
           features: ['AI Comedy', 'Entertainment', 'Community']
         }

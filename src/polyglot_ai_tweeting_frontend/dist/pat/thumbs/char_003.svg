@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1a1a2e"/>
+      <stop offset="100%" stop-color="#0d0d1a"/>
+    </radialGradient>
+    <style>
+      .float { animation: float 3s ease-in-out infinite; transform-origin: 100px 100px; }
+      .blink { animation: blink 4s step-end infinite; }
+      .pulse { animation: pulse 2s ease-in-out infinite; transform-origin: 100px 100px; }
+      .spin  { animation: spin 6s linear infinite; transform-origin: 100px 100px; }
+      .laser { animation: laser 1.5s ease-in-out infinite alternate; }
+      .shake { animation: shake 0.5s ease-in-out infinite alternate; }
+      @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+      @keyframes blink { 0%,95%,100% { opacity:1; } 96%,99% { opacity:0; } }
+      @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+      @keyframes spin  { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes laser { 0% { opacity:0.6; filter:blur(1px); } 100% { opacity:1; filter:blur(0); } }
+      @keyframes shake { 0% { transform: rotate(-1deg); } 100% { transform: rotate(1deg); } }
+    </style>
+  </defs>
+  <!-- background -->
+  <rect width="200" height="200" rx="20" fill="url(#bg)"/>
+  
+  <g class="float">
+    <!-- body -->
+    <ellipse cx="100" cy="148" rx="48" ry="42" fill="#8B4513"/>
+    <!-- BTC on chest -->
+    <circle cx="100" cy="148" r="20" fill="#f7931a" class="pulse"/>
+    <text x="100" y="155" text-anchor="middle" font-size="20" font-weight="bold" fill="white">₿</text>
+    <!-- neck -->
+    <rect x="82" y="110" width="36" height="22" rx="4" fill="#8B4513"/>
+    <!-- head -->
+    <ellipse cx="100" cy="88" rx="42" ry="36" fill="#a0522d"/>
+    <!-- horns -->
+    <path d="M60 72 Q48 42 62 38 Q68 52 74 68Z" fill="#5c3317"/>
+    <path d="M140 72 Q152 42 138 38 Q132 52 126 68Z" fill="#5c3317"/>
+    <!-- laser eyes -->
+    <ellipse cx="84" cy="86" rx="9" ry="7" fill="white"/>
+    <ellipse cx="116" cy="86" rx="9" ry="7" fill="white"/>
+    <ellipse cx="84" cy="87" rx="6" ry="5" fill="#ff0000" class="laser"/>
+    <ellipse cx="116" cy="87" rx="6" ry="5" fill="#ff0000" class="laser"/>
+    <!-- laser beams -->
+    <line x1="84" y1="87" x2="0" y2="100" stroke="#ff0000" stroke-width="2" opacity="0.8" class="laser"/>
+    <line x1="116" y1="87" x2="200" y2="100" stroke="#ff0000" stroke-width="2" opacity="0.8" class="laser"/>
+    <!-- nose ring -->
+    <ellipse cx="100" cy="102" rx="8" ry="4" fill="none" stroke="#f7931a" stroke-width="2"/>
+    <!-- nostrils -->
+    <ellipse cx="92" cy="101" rx="3" ry="3" fill="#5c3317"/>
+    <ellipse cx="108" cy="101" rx="3" ry="3" fill="#5c3317"/>
+    <text x="100" y="192" text-anchor="middle" font-size="11" fill="#f7931a" font-family="sans-serif" font-weight="bold">BITCOIN BULL</text>
+  </g>
+
+</svg>

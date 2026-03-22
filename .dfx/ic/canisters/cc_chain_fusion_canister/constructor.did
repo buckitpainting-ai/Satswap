@@ -1,0 +1,166 @@
+type BoolResult = variant { Ok : bool; Err : FusionError };
+type BytesResult = variant { Ok : blob; Err : FusionError };
+type Erc721Token = record {
+  token_id : text;
+  contract : text;
+  token_uri : text;
+};
+type Erc721TokensResult = variant { Ok : vec Erc721Token; Err : FusionError };
+type FusionError = variant {
+  RpcError : text;
+  InvalidInput : text;
+  CryptoError : text;
+  Unauthorized;
+  InternalError : text;
+};
+type InscribeResult = record {
+  inscription_id : text;
+  commit_txid : text;
+  reveal_txid : text;
+};
+type InscribeResultVariant = variant { Ok : InscribeResult; Err : FusionError };
+type InscriptionRecord = record {
+  id : nat64;
+  status : text;
+  updated_at : nat64;
+  sweep_txid : text;
+  content_type : text;
+  created_at : nat64;
+  label : text;
+  amount_sats : nat64;
+  funding_addr : text;
+  reveal_txid : text;
+};
+type InscriptionRecordsResult = variant {
+  Ok : vec InscriptionRecord;
+  Err : FusionError;
+};
+type NullResult = variant { Ok; Err : FusionError };
+type TextResult = variant { Ok : text; Err : FusionError };
+type TokenMeta = record {
+  decimals : nat8;
+  name : text;
+  logo_url : opt text;
+  symbol : text;
+};
+type TokenMetaResult = variant { Ok : TokenMeta; Err : FusionError };
+service : (text, text) -> {
+  admin_set_erc721_collection : (text) -> (TextResult);
+  cancel_inscription : (text) -> (NullResult);
+  claim_btc_utxos : (text, text) -> (TextResult);
+  claim_seller_btc : (text, text) -> (TextResult);
+  claim_seller_eth_nft : (text, text, text) -> (TextResult);
+  claim_seller_sol_nft : (text, text) -> (TextResult);
+  deploy_alkane : (text, text, blob, text, nat64) -> (InscribeResultVariant);
+  deploy_brc20 : (text, nat64, nat64, text, nat64) -> (InscribeResultVariant);
+  deploy_erc20 : (text, text, nat8, nat, text) -> (TextResult);
+  deploy_erc721_collection : (text, text) -> (TextResult);
+  estimate_inscription_cost : (nat64, nat64, nat64) -> (nat64) query;
+  etch_rune : (
+      text,
+      text,
+      nat8,
+      nat64,
+      nat64,
+      nat64,
+      text,
+      blob,
+      text,
+      nat64,
+    ) -> (InscribeResultVariant);
+  execute_alkane : (text, text, blob, text, nat64) -> (InscribeResultVariant);
+  execute_evm_contract_call : (text, text, text, nat64, nat64) -> (TextResult);
+  execute_jupiter_swap : (text) -> (TextResult);
+  fund_inscription_address : (text, nat64, text, text, text) -> (TextResult);
+  get_admin : () -> (text) query;
+  get_deploy_brc20_address : (text, nat64, nat64) -> (TextResult);
+  get_erc20_metadata : (text) -> (TokenMetaResult);
+  get_erc721_collection : () -> (text) query;
+  get_etch_rune_address : (
+      text,
+      text,
+      nat8,
+      nat64,
+      nat64,
+      nat64,
+      text,
+      blob,
+    ) -> (TextResult);
+  get_eth_address : () -> (TextResult);
+  get_eth_deposit_address : (nat64) -> (TextResult);
+  get_eth_nfts_for_user : (text, text) -> (TextResult);
+  get_inscription_address : (text, blob) -> (TextResult);
+  get_marketplace_principal : () -> (text) query;
+  get_mint_brc20_address : (text, nat64) -> (TextResult);
+  get_my_inscriptions : () -> (InscriptionRecordsResult) query;
+  get_platform_fee : () -> (nat64, nat64, nat64, nat64, nat64, nat64) query;
+  get_rune_metadata : (text) -> (TokenMetaResult);
+  get_seller_btc_address : () -> (TextResult);
+  get_seller_eth_address : () -> (TextResult);
+  get_seller_sol_address : () -> (TextResult);
+  get_sol_address : () -> (TextResult);
+  get_sol_deposit_address : (nat64) -> (TextResult);
+  get_spl_metadata : (text) -> (TokenMetaResult);
+  get_transfer_brc20_address : (text, nat64) -> (TextResult);
+  get_user_btc_address : (text) -> (TextResult);
+  get_user_erc721_tokens : (text) -> (Erc721TokensResult);
+  get_user_eth_address : (text) -> (TextResult);
+  get_user_ordinals : (text) -> (
+      variant {
+        Ok : record {
+          tokens : vec record {
+            content_url : text;
+            content_type : text;
+            inscription_id : text;
+            number : nat64;
+          };
+          address : text;
+        };
+        Err : FusionError;
+      },
+    );
+  get_user_sol_address : (text) -> (TextResult);
+  inscribe_ordinal : (text, blob, text, nat64) -> (InscribeResultVariant);
+  mint_brc20 : (text, nat64, text, nat64) -> (InscribeResultVariant);
+  mint_erc20 : (text, text, nat) -> (TextResult);
+  mint_erc721 : (text, text) -> (TextResult);
+  mint_erc721_for_user : (text, text) -> (TextResult);
+  mint_rune : (nat64, nat32, text, nat64) -> (TextResult);
+  mint_sol_nft : (text, text) -> (TextResult);
+  send_eth_native : (text, text, nat64) -> (TextResult);
+  send_sol_native : (text, nat64) -> (TextResult);
+  set_marketplace : (text) -> (NullResult);
+  set_platform_fee : (nat64, nat64, nat64, nat64, nat64, nat64) -> (NullResult);
+  set_treasury : (text) -> (NullResult);
+  sign_eth_transaction : (nat64, blob) -> (BytesResult);
+  sign_sol_transaction : (nat64, blob) -> (BytesResult);
+  sweep_inscription_address : (text, blob, nat64) -> (InscribeResultVariant);
+  transfer_brc20_inscribe : (text, nat64, text, nat64) -> (
+      InscribeResultVariant,
+    );
+  transfer_erc721_for_seller : (text, text, text, text) -> (TextResult);
+  transfer_ordinal_for_seller : (text, text, text, text) -> (TextResult);
+  transfer_sol_nft_direct : (text, text, text) -> (TextResult);
+  transfer_token_utxos_for_seller : (text, text, text) -> (TextResult);
+  transform_chain_fusion : (
+      record {
+        context : blob;
+        response : record {
+          status : nat;
+          body : blob;
+          headers : vec record { value : text; name : text };
+        };
+      },
+    ) -> (
+      record {
+        status : nat;
+        body : blob;
+        headers : vec record { value : text; name : text };
+      },
+    ) query;
+  verify_erc1155_balance : (text, text, text, nat64) -> (BoolResult);
+  verify_erc721_deposited : (nat64, text, text) -> (BoolResult);
+  verify_erc721_owner : (text, text, text) -> (BoolResult);
+  verify_sol_nft_deposited : (nat64, text) -> (BoolResult);
+  verify_sol_nft_owner : (text, text) -> (BoolResult);
+}

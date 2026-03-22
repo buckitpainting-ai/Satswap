@@ -256,6 +256,7 @@
             }
         }
     </style>
+  <link rel="stylesheet" href="./assets/css/production-badges.css">
 </head>
 <body class="cosmic-bg">
     <div id="site-header"></div>
@@ -326,6 +327,7 @@
     </main>
 
     <script src="./assets/config.js"></script>
+  <script src="./js/canister-idl.js"></script>
     <script src="./assets/services/tokenDistributionService.js"></script>
     <script>
         let distributionManager = null;
@@ -549,5 +551,9 @@
             }
         }, 30000);
     </script>
+<script src="./js/dfinity-shim.js"></script>
+<script src="./assets/services/walletService.js" defer></script>
+<script src="./assets/scripts/universal-wallet-fix.js" defer></script>
+<script src="./assets/common.js" defer></script>
 </body>
 </html>

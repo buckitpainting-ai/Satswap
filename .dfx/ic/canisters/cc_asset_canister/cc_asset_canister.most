@@ -1,0 +1,23 @@
+// Version: 1.0.0
+type AssetId__590962941 = Text;
+type AssetMetadata__368542099 =
+  {
+    assetId : AssetId__590962941;
+    chunkCount : Nat;
+    contentType : Text;
+    finalized : Bool;
+    sha256 : Blob;
+    totalBytes : Nat;
+    uploadedAt : Int;
+    uploadedBy : Principal
+  };
+actor {
+  stable ALLOWED_CONTENT_TYPES : [Text];
+  stable MAX_ASSET_BYTES : Nat;
+  stable MAX_CHUNK_BYTES : Nat;
+  stable MIN_CYCLES_ALERT : Nat;
+  stable OWNER : Principal;
+  stable var assetEntries : [(AssetId__590962941, AssetMetadata__368542099)];
+  stable var authorizedUploaders : [Principal];
+  stable var chunkEntries : [(Text, Blob)]
+};

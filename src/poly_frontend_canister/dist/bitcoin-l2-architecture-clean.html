@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bitcoin L2 Architecture • Polyglot Protocol</title>
+  <meta name="description" content="Deep dive into revolutionary Bitcoin Layer 2 architecture - AI consensus, quantum resistance, and time-locked smart contracts.">
+  
+  <!-- Include existing ecosystem assets -->
+  <link rel="stylesheet" href="./assets/core.css?v=20250827-2" />
+  <link rel="stylesheet" href="./assets/styles.css?v=20250827-2" />
+  <link rel="stylesheet" href="./assets/universal-p2p-marketplace.css" />
+  
+  <!-- ICP & ZenSwap Integration -->
+  <script src="./assets/config.js"></script>
+  <script src="./js/canister-idl.js"></script>
+  <script src="./js/dfinity-shim.js"></script>
+  <script src="./assets/services/productionCanisterService.js" defer></script>
+  <script src="./assets/services/tradingService.js" defer></script>
+  <script src="./assets/services/walletService.js" defer></script>
+  
+  <!-- Bitcoin L2 Integration -->
+  <script src="./assets/services/bitcoinL2Service.js" defer></script>
+  <script src="./assets/services/bitcoinL2PricingService.js" defer></script>
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #16213e 100%);
+      color: #ffffff;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ANIMATED BACKGROUND */
+    .animated-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      background: radial-gradient(circle at 30% 40%, rgba(247, 147, 26, 0.15) 0%, transparent 50%),
+                  radial-gradient(circle at 70% 60%, rgba(138, 43, 226, 0.1) 0%, transparent 50%);
+      animation: architecturePulse 25s ease-in-out infinite;
+    }
+
+    @keyframes architecturePulse {
+      0%, 100% { opacity: 0.4; transform: scale(1) rotate(0deg); }
+      33% { opacity: 0.7; transform: scale(1.05) rotate(90deg); }
+      66% { opacity: 0.5; transform: scale(0.95) rotate(180deg); }
+    }
+
+    /* NAVIGATION */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      padding: 1rem 2rem;
+      background: rgba(10, 10, 15, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(247, 147, 26, 0.3);
+      z-index: 1000;
+    }
+
+    .nav-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #F7931A;
+    }
+
+    .nav-links {
+      display: flex;
+      list-style: none;
+      gap: 2rem;
+    }
+
+    .nav-links a {
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      transition: color 0.3s ease;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+    }
+
+    .nav-links a:hover {
+      color: #F7931A;
+      background: rgba(247, 147, 26, 0.1);
+    }
+
+    /* WALLET CONNECT BUTTON */
+    .wallet-connect-btn {
+      background: linear-gradient(45deg, #F7931A, #FF8445) !important;
+      color: #000000 !important;
+      font-weight: bold;
+      padding: 0.7rem 1.5rem !important;
+      border-radius: 50px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 0.9rem;
+    }
+
+    .wallet-connect-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(247, 147, 26, 0.4);
+      background: linear-gradient(45deg, #FF8445, #FFA500) !important;
+    }
+
+    .wallet-connect-btn.connected {
+      background: linear-gradient(45deg, #00C851, #00A041) !important;
+      color: #FFFFFF !important;
+    }
+
+    /* PAGE HEADER */
+    .page-header {
+      padding: 8rem 2rem 4rem;
+      text-align: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .page-header h1 {
+      font-size: 3.5rem;
+      font-weight: 800;
+      margin-bottom: 1.5rem;
+      background: linear-gradient(45deg, #F7931A, #8338EC);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .page-header p {
+      font-size: 1.2rem;
+      color: rgba(255, 255, 255, 0.8);
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    /* ARCHITECTURE SECTIONS */
+    .architecture-section {
+      padding: 4rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      font-size: 2.5rem;
+      color: #F7931A;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    /* LAYER DIAGRAM */
+    .layer-diagram {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin: 3rem 0;
+    }
+
+    .layer-card {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+      padding: 2rem;
+      border: 2px solid rgba(247, 147, 26, 0.3);
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .layer-card:hover {
+      transform: translateY(-5px);
+      border-color: #F7931A;
+      box-shadow: 0 15px 40px rgba(247, 147, 26, 0.2);
+    }
+
+    .layer-number {
+      position: absolute;
+      top: -15px;
+      left: 20px;
+      background: linear-gradient(45deg, #F7931A, #FF8445);
+      color: #000000;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .layer-title {
+      color: #F7931A;
+      font-size: 1.3rem;
+      font-weight: bold;
+      margin-bottom: 1rem;
+      margin-top: 1rem;
+    }
+
+    .layer-description {
+      color: rgba(255, 255, 255, 0.8);
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+
+    .layer-features {
+      list-style: none;
+      padding: 0;
+    }
+
+    .layer-features li {
+      color: rgba(255, 255, 255, 0.7);
+      padding: 0.5rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .layer-features li:before {
+      content: "⚡";
+      color: #F7931A;
+      margin-right: 0.5rem;
+    }
+
+    /* FLOW DIAGRAM */
+    .flow-diagram {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 3rem 0;
+      flex-wrap: wrap;
+      gap: 2rem;
+    }
+
+    .flow-step {
+      background: rgba(138, 43, 226, 0.1);
+      border: 2px solid rgba(138, 43, 226, 0.3);
+      border-radius: 15px;
+      padding: 1.5rem;
+      text-align: center;
+      flex: 1;
+      min-width: 200px;
+      position: relative;
+    }
+
+    .flow-step:not(:last-child):after {
+      content: "→";
+      position: absolute;
+      right: -25px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #8338EC;
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    .flow-icon {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    .flow-title {
+      color: #8338EC;
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+    }
+
+    .flow-description {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 0.9rem;
+    }
+
+    /* TECHNICAL SPECS */
+    .tech-specs {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+      padding: 3rem;
+      margin: 3rem 0;
+    }
+
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+    }
+
+    .spec-item {
+      padding: 1rem;
+      border-left: 3px solid #F7931A;
+      background: rgba(247, 147, 26, 0.05);
+    }
+
+    .spec-label {
+      color: #F7931A;
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+    }
+
+    .spec-value {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 1.1rem;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      .page-header h1 {
+        font-size: 2.5rem;
+      }
+      
+      .nav-links {
+        display: none;
+      }
+      
+      .layer-diagram {
+        grid-template-columns: 1fr;
+      }
+      
+      .flow-diagram {
+        flex-direction: column;
+      }
+      
+      .flow-step:after {
+        content: "↓";
+        right: 50%;
+        top: 100%;
+        transform: translateX(50%);
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="./assets/css/production-badges.css">
+</head>
+<body>
+  <div class="animated-bg"></div>
+
+  <nav>
+    <div class="nav-container">
+      <div class="logo">🟠 Polyglot Bitcoin L2</div>
+      <ul class="nav-links">
+        <li><a href="bitcoin-l2-landing.html">Home</a></li>
+        <li><a href="#layers">Layers</a></li>
+        <li><a href="bitcoin-l2-demo.html">Demo</a></li>
+        <li><a href="#specs">Specs</a></li>
+      </ul>
+      <button class="wallet-connect-btn" id="walletBtn">Connect Wallet</button>
+    </div>
+  </nav>
+
+  <main>
+    <section class="page-header">
+      <h1>🏗️ Architecture Deep Dive</h1>
+      <p>
+        Explore the revolutionary multi-layer architecture that makes Bitcoin L2 the most advanced 
+        Layer 2 protocol. From AI consensus to quantum resistance, every component is designed for the future.
+      </p>
+    </section>
+
+    <section class="architecture-section" id="layers">
+      <h2 class="section-title">Protocol Layers</h2>
+      
+      <div class="layer-diagram">
+        <div class="layer-card">
+          <div class="layer-number">1</div>
+          <h3 class="layer-title">🔗 Settlement Layer</h3>
+          <p class="layer-description">
+            Direct connection to Bitcoin mainnet with cryptographic proofs and state commitments.
+          </p>
+          <ul class="layer-features">
+            <li>Bitcoin Script compatibility</li>
+            <li>Zero-knowledge proofs</li>
+            <li>Fraud proof challenges</li>
+            <li>Multi-signature security</li>
+          </ul>
+        </div>
+
+        <div class="layer-card">
+          <div class="layer-number">2</div>
+          <h3 class="layer-title">🤖 AI Consensus Layer</h3>
+          <p class="layer-description">
+            Machine learning powered consensus that optimizes for speed, security, and decentralization.
+          </p>
+          <ul class="layer-features">
+            <li>Neural network validation</li>
+            <li>Predictive transaction ordering</li>
+            <li>Dynamic fee optimization</li>
+            <li>Anti-MEV protection</li>
+          </ul>
+        </div>
+
+        <div class="layer-card">
+          <div class="layer-number">3</div>
+          <h3 class="layer-title">⚡ Execution Layer</h3>
+          <p class="layer-description">
+            High-performance virtual machine with advanced smart contract capabilities.
+          </p>
+          <ul class="layer-features">
+            <li>EVM+ compatibility</li>
+            <li>Time-locked contracts</li>
+            <li>Cross-chain bridges</li>
+            <li>Gas optimization</li>
+          </ul>
+        </div>
+
+        <div class="layer-card">
+          <div class="layer-number">4</div>
+          <h3 class="layer-title">🔐 Security Layer</h3>
+          <p class="layer-description">
+            Quantum-resistant cryptography and advanced threat detection systems.
+          </p>
+          <ul class="layer-features">
+            <li>Post-quantum cryptography</li>
+            <li>Hardware security modules</li>
+            <li>Multi-party computation</li>
+            <li>Threat intelligence</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="architecture-section">
+      <h2 class="section-title">Transaction Flow</h2>
+      
+      <div class="flow-diagram">
+        <div class="flow-step">
+          <span class="flow-icon">📝</span>
+          <div class="flow-title">Transaction Submission</div>
+          <div class="flow-description">User submits transaction to mempool</div>
+        </div>
+
+        <div class="flow-step">
+          <span class="flow-icon">🤖</span>
+          <div class="flow-title">AI Validation</div>
+          <div class="flow-description">ML models validate and optimize</div>
+        </div>
+
+        <div class="flow-step">
+          <span class="flow-icon">⚡</span>
+          <div class="flow-title">Execution</div>
+          <div class="flow-description">Smart contracts execute on L2</div>
+        </div>
+
+        <div class="flow-step">
+          <span class="flow-icon">🔒</span>
+          <div class="flow-title">Commitment</div>
+          <div class="flow-description">State committed to Bitcoin</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="architecture-section" id="specs">
+      <h2 class="section-title">Technical Specifications</h2>
+      
+      <div class="tech-specs">
+        <div class="specs-grid">
+          <div class="spec-item">
+            <div class="spec-label">Transaction Throughput</div>
+            <div class="spec-value">100,000+ TPS</div>
+          </div>
+
+          <div class="spec-item">
+            <div class="spec-label">Block Time</div>
+            <div class="spec-value">1 second</div>
+          </div>
+
+          <div class="spec-item">
+            <div class="spec-label">Finality</div>
+            <div class="spec-value">Instant (soft) / 10 min (hard)</div>
+          </div>
+
+          <div class="spec-item">
+            <div class="spec-label">Security Model</div>
+            <div class="spec-value">Bitcoin-level + AI consensus</div>
+          </div>
+
+          <div class="spec-item">
+            <div class="spec-label">Cryptography</div>
+            <div class="spec-value">Post-quantum CRYSTALS</div>
+          </div>
+
+          <div class="spec-item">
+            <div class="spec-label">Virtual Machine</div>
+            <div class="spec-value">EVM+ with Bitcoin Script</div>
+          </div>
+
+          <div class="spec-item">
+            <div class="spec-label">Data Availability</div>
+            <div class="spec-value">On-chain + IPFS hybrid</div>
+          </div>
+
+          <div class="spec-item">
+            <div class="spec-label">Governance</div>
+            <div class="spec-value">AI-assisted DAO</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Wallet connection and service initialization
+    document.addEventListener('DOMContentLoaded', function() {
+      const walletBtn = document.getElementById('walletBtn');
+      
+      walletBtn.addEventListener('click', async function() {
+        try {
+          if (window.WalletService) {
+            const connected = await window.WalletService.connectWallet();
+            if (connected) {
+              walletBtn.textContent = '✅ Connected';
+              walletBtn.classList.add('connected');
+            }
+          } else {
+            alert('Wallet service loading... Please try again in a moment.');
+          }
+        } catch (error) {
+          console.error('Wallet connection failed:', error);
+          alert('Failed to connect wallet. Please try again.');
+        }
+      });
+
+      // Initialize Bitcoin L2 services
+      window.addEventListener('load', function() {
+        if (window.BitcoinL2Service) {
+          console.log('✅ Bitcoin L2 Service loaded successfully');
+          // Initialize architecture-specific functions
+          initializeArchitectureDemo();
+        }
+        if (window.BitcoinL2PricingService) {
+          console.log('✅ Bitcoin L2 Pricing Service loaded successfully'); 
+        }
+      });
+    });
+
+    function initializeArchitectureDemo() {
+      // Add interactive elements to architecture diagrams
+      const layerCards = document.querySelectorAll('.layer-card');
+      layerCards.forEach(card => {
+        card.addEventListener('click', function() {
+          const layerTitle = this.querySelector('.layer-title').textContent;
+          console.log(`Exploring ${layerTitle}...`);
+          // Could trigger deeper architecture exploration here
+        });
+      });
+
+      // Add flow step interactions
+      const flowSteps = document.querySelectorAll('.flow-step');
+      flowSteps.forEach((step, index) => {
+        step.addEventListener('click', function() {
+          console.log(`Transaction flow step ${index + 1} activated`);
+          // Could show detailed flow information
+        });
+      });
+    }
+  </script>
+</body>
+</html>
